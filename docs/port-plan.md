@@ -1,3 +1,9 @@
+> **[ARCHIVED / 已归档 — 2026-11-29]**
+>
+> **English**: The base GMS 2023.11 → Godot 4.7.2 port (Batches 0–11b) is complete. This file is preserved in Chinese as a historical record and reference for original GMS behavior (`Q1`–`Q15`, `U1`–`U24`). For ongoing development, architecture, refactoring, coding standards, content authoring, and CI/testing, follow [AGENTS.md](../AGENTS.md), [architecture.md](architecture.md), [evolution-roadmap.md](evolution-roadmap.md), [coding-standards.md](coding-standards.md), [content-authoring.md](content-authoring.md), and [testing-and-ci.md](testing-and-ci.md).
+>
+> **中文**：本仓库已完成 GMS 2023.11 → Godot 4.7.2 的基础移植（第 0–11b 批），现已进入面向国际开源社区的独立长期演进阶段。本文档作为**历史移植记录与原版行为参考**归档保留（正文不再变动）；后续架构演进、编码规范、内容接入与测试门禁请以 [AGENTS.md](../AGENTS.md)、[architecture.md](architecture.md)、[evolution-roadmap.md](evolution-roadmap.md)、[coding-standards.md](coding-standards.md)、[content-authoring.md](content-authoring.md) 与 [testing-and-ci.md](testing-and-ci.md) 为准。
+
 # OpenWE 移植计划（GMS 2023.11 → Godot 4.7.2）
 
 > 状态：定稿（2026-11-10）；同日第 1 批完成后按实现修订了 §3–§6 和 UNVERIFIED 清单。§9 的事项已全部拍板，未实测的行为集中列在 UNVERIFIED 清单里。
