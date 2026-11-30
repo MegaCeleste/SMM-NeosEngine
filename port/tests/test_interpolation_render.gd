@@ -1,5 +1,5 @@
 extends "res://tests/test_player.gd"
-## Compare the recorded game image at a tick boundary with the prototype on/off.
+## Compare recorded world and UI pixels before and during frame interpolation.
 
 
 func _capture() -> Image:
@@ -16,34 +16,39 @@ func _check_fixed_ui(player: GMObject) -> void:
 	var button: GMObject = GM.instance_create(0.0, 0.0, A.obj_creator_jugar_editar)
 	button.sprite_index = A.spr_creator_create
 	GM.mouse_override = Vector2(80.25, 90.5)
+	# Global world particles remain visible when their owning instances are hidden.
+	GM._particles.reset()
 	for inst: GMObject in GM.instances:
 		inst.visible = inst in [manager, persistent, cursor, button]
-	for layer: int in GM._layers.keys():
+	for layer: int in GM.layer_get_all():
 		GM.layer_set_visible(layer, false)
-	GM._phase_draw()
-	ok(GM._prototype_default_camera_fixed.count(true) == 3, "HUD, playtest button and cursor use camera compensation")
+	GM.runtime.draw_frame()
+	ok(
+		GM.presentation._instance_camera_fixed.count(true) == 4,
+		"HUD, playtest button, cursor, and transition capture use camera compensation"
+	)
 	# Compare the same recorded Draw commands at two display-camera positions.
-	GM._prototype_valid = true
-	GM._prototype_camera_prev = GM._prototype_camera_draw
-	GM._prototype_camera_curr = GM._prototype_camera_draw
+	GM.presentation._has_actor_sample = true
+	GM.presentation._camera_previous = GM.presentation._tick_camera
+	GM.presentation._camera_current = GM.presentation._tick_camera
 	var baseline: Image = await _capture()
-	var shifted: Vector2 = GM._prototype_camera_draw + Vector2(-2.75, 1.5)
-	GM._prototype_camera_prev = shifted
-	GM._prototype_camera_curr = shifted
+	var shifted: Vector2 = GM.presentation._tick_camera + Vector2(-2.75, 1.5)
+	GM.presentation._camera_previous = shifted
+	GM.presentation._camera_current = shifted
 	var moved: Image = await _capture()
-	ok(GM._prototype_display_camera.is_equal_approx(shifted) and player == GM.prototype_actor, "the displayed camera moved during the UI comparison")
+	ok(GM.presentation._displayed_camera.is_equal_approx(shifted) and player == GM.presentation.tracked_actor, "the displayed camera moved during the UI comparison")
 	ok(baseline.get_data() == moved.get_data(), "playtest UI stays pixel-identical as the display camera moves")
 	print("interpolation UI: %d checks, %d failed" % [_checks, _fails])
 
 
 func _capture_shadow_samples(sprite: int, enabled: bool) -> Image:
-	GM._ordered_world = enabled
-	GM._begin_world_draw()
+	GM.renderer.set_ordered_world(enabled)
+	GM.renderer.begin_world_draw()
 	GM.draw_set_color(GM.c_white)
 	GM.draw_rectangle(0.0, 0.0, GM.VIEW_W, GM.VIEW_H, false)
 	if enabled:
-		GM._begin_sprite_shadow_pass()
-	GM._draw_sprite_shadows = enabled
+		GM.renderer.begin_sprite_shadow_pass()
+	GM.renderer.set_sprite_shadows(enabled)
 	GM.draw_sprite(sprite, 0.0, 40.0, 40.0)
 	GM.draw_sprite_ext(sprite, 0.0, 100.0, 40.0, -1.0, 1.0, 90.0, GM.c_white, 1.0)
 	GM.draw_sprite_part_ext(sprite, 0.0, 2.0, 2.0, 3.0, 2.0, 160.0, 40.0, 2.0, 1.0, GM.c_white, 0.5)
@@ -51,9 +56,9 @@ func _capture_shadow_samples(sprite: int, enabled: bool) -> Image:
 	# Draw the right tile first and the left tile last, as can happen when placing terrain.
 	GM.draw_sprite_part(sprite, 0.0, 2.0, 2.0, 4.0, 3.0, 268.0, 40.0)
 	GM.draw_sprite_part(sprite, 0.0, 2.0, 2.0, 4.0, 3.0, 264.0, 40.0)
-	GM._draw_sprite_shadows = false
+	GM.renderer.set_sprite_shadows(false)
 	await RenderingServer.frame_post_draw
-	return GM._app_vp.get_texture().get_image()
+	return GM.renderer.application_viewport.get_texture().get_image()
 
 
 func _sample_view(image: Image, position: Vector2) -> Color:
@@ -64,9 +69,9 @@ func _sample_view(image: Image, position: Vector2) -> Color:
 func _check_sprite_shadows() -> void:
 	var start_checks: int = _checks
 	var start_fails: int = _fails
-	ok(GM._gameplay_sprite_shadows_enabled(), "local gameplay enables sprite shadows")
+	ok(GM.presentation.sprite_shadows_enabled(), "local gameplay enables sprite shadows")
 	G.shadows = 0.0
-	ok(not GM._gameplay_sprite_shadows_enabled(), "the setting disables gameplay sprite shadows")
+	ok(not GM.presentation.sprite_shadows_enabled(), "the setting disables gameplay sprite shadows")
 	G.shadows = 1.0
 	ok(GM.classes[A.obj_mario].casts_sprite_shadow and GM.classes[A.obj_ground].casts_sprite_shadow, "Mario and terrain cast shadows")
 	ok(not GM.classes[A.obj_levelmanager].casts_sprite_shadow and not GM.classes[A.obj_menu_pausa].casts_sprite_shadow, "HUD and pause menu are excluded")
@@ -74,7 +79,7 @@ func _check_sprite_shadows() -> void:
 	GM.camera_set_view_size(0, GM.VIEW_W, GM.VIEW_H)
 	var texture: Image = Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
 	texture.fill_rect(Rect2i(2, 2, 4, 3), Color.RED)
-	var sprite: int = GM._add_dynamic_sprite(texture, 0.0, 0.0)
+	var sprite: int = GM.renderer.dynamic_sprites.add_dynamic_sprite(texture, 0.0, 0.0)
 	var off: Image = await _capture_shadow_samples(sprite, false)
 	var on: Image = await _capture_shadow_samples(sprite, true)
 	for sample: Vector2 in [Vector2(46.5, 45.5), Vector2(106.5, 47.5), Vector2(223.5, 51.5)]:
@@ -102,12 +107,12 @@ func _ready() -> void:
 	persistent.done = 1.0
 	var overlay_type: int = GM.register_object("t_interpolation_overlay", preload("res://tests/objs/t_interpolation_overlay.gd"))
 	GM.instance_create_depth(player.x, player.y, player.depth - 1.0, overlay_type)
-	GM._phase_draw()
+	GM.runtime.draw_frame()
 	var baseline: Image = await _capture()
-	GM.prototype_interpolate_actor(player)
-	GM._phase_draw()
+	GM.presentation.track_actor(player)
+	GM.runtime.draw_frame()
 	# Compare the exact tick position, without an intermediate-frame translation.
-	GM._prototype_valid = false
+	GM.presentation._has_actor_sample = false
 	var experiment: Image = await _capture()
 	var different: int = 0
 	var max_delta: float = 0.0
@@ -126,6 +131,6 @@ func _ready() -> void:
 	var sy: int = int((player.y - GM.camera_get_view_y(0) - 6.0) * 2.0)
 	print("INTERPOLATION_IMAGE style=%d differing_pixels=%d significant=%d max_delta=%.3f player=%s,%s depth=%.1f overlap=%s/%s" % [style, different, significant, max_delta, sx, sy, player.depth, baseline.get_pixel(sx, sy), experiment.get_pixel(sx, sy)])
 	await _check_fixed_ui(player)
-	GM.prototype_interpolate_actor(null)
+	GM.presentation.track_actor(null)
 	await _check_sprite_shadows()
 	get_tree().quit(0 if different == 0 and _fails == 0 else 1)

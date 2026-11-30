@@ -7,6 +7,8 @@ extends Node
 
 func _ready() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
+	# Keep loaded scripts cached so shared bases are compiled once per suite.
+	var scripts: Array[GDScript] = []
 	var n: int = 0
 	for dir: String in ["res://objects", "res://scripts"]:
 		for f: String in DirAccess.get_files_at(dir):
@@ -15,9 +17,11 @@ func _ready() -> void:
 			if not only.is_empty() and not only.has(f.get_basename()):
 				continue
 			print("LOAD ", dir, "/", f)
-			var s: Variant = load(dir + "/" + f)
+			var s: GDScript = load(dir + "/" + f) as GDScript
 			if s == null:
 				print("LOAD-FAILED ", f)
+			else:
+				scripts.append(s)
 			n += 1
 	print("check_load: ", n, " files")
 	get_tree().quit()

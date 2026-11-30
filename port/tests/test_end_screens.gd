@@ -40,7 +40,7 @@ func _ready() -> void:
 	var stale_target: GMObject = GMObject.new()
 	GM.camera_set_view_target(0, stale_target)
 	stale_target.free()
-	GM._update_view_follow()
+	GM.runtime.update_view_follow()
 	check(true, "freed camera target does not interrupt drawing")
 	GM.camera_set_view_target(0, null)
 	print("end screen tests: %d checks, %d failed" % [checks, failures])

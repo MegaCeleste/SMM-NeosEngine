@@ -7,7 +7,7 @@ var _shots: int = 0
 
 func capture(name: String) -> void:
 	for frame: int in 3:
-		GM._phase_draw()
+		GM.runtime.draw_frame()
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
@@ -65,7 +65,7 @@ func _ready() -> void:
 			for inst: GMObject in GM.instances.duplicate():
 				if not baseline.has(inst) and not inst._destroyed:
 					GM.instance_destroy(inst)
-			GM._sweep()
+			GM.runtime._sweep()
 			for cell: int in 32:
 				var index: int = page * 32 + cell
 				if index >= names.size():

@@ -2,6 +2,9 @@ class_name GMClass
 extends RefCounted
 ## 一个 object（类）的运行时信息：表里的默认值 + 扫描脚本得到的事件表。
 
+enum PresentationMode { TICK_ONLY, RIGID_ACTOR, VIEW_ANCHORED, INTERPOLATED_ACTOR }
+
+var presentation_mode: PresentationMode = PresentationMode.TICK_ONLY
 var id: int = -1
 var name: String = ""
 var parent_id: int = -1

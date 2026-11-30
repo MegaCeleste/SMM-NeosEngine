@@ -27,7 +27,7 @@ func _ready() -> void:
 		G.instance_deactivate = 0.0
 		for name: String in names:
 			print("RESOURCE ", style, " ", name)
-			var uid: int = GM._next_uid
+			var uid: int = GM.runtime._next_uid
 			var obj: GMObject = GM.instance_create(256.0, 320.0, GM.asset_get_index(name))
 			ok(obj != null, "%s/%d created" % [name, style])
 			ticks(3)
@@ -35,7 +35,7 @@ func _ready() -> void:
 			for inst: GMObject in GM.instances.duplicate():
 				if inst._uid >= uid and not inst._destroyed:
 					GM.instance_destroy(inst)
-			GM._sweep()
+			GM.runtime._sweep()
 		print("RESOURCE STYLE COMPLETE ", style)
 	GM._reset_for_test()
 	print("editor resource tests: %d checks, %d failed" % [_checks, _fails])

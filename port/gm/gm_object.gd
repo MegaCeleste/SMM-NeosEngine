@@ -10,7 +10,7 @@ extends Node
 const DEG2RAD: float = 0.0174532925  # runner 用的就是这个截断常数
 
 ## 碰撞系统（GM.col），由 GM 在启动时填入；放成 static 是为了少一次 autoload 查找
-static var COL: GMCollision = null
+static var COL: CollisionWorld = null
 
 # ---- 兼容层内部状态 ----
 var _uid: int = 0  ## 创建序号，决定同阶段内的执行顺序
@@ -123,7 +123,7 @@ var depth: float = 0.0:
 			var old: float = depth
 			depth = v
 			if _uid != 0:
-				GM._depth_changed(self, old)
+				GM.runtime.depth_changed(self, old)
 
 # hspeed/vspeed 与 speed/direction 的联动，照 runner 的 Compute_Speed1/2
 var hspeed: float = 0.0:
@@ -223,7 +223,7 @@ func _touch() -> void:
 	_bb_dirty = true
 	if not _grid_dirty:
 		_grid_dirty = true
-		COL.dirty.append(self)
+		COL.add_dirty(self)
 
 
 static func _clamp6(f: float) -> float:
@@ -233,7 +233,7 @@ static func _clamp6(f: float) -> float:
 
 func _join_movers() -> void:
 	_mv = true
-	GM._movers.append(self)
+	GM.runtime.register_mover(self)
 
 
 func _compute_speed1() -> void:
@@ -446,3 +446,23 @@ func event_user(n: int) -> void:
 func draw_self() -> void:
 	if sprite_index >= 0:
 		GM.draw_sprite_ext(sprite_index, image_index, x, y, image_xscale, image_yscale, image_angle, image_blend, image_alpha)
+
+
+func _get_presentation_mode() -> GMClass.PresentationMode:
+	return _cls.presentation_mode if _cls != null else GMClass.PresentationMode.TICK_ONLY
+
+
+func _casts_sprite_shadow() -> bool:
+	return _cls != null and _cls.casts_sprite_shadow
+
+
+func _uses_raw_presentation_position() -> bool:
+	return false
+
+
+func _presentation_camera_bias(_tick: int) -> Vector2:
+	return Vector2.ZERO
+
+
+func _allows_auto_presentation() -> bool:
+	return true

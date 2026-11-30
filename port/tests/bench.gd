@@ -33,23 +33,23 @@ func _ready() -> void:
 		GM._input_begin_step()
 		acc[0] += Time.get_ticks_usec() - t
 		t = Time.get_ticks_usec()
-		GM._phase_remember_and_animate()
+		GM.runtime._phase_remember_and_animate()
 		acc[1] += Time.get_ticks_usec() - t
 		t = Time.get_ticks_usec()
-		GM._refresh_lists()
-		GM._run_list(GM._l_step, &"_step")
+		GM.runtime._refresh_lists()
+		GM.runtime._run_list(GM.runtime._l_step, &"_step")
 		acc[2] += Time.get_ticks_usec() - t
 		t = Time.get_ticks_usec()
-		GM._phase_positions()
+		GM.runtime._phase_positions()
 		acc[3] += Time.get_ticks_usec() - t
 		t = Time.get_ticks_usec()
-		GM._phase_collision()
+		GM.runtime._phase_collision()
 		acc[4] += Time.get_ticks_usec() - t
 		t = Time.get_ticks_usec()
-		GM._run_list(GM._l_step_end, &"_step_end")
+		GM.runtime._run_list(GM.runtime._l_step_end, &"_step_end")
 		acc[5] += Time.get_ticks_usec() - t
 		t = Time.get_ticks_usec()
-		GM._phase_draw()
+		GM.runtime.draw_frame()
 		acc[6] += Time.get_ticks_usec() - t
 	for k: int in names.size():
 		print("  %-18s %.3f ms" % [names[k], float(acc[k]) / 100000.0])
@@ -64,7 +64,7 @@ func _ready() -> void:
 		var t2: int = Time.get_ticks_usec()
 		GM.instance_activate_region(0.0, 0.0, 800.0, 600.0, true)
 		var t3: int = Time.get_ticks_usec()
-		GM._refresh_lists()
+		GM.runtime._refresh_lists()
 		var t4: int = Time.get_ticks_usec()
 		td += t2 - t1
 		ta += t3 - t2

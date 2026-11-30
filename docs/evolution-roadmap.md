@@ -149,9 +149,9 @@ P1 + P2 (core base classes and domain paths ready).
 ### Scope & Concrete Tasks
 1. **Level Format v1 (`port/levels/`)**:
    - Implement `LevelCodecV1` (plain JSON `schema_version: 1`) and `LevelMigrations`.
-   - Extract `SWE_SECTIONS`, `SWE_KEYS`, HMAC/base64 decoding from `gm_system.gd` into read-only `LegacySweImporter` converting `.swe` → Schema v1.
+   - Extract `SWE_SECTIONS`, `SWE_KEYS`, and HMAC/base64 decoding from `legacy_files.gd` into the read-only `LegacySweImporter` for Schema v1.
    - Fix legacy conveyor (`obj_cinta_res`/`obj_cinta_on_res`) and slope (`obj_slopes`/`obj_ground_slope`) round-trip asymmetries when saving as v1.
-   - Remove `swe_load_json` and `buffer_*` compatibility stubs from `gm_system.gd` once `obj_load_level`, `obj_load_guardabot`, and `obj_button_save_changes` use `LevelCodecV1` / `LegacySweImporter`.
+   - Remove `swe_load_json` and `buffer_*` from the compatibility API once `obj_load_level`, `obj_load_guardabot`, and `obj_button_save_changes` use `LevelCodecV1` / `LegacySweImporter`.
 2. **Data-Driven `EntityDef` & `EntityRegistry` (`port/registry/`)**:
    - Implement `EntityDef`, `EntityPropDef`, and `EntityRegistry` supporting palette metadata, inspector property UI descriptors, playtest spawning, and Schema v1 serialization.
    - Migrate a **pilot slice of 3–5 representative entities** (e.g. a standard enemy `obj_koopa`, a winged/variant block, a sloped/sized gimmick) end-to-end through `EntityRegistry`, proving editor placement → playtest → save v1 → reload → `.swe` import without touching `scr_edit_to_play.gd` or `obj_load_level.gd`.

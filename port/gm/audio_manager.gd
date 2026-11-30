@@ -1,36 +1,38 @@
-extends "res://gm/gm_system.gd"
-## 兼容层第 3 层：音频。sound 资源编号 < FIRST_HANDLE，播放实例的句柄 >= FIRST_HANDLE，
-## 所有 audio_* 函数两种编号都接受（与 GMS 一样）。
+class_name AudioManager
+extends RefCounted
+## Owns playback handles, players and cached audio streams.
 
 const FIRST_HANDLE: int = 100000
 
+var _sound_defs: Array = []
 var _audio_root: Node = null
 var _streams: Dictionary = {}  ## [sound, loop] → AudioStream
-var _players: Dictionary = {}  ## 句柄 → AudioStreamPlayer
-var _handle_sound: Dictionary = {}  ## 句柄 → sound 编号
-var _handle_gain: Dictionary = {}  ## 句柄 → 增益（线性）
-var _asset_gain: Dictionary = {}  ## sound 编号 → 增益（线性），默认取表里的 volume
+var _players: Dictionary = {}  ## Handle to player
+var _handle_sound: Dictionary = {}  ## Handle to sound ID
+var _handle_gain: Dictionary = {}  ## Handle to linear gain
+var _asset_gain: Dictionary = {}  ## Sound ID to linear gain override
 var _asset_pitch: Dictionary = {}
 var _next_handle: int = FIRST_HANDLE
 var _master_gain: float = 1.0
 
 
-func _init_audio() -> void:
+func initialize(parent: Node, definitions: Array) -> void:
+	_sound_defs = definitions
 	_audio_root = Node.new()
 	_audio_root.name = "GMAudio"
-	add_child(_audio_root)
+	parent.add_child(_audio_root)
 
 
 func _stream_for(snd: int, loop: bool) -> AudioStream:
 	var key: int = snd * 2 + (1 if loop else 0)
 	if _streams.has(key):
 		return _streams[key]
-	var path: String = "res://" + String(sound_defs[snd][1])
+	var path: String = "res://" + String(_sound_defs[snd][1])
 	var st: AudioStream = null
 	if ResourceLoader.exists(path):
 		st = load(path) as AudioStream
 	if st == null:
-		push_warning("GM.audio: 找不到音频 %s" % path)
+		push_warning("GM.audio: Missing audio stream %s" % path)
 		_streams[key] = null
 		return null
 	if loop:
@@ -62,7 +64,7 @@ func _handles_of(id: int) -> Array:
 func _apply_volume(h: int) -> void:
 	var p: AudioStreamPlayer = _players[h]
 	var snd: int = _handle_sound[h]
-	var g: float = float(_handle_gain[h]) * float(_asset_gain.get(snd, sound_defs[snd][2])) * _master_gain
+	var g: float = float(_handle_gain[h]) * float(_asset_gain.get(snd, _sound_defs[snd][2])) * _master_gain
 	p.volume_db = linear_to_db(maxf(g, 0.00001))
 
 
@@ -77,7 +79,7 @@ func _on_player_finished(h: int) -> void:
 
 
 func audio_play_sound(snd: int, _priority: float, loop: Variant) -> int:
-	if snd < 0 or snd >= sound_defs.size():
+	if not is_instance_valid(_audio_root) or snd < 0 or snd >= _sound_defs.size():
 		return -1
 	var st: AudioStream = _stream_for(snd, bool(loop))
 	var h: int = _next_handle
@@ -110,12 +112,15 @@ func audio_stop_all() -> void:
 		_on_player_finished(h)
 
 
-func _dispose_audio() -> void:
+func dispose() -> void:
 	audio_stop_all()
 	_streams.clear()
+	if is_instance_valid(_audio_root):
+		_audio_root.queue_free()
+		_audio_root = null
 
 
-## 暂停中的声音也算在播放（与 GMS 一致）
+## Paused sounds still count as playing.
 func audio_is_playing(id: int) -> bool:
 	return not _handles_of(id).is_empty()
 

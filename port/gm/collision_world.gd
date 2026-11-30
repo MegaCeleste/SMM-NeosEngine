@@ -1,4 +1,4 @@
-class_name GMCollision
+class_name CollisionWorld
 extends RefCounted
 ## GMS 碰撞查询的自实现（docs/port-plan.md §5）。
 ##
@@ -24,6 +24,31 @@ var dirty: Array[GMObject] = []
 var _stamp: int = 0
 var _cand: Array = []
 var _empty: Array = []
+
+
+var _instances: Array[GMObject]
+var _compatibility: GMCompatibility
+
+
+func initialize(instances: Array[GMObject], compatibility: GMCompatibility) -> void:
+	_instances = instances
+	_compatibility = compatibility
+
+
+func add_dirty(instance: GMObject) -> void:
+	dirty.append(instance)
+
+
+func remove_dirty(instance: GMObject) -> void:
+	dirty.erase(instance)
+
+
+func dispose() -> void:
+	clear()
+	_cand.clear()
+	# Drop our reference to the shared registry without changing its contents.
+	_instances = []
+	_compatibility = null
 
 
 func clear() -> void:
@@ -99,7 +124,7 @@ func _collect(l: float, t: float, r: float, b: float) -> Array:
 		return _empty if a == null else a
 	if (x1 - x0 + 1) * (y1 - y0 + 1) > MAX_QUERY_CELLS:
 		_cand.clear()
-		for inst: GMObject in GM.instances:
+		for inst: GMObject in _instances:
 			if inst._in_grid and not inst._destroyed:
 				_cand.append(inst)
 		return _cand
@@ -159,7 +184,7 @@ func rectangle(me: GMObject, x1: float, y1: float, x2: float, y2: float, obj: Va
 	var gy1: int = floori(bb * INV_CELL)
 	var best: GMObject = null
 	if (gx1 - gx0 + 1) * (gy1 - gy0 + 1) > MAX_QUERY_CELLS:
-		for inst: GMObject in GM.instances:
+		for inst: GMObject in _instances:
 			if oinst != null:
 				if inst != oinst:
 					continue
@@ -170,7 +195,10 @@ func rectangle(me: GMObject, x1: float, y1: float, x2: float, y2: float, obj: Va
 			if not inst._active or inst._destroyed or (notme and inst == me):
 				continue
 			if prec and inst._colcheck != COL_BOX and not inst._mask_spr.masks.is_empty():
-				if not _precise_rect(inst, GM.gm_round(bl), GM.gm_round(bt), GM.gm_round(br), GM.gm_round(bb)):
+				if not _precise_rect(
+					inst, _compatibility.gm_round(bl), _compatibility.gm_round(bt),
+					_compatibility.gm_round(br), _compatibility.gm_round(bb)
+				):
 					continue
 			if best == null or inst._uid < best._uid:
 				best = inst
@@ -194,7 +222,10 @@ func rectangle(me: GMObject, x1: float, y1: float, x2: float, y2: float, obj: Va
 				if not inst._active or (notme and inst == me):
 					continue
 				if prec and inst._colcheck != COL_BOX and not inst._mask_spr.masks.is_empty():
-					if not _precise_rect(inst, GM.gm_round(bl), GM.gm_round(bt), GM.gm_round(br), GM.gm_round(bb)):
+					if not _precise_rect(
+						inst, _compatibility.gm_round(bl), _compatibility.gm_round(bt),
+						_compatibility.gm_round(br), _compatibility.gm_round(bb)
+					):
 						continue
 				if best == null or inst._uid < best._uid:
 					best = inst
@@ -244,10 +275,10 @@ func point_test(inst: GMObject, px: float, py: float, prec: bool) -> bool:
 		return true
 	var s: GMSprite = inst._mask_spr
 	var img: int = s.wrap_mask_index(floori(inst.image_index))
-	var ix: float = GM.gm_round(inst.x) - 0.5
-	var iy: float = GM.gm_round(inst.y) - 0.5
-	var qx: float = GM.gm_round(px)
-	var qy: float = GM.gm_round(py)
+	var ix: float = _compatibility.gm_round(inst.x) - 0.5
+	var iy: float = _compatibility.gm_round(inst.y) - 0.5
+	var qx: float = _compatibility.gm_round(px)
+	var qy: float = _compatibility.gm_round(py)
 	var xx: float
 	var yy: float
 	if absf(inst.image_angle) < 0.0001:
@@ -375,8 +406,8 @@ func _precise_rect(inst: GMObject, rl: float, rt: float, rr: float, rb: float) -
 	var r: int = int(minf(inst._br, rr))
 	var t: int = int(maxf(inst._bt, rt))
 	var b: int = int(minf(inst._bbm, rb))
-	var px: float = GM.gm_round(inst.x) - 0.5
-	var py: float = GM.gm_round(inst.y) - 0.5
+	var px: float = _compatibility.gm_round(inst.x) - 0.5
+	var py: float = _compatibility.gm_round(inst.y) - 0.5
 	var sx: float = inst.image_xscale
 	var sy: float = inst.image_yscale
 	var w: float = s.width
@@ -423,10 +454,10 @@ func _precise_pair(a: GMObject, ax: float, ay: float, al: float, at: float, ar: 
 	var r: int = int(minf(ar, b._br))
 	var t: int = int(maxf(at, b._bt))
 	var bm: int = int(minf(ab, b._bbm))
-	var x1: float = GM.gm_round(ax)
-	var y1: float = GM.gm_round(ay)
-	var x2: float = GM.gm_round(b.x)
-	var y2: float = GM.gm_round(b.y)
+	var x1: float = _compatibility.gm_round(ax)
+	var y1: float = _compatibility.gm_round(ay)
+	var x2: float = _compatibility.gm_round(b.x)
+	var y2: float = _compatibility.gm_round(b.y)
 	var w1: float = s1.width
 	var h1: float = s1.height
 	var w2: float = s2.width
@@ -522,16 +553,16 @@ func _line_test(inst: GMObject, x1: float, y1: float, x2: float, y2: float, prec
 	# runner 的 PreciseCollisionLine：沿主轴逐像素取样
 	var s: GMSprite = inst._mask_spr
 	var img: int = s.wrap_mask_index(floori(inst.image_index))
-	var xl: float = GM.gm_round(x1)
-	var yl: float = GM.gm_round(y1)
-	var xr: float = GM.gm_round(x2)
-	var yr: float = GM.gm_round(y2)
+	var xl: float = _compatibility.gm_round(x1)
+	var yl: float = _compatibility.gm_round(y1)
+	var xr: float = _compatibility.gm_round(x2)
+	var yr: float = _compatibility.gm_round(y2)
 	if xl == xr or yl == yr:
 		return _precise_rect(inst, xl, minf(yl, yr), xr, maxf(yl, yr))
 	var ss: float = sin(-inst.image_angle * PI / 180.0)
 	var cc: float = cos(-inst.image_angle * PI / 180.0)
-	var px: float = GM.gm_round(inst.x) - 0.5
-	var py: float = GM.gm_round(inst.y) - 0.5
+	var px: float = _compatibility.gm_round(inst.x) - 0.5
+	var py: float = _compatibility.gm_round(inst.y) - 0.5
 	var sx: float = inst.image_xscale
 	var sy: float = inst.image_yscale
 	if absf(xr - xl) >= absf(yr - yl):

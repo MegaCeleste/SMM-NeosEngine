@@ -34,20 +34,20 @@ func _physics_process(delta: float) -> void:
 		if _observed_player != null:
 			# Keep scanout synchronized while comparing camera/actor motion.
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
-			GM.prototype_interpolate_actor(_observed_player if _interpolation_on else null)
+			GM.presentation.track_actor(_observed_player if _interpolation_on else null)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_I:
 		_interpolation_on = not _interpolation_on
-		GM.prototype_interpolate_actor(_observed_player if _interpolation_on and is_instance_valid(_observed_player) else null)
+		GM.presentation.track_actor(_observed_player if _interpolation_on and is_instance_valid(_observed_player) else null)
 		_set_title()
 		return
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_C:
 		_camera_smoothing_on = not _camera_smoothing_on
 		GM.interpolation_camera_smoothing = _camera_smoothing_on
-		GM._presentation_camera_history.clear()
+		GM.presentation._presentation_camera_history.clear()
 		_set_title()
 		return
 	super._unhandled_key_input(event)

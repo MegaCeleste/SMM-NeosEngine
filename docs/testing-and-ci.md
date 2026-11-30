@@ -48,8 +48,9 @@ python tools/run_tests.py --suite test_enemies
   assertion, or a shutdown leak fails the run. The runner prints per-suite timings and
   includes the relevant output when a check fails.
 - Tier 2 runs up to four independent suites in parallel, including separate enemy
-  group processes. The single-suite command runs all five groups across all four
-  styles in one process with a 30-minute timeout.
+  group processes. The larger `other` group has a 15-minute timeout on Windows.
+  The single-suite command runs all five groups across all four styles in one
+  process with a 30-minute timeout.
 
 ### GDScript lint baseline
 
@@ -57,9 +58,14 @@ Tier 0 runs gdtoolkit's `gdlint` rules with the repository's 120-character line 
 The checked-in `tools/gdscript_lint_baseline.json` records existing counts per file and
 rule. The checker reuses results when source hashes match and checks changed and new
 files against their allowances. Boundary allowances also identify the legacy reference
-or callback. New gameplay dependencies in `port/gm/` and new engine-managed ticks in
-`port/objects/` fail the check. P1 removes the remaining runtime gameplay references.
-Reduce baseline allowances as legacy violations are fixed.
+or callback. The checker enforces the `port/gm/` gameplay boundary on every run,
+including files with matching hashes. New engine-managed ticks in `port/objects/`
+also fail the check. Reduce baseline allowances as legacy violations are fixed.
+
+Run the Tier 3 scenes with a graphical Godot process. The interpolation scene accepts a
+style number from 0 to 3. The output scene accepts `fullscreen` to check the native
+desktop window mode and rendered letterbox. Tier 1 also checks Android's wide fullscreen
+layout and pointer mapping with simulated display dimensions.
 
 ---
 

@@ -12,7 +12,7 @@ This document defines the target runtime architecture, module boundaries, data-d
 ## 1. Guiding Principles & Non-Goals
 
 ### Guiding Principles
-1. **Preserve Deterministic Gameplay Feel**: Keep the fixed 60 Hz tick pipeline and custom integer-rounded pixel-collision engine (`GMCollision`) to guarantee frame-accurate platforming physics and collision parity.
+1. **Preserve Deterministic Gameplay Feel**: Keep the fixed 60 Hz tick pipeline and custom integer-rounded pixel-collision engine (`CollisionWorld`) to guarantee frame-accurate platforming physics and collision parity.
 2. **Strangler Fig Evolution**: Every architectural refactoring must keep the main branch compilable, playable, and green in CI at the end of each phase (see [evolution-roadmap.md](evolution-roadmap.md)).
 3. **Composition Over Deep Inheritance**: Replace the monolithic 7-level `GM` inheritance chain with a thin compatibility facade backed by focused, decoupled subsystems.
 4. **Zero Business Coupling in the Runtime Core**: `port/gm/` must never reference gameplay object IDs (`A.obj_*`), global gameplay flags (`G.*`), or room-specific logic (`rm_editor`).
@@ -27,7 +27,7 @@ This document defines the target runtime architecture, module boundaries, data-d
 
 ---
 
-## 2. Current Architecture Pain Points
+## 2. Pre-P1 Architecture Baseline
 
 Measurements taken at the end of the porting phase (Batches 0–11b) highlight the structural bottlenecks blocking long-term maintenance and multi-contributor velocity:
 
@@ -62,7 +62,7 @@ flowchart TD
 
     subgraph Runtime["Composable Runtime Subsystems (port/gm/)"]
         Loop["RuntimeLoop (60Hz 11-Phase Tick / Pools / Paths)"]
-        Col["CollisionWorld (GMCollision: Pixel AABB + 16px Grid)"]
+        Col["CollisionWorld (Pixel AABB + 16px Grid)"]
         Render["WorldRenderer + LayerManager + SurfaceMaskPass + SpriteShadowPass + ParticleSystem"]
         Pres["PresentationController (Display Interpolation / Camera Smoothing / Viewport Layout)"]
         Audio["AudioManager"]
@@ -96,20 +96,20 @@ flowchart TD
 
 ### Subsystem Responsibilities & Ownership Rules
 
-`GM` (`port/gm/gm.gd`) becomes a thin `Node` autoload that constructs, wires, and delegates to dedicated `RefCounted` or child-`Node` subsystems:
+`GM` (`port/gm/gm.gd`) is a `Node` autoload that constructs and delegates to the runtime subsystems. Its compatibility methods retain the GML API used by the ported scripts.
 
-| Subsystem | Responsibility | Extracted From |
+| Subsystem | Responsibility | Implementation |
 |---|---|---|
-| `RuntimeLoop` | Instance registry (`instances`, `_pools`, `_n_active`), 11-phase 60 Hz tick execution, room lifecycle (`room_goto`, `_switch_room`), activation/deactivation, path stepping, `GMObject` creation/destruction. | `gm.gd` |
-| `CollisionWorld` | Spatial 16x16px uniform grid, integer closed-interval AABB computation, precise bitmask tests (`masks.bin`), query functions, and collision-pair dispatch helpers. | `gm_collision.gd`, `gm_sprite.gd` |
-| `WorldRenderer` | `GMApplicationSurface` (`SubViewport`), `RenderingServer` world/GUI canvas items, draw state (`colour`, `alpha`, `font`, `align`), primitives, text, sprite drawing, and dynamic sprite captures. | `gm_draw.gd`, `gm_system.gd` |
-| `LayerManager` | Room background layers, tiling/scrolling, and `layer_*` APIs. | `gm_layer.gd` |
-| `SurfaceMaskPass` | Offscreen `MaskSurface` viewports, shader material cache, and segment pool (`_seg_pool`) for `sha_blendreplace`, `shd_shockwave`, `Shader3`, and blend modes. | `gm_system.gd` |
-| `SpriteShadowPass` | Combined shadow canvas item pass and per-track offset transforms; driven purely by class/instance metadata rather than room/object hardcoding. | `gm_system.gd`, `gm_draw.gd`, `gm.gd` |
-| `ParticleSystem` | Global particle systems, emitters, types, update step, and depth-sorted drawing. | `gm_particles.gd` |
-| `PresentationController` | `frame_pre_draw` display interpolation, camera position smoothing, and desktop 16:9 letterbox / Android full-screen & safe-area output layout. | `gm.gd`, `gm_draw.gd` |
-| `AudioManager` | `AudioStreamPlayer` lifecycle pool, stream caching, handle volume/pitch/pause management. | `gm_audio.gd` |
-| `InputRouter` | Per-tick input latching, VK keycode mapping, pointer coordinate transformation (`_output_rect` aware), gamepad polling, and Android virtual touch controls. | `gm_input.gd`, `gm_system.gd` |
+| `RuntimeLoop` | Instance registry, 11-phase 60 Hz tick, room and instance lifecycle, activation, and path effects during built-in motion. | `runtime_loop.gd`, `path_store.gd` |
+| `CollisionWorld` | 16×16 spatial grid and collision queries over closed integer AABBs and precise sprite masks. | `collision_world.gd`, `gm_object.gd`, `gm_sprite.gd` |
+| `WorldRenderer` | World and GUI canvas items, draw state, primitives, text, sprites, shaders, ordered material segments, and dynamic captures. | `world_renderer.gd`, `dynamic_sprites.gd` |
+| `LayerManager` | Room backgrounds, tiling, scrolling, and the `layer_*` API. | `layer_manager.gd` |
+| `SurfaceMaskPass` | Offscreen mask viewports, target segments, and materials for writing and compositing masks (RC-08). | `surface_mask_pass.gd` |
+| `SpriteShadowPass` | Combined shadow canvas item and per-track transforms. | `sprite_shadow_pass.gd` |
+| `ParticleSystem` | Global particle systems, emitters, types, tick-based updates, and depth-sorted drawing. | `particle_system.gd` |
+| `PresentationController` | Tick draw capture, display interpolation at `frame_pre_draw`, camera smoothing, desktop 16:9 output, and Android fullscreen layout. | `presentation_controller.gd`, `camera_state.gd` |
+| `AudioManager` | Playback handles, stream caching, gain, pitch, pause, and player cleanup. | `audio_manager.gd` |
+| `InputRouter` | Tick input latches, virtual keycode translation, output-aware pointer mapping, and gamepad polling. | `input_router.gd` |
 
 **Hard Ownership Rules**:
 1. Subsystems communicate exclusively through explicit public methods or signals/callbacks; no subsystem reads or mutates `_`-prefixed fields of another subsystem.
@@ -122,16 +122,10 @@ flowchart TD
 
 To eliminate all gameplay dependencies from `port/gm/`:
 
-1. **Declarative Presentation Metadata on `GMClass` / `GMObject`**:
-   - Replace `_RIGID_DRAW_OWNERS`, `_rigid_actor_draw()`, `_is_view_anchored_draw()`, and `prototype_actor` inference with explicit properties:
-     - `PresentationMode` enum (`TICK_ONLY`, `RIGID_ACTOR`, `VIEW_ANCHORED`, `INTERPOLATED_ACTOR`).
-     - `casts_sprite_shadow: bool` (already partially in `GMClass`, expanded to be controlled cleanly by class/gameplay policy instead of `_gameplay_sprite_shadows_enabled()` checking `A.rm_editor` and `manager.get("editor")`).
-   - Objects declare their mode via class metadata or override hooks (`_get_presentation_mode()`), and `PresentationController` reads only those runtime-agnostic flags.
-2. **Gameplay Presentation Adapter (`port/objects/core/gameplay_presentation.gd` or similar)**:
-   - Gameplay-specific camera smoothing rules, Mario raw-draw subpixel exceptions (`obj_mario` / `obj_marioU` SMB swimming branch), and `obj_levelmanager` rounding residual live in gameplay-layer code that registers a presentation provider/target with `PresentationController` upon entering a level or playtest.
-   - Rename all `prototype_*` symbols (`prototype_actor`, `_prototype_item`, `prototype_draw_count`, etc.) to production names (`tracked_actor`, `_actor_canvas_item`, `presentation_draw_count`, etc.).
+1. `GMClass` stores `PresentationMode` and `casts_sprite_shadow`. `GMObject` exposes these defaults through overridable presentation hooks. The controller reads the hooks when capturing each tick's Draw commands.
+2. `port/gameplay/gameplay_bootstrap.gd` registers the object script loader, class draw policies, actor selection, and room-level shadow policy. Mario supplies the SMB swimming exception through its raw-position hook. The level manager supplies the camera rounding residual for the tick. The transition capture, HUD, cursor, and playtest button use view-anchored drawing.
 3. **Room Hook Registration**:
-   - Remove `preload("res://rooms/rm_editor.gd").install()` from `gm.gd`. Room initialization scripts register via a startup bootstrapper in `main.gd` or a generated room-registry module.
+   - `GameplayBootstrap` installs the editor room hooks after the runtime and game globals are ready. This applies to the main scene and standalone test scenes.
 
 ---
 
@@ -149,7 +143,7 @@ OpenWE adopts a **two-layer hybrid UI/rendering architecture** to preserve gamep
 3. **Unified Input Routing (`InputRouter`)**:
    - Godot `Control` nodes process `_gui_input` / focus / touch events first.
    - When a native `Control` consumes a mouse/touch event (or a modal panel is open), `InputRouter` suppresses forwarding that pointer press to legacy GMS `_mouse_*` handlers and `mouse_check_button*()` queries, preventing click-through onto editor tiles.
-   - Android on-screen virtual controls (D-pad, jump, run/throw, spin, pause) become first-class `Control` widgets feeding `InputRouter` virtual button state directly (replacing the stubbed `virtual_key_add` / `virtual_key_delete` no-ops in `gm_system.gd`).
+   - P4 will move Android on-screen virtual controls to native `Control` widgets feeding `InputRouter`. Its GML virtual key methods currently preserve legacy handle behavior.
 
 ---
 
@@ -186,7 +180,7 @@ Each content entity is defined once via a typed `EntityDef extends Resource` (`.
 
 ## 7. Level Format v1 & Legacy `.swe` Importer
 
-Level I/O is moved out of `gm_system.gd` and UI button scripts into a dedicated `port/levels/` module:
+P3 moves level I/O from `legacy_files.gd` and UI button scripts into a dedicated `port/levels/` module:
 
 ### Plain-Text JSON Schema v1 (`*.openwe.json` or `*.json`)
 ```json

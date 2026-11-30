@@ -17,7 +17,7 @@ func _ready() -> void:
 		return
 	GM.game_start(A.rm_logo)
 	var p = GM.instance_find(A.obj_persistent, 0)
-	var latin_font: FontFile = GM._fonts[G.font_google]["latin_font"]
+	var latin_font: FontFile = GM.renderer.fonts[G.font_google]["latin_font"]
 	check(latin_font != null and latin_font.multichannel_signed_distance_field and latin_font.has_char(65), "imported Mario Maker font supplies Latin glyphs")
 	G.my1 = 0.0
 	var guest = GM.instance_create(149.0, 138.0, A.obj_btn_invitado)

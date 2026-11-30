@@ -20,6 +20,7 @@ from typing import Callable, TextIO
 ROOT = Path(__file__).resolve().parents[1]
 PORT = ROOT / "port"
 WINDOWS_GODOT = Path(r"C:\!application\tools\Godot\Godot_v4.7.2-stable_win64.exe")
+ENEMY_OTHER_TIMEOUT = 900 if os.name == "nt" else 600
 FAILURE = re.compile(
     r"SCRIPT ERROR|Parse Error|LOAD-FAILED|^\s*FAIL(?:[:\s]|$)|"
     r"Pages in use exist at exit|ObjectDB.*leak|resources? still in use at exit|"
@@ -47,7 +48,7 @@ TIERS = (
     (
         Suite("test_specials", 900),
         Suite("test_items", 900),
-        Suite("test_enemies", 600, ("other",)),
+        Suite("test_enemies", ENEMY_OTHER_TIMEOUT, ("other",)),
         Suite("test_player", 300),
         *(Suite("test_enemies", 600, (group,)) for group in ("land", "castle", "airship", "water")),
         Suite("test_bosses", 180),

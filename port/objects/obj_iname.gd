@@ -56,8 +56,8 @@ func _position_touch_input() -> void:
 	var camera: int = GM.view_get_camera(0)
 	var camera_position: Vector2 = Vector2(GM.camera_get_view_x(camera), GM.camera_get_view_y(camera))
 	var camera_size: Vector2 = Vector2(GM.camera_get_view_width(camera), GM.camera_get_view_height(camera))
-	_touch_input.scale = GM._output_rect.size / camera_size
-	_touch_input.position = GM._output_rect.position + (Vector2(x, y) - camera_position) * _touch_input.scale
+	_touch_input.scale = GM.output_rect().size / camera_size
+	_touch_input.position = GM.output_rect().position + (Vector2(x, y) - camera_position) * _touch_input.scale
 
 
 func _touch_text_changed(text: String) -> void:

@@ -573,7 +573,10 @@ func _test_mouse() -> void:
 	GM.tick()
 	eq(TLog.lines, ["M:enter"] as Array[String], "Mouse Enter")
 	TLog.lines.clear()
-	GM._mb_pend_press[1] = 1
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	GM._input(click)
 	GM.tick()
 	eq(TLog.lines, ["M:lpress", "M:glpress"] as Array[String], "Left Pressed + Global Left Pressed")
 	ok(GM.mouse_check_button_pressed(GM.mb_left), "mouse_check_button_pressed")
@@ -582,7 +585,8 @@ func _test_mouse() -> void:
 	GM.tick()
 	eq(TLog.lines, [] as Array[String], "按住时不重复触发 Pressed")
 	ok(not GM.mouse_check_button_pressed(GM.mb_left), "pressed 只持续一步")
-	GM._mb_pend_release[1] = 1
+	click.pressed = false
+	GM._input(click)
 	GM.mouse_override = Vector2(cx + 500.0, cy)
 	GM.tick()
 	eq(TLog.lines, ["M:leave"] as Array[String], "Mouse Leave")
@@ -596,7 +600,7 @@ func _test_mouse() -> void:
 func _test_keyboard() -> void:
 	var m: GMObject = _mk(o_mouse, 100.0, 100.0, "M")
 	GM.mouse_override = Vector2(-999.0, -999.0)
-	GM._key_pend_press[GM.vk_space] = 1
+	GM.keyboard_key_press(GM.vk_space)
 	GM.tick()
 	ok(GM.keyboard_check_pressed(GM.vk_space), "keyboard_check_pressed")
 	ok(GM.keyboard_check(GM.vk_space), "keyboard_check")
@@ -608,7 +612,7 @@ func _test_keyboard() -> void:
 	ok(not GM.keyboard_check_pressed(GM.vk_space), "pressed 只持续一步")
 	ok(GM.keyboard_check(GM.vk_space), "仍按住")
 	eq(TLog.lines, [] as Array[String], "KeyPress 不重复")
-	GM._key_pend_release[GM.vk_space] = 1
+	GM.keyboard_key_release(GM.vk_space)
 	GM.tick()
 	ok(GM.keyboard_check_released(GM.vk_space), "keyboard_check_released")
 	ok(not GM.keyboard_check(GM.vk_space), "已松开")

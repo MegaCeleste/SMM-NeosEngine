@@ -36,28 +36,34 @@ func _physics_process(delta: float) -> void:
 			return
 		# The game's startup alarm can re-enable VSync after _ready.
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-		GM.prototype_interpolate_actor(_player)
+		GM.presentation.track_actor(_player)
 		_start_tick = GM.tick_count
 		_start_x = _player.x
 		_start_camera = GM.camera_get_view_x(0)
 		GM.keyboard_key_press(int(G.derecha))
 	else:
-		if _samples > 0 and (GM._prototype_actor_prev != _last_anchor or GM._prototype_camera_prev != _last_camera):
+		if _samples > 0 and (GM.presentation._actor_previous != _last_anchor or GM.presentation._camera_previous != _last_camera):
 			_discontinuities += 1
-		_last_anchor = GM._prototype_actor_curr
-		_last_camera = GM._prototype_camera_curr
+		_last_anchor = GM.presentation._actor_current
+		_last_camera = GM.presentation._camera_current
 		_samples += 1
 	if GM.tick_count - _start_tick >= 240:
 		GM.keyboard_key_release(int(G.derecha))
 		var dx: float = _player.x - _start_x
 		var camera_dx: float = GM.camera_get_view_x(0) - _start_camera
-		var passed: bool = dx > 100.0 and camera_dx > 50.0 and GM.prototype_draw_count == 240 and _intermediate > 0 and _discontinuities == 0
-		GM.prototype_tick_ms.sort()
-		GM.prototype_draw_ms.sort()
-		var tick_p95: float = GM.prototype_tick_ms[int(GM.prototype_tick_ms.size() * 0.95)]
-		var draw_p95: float = GM.prototype_draw_ms[int(GM.prototype_draw_ms.size() * 0.95)]
-		print("GAME_INTERPOLATION style=%d ticks=%d draw=%d frames=%d intermediate=%d discontinuities=%d actor_dx=%.2f camera_dx=%.2f tick_p95_ms=%.3f draw_p95_ms=%.3f pass=%s" % [_style, GM.tick_count - _start_tick, GM.prototype_draw_count, _frames, _intermediate, _discontinuities, dx, camera_dx, tick_p95, draw_p95, passed])
-		GM.prototype_interpolate_actor(null)
+		var passed: bool = dx > 100.0 and camera_dx > 50.0 and GM.presentation.presentation_draw_count == 240 and _intermediate > 0 and _discontinuities == 0
+		GM.presentation.presentation_tick_ms.sort()
+		GM.presentation.presentation_draw_ms.sort()
+		var tick_p95: float = GM.presentation.presentation_tick_ms[int(GM.presentation.presentation_tick_ms.size() * 0.95)]
+		var draw_p95: float = GM.presentation.presentation_draw_ms[int(GM.presentation.presentation_draw_ms.size() * 0.95)]
+		print((
+			"GAME_INTERPOLATION style=%d ticks=%d draw=%d frames=%d intermediate=%d "
+			+ "discontinuities=%d actor_dx=%.2f camera_dx=%.2f tick_p95_ms=%.3f draw_p95_ms=%.3f pass=%s"
+		) % [
+			_style, GM.tick_count - _start_tick, GM.presentation.presentation_draw_count, _frames,
+			_intermediate, _discontinuities, dx, camera_dx, tick_p95, draw_p95, passed
+		])
+		GM.presentation.track_actor(null)
 		get_tree().quit(0 if passed else 1)
 
 

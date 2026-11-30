@@ -122,7 +122,7 @@ func test_play() -> void:
 			break
 		GM.tick()
 	ok(first(A.obj_levelmanager).editor == 0.0, "click enters playtest")
-	ok(GM._gameplay_sprite_shadows_enabled(), "playtest enables gameplay sprite shadows")
+	ok(GM.presentation.sprite_shadows_enabled(), "playtest enables gameplay sprite shadows")
 	ok(palette.all(func(control: GMObject) -> bool: return not control.visible), "playtest hides the palette immediately")
 	ticks(90)
 	ok(first(A.obj_levelmanager).editor == 0.0, "play button enters gameplay")
@@ -132,7 +132,7 @@ func test_play() -> void:
 	click_at(button.x + 10.0, button.y + 15.0)
 	ticks(100)
 	ok(first(A.obj_levelmanager).editor == 1.0, "play button returns to editor")
-	ok(not GM._gameplay_sprite_shadows_enabled(), "editor does not use gameplay sprite shadows")
+	ok(not GM.presentation.sprite_shadows_enabled(), "editor does not use gameplay sprite shadows")
 	ok(GM.instance_exists(A.obj_mario_editor), "editor Mario restored")
 	ok(GM.instance_exists(A.obj_goomba_res), "editable resource restored")
 	ok(palette.all(func(control: GMObject) -> bool: return control.visible), "returning to edit restores the palette")
@@ -157,7 +157,7 @@ func test_compat() -> void:
 	ok(GM.instance_find(A.obj_mushroom_res, 0) == resource and not GM.instance_exists(A.obj_SMB2_mushroom_res), "instance_change updates object pools")
 	var phase_snapshot: Array[GMObject] = [resource]
 	resource.instance_change(A.obj_load_image, false)
-	GM._run_list(phase_snapshot, &"_step_end")
+	GM.runtime._run_list(phase_snapshot, &"_step_end")
 	ok(not resource.has_method(&"_step_end"), "phase snapshot skips an event removed by instance_change")
 	GM.instance_destroy(resource)
 	G.apariencia = old_style
@@ -165,7 +165,7 @@ func test_compat() -> void:
 	GM.path_add_point(path, 0.0, 0.0, 100.0)
 	GM.path_add_point(path, 30.0, 40.0, 100.0)
 	ok(GM.path_get_length(path) == 50.0 and GM.path_get_x(path, 0.5) == 15.0 and GM.path_get_y(path, 0.5) == 20.0, "dynamic rail path length and interpolation")
-	ok(GM._buffers.is_empty(), "save and HMAC scripts release buffers")
+	ok(GM.open_buffer_count() == 0, "save and HMAC scripts release buffers")
 
 
 func _ready() -> void:

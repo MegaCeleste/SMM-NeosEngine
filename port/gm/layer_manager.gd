@@ -1,18 +1,15 @@
-extends "res://gm/gm_draw.gd"
-## Room layers and the compatibility layer_* API.
-## The __background_* scripts find background elements by their compatibility layer names.
-## Room definitions supply background elements. Other layers retain their name and depth.
-## GMObject owns each instance's depth.
+class_name LayerManager
+extends RefCounted
 
-const layerelementtype_undefined: int = 0
-const layerelementtype_background: int = 1
-const layerelementtype_instance: int = 2
-const layerelementtype_oldtilemap: int = 3
-const layerelementtype_sprite: int = 4
-const layerelementtype_tilemap: int = 5
-const layerelementtype_particlesystem: int = 6
-const layerelementtype_tile: int = 7
-const layerelementtype_sequence: int = 8
+const LAYERELEMENTTYPE_UNDEFINED: int = 0
+const LAYERELEMENTTYPE_BACKGROUND: int = 1
+const LAYERELEMENTTYPE_INSTANCE: int = 2
+const LAYERELEMENTTYPE_OLDTILEMAP: int = 3
+const LAYERELEMENTTYPE_SPRITE: int = 4
+const LAYERELEMENTTYPE_TILEMAP: int = 5
+const LAYERELEMENTTYPE_PARTICLESYSTEM: int = 6
+const LAYERELEMENTTYPE_TILE: int = 7
+const LAYERELEMENTTYPE_SEQUENCE: int = 8
 
 
 class GMLayer:
@@ -26,7 +23,7 @@ class GMLayer:
 	var hspeed: float = 0.0
 	var vspeed: float = 0.0
 	var elements: Array[int] = []
-	var seq: int = 0  ## 加入顺序：room 里图层列表的位置，新建的排在最后
+	var seq: int = 0
 
 
 class GMBackground:
@@ -43,20 +40,27 @@ class GMBackground:
 	var blend: int = 0xFFFFFF
 	var alpha: float = 1.0
 	var index: float = 0.0
-	var speed: float = 0.0  ## 每步的帧推进量
+	var speed: float = 0.0
 
 
-var _layers: Dictionary = {}  ## id → GMLayer
-var _layer_order: Array[GMLayer] = []  ## 按 room 里的列表顺序（第一个是编辑器里最上面的）
-var _bgs: Dictionary = {}  ## 元素 id → GMBackground
+
+var _compatibility: GMCompatibility
+var _renderer: WorldRenderer
+var _layers: Dictionary = {}
+var _layer_order: Array[GMLayer] = []
+var _bgs: Dictionary = {}
 var _next_layer_id: int = 1
 var _next_element_id: int = 1
 var _layers_dirty: bool = true
 var _layer_seq: int = 0
 
 
-## 换 room 时调用：清掉旧图层，按 room 定义建新图层（tables/runtime.json 的 rooms[].layers）
-func _load_room_layers(defs: Array) -> void:
+func initialize(compatibility: GMCompatibility, renderer: WorldRenderer) -> void:
+	_compatibility = compatibility
+	_renderer = renderer
+
+
+func load_room_layers(defs: Array) -> void:
 	_layers.clear()
 	_layer_order.clear()
 	_bgs.clear()
@@ -72,22 +76,20 @@ func _load_room_layers(defs: Array) -> void:
 			l.vspeed = float(d.get("vspeed", 0.0))
 			var spr: int = -1
 			if d.get("sprite") != null:
-				spr = int(sprite_name_to_id.get(String(d["sprite"]), -1))
+				spr = int(_compatibility.sprite_name_to_id.get(String(d["sprite"]), -1))
 			var b: GMBackground = _new_background(l, spr)
 			var col: Dictionary = d["colour"]
-			# yy 里的颜色是 ABGR 整数；blend 用 GML 的 0xBBGGRR，alpha 单独存
 			b.blend = int(col["r"]) | (int(col["g"]) << 8) | (int(col["b"]) << 16)
 			b.alpha = float(col["a"]) / 255.0
 			b.htiled = bool(d.get("htiled", false))
 			b.vtiled = bool(d.get("vtiled", false))
 			b.stretch = bool(d.get("stretch", false))
-			# UNVERIFIED: 背景的动画速度。userdefinedAnimFPS 为假时用 sprite 自己的速度
 			if spr >= 0:
 				if bool(d.get("userdefinedAnimFPS", false)):
 					var fps_v: float = float(d.get("animationFPS", 15.0))
-					b.speed = fps_v if int(d.get("animationSpeedType", 0)) == 1 else fps_v / room_speed
+					b.speed = fps_v if int(d.get("animationSpeedType", 0)) == 1 else fps_v / GMCompatibility.room_speed
 				else:
-					b.speed = sprites[spr].tick_speed
+					b.speed = _compatibility.sprites[spr].tick_speed
 
 
 func _new_layer(d: float, n: String) -> GMLayer:
@@ -128,8 +130,7 @@ func _bg(id: Variant) -> GMBackground:
 	return _bgs.get(int(id))
 
 
-# ---- 每步：图层滚动、背景动画（在 Draw 之前做） ----
-func _update_layers() -> void:
+func update_layers() -> void:
 	for l: GMLayer in _layer_order:
 		if l.hspeed != 0.0 or l.vspeed != 0.0:
 			l.x += l.hspeed
@@ -137,16 +138,14 @@ func _update_layers() -> void:
 	for b: GMBackground in _bgs.values():
 		if b.speed != 0.0 and b.sprite >= 0:
 			b.index += b.speed
-			var n: float = float(sprites[b.sprite].frames)
+			var n: float = float(_compatibility.sprites[b.sprite].frames)
 			if b.index >= n:
 				b.index -= n
 			elif b.index < 0.0:
 				b.index += n
 
 
-## 某个 depth 上的图层（不含空图层），同 depth 时列表里靠前的画在上面，所以先画靠后的。
-## UNVERIFIED U12：同 depth 图层的先后
-func _layers_at(d: float) -> Array[GMLayer]:
+func layers_at(d: float) -> Array[GMLayer]:
 	var out: Array[GMLayer] = []
 	for l: GMLayer in _layer_order:
 		if l.depth == d and not l.elements.is_empty():
@@ -155,7 +154,7 @@ func _layers_at(d: float) -> Array[GMLayer]:
 	return out
 
 
-func _layer_depths() -> Array[float]:
+func depths() -> Array[float]:
 	var out: Array[float] = []
 	for l: GMLayer in _layer_order:
 		if not l.elements.is_empty() and not out.has(l.depth):
@@ -163,34 +162,32 @@ func _layer_depths() -> Array[float]:
 	return out
 
 
-## 画一个图层的全部背景元素（世界坐标，当前 canvas item 是世界层）
-func _draw_layer(l: GMLayer) -> void:
+func draw_layer(l: GMLayer) -> void:
 	if not l.visible:
 		return
-	var vx: float = _cam_x[0]
-	var vy: float = _cam_y[0]
-	var vw: float = _cam_w[0]
-	var vh: float = _cam_h[0]
+	var vx: float = _renderer.camera.camera_get_view_x(0)
+	var vy: float = _renderer.camera.camera_get_view_y(0)
+	var vw: float = _renderer.camera.camera_get_view_width(0)
+	var vh: float = _renderer.camera.camera_get_view_height(0)
 	for eid: int in l.elements:
 		var b: GMBackground = _bgs.get(eid)
 		if b == null or not b.visible:
 			continue
 		if b.sprite < 0:
-			# 没有 sprite 的背景就是纯色填充
 			if b.alpha > 0.0:
-				_reset_xf()
-				RenderingServer.canvas_item_add_rect(_ci, Rect2(vx, vy, vw, vh), gm_color(b.blend, b.alpha))
+				_renderer.draw_solid_rect(Rect2(vx, vy, vw, vh), _compatibility.gm_color(b.blend, b.alpha))
 			continue
-		var s: GMSprite = sprites[b.sprite]
+		var s: GMSprite = _compatibility.sprites[b.sprite]
 		var tex: Texture2D = s.texture()
 		if tex == null:
 			continue
-		var f: int = _frame_of(s, b.index)
+		var f: int = _renderer.sprite_frame(s, b.index)
 		var src: Rect2 = Rect2(f * s.width, 0.0, s.width, s.height)
-		var c: Color = gm_color(b.blend, b.alpha)
-		_reset_xf()
+		var c: Color = _compatibility.gm_color(b.blend, b.alpha)
 		if b.stretch:
-			RenderingServer.canvas_item_add_texture_rect_region(_ci, Rect2(l.x, l.y, room_width, room_height), tex.get_rid(), src, c)
+			_renderer.draw_texture_region(
+				tex.get_rid(), Rect2(l.x, l.y, _renderer.camera.room_width, _renderer.camera.room_height), src, c
+			)
 			continue
 		var tw: float = float(s.width) * b.xscale
 		var th: float = float(s.height) * b.yscale
@@ -203,22 +200,21 @@ func _draw_layer(l: GMLayer) -> void:
 		if b.htiled:
 			x0 = l.x + floorf((vx - l.x) / tw) * tw
 			nx = int(ceilf((vx + vw - x0) / tw)) + 1
-			if _ordered_world:
+			if _renderer.is_ordered_world():
 				x0 -= tw
 				nx += 1
 		if b.vtiled:
 			y0 = l.y + floorf((vy - l.y) / th) * th
 			ny = int(ceilf((vy + vh - y0) / th)) + 1
-			if _ordered_world:
+			if _renderer.is_ordered_world():
 				y0 -= th
 				ny += 1
 		for j: int in ny:
 			for i: int in nx:
-				RenderingServer.canvas_item_add_texture_rect_region(_ci, Rect2(x0 + tw * i, y0 + th * j, tw, th), tex.get_rid(), src, c)
+				_renderer.draw_texture_region(tex.get_rid(), Rect2(x0 + tw * i, y0 + th * j, tw, th), src, c)
 
 
 # ======================================================================
-# layer_*（GML 同名函数）
 # ======================================================================
 
 func layer_get_all() -> Array:
@@ -272,7 +268,7 @@ func layer_get_depth(id: Variant) -> float:
 func layer_set_visible(id: Variant, vis: Variant) -> void:
 	var l: GMLayer = _layer(id)
 	if l != null:
-		l.visible = truthy(vis)
+		l.visible = _compatibility.truthy(vis)
 
 
 func layer_get_visible(id: Variant) -> bool:
@@ -330,11 +326,9 @@ func layer_get_all_elements(id: Variant) -> Array:
 
 
 func layer_get_element_type(el: Variant) -> int:
-	return layerelementtype_background if _bgs.has(int(el)) else layerelementtype_undefined
+	return LAYERELEMENTTYPE_BACKGROUND if _bgs.has(int(el)) else LAYERELEMENTTYPE_UNDEFINED
 
 
-## 原版只在 __background_get_internal 里用它判断背景元素还在不在。没有 sprite 元素，恒为假，
-## 那个脚本会因此每次重新按名字找一遍图层，结果不变。
 func layer_sprite_exists(_id: Variant, _el: Variant) -> bool:
 	return false
 
@@ -374,8 +368,6 @@ func layer_background_get_sprite(el: Variant) -> int:
 	return b.sprite if b != null else -1
 
 
-## GML 语义：返回当前帧号，不是 sprite（原版的 __background_get_internal 拿它当 sprite 用来取
-## Width/Height，那是 GMS 生成脚本的问题；全工程没有读 Width/Height 的地方）
 func layer_background_get_index(el: Variant) -> float:
 	var b: GMBackground = _bg(el)
 	return b.index if b != null else 0.0
@@ -384,7 +376,7 @@ func layer_background_get_index(el: Variant) -> float:
 func layer_background_visible(el: Variant, v: Variant) -> void:
 	var b: GMBackground = _bg(el)
 	if b != null:
-		b.visible = truthy(v)
+		b.visible = _compatibility.truthy(v)
 
 
 func layer_background_get_visible(el: Variant) -> bool:
@@ -395,7 +387,7 @@ func layer_background_get_visible(el: Variant) -> bool:
 func layer_background_htiled(el: Variant, v: Variant) -> void:
 	var b: GMBackground = _bg(el)
 	if b != null:
-		b.htiled = truthy(v)
+		b.htiled = _compatibility.truthy(v)
 
 
 func layer_background_get_htiled(el: Variant) -> bool:
@@ -406,7 +398,7 @@ func layer_background_get_htiled(el: Variant) -> bool:
 func layer_background_vtiled(el: Variant, v: Variant) -> void:
 	var b: GMBackground = _bg(el)
 	if b != null:
-		b.vtiled = truthy(v)
+		b.vtiled = _compatibility.truthy(v)
 
 
 func layer_background_get_vtiled(el: Variant) -> bool:
@@ -417,7 +409,7 @@ func layer_background_get_vtiled(el: Variant) -> bool:
 func layer_background_stretch(el: Variant, v: Variant) -> void:
 	var b: GMBackground = _bg(el)
 	if b != null:
-		b.stretch = truthy(v)
+		b.stretch = _compatibility.truthy(v)
 
 
 func layer_background_get_stretch(el: Variant) -> bool:
@@ -455,7 +447,7 @@ func layer_background_blend(el: Variant, col: float) -> void:
 
 func layer_background_get_blend(el: Variant) -> int:
 	var b: GMBackground = _bg(el)
-	return b.blend if b != null else c_white
+	return b.blend if b != null else GMCompatibility.c_white
 
 
 func layer_background_alpha(el: Variant, a: float) -> void:
@@ -479,3 +471,29 @@ func layer_background_speed(el: Variant, v: float) -> void:
 	var b: GMBackground = _bg(el)
 	if b != null:
 		b.speed = v
+
+
+func take_depth_change() -> bool:
+	var changed: bool = _layers_dirty
+	_layers_dirty = false
+	return changed
+
+
+func background_draw_kinds(layer: GMLayer) -> Vector2i:
+	var kinds: Vector2i = Vector2i.ZERO
+	for element: int in layer.elements:
+		var background: GMBackground = _bgs.get(element)
+		if background != null and background.visible:
+			if background.sprite >= 0:
+				kinds.x = 1
+			else:
+				kinds.y = 1
+	return kinds
+
+
+func dispose() -> void:
+	_layers.clear()
+	_layer_order.clear()
+	_bgs.clear()
+	_renderer = null
+	_compatibility = null

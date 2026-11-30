@@ -815,7 +815,13 @@ def scan_gd(path: Path) -> tuple[dict[str, Sig], dict[str, str], dict[str, str]]
     funcs: dict[str, Sig] = {}
     vars_: dict[str, str] = {}
     consts: dict[str, str] = {}
-    for line in read_text(path).splitlines():
+    lines = iter(read_text(path).splitlines())
+    for line in lines:
+        if re.match(r"^(?:static\s+)?func\s+\w+\s*\($", line):
+            for continuation in lines:
+                line += " " + continuation.strip()
+                if continuation.startswith(")"):
+                    break
         m = _FUNC_RE.match(line)
         if m:
             name = m.group(1)
@@ -954,19 +960,17 @@ class Proj:
         self.assets: set[str] = set(re.findall(r"^const (\w+): int", read_text(GMDIR / "a.gd"), re.M))
         g = json.loads((TABLES / "globals.json").read_text(encoding="utf-8"))
         self.globals: dict[str, str] = {k: v.get("likely_type", "") for k, v in g["globals"].items()}
-        # 兼容层：GMObject 与 GM（gm.gd 及其继承链）
+        # The compatibility API is declared on GMObject and the GM facade.
         self.obj_funcs, self.obj_vars, _ = scan_gd(GMDIR / "gm_object.gd")
         self.obj_vars = {k: v for k, v in self.obj_vars.items() if not k.startswith("_") and k != "COL"}
         self.obj_funcs = {k: v for k, v in self.obj_funcs.items() if not k.startswith("_")}
         self.obj_internal = {k for k in scan_gd(GMDIR / "gm_object.gd")[1]} | set(scan_gd(GMDIR / "gm_object.gd")[0])
-        self.gm_funcs: dict[str, Sig] = {}
-        self.gm_vars: dict[str, str] = {}
-        self.gm_consts: dict[str, str] = {}
-        for f in ("gm_base.gd", "gm_draw.gd", "gm_layer.gd", "gm_system.gd", "gm_audio.gd", "gm_input.gd", "gm_particles.gd", "gm.gd"):
-            fu, va, co = scan_gd(GMDIR / f)
-            self.gm_funcs.update({k: v for k, v in fu.items() if not k.startswith("_")})
-            self.gm_vars.update({k: v for k, v in va.items() if not k.startswith("_")})
-            self.gm_consts.update({k: v for k, v in co.items() if not k.startswith("_") and k.lower() == k})
+        functions, variables, constants = scan_gd(GMDIR / "gm.gd")
+        self.gm_funcs: dict[str, Sig] = {name: sig for name, sig in functions.items() if not name.startswith("_")}
+        self.gm_vars: dict[str, str] = {name: kind for name, kind in variables.items() if not name.startswith("_")}
+        self.gm_consts: dict[str, str] = {
+            name: kind for name, kind in constants.items() if not name.startswith("_") and name.lower() == name
+        }
         # 脚本里定义的函数、宏、枚举
         self.script_funcs: set[str] = set()
         self.macros: dict[str, str] = {}

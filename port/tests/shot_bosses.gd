@@ -79,7 +79,7 @@ func _save(style: int, name: String, m: GMObject) -> void:
 		var camera: int = GM.view_get_camera(0)
 		GM.camera_set_view_target(camera, null)
 		GM.camera_set_view_pos(camera, 224.0, 192.0)
-		GM._phase_draw()
+		GM.runtime.draw_frame()
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 	ok(b.sprite_index >= 0, "%s style %d：推进后有精灵" % [name, style])

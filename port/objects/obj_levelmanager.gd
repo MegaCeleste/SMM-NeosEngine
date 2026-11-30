@@ -1221,3 +1221,11 @@ func _keypress_13() -> void:
 					inst.event_user(5)
 
 				GM.other = _o6
+
+
+func _presentation_camera_bias(tick: int) -> Vector2:
+	return _presentation_round_bias if _presentation_round_tick == tick else Vector2.ZERO
+
+
+func _allows_auto_presentation() -> bool:
+	return editor == 0.0

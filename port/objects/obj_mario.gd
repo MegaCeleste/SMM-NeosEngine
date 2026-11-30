@@ -2658,3 +2658,7 @@ func _gm_draw() -> void:
 	#
 	# draw_text(x, y, string(hspeed));
 	# draw_text(x+20, y, string(vspeed));
+
+
+func _uses_raw_presentation_position() -> bool:
+	return object_index != A.obj_marioU and G.apariencia == Scr.SMB and float(state) == 3.0

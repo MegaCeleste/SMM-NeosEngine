@@ -1,22 +1,15 @@
-extends "res://gm/gm_input.gd"
-## 兼容层第 5 层（第 7 批）：粒子系统 part_*。
-##
-## 原版只有 4 个天气 object（obj_rainmaker/snowmaker/leafmaker/firemaker）用粒子，这里只实现它们
-## 用到的函数。语义照 GMS 的旧版粒子 API（part_system_create 等）：
-##   - 粒子系统是全局资源，不随 room 清掉，只有 part_system_destroy 才会删（UNVERIFIED U20）；
-##   - 自动更新在 End Step 之后、Draw 之前做（gm.gd 的 _step_once，UNVERIFIED U20）；
-##   - 一次更新：先按各 emitter 的 stream 生成粒子，再处理寿命（age += 1，age >= life 时消失）、
-##     运动（速度、方向的增量，然后按 speed/direction 移动）、外形（大小增量）；
-##   - 绘制在 Draw 阶段按系统的 depth 与实例混排，同一 depth 上画在实例之后，旧粒子先画；
-##   - wiggle 的周期没有资料，这里取 16 步一个正弦周期，每个粒子相位随机（UNVERIFIED U20）。
+class_name ParticleSystem
+extends RefCounted
+## Legacy particles persist across rooms and update after End Step.
+## Draw order is oldest first, after instances at the same depth.
 
-const ps_shape_rectangle: int = 0
-const ps_shape_ellipse: int = 1
-const ps_shape_diamond: int = 2
-const ps_shape_line: int = 3
-const ps_distr_linear: int = 0
-const ps_distr_gaussian: int = 1
-const ps_distr_invgaussian: int = 2
+const PS_SHAPE_RECTANGLE: int = 0
+const PS_SHAPE_ELLIPSE: int = 1
+const PS_SHAPE_DIAMOND: int = 2
+const PS_SHAPE_LINE: int = 3
+const PS_DISTR_LINEAR: int = 0
+const PS_DISTR_GAUSSIAN: int = 1
+const PS_DISTR_INVGAUSSIAN: int = 2
 
 const _WIGGLE_PERIOD: float = 16.0
 
@@ -72,14 +65,24 @@ class GMPartSystem:
 	var depth: float = 0.0
 	var automatic_update: bool = true
 	var automatic_draw: bool = true
-	var emitters: Array = []  ## GMEmitter 或 null（已删）
+	var emitters: Array = []
 	var particles: Array[GMParticle] = []
 
 
-var _part_types: Array = []  ## GMPartType 或 null
-var _part_systems: Array = []  ## GMPartSystem 或 null
-## 有系统新建、删除或改 depth 时为真；gm.gd 的 _phase_draw 据此重建 depth 列表
+
+var _compatibility: GMCompatibility
+var _sprites: Array[GMSprite]
+var _draw_sprite: Callable
+
+var _part_types: Array = []
+var _part_systems: Array = []
 var _part_dirty: bool = false
+
+
+func initialize(compatibility: GMCompatibility, draw_sprite: Callable) -> void:
+	_compatibility = compatibility
+	_sprites = compatibility.sprites
+	_draw_sprite = draw_sprite
 
 
 func _psys(ind: float) -> GMPartSystem:
@@ -96,7 +99,6 @@ func _ptype(ind: float) -> GMPartType:
 	return _part_types[i]
 
 
-# ---- 系统 ----
 
 func part_system_create() -> int:
 	_part_systems.append(GMPartSystem.new())
@@ -124,13 +126,13 @@ func part_system_depth(ind: float, d: float) -> void:
 func part_system_automatic_update(ind: float, on: Variant) -> void:
 	var ps: GMPartSystem = _psys(ind)
 	if ps != null:
-		ps.automatic_update = truthy(on)
+		ps.automatic_update = _compatibility.truthy(on)
 
 
 func part_system_automatic_draw(ind: float, on: Variant) -> void:
 	var ps: GMPartSystem = _psys(ind)
 	if ps != null:
-		ps.automatic_draw = truthy(on)
+		ps.automatic_draw = _compatibility.truthy(on)
 
 
 func part_system_clear(ind: float) -> void:
@@ -157,7 +159,6 @@ func part_system_update(ind: float) -> void:
 		_part_update(ps)
 
 
-# ---- 粒子类型 ----
 
 func part_type_create() -> int:
 	_part_types.append(GMPartType.new())
@@ -177,9 +178,9 @@ func part_type_sprite(ind: float, spr: int, animat: Variant, stretch: Variant, r
 	var t: GMPartType = _ptype(ind)
 	if t != null:
 		t.sprite = spr
-		t.animat = truthy(animat)
-		t.stretch = truthy(stretch)
-		t.random_frame = truthy(rand)
+		t.animat = _compatibility.truthy(animat)
+		t.stretch = _compatibility.truthy(stretch)
+		t.random_frame = _compatibility.truthy(rand)
 
 
 func part_type_size(ind: float, size_min: float, size_max: float, size_incr: float, size_wiggle: float) -> void:
@@ -301,48 +302,45 @@ func part_particles_create(ps_ind: float, px: float, py: float, ptype: float, nu
 		_part_spawn(ps, t, int(ptype), px, py)
 
 
-# ---- 内部 ----
 
 func _part_spawn(ps: GMPartSystem, t: GMPartType, ti: int, px: float, py: float) -> void:
 	var p: GMParticle = GMParticle.new()
 	p.ptype = ti
 	p.x = px
 	p.y = py
-	p.life = floorf(random_range(t.life_min, t.life_max))
-	p.speed = random_range(t.speed_min, t.speed_max)
-	p.direction = random_range(t.dir_min, t.dir_max)
-	p.size = random_range(t.size_min, t.size_max)
-	p.ran = random(1.0)
+	p.life = floorf(_compatibility.random_range(t.life_min, t.life_max))
+	p.speed = _compatibility.random_range(t.speed_min, t.speed_max)
+	p.direction = _compatibility.random_range(t.dir_min, t.dir_max)
+	p.size = _compatibility.random_range(t.size_min, t.size_max)
+	p.ran = _compatibility.random(1.0)
 	if t.sprite >= 0 and t.random_frame:
-		p.frame = floorf(random(float(sprites[t.sprite].frames)))
+		p.frame = floorf(_compatibility.random(float(_sprites[t.sprite].frames)))
 	ps.particles.append(p)
 
 
-## emitter 区域内取一点。线形区域 x、y 用同一个随机数；高斯分布按线性处理（原版只用 linear）
 func _part_burst(ps: GMPartSystem, em: GMEmitter, ti: int, number: float) -> void:
 	var t: GMPartType = _ptype(ti)
 	if ps == null or t == null:
 		return
 	var n: int = int(number)
 	if number < 0.0:
-		# 负数：每次有 1/(-number) 的机会生成一个
-		n = 1 if random(-number) < 1.0 else 0
+		n = 1 if _compatibility.random(-number) < 1.0 else 0
 	for i: int in n:
 		var px: float = 0.0
 		var py: float = 0.0
 		match em.shape:
-			ps_shape_line:
-				var r: float = random(1.0)
+			PS_SHAPE_LINE:
+				var r: float = _compatibility.random(1.0)
 				px = em.xmin + r * (em.xmax - em.xmin)
 				py = em.ymin + r * (em.ymax - em.ymin)
-			ps_shape_ellipse:
-				var a: float = random(TAU)
-				var d: float = sqrt(random(1.0))
+			PS_SHAPE_ELLIPSE:
+				var a: float = _compatibility.random(TAU)
+				var d: float = sqrt(_compatibility.random(1.0))
 				px = (em.xmin + em.xmax) * 0.5 + cos(a) * d * (em.xmax - em.xmin) * 0.5
 				py = (em.ymin + em.ymax) * 0.5 + sin(a) * d * (em.ymax - em.ymin) * 0.5
 			_:
-				px = em.xmin + random(1.0) * (em.xmax - em.xmin)
-				py = em.ymin + random(1.0) * (em.ymax - em.ymin)
+				px = em.xmin + _compatibility.random(1.0) * (em.xmax - em.xmin)
+				py = em.ymin + _compatibility.random(1.0) * (em.ymax - em.ymin)
 		_part_spawn(ps, t, ti, px, py)
 
 
@@ -369,8 +367,8 @@ func _part_update(ps: GMPartSystem) -> void:
 		p.direction += t.dir_incr
 		var spd: float = p.speed + _wiggle(p, t.speed_wiggle)
 		var dir: float = p.direction + _wiggle(p, t.dir_wiggle)
-		p.x += lengthdir_x(spd, dir)
-		p.y += lengthdir_y(spd, dir)
+		p.x += _compatibility.lengthdir_x(spd, dir)
+		p.y += _compatibility.lengthdir_y(spd, dir)
 		p.size = maxf(0.0, p.size + t.size_incr)
 		if t.animat and not t.stretch:
 			p.frame += 1.0
@@ -378,15 +376,14 @@ func _part_update(ps: GMPartSystem) -> void:
 	ps.particles = keep
 
 
-## gm.gd 在 End Step 之后调用
-func _part_update_all() -> void:
+func update_all() -> void:
 	for s: Variant in _part_systems:
 		var ps: GMPartSystem = s
 		if ps != null and ps.automatic_update:
 			_part_update(ps)
 
 
-func _part_depths() -> Array[float]:
+func depths() -> Array[float]:
 	var out: Array[float] = []
 	for s: Variant in _part_systems:
 		var ps: GMPartSystem = s
@@ -395,9 +392,7 @@ func _part_depths() -> Array[float]:
 	return out
 
 
-## gm.gd 的 _phase_draw 在每个 depth 的实例画完后调用
-func _draw_parts_at(d: float, sprite_shadows: bool) -> void:
-	_draw_sprite_shadows = sprite_shadows
+func draw_at(d: float, draw_pixel: Callable) -> void:
 	for s: Variant in _part_systems:
 		var ps: GMPartSystem = s
 		if ps == null or not ps.automatic_draw or ps.depth != d:
@@ -410,18 +405,26 @@ func _draw_parts_at(d: float, sprite_shadows: bool) -> void:
 			if t.sprite >= 0:
 				var fr: float = p.frame
 				if t.animat and t.stretch:
-					fr = floorf(p.age / p.life * float(sprites[t.sprite].frames))
-				draw_sprite_ext(t.sprite, fr, p.x, p.y, sz, sz, 0.0, t.colour, t.alpha)
+					fr = floorf(p.age / p.life * float(_sprites[t.sprite].frames))
+				_draw_sprite.call(t.sprite, fr, p.x, p.y, sz, sz, 0.0, t.colour, t.alpha)
 			else:
-				# pt_shape_pixel：1 像素
-				var c: Color = gm_color(t.colour, t.alpha)
-				_reset_xf()
-				RenderingServer.canvas_item_add_rect(_ci, Rect2(floorf(p.x), floorf(p.y), maxf(1.0, sz), maxf(1.0, sz)), c)
-	_draw_sprite_shadows = false
+				var c: Color = _compatibility.gm_color(t.colour, t.alpha)
+				draw_pixel.call(Rect2(floorf(p.x), floorf(p.y), maxf(1.0, sz), maxf(1.0, sz)), c)
 
 
-## 测试用
-func _part_reset() -> void:
+func reset() -> void:
 	_part_systems.clear()
 	_part_types.clear()
 	_part_dirty = true
+
+
+func take_depth_change() -> bool:
+	var changed: bool = _part_dirty
+	_part_dirty = false
+	return changed
+
+
+func dispose() -> void:
+	reset()
+	_compatibility = null
+	_draw_sprite = Callable()

@@ -1,4 +1,4 @@
-"""Check GDScript style and runtime boundaries against the P0 baseline."""
+"""Check GDScript style against the baseline and enforce runtime boundaries."""
 
 import argparse
 from collections import Counter
@@ -94,6 +94,10 @@ def main() -> int:
         source = path.read_text(encoding="utf-8")
         digest = sha256(source.encode("utf-8")).hexdigest()
         known = baseline.get(name, {})
+        boundaries = boundary_problems(path, source, gameplay_classes) if name.startswith("port/gm/") else []
+        for problem in boundaries:
+            print(f"{name}:{problem.line}: {problem.description} ({problem.name})", file=sys.stderr)
+            errors += 1
         if known.get("sha256") == digest:
             continue
         checked += 1
@@ -101,7 +105,8 @@ def main() -> int:
             problems = lint_code(source, CONFIG)
         except UnexpectedInput as error:
             problems = [Problem("gdtoolkit-parse", str(error).splitlines()[0], error.line, error.column)]
-        problems.extend(boundary_problems(path, source, gameplay_classes))
+        if name.startswith("port/objects/"):
+            problems.extend(boundary_problems(path, source, gameplay_classes))
         entries[name] = {"sha256": digest, "counts": dict(Counter(map(problem_key, problems)))}
         if options.initialize_baseline:
             continue
@@ -113,7 +118,7 @@ def main() -> int:
                 continue
             print(f"{name}:{problem.line}: {problem.description} ({problem.name})", file=sys.stderr)
             errors += 1
-    if options.initialize_baseline:
+    if options.initialize_baseline and not errors:
         save_baseline(entries)
     print(f"GDScript lint: {checked} files checked, {errors} new violations")
     return int(errors > 0)

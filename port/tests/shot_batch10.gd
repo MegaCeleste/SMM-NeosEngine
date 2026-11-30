@@ -4,7 +4,7 @@ var output_dir: String = ""
 
 func capture(label: String) -> void:
 	for i: int in 3:
-		GM._phase_draw()
+		GM.runtime.draw_frame()
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 	var result: Error = get_viewport().get_texture().get_image().save_png(output_dir.path_join(label + ".png"))

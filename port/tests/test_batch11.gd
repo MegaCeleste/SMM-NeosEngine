@@ -19,9 +19,9 @@ func _ready() -> void:
 	GM.display_set_gui_size(G.gw * (persistent.filter + 1.0), G.gh * (persistent.filter + 1.0))
 
 	var online: GMObject = GM.instance_create(123.0, 138.0, A.obj_btn_iniciar)
-	var pending: int = GM._pending_room
+	var pending: int = GM.runtime._pending_room
 	online.call(&"_mouse_4")
-	check(GM._pending_room == pending and GM.room != A.rm_course_world, "online button stays in the offline flow")
+	check(GM.runtime._pending_room == pending and GM.room != A.rm_course_world, "online button stays in the offline flow")
 	GM.instance_destroy(online)
 	var course = GM.instance_create(0.0, 0.0, A.obj_button_home)
 	for frame: float in [1.0, 2.0]:
@@ -36,7 +36,7 @@ func _ready() -> void:
 	var lighting_surface: int = lighting.surf
 	check(GM.surface_exists(lighting_surface) and GM.surface_get_width(lighting_surface) == 384.0, "lighting owns a view-sized surface")
 	lighting._step()
-	check(GM._surface_target == null and GM.gpu_get_blendmode() == GM.bm_normal, "lighting restores target and blend state")
+	check(not GM.renderer.has_surface_target() and GM.gpu_get_blendmode() == GM.bm_normal, "lighting restores target and blend state")
 	if not GM._headless():
 		_begin_background()
 		lighting._gm_draw()
@@ -64,7 +64,7 @@ func _ready() -> void:
 	if not GM._headless():
 		_begin_background()
 		opening._gm_draw()
-		GM._apply_world_transform(Vector2(24.0, 0.0))
+		GM.renderer.apply_world_transform(Vector2(24.0, 0.0))
 		var opened: Image = await _capture(persistent)
 		check(_sample(opened, 192, 108).r > 0.98, "curtain aperture shows the original world colour")
 		check(_sample(opened, 5, 108).r < 0.02 and _sample(opened, 380, 108).r < 0.02, "curtain covers both edges with a presentation camera offset")
@@ -108,9 +108,9 @@ func _ready() -> void:
 		check(changed > 0, "shockwave refracts the application surface")
 		check(_sample(plain, 5, 10) == _sample(distorted, 5, 10), "shockwave leaves pixels outside the ring intact")
 		_begin_background(true)
-		GM._begin_gui_draw()
+		GM.renderer.begin_gui_draw()
 		GM.shader_set(A.Shader3)
-		GM.draw_surface_stretched(GM.application_surface, 0.0, 0.0, GM._gui_w, GM._gui_h)
+		GM.draw_surface_stretched(GM.application_surface, 0.0, 0.0, GM.renderer.gui_width, GM.renderer.gui_height)
 		GM.shader_reset()
 		var blurred: Image = await _frame_image()
 		var grey: float = _sample(blurred, 192, 108).r
@@ -161,7 +161,7 @@ func _test_night_level() -> void:
 
 
 func _begin_background(stripes: bool = false) -> void:
-	GM._begin_world_draw()
+	GM.renderer.begin_world_draw()
 	GM.draw_set_alpha(1.0)
 	GM.draw_set_colour(GM.c_white)
 	if stripes:
@@ -172,7 +172,7 @@ func _begin_background(stripes: bool = false) -> void:
 
 
 func _capture(persistent: GMObject) -> Image:
-	GM._begin_gui_draw()
+	GM.renderer.begin_gui_draw()
 	persistent.call(&"_gm_draw_gui")
 	return await _frame_image()
 
@@ -185,5 +185,5 @@ func _frame_image() -> Image:
 
 
 func _sample(image: Image, x: int, y: int) -> Color:
-	var rect: Rect2 = GM._output_rect
+	var rect: Rect2 = GM.renderer.output_rect
 	return image.get_pixel(int(rect.position.x + float(x) / 384.0 * rect.size.x), int(rect.position.y + float(y) / 216.0 * rect.size.y))

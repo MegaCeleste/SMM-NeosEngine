@@ -56,7 +56,10 @@ func _run_boot(wd: int) -> void:
 	ok(GM.instance_find(A.obj_persistent, 0) == p, "obj_persistent 跨 room 保留")
 	ok(not GM.instance_exists(A.obj_logo_c), "obj_logo_c 随 room 销毁")
 	ok(GM.sprite_exists(int(p.get("back"))), "Room End 截了图")
-	ok(GM._app_w == 768.0 and GM._app_h == 432.0, "application_surface 被 Other_11 设成 768x432")
+	ok(
+		GM.renderer.application_width == 768.0 and GM.renderer.application_height == 432.0,
+		"Other_11 configures a 768×432 application surface"
+	)
 	# 换 room 后同一帧立刻再跑一步：Room End 设的 alarm[1] 在这一步触发，冻结除自己以外的实例
 	ok(not GM.instance_exists(A.obj_intro_controller), "淡出期间 intro 被冻结")
 	var want: int = A.obj_shell_intro if wd == 0 else A.obj_thwomp_intro

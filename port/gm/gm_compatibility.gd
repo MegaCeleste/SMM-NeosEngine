@@ -1,10 +1,7 @@
-extends Node
-## 兼容层第 1 层：常量、数据表、数学、字符串、随机数。
-## autoload `GM` 的脚本是 gm.gd，它沿 gm_input ← gm_audio ← gm_draw ← gm_base 一路继承，
-## 所以这里的东西都以 `GM.xxx` 访问。数学函数的取整、容差细节照 GameMaker HTML5 runner
-## （scripts/functions/Function_Maths.js）。
+class_name GMCompatibility
+extends RefCounted
+## Owns legacy asset tables, seeded randomness, and GML value helpers.
 
-# ---- GML 常量 ----
 const noone: int = -4
 const all: int = -3
 const room_speed: float = 60.0
@@ -114,7 +111,7 @@ var room_name_to_id: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
-func _load_tables() -> void:
+func load_tables() -> void:
 	var f: FileAccess = FileAccess.open("res://tables/runtime.json", FileAccess.READ)
 	if f == null:
 		push_error("GM: 读不到 res://tables/runtime.json，先运行 tools/run_all.py")
@@ -187,7 +184,7 @@ func _load_tables() -> void:
 		obj_name_to_id[c.name] = i
 	for object_id: int in data["sprite_shadow_exclusions"]:
 		classes[object_id].casts_sprite_shadow = false
-	_rebuild_class_ancestry()
+	rebuild_class_ancestry()
 
 	sound_defs = data["sounds"]
 	for i: int in sound_defs.size():
@@ -197,7 +194,7 @@ func _load_tables() -> void:
 		room_name_to_id[room_defs[i]["name"]] = i
 
 
-func _rebuild_class_ancestry() -> void:
+func rebuild_class_ancestry() -> void:
 	var n: int = classes.size()
 	for c: GMClass in classes:
 		c.is_a = PackedByteArray()
