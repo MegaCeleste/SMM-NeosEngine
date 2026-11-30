@@ -1,5 +1,23 @@
 # 主要父类的 user event 含义表
 
+## Godot dispatch after P2
+
+The seven core classes document their numbered handlers beside the GDScript implementations. The legacy `event_user(n)` path and each named method dispatch to the receiver's override of `_user_n()`. From inside an override, use `super._user_n()` when the base behavior is needed.
+
+| Core type | Source | Representative named methods |
+|---|---|---|
+| `PhysicsActor` | [obj_physicsparent.gd](../port/objects/core/obj_physicsparent.gd) | `apply_horizontal_collision()`, `apply_vertical_collision()`, `follow_moving_platform()` |
+| `EnemyBase` | [obj_enemyparent.gd](../port/objects/core/obj_enemyparent.gd) | `defeat_from_contact()`, `respond_to_stomp()`, `adjust_enemy_motion()` |
+| `BlockBase` | [obj_blockparent.gd](../port/objects/core/obj_blockparent.gd) | `bump_up()`, `bump_from_below()`, `bump_from_above()` |
+| `HoldableBase` | [obj_holdparent.gd](../port/objects/core/obj_holdparent.gd) | `respond_to_held_contact()`, `release_from_player()`, inherited collision wrappers |
+| `PlayerBase` | [obj_mario.gd](../port/objects/player/obj_mario.gd) | `take_contact_damage()`, `step_land_movement()`, `step_swimming()`, `reset_landing_state()` |
+| `LevelManager` | [obj_levelmanager.gd](../port/objects/core/obj_levelmanager.gd) | `stop_level_music()`, `select_camera_target()`, `apply_camera_bounds()` |
+| `EditorManager` | [obj_editormanager.gd](../port/objects/editor/obj_editormanager.gd) | `activate_playtest_actors()`, `restore_editor_preview()` |
+
+Named methods preserve the caller's event context. The enemy contact-defeat handler reads the hit source from `GM.other`. Block bump handlers pass that context through to the block's optional content event.
+
+The tables below retain the original GameMaker analysis for reference.
+
 > 第 0 批产物。路径相对 `original/openwe-ref/`。`event_user(n)` 对应文件 `Other_(10+n).gml`（n=0…15 ↔ Other_10…Other_25）。
 > 移植时按 port-plan §3.2 翻成 `_user_n()`。
 > 调用点由脚本静态扫描得到（先去注释和字符串，再按 `with (X) { … }` / `with (X) 单句` 判定调用目标），扫描结果存在临时文件中，没有入库；结论里的数字是扫描数，样例行号都人工核对过。

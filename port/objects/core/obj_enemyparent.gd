@@ -1,20 +1,21 @@
+class_name EnemyBase
 extends "res://objects/core/obj_physicsparent.gd"
 
-var hardness = null
-var hitpoints = null  # Boss 在 Create 里赋值；obj_invincibility/Collision_obj_enemyparent.gml:6 给全部敌人写（第 5 批补）
-var stomp = null
-var innave = null
-var dead_h = null
-var modo_lava = null
-var apilar = null
-var wings = null
-var key = null
-var si = null
-var mytopid = null
-var imdead = null
-var claw = null
-var boo_huida = null
-var can_wings_deads = null  # 第 4 批补：由别的 object 写入
+var hardness: Variant = null
+var hitpoints: Variant = null  # Bosses initialize this field. Star hits can write it on any enemy.
+var stomp: Variant = null
+var innave: Variant = null
+var dead_h: Variant = null
+var modo_lava: Variant = null
+var apilar: Variant = null
+var wings: Variant = null
+var key: Variant = null
+var si: Variant = null
+var mytopid: Variant = null
+var imdead: Variant = null  # Some subclasses store a numeric defeat flag here.
+var claw: Variant = null
+var boo_huida: Variant = null
+var can_wings_deads: Variant = null  # Optional flag set by the actor that removes the enemy's wings.
 
 
 # from objects/obj_enemyparent/Create_0.gml
@@ -151,9 +152,9 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 		GM.audio_stop_sound(Scr.scr_snd_kick(self))
 		GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 		if object_index == A.obj_galoomba or object_index == A.obj_galoomba2 or object_index == A.obj_koopa or object_index == A.obj_koopa_red or object_index == A.obj_koopa_b or object_index == A.obj_koopa_red_b or object_index == A.obj_buzzybeetle or object_index == A.obj_buzzybeetle_b or object_index == A.obj_spiny or object_index == A.obj_shell_held or object_index == A.obj_bobomb or object_index == A.obj_bobomb_ready:
-			_user_5()
+			defeat_from_block_hit()
 		else:
-			_user_0()
+			defeat_from_contact()
 		GM.other = self
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_score)):
 			inst.event_user(0)
@@ -161,7 +162,7 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 	elif other.vspeed > 0.0 and bbox_top > (other.y + 15.0) and vspeed == 0.0 and gravity == 0.0:
 		GM.audio_stop_sound(Scr.scr_snd_kick(self))
 		GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
-		_user_0()
+		defeat_from_contact()
 		GM.other = self
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_score)):
 			inst.event_user(0)
@@ -188,7 +189,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 		if G.apariencia == Scr.NSMBU and other.bbox_bottom < ((bbox_top - vspeed) + 14.0) and (stomp == 0.0 or stomp == 3.0) and (o.groundpount == 2.0 or o.helice_fly == 4.0):
 			Scr.scr_musicalscale(self, other, self, 1.0)
 			GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)
-			_user_0()
+			defeat_from_contact()
 		elif other.bbox_bottom < ((bbox_top - vspeed) + altura) and object_index != A.obj_grinder and object_index != A.obj_crumblebones and object_index != A.obj_thwomp and G.yoshi == 2.0:
 			GM.other = self
 			for inst in GM.with_list(other):
@@ -199,7 +200,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 			else:
 				Scr.scr_musicalscale(self, other, self, 1.0)
 			GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)
-			_user_0()
+			defeat_from_contact()
 		elif (
 			other.bbox_bottom < ((bbox_top - vspeed) + altura)
 			and hardness < 99.0
@@ -218,7 +219,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 				GM.other = _o
 				Scr.scr_musicalscale(self, other, self, 1.0)
 				GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)
-				_user_0()
+				defeat_from_contact()
 		elif other.bbox_bottom < ((bbox_top - v_speed) + altura):
 			if stomp != 3.0 and stomp != 5.0 and stomp != 6.0 and (o.stompstyle == 1.0 or G.yoshi == 1.0 or G.yoshi == 2.0):
 				if stomp == 0.0 or stomp == 4.0:
@@ -248,7 +249,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 							inst.event_user(1)
 						GM.other = _o
 						GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)
-						_user_1()
+						respond_to_stomp()
 					elif object_index == A.obj_charginchuck or object_index == A.obj_cannonball or object_index == A.obj_cannonball_red or object_index == A.obj_NSMBU_charginchuck:
 						GM.other = self
 						for inst in GM.with_list(other):
@@ -257,7 +258,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 						GM.audio_stop_sound(Scr.scr_snd_stomp(self))
 						GM.audio_play_sound(Scr.scr_snd_stomp(self), 0.0, false)
 						GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)
-						_user_1()
+						respond_to_stomp()
 					else:
 						if GM.variable_instance_exists(object_index, "key") and key == 1.0:
 							for inst in GM.with_list(GM.instance_create((x - 8.0), (y - 8.0), A.obj_key_appear)):
@@ -282,7 +283,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 						inst.event_user(1)
 					GM.other = _o
 					GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)
-					_user_1()
+					respond_to_stomp()
 				else:
 					GM.other = self
 					for inst in GM.with_list(other):
@@ -340,9 +341,9 @@ func _collision_obj_mario(other: GMObject) -> void:
 						if G.apariencia == Scr.NSMBU:
 							inst.sprite_index = A.spr_NSMBU_effect_stomp
 					if G.yoshi == 2.0:
-						_user_0()
+						defeat_from_contact()
 					else:
-						_user_1()
+						respond_to_stomp()
 			elif stomp == 1.0 and object_index == A.obj_pokey and image_index == 0.0 and G.bg_level == "snow" and G.powerup != -80.0:
 				GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 				GM.other = self
@@ -350,7 +351,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 					inst.event_user(1)
 				GM.other = _o
 				GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)
-				_user_1()
+				respond_to_stomp()
 		elif bbox_bottom < ((other.bbox_top - other.vspeed) + 3.0) and vspeed > 0.0 and obj_mario_inst.helmet == 1.0:
 			return
 		elif object_index == A.obj_shell_held and not GM.veq(mytopid, A.obj_lighting) and not GM.veq(mytopid, A.obj_rainmaker) and other.y < (y - 29.0) and other.y > (y - 32.0):
@@ -363,6 +364,8 @@ func _collision_obj_mario(other: GMObject) -> void:
 
 
 # from objects/obj_enemyparent/Other_10.gml
+## Spawns the defeat sprite and destroys this enemy.
+## GM.other supplies the impact direction. Override without super to replace the defeat.
 func _user_0() -> void:
 	# / @description Default enemy death script
 	imdead = GM.instance_create(x, y, A.obj_enemy_dead)
@@ -383,11 +386,15 @@ func _user_0() -> void:
 
 
 # from objects/obj_enemyparent/Other_11.gml
+## Provides the default empty stomp-response hook.
+## The base ignores GM.other. Subclasses implement their response without super.
 func _user_1() -> void:
 	return
 
 
 # from objects/obj_enemyparent/Other_12.gml
+## Separates overlapping enemies and adjusts walking speed.
+## GM.other is unused. Call super to retain the base movement adjustment.
 func _user_2() -> void:
 	var hs_normal  # 局部变量提升（GML 的 var 是函数作用域）
 	var hs_water  # 局部变量提升（GML 的 var 是函数作用域）
@@ -443,11 +450,15 @@ func _user_2() -> void:
 
 
 # from objects/obj_enemyparent/Other_15.gml
+## Routes a block hit to the enemy's defeat event.
+## GM.other must identify the impact source. Replacement overrides may omit super.
 func _user_5() -> void:
-	_user_0()
+	defeat_from_contact()
 
 
 # from objects/obj_enemyparent/Other_16.gml
+## Turns a grounded enemy at an unsupported edge.
+## GM.other is unused. Call super only to retain the default edge behavior.
 func _user_6() -> void:
 	if (gravity == 0.0) and collision_rectangle(bbox_left, bbox_bottom, bbox_right, bbox_bottom + 5.0, A.obj_slopeparent, true, false) == null:
 		if hspeed < 0.0:
@@ -456,3 +467,28 @@ func _user_6() -> void:
 		elif hspeed > 0.0:
 			if (collision_rectangle((bbox_right - 3.0), (bbox_bottom - 1.0), (bbox_right - 3.0), (bbox_bottom + 4.0), A.obj_solidtop, false, false) == null) and (collision_rectangle((bbox_right - 3.0), (bbox_bottom - 1.0), (bbox_right - 3.0), (bbox_bottom + 4.0), A.obj_physicssolid, false, false) == null):
 				hspeed = (-hspeed)
+
+
+## Spawns the defeat sprite and destroys this enemy.
+func defeat_from_contact() -> void:
+	_user_0()
+
+
+## Provides the default empty stomp-response hook.
+func respond_to_stomp() -> void:
+	_user_1()
+
+
+## Separates overlapping enemies and adjusts walking speed.
+func adjust_enemy_motion() -> void:
+	_user_2()
+
+
+## Routes a block hit to the enemy's defeat event.
+func defeat_from_block_hit() -> void:
+	_user_5()
+
+
+## Turns a grounded enemy at an unsupported edge.
+func turn_at_platform_edge() -> void:
+	_user_6()

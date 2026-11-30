@@ -305,7 +305,7 @@ func _user_1() -> void:
 				# Check for items and enemies above the camera
 				var no_instances_above_camera = true
 				for inst in GM.with_list(A.obj_parent_resource):
-					if inst.y < GM.instance_find(A.obj_levelmanager, 0).get("cam_top") - 8.0:
+					if inst.y < (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).cam_top - 8.0:
 						no_instances_above_camera = false
 						break
 				if no_instances_above_camera:
@@ -314,7 +314,7 @@ func _user_1() -> void:
 				else:
 					for inst in GM.with_list(A.obj_levelmanager):
 						inst.camlock = 0.0
-			if GM.instance_find(A.obj_ground2, 0).y < (GM.instance_find(A.obj_levelmanager, 0).get("cam_top") - 8.0) or GM.instance_find(A.obj_ground3, 0).y < (GM.instance_find(A.obj_levelmanager, 0).get("cam_top") - 8.0):
+			if GM.instance_find(A.obj_ground2, 0).y < ((GM.instance_find(A.obj_levelmanager, 0) as LevelManager).cam_top - 8.0) or GM.instance_find(A.obj_ground3, 0).y < ((GM.instance_find(A.obj_levelmanager, 0) as LevelManager).cam_top - 8.0):
 				for inst in GM.with_list(A.obj_levelmanager):
 					inst.camlock = 0.0
 			# PORT（非原版，用户 2026-11-11 拍板）：3.5.1 存的地面图块编号超出本源码的图块范围（sprite 只有 50 帧，
@@ -665,7 +665,7 @@ func _user_2() -> void:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = Scr.scr_snd_mountain(self)
 	for inst in GM.with_list(A.obj_levelmanager):
-		inst.levelmusic_original = GM.instance_find(A.obj_levelmanager, 0).get("levelmusic")
+		inst.levelmusic_original = (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).levelmusic
 	if GM.room == A.rm_title:
 		if (G.bg_level != "mountain") and (G.modo_noche == 1.0):
 			for inst in GM.with_list(A.obj_levelmanager):

@@ -1,13 +1,14 @@
+class_name PlayerBase
 extends GMObject
 
-var pmeter = null
-var jumping = null  # 原版 obj_mario 自己不用，obj_spring/Collision_obj_mario.gml:227 给它赋值（第 5 批补）
+var pmeter: Variant = null
+var jumping: Variant = null  # Written by the spring collision event.
 var canjump: float = 0.0
 var invincible: float = 0.0
 var disablecontrols: float = 0.0
-var skidnow = null
-var direct = null
-var state = null
+var skidnow: Variant = null
+var direct: Variant = null
+var state: Variant = null
 var jumpnow: float = 0.0
 var hitpoint: float = 0.0
 var isduck: float = 0.0
@@ -20,16 +21,16 @@ var isup: float = 0.0
 var isuphold: float = 0.0
 var gp_limit: float = 0.0
 var isflashing: float = 0.0
-var blend_star = null
+var blend_star: Variant = null
 var link_transform: float = 0.0
 var dash_atack: float = 0.0
 var dash_cont: float = 0.0
 var down_atack: float = 0.0
 var down_cont: float = 0.0
 var arrow: float = 0.0
-var arrow_ready = null
+var arrow_ready: Variant = null
 var direct_turn: float = 0.0
-var yview = null
+var yview: Variant = null
 var camera_jump: float = 0.0
 var x_speed: float = 0.0
 var boostme: float = 0.0
@@ -40,7 +41,7 @@ var jump_loaded: float = 0.0
 var airspin: float = 0.0
 var airspin_count: float = 0.0
 var groundpount: float = 0.0
-var jump_type = null
+var jump_type: Variant = null
 var platform_m: float = 0.0
 var canhang: float = 0.0
 var canturn: float = 0.0
@@ -81,31 +82,31 @@ var noisy: float = 0.0
 var statedelay: float = 0.0
 var can_break_block: float = 0.0
 var frog_jump: float = 0.0
-var flag = null
-var conveyor_first_col = null
+var flag: Variant = null
+var conveyor_first_col: Variant = null
 var disable_doublejump: float = 0.0
-var hspeedmax = null
-var pow = null
-var pswitch = null
-var conveyor = null
-var player_on_conveyor = null
-var solid_col = null
-var solid_col_2 = null
-var imdead = null
-var col_enemigos = null
-var enemigo = null
-var hold = null
-var nube = null
-var suelo_nieve = null
-var start_nieve = null
-var goal_nieve = null
-var c_nube = null
-var c_enemy = null
-var disablecontrol = null
-var jumpnow_temp = null
-var sprite_cond = null
-var triple_jump = null
-var triple_count = null
+var hspeedmax: Variant = null
+var pow: HoldableBase = null
+var pswitch: HoldableBase = null
+var conveyor: GMObject = null
+var player_on_conveyor: GMObject = null
+var solid_col: GMObject = null
+var solid_col_2: GMObject = null
+var imdead: GMObject = null
+var col_enemigos: EnemyBase = null
+var enemigo: EnemyBase = null
+var hold: GMObject = null
+var nube: GMObject = null
+var suelo_nieve: GMObject = null
+var start_nieve: GMObject = null
+var goal_nieve: GMObject = null
+var c_nube: GMObject = null
+var c_enemy: GMObject = null
+var disablecontrol: Variant = null
+var jumpnow_temp: Variant = null
+var sprite_cond: Variant = null
+var triple_jump: Variant = null
+var triple_count: Variant = null
 
 
 # from objects/obj_mario/Create_0.gml
@@ -132,8 +133,8 @@ func _create() -> void:
 	if G.powerup == Scr.cs_pballoon and (not GM.instance_exists(A.obj_mario_pballon)):
 		for inst in GM.with_list(GM.instance_create(x, (y + 20.0), A.obj_mario_pballon)):
 			inst.visible = true
-	var _lm = GM.instance_find(A.obj_levelmanager, 0)
-	if GM.instance_exists(A.obj_levelmanager) and _lm.get("fallow_mario") == 0.0 and (_lm.get("camlock") == 0.0 or (_lm.get("camlock") == 1.0 and _lm.y < 216.0)):
+	var _lm: LevelManager = GM.instance_find(A.obj_levelmanager, 0) as LevelManager
+	if GM.instance_exists(A.obj_levelmanager) and _lm.fallow_mario == 0.0 and (_lm.camlock == 0.0 or (_lm.camlock == 1.0 and _lm.y < 216.0)):
 		for inst in GM.with_list(A.obj_levelmanager):
 			inst.y = (y + 32.0)
 	link_transform = 0.0
@@ -256,7 +257,7 @@ func _create() -> void:
 
 # from objects/obj_mario/Destroy_0.gml
 func _destroy() -> void:
-	_user_14()
+	stop_player_sounds()
 	if GM.instance_exists(A.obj_shake_mario):
 		for inst in GM.with_list(A.obj_shake_mario):
 			inst.instance_destroy()
@@ -294,7 +295,7 @@ func _step() -> void:
 			var b_drybones = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + vspeed), A.obj_lava_water_drybones, false, false)
 			if solidtop != null and bbox_bottom < (solidtop.yprevious + 5.0) and (collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (solidtop.y - 1.0), A.obj_solid, true, false) == null):
 				if sprite_index == Scr.scr_mario_cap_fly_decender(self) and image_index == 2.0:
-					_user_8()
+					apply_heavy_landing()
 				if collision_rectangle(bbox_left, (bbox_bottom + 2.0), bbox_right, ((bbox_bottom + vspeed) + 2.0), A.obj_rockparent, false, false) != null or collision_rectangle(bbox_left, (bbox_bottom + 2.0), bbox_right, ((bbox_bottom + vspeed) + 2.0), A.obj_blockparent, false, false) != null or collision_rectangle(bbox_left, (bbox_bottom + 2.0), bbox_right, ((bbox_bottom + vspeed) + 2.0), A.obj_block_pow_hold, false, false) != null:
 					if jumpnow != 0.0 and can_break_block == 0.0 and vspeed > 0.0:
 						can_break_block = 1.0
@@ -305,21 +306,23 @@ func _step() -> void:
 				y = (solidtop.y - 32.0)
 				vspeed = 0.0
 				gravity = 0.0
-				_user_15()
+				reset_landing_state()
 			if solidphy != null and bbox_bottom < (solidphy.yprevious + 5.0) and (collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (solidphy.y - 1.0), A.obj_solid, true, false) == null):
 				if sprite_index == Scr.scr_mario_cap_fly_decender(self) and image_index == 2.0:
-					_user_8()
+					apply_heavy_landing()
 				y = (solidphy.y - 32.0)
 				vspeed = 0.0
 				gravity = 0.0
-				_user_15()
+				reset_landing_state()
 			if b_drybones != null and bbox_bottom < (b_drybones.yprevious + 5.0) and (collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (b_drybones.y - 1.0), A.obj_solid, true, false) == null) and (GM.instance_exists(A.obj_kuribo_drybones) or (G.powerup == Scr.cs_frog and GM.instance_find(A.obj_mario, 0).pmeter > 5.0 and GM.instance_find(A.obj_mario, 0).holding == 2.0)):
 				y = (b_drybones.y - 32.0)
 				vspeed = 0.0
 				gravity = 0.0
-				_user_15()
-			var enemigos_solid = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + vspeed), A.obj_enemyparent, false, false)
-			if enemigos_solid != null and ((G.powerup == -80.0) and ((bbox_bottom < (enemigos_solid.yprevious + 5.0)) and ((enemigos_solid.get("stomp") != 1.0) and ((enemigos_solid.get("stomp") != 2.0) and (enemigos_solid.get("stomp") != 5.0))))):
+				reset_landing_state()
+			var enemigos_solid: EnemyBase = collision_rectangle(
+				bbox_left, bbox_bottom, bbox_right, (bbox_bottom + vspeed), A.obj_enemyparent, false, false
+			) as EnemyBase
+			if enemigos_solid != null and ((G.powerup == -80.0) and ((bbox_bottom < (enemigos_solid.yprevious + 5.0)) and ((enemigos_solid.stomp != 1.0) and ((enemigos_solid.stomp != 2.0) and (enemigos_solid.stomp != 5.0))))):
 				y = ceilf((enemigos_solid.bbox_top - 32.0) - enemigos_solid.vspeed)
 				vspeed = 0.0
 				gravity = 0.0
@@ -335,31 +338,31 @@ func _step() -> void:
 		if isswim == 0.0:
 			match int(state):
 				3:
-					_user_4()
+					step_climbing()
 				4:
-					_user_5()
+					step_wall_movement()
 				_:
-					_user_2()
+					step_land_movement()
 		else:
 			match int(state):
 				3:
-					_user_4()
+					step_climbing()
 				_:
-					_user_3()
+					step_swimming()
 		if collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 1.0), A.obj_solid, true, false) != null:
 			if hspeed > 0.0:
 				hspeed = 0.0
 			while collision_rectangle(bbox_right, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_solid, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_solid, false, false) == null) and inclown != 2.0:
 				x -= 1.0
 			if collision_rectangle((bbox_left + 4.0), (bbox_top + 4.0), (bbox_right + 1.0), bbox_bottom, A.obj_pinchos, false, false) != null:
-				_user_0()
+				take_contact_damage()
 		elif collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 1.0), A.obj_solid, true, false) != null:
 			if hspeed < 0.0:
 				hspeed = 0.0
 			while collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_left, (bbox_bottom - 1.0), A.obj_solid, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_solid, false, false) == null) and inclown != 2.0:
 				x += 1.0
 			if collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), (bbox_right - 4.0), bbox_bottom, A.obj_pinchos, false, false) != null:
-				_user_0()
+				take_contact_damage()
 		if collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 1.0), A.obj_physicssolid, true, false) != null:
 			if hspeed > 0.0:
 				hspeed = 0.0
@@ -367,7 +370,7 @@ func _step() -> void:
 				while collision_rectangle(bbox_right, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_physicssolid, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_physicssolid, false, false) == null):
 					x -= 1.0
 			if collision_rectangle((bbox_left + 4.0), (bbox_top + 4.0), (bbox_right + 1.0), bbox_bottom, A.obj_muncher, false, false) != null:
-				_user_0()
+				take_contact_damage()
 		elif collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 1.0), A.obj_physicssolid, true, false) != null:
 			if hspeed < 0.0:
 				hspeed = 0.0
@@ -375,7 +378,7 @@ func _step() -> void:
 				while collision_rectangle(bbox_left, (bbox_top + 4.0), (bbox_left + 1.0), (bbox_bottom - 1.0), A.obj_physicssolid, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_physicssolid, false, false) == null):
 					x += 1.0
 			if collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), (bbox_right - 4.0), bbox_bottom, A.obj_muncher, false, false) != null:
-				_user_0()
+				take_contact_damage()
 		if collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 1.0), A.obj_bullebill_base, true, false) != null:
 			if hspeed > 0.0:
 				hspeed = 0.0
@@ -412,8 +415,10 @@ func _step() -> void:
 				GM.other = _o2
 			while collision_rectangle(bbox_right, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_onewaygate_left, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_onewaygate_left, false, false) == null):
 				x -= 1.0
-		pow = collision_rectangle((bbox_left + 1.0), (bbox_top - 2.0), (bbox_right - 1.0), bbox_top, A.obj_block_pow_hold, true, false)
-		if vspeed < 0.0 and pow != null and pow.get("held") == 0.0 and pow.get("inmune") == 0.0 and (pow.y + 8.0) < bbox_top:
+		pow = collision_rectangle(
+			(bbox_left + 1.0), (bbox_top - 2.0), (bbox_right - 1.0), bbox_top, A.obj_block_pow_hold, true, false
+		) as HoldableBase
+		if vspeed < 0.0 and pow != null and pow.held == 0.0 and pow.inmune == 0.0 and (pow.y + 8.0) < bbox_top:
 			vspeed = 0.0
 			var _o3: GMObject = GM.other
 			GM.other = self
@@ -421,23 +426,27 @@ func _step() -> void:
 				inst.set("explode", 1.0)
 				inst.event_user(6)
 			GM.other = _o3
-		pswitch = collision_rectangle(bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_pswitch, true, false)
-		if pswitch != null and pswitch.get("inmune") == 0.0 and pswitch.get("inup") == 1.0:
+		pswitch = collision_rectangle(
+			bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_pswitch, true, false
+		) as HoldableBase
+		if pswitch != null and pswitch.inmune == 0.0 and pswitch.inup == 1.0:
 			var _o4: GMObject = GM.other
 			GM.other = self
 			for inst in GM.with_list(pswitch):
 				inst.event_user(6)
 			GM.other = _o4
 		var one_2 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false)
-		if vspeed < 0.0 and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or (pswitch != null and pswitch.get("held") == 0.0 and (pswitch.y + 16.0) < bbox_top) or (one_2 != null and (bbox_top + 5.0) >= one_2.bbox_bottom)):
-			var block_col = collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top + 4.0, A.obj_blockparent, false, false)
+		if vspeed < 0.0 and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or (pswitch != null and pswitch.held == 0.0 and (pswitch.y + 16.0) < bbox_top) or (one_2 != null and (bbox_top + 5.0) >= one_2.bbox_bottom)):
+			var block_col: BlockBase = collision_rectangle(
+				bbox_left, (bbox_top - 1.0), bbox_right, bbox_top + 4.0, A.obj_blockparent, false, false
+			) as BlockBase
 			var rock_parent = collision_rectangle(bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_rockparent, true, false)
 			if state > 1.0 and canjump == 1.0:
 				while collision_rectangle(bbox_left, (bbox_top), bbox_right, (bbox_top), A.obj_solid, true, false) != null:
 					y += 1.0
 			vspeed = 0.0
 			if helmet == 0.0 and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, (bbox_bottom - 2.0), A.obj_pinchos, false, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, (bbox_bottom - 2.0), A.obj_muncher, false, false) != null):
-				_user_0()
+				take_contact_damage()
 			var col_one_bottom = collision_rectangle(bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false)
 			if col_one_bottom != null:
 				var _o5: GMObject = GM.other
@@ -458,13 +467,13 @@ func _step() -> void:
 			if block_col != null and block_col.vspeed == 0.0 and block_col.object_index == A.obj_flipblock and G.apariencia != Scr.SMW and ((G.powerup != Scr.cs_small and G.powerup != Scr.cs_link) or ((G.powerup == Scr.cs_small or G.powerup == Scr.cs_link) and GM.instance_exists(A.obj_helmet))):
 				for inst in GM.with_list(block_col):
 					inst.alarm[2] = 1.0
-			elif block_col != null and block_col.object_index == A.obj_onoffblock and block_col.get("ready_v") == 0.0:
+			elif block_col != null and block_col.object_index == A.obj_onoffblock and block_col.ready_v == 0.0:
 				var _o6: GMObject = GM.other
 				GM.other = self
 				for inst in GM.with_list(block_col):
 					inst.event_user(1)
 				GM.other = _o6
-			elif block_col != null and block_col.object_index == A.obj_block_gold and block_col.get("ready_v") == 0.0:
+			elif block_col != null and block_col.object_index == A.obj_block_gold and block_col.ready_v == 0.0:
 				var _o7: GMObject = GM.other
 				GM.other = self
 				for inst in GM.with_list(block_col):
@@ -481,7 +490,7 @@ func _step() -> void:
 						inst.event_user(0)
 				GM.other = _o7
 			elif block_col != null and (G.powerup != Scr.cs_mega or block_col.object_index == A.obj_noteblock or block_col.object_index == A.obj_musicblock or block_col.object_index == A.obj_noteblock_s):
-				if block_col.get("ready_v") == 0.0:
+				if block_col.ready_v == 0.0:
 					var _o8: GMObject = GM.other
 					GM.other = self
 					for inst in GM.with_list(block_col):
@@ -537,7 +546,7 @@ func _step() -> void:
 					isduckhold = 0.0
 				elif isduck == 1.0 and holding == 2.0 and noisy == 0.0 and G.apariencia == Scr.SMW:
 					isduckhold = 1.0
-			if GM.keyboard_check_pressed(G.lanzar_agarrar) and GM.instance_exists(A.obj_levelmanager) and GM.instance_find(A.obj_levelmanager, 0).get("barrier") == 0.0:
+			if GM.keyboard_check_pressed(G.lanzar_agarrar) and GM.instance_exists(A.obj_levelmanager) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).barrier == 0.0:
 				alarm[10] = 1.0
 		else:
 			isduck = 0.0
@@ -656,7 +665,7 @@ func _step_end() -> void:
 	# / @description Handles Mario's sprites
 	if G.pp == 0.0:
 		if GM.instance_exists(A.obj_levelmanager):
-			pmeter = GM.instance_find(A.obj_levelmanager, 0).get("pmeter")
+			pmeter = (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pmeter
 		if frog_jump != 0.0 and state != 1.0:
 			frog_jump = 0.0
 		if G.powerup == Scr.cs_frog and isswim == 1.0:
@@ -1411,6 +1420,8 @@ func _animation_end() -> void:
 
 
 # from objects/obj_mario/Other_10.gml
+## Applies player damage, transformations, and temporary protection.
+## Preserves incoming GM.other. A full replacement may omit super.
 func _user_0() -> void:
 	var yoshi  # 局部变量提升（GML 的 var 是函数作用域）
 	var yoshis  # 局部变量提升（GML 的 var 是函数作用域）
@@ -1419,7 +1430,7 @@ func _user_0() -> void:
 	if invincible == 0.0:
 		if G.yoshi > 0.0:
 			if G.yoshi == 1.0:
-				_user_6()
+				grant_temporary_invincibility()
 				if GM.instance_exists(A.obj_yoshi_red):
 					yoshi = A.obj_yoshi_red
 				elif GM.instance_exists(A.obj_yoshi_blue):
@@ -1443,7 +1454,7 @@ func _user_0() -> void:
 					vspeed = -3.5
 					hspeed = 0.0
 			elif G.yoshi == 2.0:
-				_user_6()
+				grant_temporary_invincibility()
 				var _o1: GMObject = GM.other
 				GM.other = self
 				for inst in GM.with_list(A.obj_kuriboshoe):
@@ -1471,8 +1482,8 @@ func _user_0() -> void:
 					Scr.cs_link:
 						GM.audio_play_sound(A.snd_SMB_link_powerdown, 0.0, false)
 						G.powerup = Scr.cs_small
-						for inst in GM.with_list(A.obj_levelmanager):
-							inst.set("mchange", 3.0)
+						for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+							inst.mchange = 3.0
 						G.ef_repeat = 1.0
 						holding = 0.0
 						down_atack = 0.0
@@ -1481,7 +1492,7 @@ func _user_0() -> void:
 						arrow_ready = 0.0
 						dash_atack = 0.0
 						dash_cont = 0.0
-						_user_6()
+						grant_temporary_invincibility()
 						imdead = GM.instance_create(x, (y + 3.0), A.obj_enemy_dead)
 						imdead.set("girar", 1.0)
 						imdead.sprite_index = A.spr_link_deads
@@ -1490,11 +1501,11 @@ func _user_0() -> void:
 					-80.0:
 						GM.audio_play_sound(A.snd_SMB_link_powerdown, 0.0, false)
 						G.powerup = Scr.cs_small
-						for inst in GM.with_list(A.obj_levelmanager):
-							inst.set("mchange", 3.0)
+						for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+							inst.mchange = 3.0
 						G.ef_repeat = 1.0
 						holding = 0.0
-						_user_6()
+						grant_temporary_invincibility()
 					Scr.cs_hero:
 						GM.audio_play_sound(Scr.scr_snd_powerdown(self), 0.0, false)
 						G.powerup = Scr.cs_big
@@ -1513,12 +1524,12 @@ func _user_0() -> void:
 							inst.set("powerdown", 1.0)
 					_:
 						if G.powerup == Scr.cs_superball:
-							for inst in GM.with_list(A.obj_levelmanager):
-								inst.set("mchange", 3.0)
+							for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+								inst.mchange = 3.0
 							G.ef_repeat = 1.0
 						elif G.powerup == -80.0:
-							for inst in GM.with_list(A.obj_levelmanager):
-								inst.set("mchange", 3.0)
+							for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+								inst.mchange = 3.0
 							G.ef_repeat = 1.0
 						GM.audio_play_sound(Scr.scr_snd_powerdown(self), 0.0, false)
 						for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_mario_transform2)):
@@ -1537,7 +1548,7 @@ func _user_0() -> void:
 				fly_cap = 0.0
 				canfly = 0.0
 			else:
-				_user_6()
+				grant_temporary_invincibility()
 				helmet = 0.0
 				if GM.instance_exists(A.obj_brickhelmet):
 					var _o2: GMObject = GM.other
@@ -1553,7 +1564,7 @@ func _user_0() -> void:
 					GM.other = _o3
 				Scr.scr_lose_condition(self)
 		else:
-			_user_6()
+			grant_temporary_invincibility()
 			GM.audio_play_sound(A.snd_mariocap_out, 0.0, false)
 			modo_vuelo = 0.0
 			stompstyle = 1.0
@@ -1562,6 +1573,8 @@ func _user_0() -> void:
 
 
 # from objects/obj_mario/Other_11.gml
+## Applies the player's bounce after a stomp.
+## GM.other is unused. The NSMBU variant replaces this event without super.
 func _user_1() -> void:
 	# / @description Make Mario bounce off of something
 	if state != 3.0:
@@ -1580,7 +1593,7 @@ func _user_1() -> void:
 			else:
 				vspeed = (-(4.225 - (2.55 * isswim)))
 			y -= 1.0
-		if GM.instance_find(A.obj_levelmanager, 0).get("pmeter") > 5.0 and G.powerup == Scr.cs_racoon:
+		if (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pmeter > 5.0 and G.powerup == Scr.cs_racoon:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.alarm[8] = 300.0
 		if stompstyle == 1.0:
@@ -1588,12 +1601,16 @@ func _user_1() -> void:
 
 
 # from objects/obj_mario/Other_12.gml
+## Advances the player's land movement state.
+## Preserves incoming GM.other. The NSMBU variant replaces this event without super.
 func _user_2() -> void:
 	var climb1  # 局部变量提升（GML 的 var 是函数作用域）
 	var posy  # 局部变量提升（GML 的 var 是函数作用域）
 	# / @description Mario's default step event
-	col_enemigos = collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false)
-	if gravity == 0.0 and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom - 1.0), A.obj_solidtop, false, false) != null or (collision_rectangle(bbox_left, bbox_bottom + 1.0, bbox_right, bbox_bottom + 1.5, A.obj_slopeparent, true, false) != null) or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_physicssolid, false, false) != null or (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_lava_water_drybones, false, false) != null and (GM.instance_exists(A.obj_kuribo_drybones) or (G.powerup == Scr.cs_frog and GM.instance_find(A.obj_mario, 0).pmeter > 5.0 and GM.instance_find(A.obj_mario, 0).holding == 2.0)) or (col_enemigos != null and ((G.powerup == -80.0) and ((col_enemigos.get("stomp") != 1.0) and ((col_enemigos.get("stomp") != 2.0) and (col_enemigos.get("stomp") != 5.0))))))):
+	col_enemigos = collision_rectangle(
+		bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false
+	) as EnemyBase
+	if gravity == 0.0 and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom - 1.0), A.obj_solidtop, false, false) != null or (collision_rectangle(bbox_left, bbox_bottom + 1.0, bbox_right, bbox_bottom + 1.5, A.obj_slopeparent, true, false) != null) or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_physicssolid, false, false) != null or (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_lava_water_drybones, false, false) != null and (GM.instance_exists(A.obj_kuribo_drybones) or (G.powerup == Scr.cs_frog and GM.instance_find(A.obj_mario, 0).pmeter > 5.0 and GM.instance_find(A.obj_mario, 0).holding == 2.0)) or (col_enemigos != null and ((G.powerup == -80.0) and ((col_enemigos.stomp != 1.0) and ((col_enemigos.stomp != 2.0) and (col_enemigos.stomp != 5.0))))))):
 		if vspeed >= 0.0 and (not GM.instance_exists(A.obj_mario_transform2)):
 			statedelay = 0.0
 			if hspeed == 0.0:
@@ -1602,7 +1619,7 @@ func _user_2() -> void:
 				state = 1.0
 			yview = (y + 32.0)
 			if G.yoshi == 0.0 and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_modelsizable, false, false) == null) and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_modelsolid, false, false) == null) and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_rockparent, false, false) == null) and (collision_rectangle(bbox_left, (bbox_top + 8.0), bbox_right, (bbox_bottom + 1.0), A.obj_pinchos, false, false) != null or collision_rectangle(bbox_left, (bbox_top + 8.0), bbox_right, (bbox_bottom + 1.0), A.obj_muncher, false, false) != null):
-				_user_0()
+				take_contact_damage()
 		elif vspeed < 0.0:
 			state = 2.0
 	else:
@@ -1630,7 +1647,9 @@ func _user_2() -> void:
 	else:
 		jump_loaded = 0.0
 	if (G.powerup == -80.0) and (Scr.scr_canpull(self) > 0.5 and ((not GM.instance_exists(A.obj_puller)) and (holding == 0.0))):
-		enemigo = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false)
+		enemigo = collision_rectangle(
+			bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false
+		) as EnemyBase
 		hold = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_holdparent, false, false)
 		nube = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_nube, false, false)
 		suelo_nieve = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_modelsolid, false, false)
@@ -1642,7 +1661,7 @@ func _user_2() -> void:
 			c_nube = GM.instance_create(x, y, A.obj_puller)
 			c_nube.set("cloud", 1.0)
 			c_nube.set("obj", nube)
-		elif enemigo != null and ((enemigo.get("hardness") < 99.0) or (enemigo.object_index == A.obj_banzaibill)):
+		elif enemigo != null and ((enemigo.hardness < 99.0) or (enemigo.object_index == A.obj_banzaibill)):
 			speed = 0.0
 			GM.audio_play_sound(A.snd_SMB2_get, 0.0, false)
 			c_enemy = GM.instance_create(x, y, A.obj_puller)
@@ -1921,7 +1940,7 @@ func _user_2() -> void:
 	if G.apariencia == Scr.SMB:
 		climb1 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_climb, false, false)
 		if climb1 != null and (((y + 19.0) > climb1.y and climb1.object_index == A.obj_vine_green and climb1.image_index == 0.0) or climb1.object_index != A.obj_vine_green or climb1.image_index != 0.0) and isduck == 0.0 and dash_atack == 0.0 and down_atack == 0.0 and arrow == 0.0 and holding == 0.0 and G.yoshi == 0.0 and (GM.keyboard_check(G.arriba) or (GM.keyboard_check(G.abajo) and state == 2.0)) and disablecontrols == 0.0:
-			_user_15()
+			reset_landing_state()
 			if hspeed > 0.0:
 				direct = 1.0
 			elif hspeed < 0.0:
@@ -1935,7 +1954,7 @@ func _user_2() -> void:
 	else:
 		climb1 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_climb, false, false)
 		if climb1 != null and (((y + 19.0) > climb1.y and climb1.object_index == A.obj_vine_green and climb1.image_index == 0.0) or climb1.object_index != A.obj_vine_green or climb1.image_index != 0.0) and G.yoshi == 0.0 and isduck == 0.0 and (GM.keyboard_check(G.arriba) or (GM.keyboard_check(G.abajo) and state == 2.0)) and holding == 0.0 and disablecontrols == 0.0:
-			_user_15()
+			reset_landing_state()
 			state = 3.0
 			gravity = 0.0
 			speed = 0.0
@@ -2053,16 +2072,16 @@ func _user_2() -> void:
 				canfly = 1.0
 				jumpnow = 2.0
 				fly_cap = 0.0
-				for inst in GM.with_list(A.obj_levelmanager):
-					inst.set("pmeter", 0.0)
+				for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+					inst.pmeter = 0.0
 					inst.alarm[7] = 15.0
 				if GM.keyboard_check(G.lanzar_agarrar) and holding == 0.0:
 					modo_vuelo = 1.0
 					vspeed = 0.4
 			jumpnow = 1.0
 		if GM.keyboard_check_released(G.saltar) and G.powerup == Scr.cs_hero and pmeter > 5.0 and canfly == 0.0:
-			for inst in GM.with_list(A.obj_levelmanager):
-				inst.set("pmeter", 0.0)
+			for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+				inst.pmeter = 0.0
 				inst.alarm[7] = 15.0
 			canfly = 1.0
 			jumpnow = 2.0
@@ -2070,8 +2089,8 @@ func _user_2() -> void:
 			if GM.keyboard_check(G.lanzar_agarrar) and holding == 0.0:
 				modo_vuelo = 1.0
 		if vspeed < 0.0 and collision_rectangle((bbox_left - 3.0), bbox_top, (bbox_right + 3.0), bbox_top, A.obj_solid, true, false) != null and G.powerup == Scr.cs_hero and pmeter > 5.0 and canfly == 0.0 and stompstyle == 0.0:
-			for inst in GM.with_list(A.obj_levelmanager):
-				inst.set("pmeter", 0.0)
+			for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+				inst.pmeter = 0.0
 				inst.alarm[7] = 15.0
 			canfly = 1.0
 			jumpnow = 2.0
@@ -2135,13 +2154,19 @@ func _user_2() -> void:
 
 
 # from objects/obj_mario/Other_13.gml
+## Advances the player's swimming state.
+## Preserves incoming GM.other. The NSMBU variant replaces this event without super.
 func _user_3() -> void:
 	var climb1  # 局部变量提升（GML 的 var 是函数作用域）
 	var posy  # 局部变量提升（GML 的 var 是函数作用域）
 	# / @description Mario's swimming step event
-	col_enemigos = collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false)
+	col_enemigos = collision_rectangle(
+		bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false
+	) as EnemyBase
 	if (G.powerup == -80.0) and (Scr.scr_canpull(self) > 0.5 and ((not GM.instance_exists(A.obj_puller)) and (holding == 0.0))):
-		enemigo = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false)
+		enemigo = collision_rectangle(
+			bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false
+		) as EnemyBase
 		hold = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_holdparent, false, false)
 		nube = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_nube, false, false)
 		if nube != null:
@@ -2149,7 +2174,7 @@ func _user_3() -> void:
 			c_nube = GM.instance_create(x, y, A.obj_puller)
 			c_nube.set("cloud", 1.0)
 			c_nube.set("obj", nube)
-		elif enemigo != null and ((enemigo.get("hardness") < 99.0) or (enemigo.object_index == A.obj_banzaibill)):
+		elif enemigo != null and ((enemigo.hardness < 99.0) or (enemigo.object_index == A.obj_banzaibill)):
 			GM.audio_play_sound(A.snd_SMB2_get, 0.0, false)
 			c_enemy = GM.instance_create(x, y, A.obj_puller)
 			c_enemy.set("enemy", 1.0)
@@ -2163,7 +2188,7 @@ func _user_3() -> void:
 			GM.audio_play_sound(A.snd_SMB2_get, 0.0, false)
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_puller)):
 				inst.set("snowball", 1.0)
-	if gravity == 0.0 and collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null or (collision_rectangle(bbox_left, bbox_bottom + 1.0, bbox_right, bbox_bottom + 1.5, A.obj_slopeparent, true, false) != null) or (col_enemigos != null and ((G.powerup == -80.0) and ((col_enemigos.get("stomp") != 1.0) and ((col_enemigos.get("stomp") != 2.0) and (col_enemigos.get("stomp") != 5.0))))):
+	if gravity == 0.0 and collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null or (collision_rectangle(bbox_left, bbox_bottom + 1.0, bbox_right, bbox_bottom + 1.5, A.obj_slopeparent, true, false) != null) or (col_enemigos != null and ((G.powerup == -80.0) and ((col_enemigos.stomp != 1.0) and ((col_enemigos.stomp != 2.0) and (col_enemigos.stomp != 5.0))))):
 		if vspeed >= 0.0 and (not GM.instance_exists(A.obj_mario_transform2)):
 			statedelay = 0.0
 			if hspeed == 0.0:
@@ -2171,7 +2196,7 @@ func _user_3() -> void:
 			else:
 				state = 1.0
 			if G.yoshi == 0.0 and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_modelsizable, false, false) == null) and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_modelsolid, false, false) == null) and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_rockparent, false, false) == null) and (collision_rectangle(bbox_left, (bbox_top + 8.0), bbox_right, (bbox_bottom + 1.0), A.obj_pinchos, false, false) != null or collision_rectangle(bbox_left, (bbox_top + 8.0), bbox_right, (bbox_bottom + 1.0), A.obj_muncher, false, false) != null):
-				_user_0()
+				take_contact_damage()
 		elif vspeed < 0.0:
 			state = 2.0
 		if groundpount == 1.0:
@@ -2422,6 +2447,8 @@ func _user_3() -> void:
 
 
 # from objects/obj_mario/Other_14.gml
+## Advances climbing on vines and other climbable objects.
+## GM.other is unused. Call super only to retain the base climbing behavior.
 func _user_4() -> void:
 	# / @description Mario's climbing step event
 	if disablecontrols == 0.0:
@@ -2528,6 +2555,8 @@ func _user_4() -> void:
 
 
 # from objects/obj_mario/Other_15.gml
+## Advances the wall-climb and wall-jump state.
+## GM.other is unused. Call super only to retain the base wall behavior.
 func _user_5() -> void:
 	# / @description Mario's wall climbing + wall jumping step event
 	# If Mario reaches the floor
@@ -2541,6 +2570,8 @@ func _user_5() -> void:
 
 
 # from objects/obj_mario/Other_16.gml
+## Enables temporary invincibility and schedules flashing and recovery.
+## GM.other is unused. Call super to retain the default timers.
 func _user_6() -> void:
 	# / @description Give Mario temporary invincibility
 	# If Mario is not star invincible
@@ -2554,6 +2585,8 @@ func _user_6() -> void:
 
 
 # from objects/obj_mario/Other_17.gml
+## Starts the player's kick animation.
+## GM.other is unused. Call super to retain the default animation timing.
 func _user_7() -> void:
 	# / @description Make Mario kick something
 	# Mario is now kicking
@@ -2566,6 +2599,8 @@ func _user_7() -> void:
 
 
 # from objects/obj_mario/Other_18.gml
+## Applies the heavy landing's shake and effects on grounded enemies.
+## Preserves incoming GM.other. Call super to retain the base landing effects.
 func _user_8() -> void:
 	GM.audio_play_sound(A.snd_thwomp_original, 0.0, false)
 	if GM.instance_exists(A.obj_levelmanager):
@@ -2574,10 +2609,10 @@ func _user_8() -> void:
 	if GM.instance_exists(A.obj_enemyparent):
 		var _o1: GMObject = GM.other
 		GM.other = self
-		for inst in GM.with_list(A.obj_enemyparent):
-			if inst.vspeed == 0.0 and inst.get("hardness") < 99.0 and inst.object_index != A.obj_grinder and inst.x < (GM.camera_get_view_x(GM.view_get_camera(0)) + 404.0) and inst.x > (GM.camera_get_view_x(GM.view_get_camera(0)) - 20.0) and inst.y > (GM.camera_get_view_y(GM.view_get_camera(0)) - 20.0) and inst.y < (GM.camera_get_view_y(GM.view_get_camera(0)) + 236.0):
-				inst.set("dead_h", 1.0)
-				inst.event_user(0)
+		for inst: EnemyBase in GM.with_list(A.obj_enemyparent):
+			if inst.vspeed == 0.0 and inst.hardness < 99.0 and inst.object_index != A.obj_grinder and inst.x < (GM.camera_get_view_x(GM.view_get_camera(0)) + 404.0) and inst.x > (GM.camera_get_view_x(GM.view_get_camera(0)) - 20.0) and inst.y > (GM.camera_get_view_y(GM.view_get_camera(0)) - 20.0) and inst.y < (GM.camera_get_view_y(GM.view_get_camera(0)) + 236.0):
+				inst.dead_h = 1.0
+				inst.defeat_from_contact()
 		GM.other = _o1
 	if GM.instance_exists(A.obj_boomboom):
 		var _o2: GMObject = GM.other
@@ -2598,6 +2633,8 @@ func _user_8() -> void:
 
 
 # from objects/obj_mario/Other_24.gml
+## Stops movement and power-up sounds during player teardown.
+## GM.other is unused. Call super to retain base sound cleanup.
 func _user_14() -> void:
 	# / @description Stop these sounds from playing
 	if skidnow == 1.0:
@@ -2611,6 +2648,8 @@ func _user_14() -> void:
 
 
 # from objects/obj_mario/Other_25.gml
+## Resets the player's flight, spin, and jump state on landing.
+## GM.other is unused. Call super to retain the base reset.
 func _user_15() -> void:
 	# / @description Reset some variables
 	modo_vuelo = 0.0
@@ -2671,3 +2710,58 @@ func _gm_draw() -> void:
 
 func _uses_raw_presentation_position() -> bool:
 	return object_index != A.obj_marioU and G.apariencia == Scr.SMB and float(state) == 3.0
+
+
+## Applies player damage, transformations, and temporary protection.
+func take_contact_damage() -> void:
+	_user_0()
+
+
+## Applies the player's bounce after a stomp.
+func bounce_after_stomp() -> void:
+	_user_1()
+
+
+## Advances the player's land movement state.
+func step_land_movement() -> void:
+	_user_2()
+
+
+## Advances the player's swimming state.
+func step_swimming() -> void:
+	_user_3()
+
+
+## Advances climbing on vines and other climbable objects.
+func step_climbing() -> void:
+	_user_4()
+
+
+## Advances the wall-climb and wall-jump state.
+func step_wall_movement() -> void:
+	_user_5()
+
+
+## Enables temporary invincibility and schedules flashing and recovery.
+func grant_temporary_invincibility() -> void:
+	_user_6()
+
+
+## Starts the player's kick animation.
+func play_kick_animation() -> void:
+	_user_7()
+
+
+## Applies the heavy landing's shake and effects on grounded enemies.
+func apply_heavy_landing() -> void:
+	_user_8()
+
+
+## Stops movement and power-up sounds during player teardown.
+func stop_player_sounds() -> void:
+	_user_14()
+
+
+## Resets the player's flight, spin, and jump state on landing.
+func reset_landing_state() -> void:
+	_user_15()

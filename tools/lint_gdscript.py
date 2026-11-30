@@ -21,7 +21,8 @@ COMMENTS_AND_STRINGS = re.compile(
     r"\"{3}[\s\S]*?\"{3}|'{3}[\s\S]*?'{3}|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|#[^\n]*"
 )
 GAMEPLAY_REFERENCE = re.compile(r"\b(?:A\s*\.\s*(?:obj|rm)_\w+|G\s*\.\s*\w+)\b")
-GAMEPLAY_CLASS = re.compile(r"\bobj_\w+\b")
+GAMEPLAY_CLASS = re.compile(r"\b\w+\b")
+CLASS_NAME = re.compile(r"(?m)^class_name[ \t]+(\w+)")
 GAMEPLAY_PATH = re.compile(r"res://(?:objects|rooms)/[^'\"]*")
 ENGINE_TICK = re.compile(
     r"(?m)^[ \t]*func\s+(_(?:physics_)?process)\s*\(|\b(Timer|AnimatedSprite2D)\s*\.\s*new\s*\("
@@ -86,9 +87,11 @@ def main() -> int:
     paths = sorted(path for path in PORT.rglob("*.gd") if not any(
         part.startswith((".", "_draft")) for part in path.relative_to(PORT).parts[:-1]
     ))
-    gameplay_classes = {
-        path.stem for path in paths if path.relative_to(PORT).parts[0] == "objects"
-    }
+    object_paths = [path for path in paths if path.relative_to(PORT).parts[0] == "objects"]
+    gameplay_classes = {path.stem for path in object_paths}
+    for path in object_paths:
+        if declaration := CLASS_NAME.search(path.read_text(encoding="utf-8")):
+            gameplay_classes.add(declaration[1])
     for path in paths:
         name = path.relative_to(ROOT).as_posix()
         source = path.read_text(encoding="utf-8")

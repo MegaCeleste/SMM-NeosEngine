@@ -1,9 +1,10 @@
+class_name PhysicsActor
 extends "res://objects/core/obj_deactivation.gd"
 
-var swimming = null
-var direct = null
-var bouncy = null
-var paracaidas = null
+var swimming: Variant = null
+var direct: Variant = null
+var bouncy: Variant = null
+var paracaidas: Variant = null
 
 
 # from objects/obj_physicsparent/Step_0.gml
@@ -12,8 +13,8 @@ func _step() -> void:
 		swimming = 1.0
 	else:
 		swimming = 0.0
-	_user_3()
-	_user_4()
+	apply_horizontal_collision()
+	apply_vertical_collision()
 
 
 # from objects/obj_physicsparent/Step_2.gml
@@ -32,6 +33,8 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 
 
 # from objects/obj_physicsparent/Other_13.gml
+## Resolves side collisions and triggers one-way gates.
+## Preserves the incoming GM.other. Call super to use base wall deflection.
 func _user_3() -> void:
 	if (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_solid, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_solid, false, false) != null) or (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_physicssolid, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_physicssolid, false, false) != null) or (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_solidphy, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_solidphy, false, false) != null) or (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_thwomp, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_thwomp, false, false) != null) or (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_bullebill_base, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_bullebill_base, false, false) != null) or (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_enemyparent_held, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_enemyparent_held, false, false) != null) or (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_onewaygate_left, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_onewaygate_right, false, false) != null):
 		var col_one_left = collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_onewaygate_left, false, false)
@@ -78,6 +81,8 @@ func _user_3() -> void:
 
 
 # from objects/obj_physicsparent/Other_14.gml
+## Resolves floor and ceiling contact, then applies gravity.
+## Preserves the incoming GM.other. Call super to use base landing and gravity.
 func _user_4() -> void:
 	if vspeed >= 0.0:
 		var semisolid = collision_rectangle(bbox_left, (bbox_bottom - 1.0), bbox_right, (bbox_bottom + vspeed), A.obj_solidtop, false, false)
@@ -147,16 +152,18 @@ func _user_4() -> void:
 				if block.ready_v == 0.0:
 					var _o: GMObject = GM.other
 					GM.other = self
-					for inst in GM.with_list(block):
-						inst.event_user(2)
+					for inst: BlockBase in GM.with_list(block):
+						inst.bump_from_below()
 					GM.other = _o
 			vspeed = 0.0
 	if ((bbox_top - 16.0) > GM.room_height and object_index != A.obj_player_goal_parent and object_index != A.obj_podoboo) or (GM.instance_exists(A.obj_lava_water) and y > (GM.instance_find(A.obj_lava_water, 0).y + 32.0) and (G.bg_level == "castle" or (G.bg_level == "forest" and G.modo_noche == 1.0)) and object_index != A.obj_podoboo and object_index != A.obj_grrrol and object_index != A.obj_spring_land and object_index != A.obj_player_goal_parent):
 		instance_destroy()
-	_user_14()
+	follow_moving_platform()
 
 
 # from objects/obj_physicsparent/Other_24.gml
+## Follows the platform under this actor.
+## GM.other is unused. A replacement may omit super.
 func _user_14() -> void:
 	var lava_lift = collision_rectangle(bbox_left, (bbox_bottom - 3.0), bbox_right, ((bbox_bottom + 4.0) + vspeed), A.obj_platform_parent, false, false)
 	if lava_lift != null and vspeed >= 0.0:
@@ -177,3 +184,18 @@ func _user_14() -> void:
 # from objects/obj_physicsparent/Draw_0.gml
 func _gm_draw() -> void:
 	GM.draw_sprite_ext(sprite_index, image_index, x, y, 1.0, 1.0, 0.0, GM.c_white, image_alpha)
+
+
+## Resolves side collisions and triggers one-way gates.
+func apply_horizontal_collision() -> void:
+	_user_3()
+
+
+## Resolves floor and ceiling contact, then applies gravity.
+func apply_vertical_collision() -> void:
+	_user_4()
+
+
+## Follows the platform under this actor.
+func follow_moving_platform() -> void:
+	_user_14()

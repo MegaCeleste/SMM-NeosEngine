@@ -1,3 +1,4 @@
+class_name BlockBase
 extends "res://objects/blocks/obj_solid.gd"
 
 var ready_v: float = 0.0  # 改名(ready)，同 Node.ready
@@ -382,6 +383,8 @@ func _collision_obj_meteorites_big(other: GMObject) -> void:
 
 
 # from objects/obj_blockparent/Other_11.gml
+## Bumps upward for four ticks and dispatches the content event.
+## Passes the caller's GM.other to the content event. Call super to retain the default bump.
 func _user_1() -> void:
 	ready_v = 1.0
 	vspeed = -2.0
@@ -390,6 +393,8 @@ func _user_1() -> void:
 
 
 # from objects/obj_blockparent/Other_12.gml
+## Bumps upward for five ticks and dispatches the content event.
+## Passes the caller's GM.other to the content event. Call super to retain the default bump.
 func _user_2() -> void:
 	ready_v = 1.0
 	vspeed = -2.0
@@ -398,6 +403,8 @@ func _user_2() -> void:
 
 
 # from objects/obj_blockparent/Other_13.gml
+## Bumps downward and dispatches the content event.
+## Passes the caller's GM.other to the content event. Call super to retain the default bump.
 func _user_3() -> void:
 	ready_v = 1.0
 	downwards = 1.0
@@ -407,6 +414,8 @@ func _user_3() -> void:
 
 
 # from objects/obj_blockparent/Other_25.gml
+## Plays the break sound and spawns style-specific debris.
+## GM.other is unused. Call super only to keep the default debris and sound.
 func _user_15() -> void:
 	GM.audio_stop_sound(Scr.scr_snd_break(self))
 	GM.audio_play_sound(Scr.scr_snd_break(self), 0.0, false)
@@ -471,3 +480,18 @@ func _gm_draw() -> void:
 		anim = lm.banim
 	Scr.draw_sprite_custom_origin(self, sprite_index, anim, x, y, 8.0, 16.0, s_scalex, s_scaley, 0.0, GM.c_white, 1.0)
 	# draw_sprite_stretched(sprite_index,anim,x-(ystart-y)/4,y-(ystart-y)/4,16+(ystart-y)/2,16+(ystart-y)/2)
+
+
+## Bumps upward for four ticks and dispatches the content event.
+func bump_up() -> void:
+	_user_1()
+
+
+## Bumps upward for five ticks and dispatches the content event.
+func bump_from_below() -> void:
+	_user_2()
+
+
+## Bumps downward and dispatches the content event.
+func bump_from_above() -> void:
+	_user_3()

@@ -228,11 +228,11 @@ func _user_4() -> void:
 		solidpinchos = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + vspeed), A.obj_pinchos, false, false)
 		if solidtop != null and bbox_bottom < (solidtop.yprevious + 5.0):
 			y = (solidtop.y + floorf(((y - bbox_bottom) - 0.9)))
-		if solidmuncher != null and bbox_bottom < (solidmuncher.yprevious + 5.0) and GM.instance_find(A.obj_levelmanager, 0).get("editor") == 0.0:
+		if solidmuncher != null and bbox_bottom < (solidmuncher.yprevious + 5.0) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 0.0:
 			y = (solidmuncher.y + floorf(((y - bbox_bottom) - 0.9)))
-		if solidpinchos != null and bbox_bottom < (solidpinchos.yprevious + 5.0) and GM.instance_find(A.obj_levelmanager, 0).get("editor") == 0.0:
+		if solidpinchos != null and bbox_bottom < (solidpinchos.yprevious + 5.0) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 0.0:
 			y = (solidpinchos.y + floorf(((y - bbox_bottom) - 0.9)))
-		if solidpow != null and bbox_bottom < (solidpow.yprevious + 5.0) and GM.instance_find(A.obj_levelmanager, 0).get("editor") == 0.0:
+		if solidpow != null and bbox_bottom < (solidpow.yprevious + 5.0) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 0.0:
 			y = (solidpow.y + floorf(((y - bbox_bottom) - 0.9)))
 		if vspeed > 4.0:
 			vspeed = 4.0

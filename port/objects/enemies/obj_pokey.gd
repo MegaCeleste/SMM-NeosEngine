@@ -67,7 +67,7 @@ func _create() -> void:
 
 # from objects/obj_pokey/Destroy_0.gml
 func _destroy() -> void:
-	if GM.instance_exists(A.obj_levelmanager) and GM.instance_find(A.obj_levelmanager, 0).get("editor") == 0.0 and image_index == 0.0:
+	if GM.instance_exists(A.obj_levelmanager) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 0.0 and image_index == 0.0:
 		if G.bg_level == "snow":
 			for inst in GM.with_list(GM.instance_create((x - 8.0), (y - 8.0), A.obj_snow_ball)):
 				inst.vspeed = -2.0

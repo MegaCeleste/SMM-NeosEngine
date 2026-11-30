@@ -18,14 +18,14 @@ func _create() -> void:
 		GM.audio_play_sound(Scr.scr_snd_dead(self), 1.0, false)
 	G.dead_type = 0.0
 	if G.powerup == Scr.cs_superball:
-		GM.audio_stop_sound(GM.instance_find(A.obj_levelmanager, 0).get("levelmusic"))
-		for inst in GM.with_list(A.obj_levelmanager):
-			inst.set("levelmusic", inst.get("levelmusic_temp"))
-			inst.set("levelmusic_temp", 0.0)
+		GM.audio_stop_sound((GM.instance_find(A.obj_levelmanager, 0) as LevelManager).levelmusic)
+		for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+			inst.levelmusic = inst.levelmusic_temp
+			inst.levelmusic_temp = 0.0
 	var _o1: GMObject = GM.other
 	GM.other = self
-	for inst in GM.with_list(A.obj_levelmanager):
-		inst.event_user(3)
+	for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+		inst.stop_level_music()
 		inst.alarm[2] = 0.0
 		inst.alarm[10] = 1.0
 		inst.speed = 0.0
@@ -43,9 +43,9 @@ func _create() -> void:
 	GM.audio_stop_sound(A.snd_NSMBU_clown_fly)
 	GM.audio_stop_sound(A.snd_NSMBU_clown_charge_start)
 	GM.audio_stop_sound(A.snd_NSMBU_clown_charge_end)
-	if G.checkpointroom == -4.0 or GM.instance_find(A.obj_levelmanager, 0).get("pink_coins_draw") == 0.0:
-		for inst in GM.with_list(A.obj_levelmanager):
-			inst.set("pink_coins_draw", 1.0)
+	if G.checkpointroom == -4.0 or (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pink_coins_draw == 0.0:
+		for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+			inst.pink_coins_draw = 1.0
 		G.pinkcoins_count = 0.0
 		G.pink_coins = 0.0
 		G.pink_coin1_x = 0.0
@@ -68,7 +68,7 @@ func _create() -> void:
 		G.pink_coin9_y = 0.0
 		G.pink_coin10_x = 0.0
 		G.pink_coin10_y = 0.0
-	if G.checkpointroom != -4.0 and GM.instance_exists(A.obj_checkpoint) and GM.instance_find(A.obj_levelmanager, 0).get("pink_coins_draw") == 1.0 and G.pink_coins != 0.0:
+	if G.checkpointroom != -4.0 and GM.instance_exists(A.obj_checkpoint) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pink_coins_draw == 1.0 and G.pink_coins != 0.0:
 		for inst in GM.with_list(A.obj_checkpoint):
 			G.pink_coins = inst.get("pink_coins")
 	url = ""

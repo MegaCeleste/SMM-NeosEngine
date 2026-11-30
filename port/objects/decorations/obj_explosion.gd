@@ -99,7 +99,7 @@ func _collision_obj_onoffblock(other: GMObject) -> void:
 		var _o: GMObject = GM.other
 		GM.other = self
 		for inst in GM.with_list(other):
-			inst.event_user(1)
+			(inst as BlockBase).bump_up()
 		GM.other = _o
 		active_block = 1.0
 

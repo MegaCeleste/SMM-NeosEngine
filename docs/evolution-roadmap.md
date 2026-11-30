@@ -133,6 +133,10 @@ High parallelism by domain folder:
 - `check_load` verifies all `787+` object scripts and `240+` helper scripts compile cleanly.
 - Measured drop in `.get()` / `.set()` counts on core classes and zero regression in `test_level` / `test_boss_damage` / `test_editor`.
 
+### Implementation
+
+P2 stores relative object script paths in the runtime index and verifies the complete script tree recursively. The view, literal, and parenthesis rewrites are reproducible with `python tools/denoise_gdscript.py --apply`. Core classes retain nullable legacy state where the runtime observes its presence. The [user-event contracts](user-events.md) describe the named dispatch methods and their inherited behavior.
+
 ### Explicit Non-Goals
 - Do *not* rewrite all `787` legacy objects' Spanish field names globally; touch only core base classes and hotspots here.
 

@@ -27,7 +27,7 @@ func _create() -> void:
 
 # from objects/obj_ground/Step_2.gml
 func _step_end() -> void:
-	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0:
+	if (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 1.0:
 		_user_0()
 
 
@@ -72,7 +72,7 @@ func _collision_obj_tile_trigger(_other: GMObject) -> void:
 
 # from objects/obj_ground/Other_0.gml
 func _outside_room() -> void:
-	if GM.instance_exists(A.obj_levelmanager) and GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0 and drag == 0.0:
+	if GM.instance_exists(A.obj_levelmanager) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 1.0 and drag == 0.0:
 		_user_2()
 		GM.instance_create(x, y, A.obj_tile_trigger)
 
@@ -178,7 +178,7 @@ func _user_8() -> void:
 
 # from objects/obj_ground/Mouse_0.gml
 func _mouse_0() -> void:
-	if G.play == 0.0 and Scr.scr_insideview(self) > 0.5 and G.resource_create == 0.0 and GM.instance_find(A.obj_levelmanager, 0).get("editor_sonidos") == 0.0:
+	if G.play == 0.0 and Scr.scr_insideview(self) > 0.5 and G.resource_create == 0.0 and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor_sonidos == 0.0:
 		if G.editor_activity == 1.0:
 			if G.cursor == 2.0:
 				_user_2()
@@ -187,14 +187,14 @@ func _mouse_0() -> void:
 
 # from objects/obj_ground/Mouse_1.gml
 func _mouse_1() -> void:
-	if GM.instance_find(A.obj_editormanager, 0).get("expand_open") == 0.0 and GM.instance_find(A.obj_levelmanager, 0).get("editor_sonidos") == 0.0 and G.cursor == 2.0 and Scr.scr_insideview(self) > 0.5 and G.editor_activity == 1.0:
+	if (GM.instance_find(A.obj_editormanager, 0) as EditorManager).expand_open == 0.0 and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor_sonidos == 0.0 and G.cursor == 2.0 and Scr.scr_insideview(self) > 0.5 and G.editor_activity == 1.0:
 		_user_2()
 		GM.instance_create(x, y, A.obj_tile_trigger)
 
 
 # from objects/obj_ground/Mouse_4.gml
 func _mouse_4() -> void:
-	if G.resource_create == 0.0 and G.editor_activity == 1.0 and Scr.scr_insideview(self) > 0.5 and GM.instance_find(A.obj_levelmanager, 0).get("editor_sonidos") == 0.0:
+	if G.resource_create == 0.0 and G.editor_activity == 1.0 and Scr.scr_insideview(self) > 0.5 and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor_sonidos == 0.0:
 		if G.cursor == 2.0:
 			GM.instance_create(x, y, A.obj_tile_trigger)
 			_user_2()

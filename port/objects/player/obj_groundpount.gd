@@ -51,7 +51,7 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 			if inst.object_index != A.obj_noteblock and inst.object_index != A.obj_musicblock and inst.object_index != A.obj_noteblock_s and inst.ready_v == 0.0:
 				if inst.object_index == A.obj_flipblock:
 					if G.powerup == Scr.cs_small:
-						inst.event_user(3)
+						(inst as BlockBase).bump_from_above()
 						inst.expand = 1.0
 						for inst2 in GM.with_list(A.obj_groundpount):
 							inst2.instance_destroy()

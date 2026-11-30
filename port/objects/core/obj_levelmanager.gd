@@ -1,5 +1,6 @@
 # from objects/obj_levelmanager/（第 3 批移植）
 # follow 存的是 object 编号（Other_16 里 follow = obj_mario），读 follow.y 等写成 GM.instance_find(follow, 0).y；见 UNSURE 清单
+class_name LevelManager
 extends GMObject
 
 var spd: float = 0.0
@@ -10,7 +11,7 @@ var shake_time: float = 0.0
 var shake_long: float = 0.0
 var airshiptimer: float = 0.0
 var temp_ready: float = 0.0
-var follow = null  # 存的是 object 编号（GML: follow = obj_mario），或 null（GML: -4）
+var follow: Variant = null  # Object asset index or null when there is no camera target.
 var view_move: float = 0.0
 var real_time: float = 0.0
 var camerahigh: float = 0.0
@@ -40,17 +41,17 @@ var editor_water: float = 0.0
 var editor_sonidos: float = 0.0
 var camlock: float = 0.0
 var cam_top: float = 0.0
-var s_pink_coins = null
+var s_pink_coins: Variant = null
 var pwarning: float = 0.0
 var s_timehud: float = 0.0
 var atime: float = 0.0
 var nopause: float = 0.0
 var modo_noche: float = 0.0
 var angrysun: float = 0.0
-var leveltime = null
-var levelmusic = null
-var levelmusic_original = null
-var levelmusic_temp = null
+var leveltime: Variant = null
+var levelmusic: Variant = null
+var levelmusic_original: Variant = null
+var levelmusic_temp: Variant = null
 var mchange: float = 0.0
 var musicdisabled: float = 0.0
 var anim: float = 0.0
@@ -149,9 +150,9 @@ func _step_end() -> void:
 	else:
 		banim2 += 0.1
 	banim3 += 0.1
-	if GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).get("dash_atack") == 2.0 and (not GM.audio_is_playing(A.snd_SMB_link_dash_sword)):
+	if GM.instance_exists(A.obj_mario) and (GM.instance_find(A.obj_mario, 0) as PlayerBase).dash_atack == 2.0 and (not GM.audio_is_playing(A.snd_SMB_link_dash_sword)):
 		GM.audio_play_sound(A.snd_SMB_link_dash_sword, 1.0, true)
-	elif GM.audio_is_playing(A.snd_SMB_link_dash_sword) and ((not GM.instance_exists(A.obj_mario)) or (GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).get("dash_atack") != 2.0)):
+	elif GM.audio_is_playing(A.snd_SMB_link_dash_sword) and ((not GM.instance_exists(A.obj_mario)) or (GM.instance_exists(A.obj_mario) and (GM.instance_find(A.obj_mario, 0) as PlayerBase).dash_atack != 2.0)):
 		GM.audio_stop_sound(A.snd_SMB_link_dash_sword)
 	if GM.instance_exists(A.obj_bowserjr_shell) and (not GM.audio_is_playing(Scr.scr_snd_bowserjr_shell(self))):
 		GM.audio_play_sound(Scr.scr_snd_bowserjr_shell(self), 1.0, true)
@@ -172,7 +173,7 @@ func _step_end() -> void:
 			G.key_br = 0.0
 	if pmeter < 6.0 or editor == 1.0 or GM.instance_exists(A.obj_player_goal_parent):
 		GM.audio_stop_sound(A.snd_pmeter)
-	_user_6()
+	select_camera_target()
 	if GM.instance_exists(A.obj_autoscroll):
 		if camlock == 1.0:
 			if GM.instance_exists(follow):
@@ -203,12 +204,12 @@ func _step_end() -> void:
 			else:
 				speed = 0.0
 		elif GM.instance_exists(follow):
-			_user_8()
+			apply_camera_bounds()
 			x = GM.instance_find(A.obj_autoscroll, 0).x
 	elif GM.instance_exists(follow):
 		if camlock == 1.0:
 			if fallow_mario == 1.0:
-				_user_7()
+				move_camera_toward_player()
 			elif y < ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) - 18.0):
 				vspeed += 0.4
 				if vspeed > 4.0:
@@ -237,9 +238,9 @@ func _step_end() -> void:
 				if x != GM.instance_find(follow, 0).x:
 					x += ((GM.instance_find(follow, 0).x - x) * 0.2)
 		elif fallow_mario == 1.0:
-			_user_7()
+			move_camera_toward_player()
 		else:
-			_user_8()
+			apply_camera_bounds()
 			if x != GM.instance_find(follow, 0).x:
 				x += ((GM.instance_find(follow, 0).x - x) * 0.2)
 	else:
@@ -249,7 +250,7 @@ func _step_end() -> void:
 	y = GM.gm_round(y)
 	_presentation_round_bias = _presentation_before_round - Vector2(x, y)
 	_presentation_round_tick = GM.tick_count
-	_user_11()
+	scroll_parallax_backgrounds()
 	if G.instance_deactivate == 1.0:
 		if GM.room != A.rm_editor:
 			if loop_m == 0.0:
@@ -264,7 +265,7 @@ func _step_end() -> void:
 				loop_m = 2.0
 			loop_m -= 1.0
 	else:
-		if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 0.0:
+		if (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 0.0:
 			GM.instance_activate_object(A.obj_levelmanager)
 		GM.instance_activate_object(A.obj_solidtop)
 		GM.instance_activate_object(A.obj_deactivation)
@@ -331,16 +332,16 @@ func _step_end() -> void:
 							for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 54.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 98.0), A.obj_alert_condicion)):
 								inst.set("lose", 1.0)
 				1.0:
-					if GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).get("state") > 1.0 and jump_condicion == 0.0:
+					if GM.instance_exists(A.obj_mario) and (GM.instance_find(A.obj_mario, 0) as PlayerBase).state > 1.0 and jump_condicion == 0.0:
 						jump_condicion = 1.0
-					elif GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).get("inclown") == 0.0 and GM.instance_find(A.obj_mario, 0).get("state") < 2.0 and G.condiciones_clear == 1.0 and jump_condicion == 1.0:
+					elif GM.instance_exists(A.obj_mario) and (GM.instance_find(A.obj_mario, 0) as PlayerBase).inclown == 0.0 and (GM.instance_find(A.obj_mario, 0) as PlayerBase).state < 2.0 and G.condiciones_clear == 1.0 and jump_condicion == 1.0:
 						G.condiciones_clear = 0.0
 						for inst in GM.with_list(A.obj_alert_condicion):
 							inst.instance_destroy()
 						for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 54.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 98.0), A.obj_alert_condicion)):
 							inst.set("lose", 1.0)
 				2.0:
-					if GM.instance_exists(A.obj_mario) and (G.bg_level == "forest" or G.bg_level == "beach") and GM.instance_find(A.obj_mario, 0).get("isswim") == 0.0:
+					if GM.instance_exists(A.obj_mario) and (G.bg_level == "forest" or G.bg_level == "beach") and (GM.instance_find(A.obj_mario, 0) as PlayerBase).isswim == 0.0:
 						G.condiciones_clear = 0.0
 						for inst in GM.with_list(A.obj_alert_condicion):
 							inst.instance_destroy()
@@ -597,27 +598,27 @@ func _alarm_6() -> void:
 # from objects/obj_levelmanager/Alarm_7.gml
 func _alarm_7() -> void:
 	if GM.instance_exists(A.obj_mario):
-		var player: GMObject = GM.instance_find(A.obj_mario, 0)
+		var player: PlayerBase = GM.instance_find(A.obj_mario, 0) as PlayerBase
 		if (
 			(
 				absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
-				and player.get("state") == 1.0
+				and player.state == 1.0
 				and G.apariencia != Scr.NSMBU
 			)
 			or (
 				absf(player.hspeed) > (1.5 + absf(1 * GM.instance_number(A.obj_invincibility)))
-				and player.get("state") == 1.0
+				and player.state == 1.0
 				and G.apariencia == Scr.NSMBU
 			)
 			or (
-				player.get("stompstyle") == 1.0
-				and player.get("canfly") == 1.0
+				player.stompstyle == 1.0
+				and player.canfly == 1.0
 				and absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
 			)
 			or (
 				G.apariencia == Scr.NSMBU
 				and absf(player.hspeed) > (1.8 + absf(1 * GM.instance_number(A.obj_invincibility)))
-				and player.get("state") == 2.0
+				and player.state == 2.0
 			)
 		):
 			if pmeter < 6.0:
@@ -642,31 +643,31 @@ func _alarm_7() -> void:
 # from objects/obj_levelmanager/Alarm_8.gml
 func _alarm_8() -> void:
 	if pmeter > 5.0:
-		var player: GMObject = GM.instance_find(A.obj_mario, 0)
+		var player: PlayerBase = GM.instance_find(A.obj_mario, 0) as PlayerBase
 		if (
 			(
 				GM.instance_exists(A.obj_mario)
 				and absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
-				and player.get("state") < 2.0
+				and player.state < 2.0
 				and G.apariencia != Scr.NSMBU
 			)
 			or (
 				GM.instance_exists(A.obj_mario)
 				and absf(player.hspeed) > (1.5 + absf(1 * GM.instance_number(A.obj_invincibility)))
-				and player.get("state") < 2.0
+				and player.state < 2.0
 				and G.apariencia == Scr.NSMBU
 			)
 			or (
 				GM.instance_exists(A.obj_mario)
-				and player.get("stompstyle") == 1.0
-				and player.get("canfly") == 1.0
+				and player.stompstyle == 1.0
+				and player.canfly == 1.0
 				and absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
 			)
 			or (
 				GM.instance_exists(A.obj_mario)
 				and G.apariencia == Scr.NSMBU
 				and absf(player.hspeed) > (1.8 + absf(1 * GM.instance_number(A.obj_invincibility)))
-				and player.get("state") == 2.0
+				and player.state == 2.0
 			)
 		):
 			alarm[8] = 100.0
@@ -676,26 +677,26 @@ func _alarm_8() -> void:
 
 # from objects/obj_levelmanager/Alarm_9.gml
 func _alarm_9() -> void:
-	var player: GMObject = GM.instance_find(A.obj_mario, 0)
+	var player: PlayerBase = GM.instance_find(A.obj_mario, 0) as PlayerBase
 	if (
 		(
 			GM.instance_exists(A.obj_mario)
 			and absf(player.hspeed) <= (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
-			and player.get("skidnow") == 0.0
-			and player.get("state") < 2.0
+			and player.skidnow == 0.0
+			and player.state < 2.0
 			and G.apariencia != Scr.NSMBU
 		)
 		or (
 			GM.instance_exists(A.obj_mario)
 			and absf(player.hspeed) <= (1.5 + absf(1 * GM.instance_number(A.obj_invincibility)))
-			and player.get("skidnow") == 0.0
-			and player.get("state") < 2.0
+			and player.skidnow == 0.0
+			and player.state < 2.0
 			and G.apariencia == Scr.NSMBU
 		)
 		or (
 			GM.instance_exists(A.obj_mario)
-			and player.get("stompstyle") == 1.0
-			and player.get("canfly") == 1.0
+			and player.stompstyle == 1.0
+			and player.canfly == 1.0
 			and absf(player.hspeed) <= (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
 		)
 	):
@@ -804,7 +805,7 @@ func _room_start() -> void:
 		G.mariostart = 1.0
 		GM.instance_create(0.0, 0.0, A.obj_mariostart)
 	if GM.room == A.rm_guardabot_play or GM.room == A.rm_title:
-		_user_5()
+		play_hurry_warning()
 		if GM.instance_find(A.obj_persistent, 0).get("modo_android") == 1.0 and G.controles_tactiles == 1.0:
 			var _o4: GMObject = GM.other  # with 块体里调用了 event_user（§3.3 第 17 条）
 			GM.other = self
@@ -853,6 +854,8 @@ func _room_end() -> void:
 
 		GM.other = _o5
 # from objects/obj_levelmanager/Other_10.gml
+## Destroys player and autoscroll instances before replacement.
+## GM.other is unused. There are no overrides.
 func _user_0() -> void:
 	for inst in GM.with_list(A.obj_mario):
 		inst.instance_destroy()
@@ -861,6 +864,8 @@ func _user_0() -> void:
 
 
 # from objects/obj_levelmanager/Other_11.gml
+## Sets the P-switch state and starts its music.
+## GM.other is unused. There are no overrides.
 func _user_1() -> void:
 	if switchon == 0.0:
 		switchon = 1.0
@@ -875,6 +880,8 @@ func _user_1() -> void:
 
 
 # from objects/obj_levelmanager/Other_12.gml
+## Swaps coins and flip blocks for the P-switch.
+## GM.other is unused. There are no overrides.
 func _user_2() -> void:
 	for inst in GM.with_list(A.obj_flipblock):
 		GM.instance_create(inst.x, inst.y, A.obj_coinchange)
@@ -888,6 +895,8 @@ func _user_2() -> void:
 
 
 # from objects/obj_levelmanager/Other_13.gml
+## Stops level and temporary play music.
+## GM.other is unused. There are no overrides.
 func _user_3() -> void:
 	GM.audio_stop_sound(levelmusic)
 	GM.audio_stop_sound(Scr.scr_snd_starman(self))
@@ -897,6 +906,8 @@ func _user_3() -> void:
 
 
 # from objects/obj_levelmanager/Other_15.gml
+## Plays the hurry-up warning while the timer is in its warning range.
+## GM.other is unused. There are no overrides.
 func _user_5() -> void:
 	if G.timer > 0.0 and G.timer < 101.0:
 		GM.audio_stop_sound(Scr.scr_snd_hurryup(self))
@@ -904,6 +915,8 @@ func _user_5() -> void:
 
 
 # from objects/obj_levelmanager/Other_16.gml
+## Selects the current camera-follow object type.
+## GM.other is unused. There are no overrides.
 func _user_6() -> void:
 	if GM.instance_exists(A.obj_mario):
 		follow = A.obj_mario
@@ -926,6 +939,8 @@ func _user_6() -> void:
 
 
 # from objects/obj_levelmanager/Other_17.gml
+## Moves the level camera toward the player.
+## GM.other is unused. There are no overrides.
 func _user_7() -> void:
 	if GM.instance_exists(A.obj_mario):
 		if GM.point_distance(x, y, GM.instance_find(A.obj_mario, 0).x, (GM.instance_find(A.obj_mario, 0).y + 32.0)) > 6.0:
@@ -946,6 +961,8 @@ func _user_7() -> void:
 
 
 # from objects/obj_levelmanager/Other_18.gml
+## Applies vertical follow rules and level camera bounds.
+## GM.other is unused. There are no overrides.
 func _user_8() -> void:
 	var obj  # 局部变量提升（GML 的 var 是函数作用域）
 	if y < ((Scr.__view_get(self, 3, 0.0) / 2.0) - 1.0):
@@ -1041,6 +1058,8 @@ func _user_8() -> void:
 
 
 # from objects/obj_levelmanager/Other_19.gml
+## Draws the HUD for the classic game styles.
+## GM.other is unused. There are no overrides.
 func _user_9() -> void:
 	s_pink_coins = Scr.scr_pink_coins(self)
 	match G.apariencia:
@@ -1079,6 +1098,8 @@ func _user_9() -> void:
 
 
 # from objects/obj_levelmanager/Other_20.gml
+## Draws the NSMBU HUD.
+## GM.other is unused. There are no overrides.
 func _user_10() -> void:
 	s_pink_coins = Scr.scr_pink_coins(self)
 	GM.draw_set_font(G.wdigits_NSMBU)
@@ -1108,6 +1129,8 @@ func _user_10() -> void:
 
 
 # from objects/obj_levelmanager/Other_21.gml
+## Updates background offsets from level and camera state.
+## GM.other is unused. There are no overrides.
 func _user_11() -> void:
 	if G.apariencia == Scr.NSMBU and G.bg_level == "ground" and G.modo_noche == 0.0:
 		if editor == 0.0:
@@ -1266,9 +1289,9 @@ func _user_11() -> void:
 func _gm_draw() -> void:
 	if editor == 0.0:
 		if G.apariencia == Scr.NSMBU:
-			_user_10()
+			draw_nsmbu_hud()
 		else:
-			_user_9()
+			draw_classic_hud()
 
 
 # from objects/obj_levelmanager/KeyPress_13.gml
@@ -1296,3 +1319,48 @@ func _presentation_camera_bias(tick: int) -> Vector2:
 
 func _allows_auto_presentation() -> bool:
 	return editor == 0.0
+
+
+## Sets the P-switch state and starts its music.
+func start_p_switch() -> void:
+	_user_1()
+
+
+## Stops level and temporary play music.
+func stop_level_music() -> void:
+	_user_3()
+
+
+## Plays the hurry-up warning while the timer is in its warning range.
+func play_hurry_warning() -> void:
+	_user_5()
+
+
+## Selects the current camera-follow object type.
+func select_camera_target() -> void:
+	_user_6()
+
+
+## Moves the level camera toward the player.
+func move_camera_toward_player() -> void:
+	_user_7()
+
+
+## Applies vertical follow rules and level camera bounds.
+func apply_camera_bounds() -> void:
+	_user_8()
+
+
+## Draws the HUD for the classic game styles.
+func draw_classic_hud() -> void:
+	_user_9()
+
+
+## Draws the NSMBU HUD.
+func draw_nsmbu_hud() -> void:
+	_user_10()
+
+
+## Updates background offsets from level and camera state.
+func scroll_parallax_backgrounds() -> void:
+	_user_11()

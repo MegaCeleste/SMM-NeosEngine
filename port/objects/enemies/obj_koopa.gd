@@ -84,7 +84,7 @@ func _step() -> void:
 		swimming = 1.0
 	else:
 		swimming = 0.0
-	_user_2()
+	adjust_enemy_motion()
 	_user_3()
 	_user_4()
 	if hspeed > 0.0:
@@ -201,8 +201,8 @@ func _user_1() -> void:
 	if wings == 0.0:
 		var _o: GMObject = GM.other
 		GM.other = self
-		for inst in GM.with_list(A.obj_mario):
-			inst.event_user(1)
+		for inst: PlayerBase in GM.with_list(A.obj_mario):
+			inst.bounce_after_stomp()
 		GM.other = _o
 		match G.apariencia:
 			Scr.SMB:

@@ -374,7 +374,7 @@ func _user_4() -> void:
 					for inst in GM.with_list(A.obj_levelmanager):
 						inst.alarm[11] = 1.0
 				if GM.instance_exists(A.obj_mario):
-					if GM.instance_find(A.obj_mario, 0).get("state") < 2.0:
+					if (GM.instance_find(A.obj_mario, 0) as PlayerBase).state < 2.0:
 						for inst in GM.with_list(A.obj_mario):
 							if not GM.instance_exists(A.obj_shake_mario):
 								GM.instance_create(inst.x, (inst.y + 5.0), A.obj_shake_mario)

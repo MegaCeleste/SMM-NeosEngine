@@ -835,15 +835,15 @@ func _collision_obj_snow_ball_held(other: GMObject) -> void:
 # from objects/obj_claw/Collision_obj_spike_ball.gml
 func _collision_obj_spike_ball(other: GMObject) -> void:
 	var spd: float
-	# obj_spike_ball 还没移植（空壳）：paracaidas 读到 0.0；fisica 写入空壳
 	if hold == 0.0 and ready_v == 0.0 and (not place_meeting(x, y, A.obj_solid)) and (not place_meeting(x, y, A.obj_physicssolid)) and (not place_meeting(x, y, A.obj_bullebill_base)):
 		_user_0()
 		hold = 1.0
 		hold_obj = other
 		hold_speed = 0.0
 		enemy = 1.0
-		if other.get("paracaidas") == 1.0:
-			other.set("paracaidas", 0.0)
+		var spike_ball: PhysicsActor = other as PhysicsActor
+		if spike_ball.paracaidas == 1.0:
+			spike_ball.paracaidas = 0.0
 		if G.apariencia < Scr.SMW:
 			other.set("fisica", 1.0)
 		posx = 0.0

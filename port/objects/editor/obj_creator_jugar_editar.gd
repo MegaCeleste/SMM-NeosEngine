@@ -63,8 +63,8 @@ func _alarm_1() -> void:
 	var _with_target4 = A.obj_editormanager
 	var _other3: GMObject = GM.other
 	GM.other = self
-	for inst in GM.with_list(_with_target4):
-		inst.event_user(3)
+	for inst: EditorManager in GM.with_list(_with_target4):
+		inst.restore_editor_preview()
 	GM.other = _other3
 
 
@@ -73,8 +73,8 @@ func _alarm_2() -> void:
 	var _with_target6 = A.obj_editormanager
 	var _other5: GMObject = GM.other
 	GM.other = self
-	for inst in GM.with_list(_with_target6):
-		inst.event_user(2)
+	for inst: EditorManager in GM.with_list(_with_target6):
+		inst.activate_playtest_actors()
 	GM.other = _other5
 
 

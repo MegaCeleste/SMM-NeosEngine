@@ -46,7 +46,7 @@ func _step_begin() -> void:
 func _step() -> void:
 	sprite_index = Scr.scr_tiles_ground_start(self)
 	image_yscale = size_y
-	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0:
+	if (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 1.0:
 		if poder_girar == 1.0:
 			anim += 0.06
 		else:
@@ -79,16 +79,16 @@ func _step() -> void:
 			can_up = 1.0
 			crecer_v = 0.0
 			alarm[0] = 2.0
-		if GM.mouse_check_button(GM.mb_left) and GM.instance_find(A.obj_editormanager, 0).get("expand_open") == 0.0 and poder_girar == 1.0 and crecer_h == 0.0 and crecer_v == 0.0:
+		if GM.mouse_check_button(GM.mb_left) and (GM.instance_find(A.obj_editormanager, 0) as EditorManager).expand_open == 0.0 and poder_girar == 1.0 and crecer_h == 0.0 and crecer_v == 0.0:
 			if GM.mouse_x > (x + 16.0) and can_up == 0.0 and GM.room_width < 9216.0:
 				crecer_h = 1.0
-			elif GM.mouse_x < x and can_up == 0.0 and ((GM.room_width > 384.0 and G.bg_level != "castle" and GM.instance_find(A.obj_editormanager, 0).get("zoom") == 0.0) or (GM.room_width > 496.0 and G.bg_level == "castle" and GM.instance_find(A.obj_editormanager, 0).get("zoom") == 0.0) or (GM.room_width > 768.0 and G.bg_level != "castle" and GM.instance_find(A.obj_editormanager, 0).get("zoom") != 0.0) or (GM.room_width > 992.0 and G.bg_level == "castle" and GM.instance_find(A.obj_editormanager, 0).get("zoom") != 0.0)):
+			elif GM.mouse_x < x and can_up == 0.0 and ((GM.room_width > 384.0 and G.bg_level != "castle" and (GM.instance_find(A.obj_editormanager, 0) as EditorManager).zoom == 0.0) or (GM.room_width > 496.0 and G.bg_level == "castle" and (GM.instance_find(A.obj_editormanager, 0) as EditorManager).zoom == 0.0) or (GM.room_width > 768.0 and G.bg_level != "castle" and (GM.instance_find(A.obj_editormanager, 0) as EditorManager).zoom != 0.0) or (GM.room_width > 992.0 and G.bg_level == "castle" and (GM.instance_find(A.obj_editormanager, 0) as EditorManager).zoom != 0.0)):
 				crecer_h = 2.0
 			if GM.mouse_y < y and size_y < (size_limit_y + 1.0) and can_up == 0.0:
 				crecer_v = 1.0
 			elif GM.mouse_y > (y + 16.0) and can_up == 0.0 and size_y > 1.0:
 				crecer_v = 2.0
-		elif GM.mouse_check_button_released(GM.mb_left) and GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0 and poder_girar == 1.0:
+		elif GM.mouse_check_button_released(GM.mb_left) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 1.0 and poder_girar == 1.0:
 			poder_girar = 0.0
 			draw_p = 0.0
 			for inst in GM.with_list(A.obj_cursor):
@@ -118,7 +118,7 @@ func _user_0() -> void:
 # from objects/obj_ground3/Draw_0.gml
 func _gm_draw() -> void:
 	var castle_index: float = 0.0
-	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0:
+	if (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 1.0:
 		match G.apariencia:
 			Scr.SMB:
 				if G.bg_level == "snow":
@@ -198,7 +198,7 @@ func _gm_draw() -> void:
 			GM.draw_sprite_ext(sprite_index, image_index, (x + (h * 16.0)), (y + (v * 16.0)), 1.0, 1.0, 0.0, GM.c_white, 1.0)
 			h += 1.0
 		v += 1.0
-	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0:
+	if (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 1.0:
 		if draw_p == 1.0:
 			GM.draw_sprite_ext(A.spr_move_ground3_move, anim, x, y, 1.0, 1.0, 0.0, GM.c_white, 1.0)
 		else:
@@ -207,7 +207,7 @@ func _gm_draw() -> void:
 
 # from objects/obj_ground3/Mouse_4.gml
 func _mouse_4() -> void:
-	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0 and G.resource_create == 0.0 and object_index != A.obj_resource_empty and GM.instance_find(A.obj_editormanager, 0).get("expand_open") == 0.0 and GM.instance_exists(A.obj_cursor) and GM.instance_find(A.obj_cursor, 0).get("dont_move") == 0.0:
+	if (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 1.0 and G.resource_create == 0.0 and object_index != A.obj_resource_empty and (GM.instance_find(A.obj_editormanager, 0) as EditorManager).expand_open == 0.0 and GM.instance_exists(A.obj_cursor) and GM.instance_find(A.obj_cursor, 0).get("dont_move") == 0.0:
 		if G.editor_activity == 1.0:
 			if G.cursor == 0.0:
 				if (GM.instance_exists(A.obj_parent_resource) and GM.instance_find(A.obj_parent_resource, 0).alarm[0] == -1.0) or (not GM.instance_exists(A.obj_parent_resource)):

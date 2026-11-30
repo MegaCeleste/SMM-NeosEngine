@@ -81,7 +81,7 @@ func _step() -> void:
 		dontplatform = 0.0
 	if wings == 0.0 or paracaidas == 1.0:
 		super._step()
-		_user_6()
+		turn_at_platform_edge()
 	if wings == 1.0 and GM.instance_exists(A.obj_mario):
 		if G.apariencia == Scr.NSMBU:
 			wings_anim += 0.5

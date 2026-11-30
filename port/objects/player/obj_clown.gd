@@ -193,12 +193,15 @@ func _step() -> void:
 			inenemy = 0.0
 			enemyobject = A.obj_lighting
 			enablecontrol = 1.0
-		if GM.instance_exists(A.obj_levelmanager) and GM.instance_find(A.obj_levelmanager, 0).get("camlock") == 1.0:
+	if (
+		GM.instance_exists(A.obj_levelmanager)
+		and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).camlock == 1.0
+	):
 			if y < (GM.camera_get_view_y(GM.view_get_camera(0)) + 22.0):
 				y = (GM.camera_get_view_y(GM.view_get_camera(0)) + 22.0)
 	elif inenemy == 1.0:
 		if GM.instance_exists(A.obj_mario):
-			if collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_mario, false, false) != null and GM.instance_find(A.obj_mario, 0).get("state") == 2.0 and GM.instance_find(A.obj_mario, 0).vspeed < 0.0:
+			if collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_mario, false, false) != null and (GM.instance_find(A.obj_mario, 0) as PlayerBase).state == 2.0 and GM.instance_find(A.obj_mario, 0).vspeed < 0.0:
 				GM.audio_stop_sound(A.snd_stomp)
 				GM.audio_play_sound(A.snd_stomp, 0.0, false)
 				vspeed = -2.0
@@ -281,7 +284,7 @@ func _step_end() -> void:
 		if GM.instance_exists(A.obj_mario):
 			v_duck_small = (GM.instance_find(A.obj_mario, 0).y + 12.0)
 			if GM.keyboard_check(G.abajo) and (not GM.keyboard_check(G.arriba)) and G.apariencia == Scr.SMW:
-				if GM.instance_find(A.obj_mario, 0).get("holding") == 2.0:
+				if (GM.instance_find(A.obj_mario, 0) as PlayerBase).holding == 2.0:
 					var _spr: Variant = Scr.scr_marioduckhold(self)  # PORT: 原版 obj_mario.sprite_index = scr_marioduckhold()，脚本在 clown 上下文里调用一次，再赋给全部 obj_mario
 					for inst in GM.with_list(A.obj_mario):
 						inst.sprite_index = _spr
@@ -369,7 +372,7 @@ func _alarm_4() -> void:
 
 # from objects/obj_clown/Collision_obj_boomboom.gml
 func _collision_obj_boomboom(other: GMObject) -> void:
-	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 0.0:
+	if (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 0.0:
 		if inmario == 1.0:
 			GM.audio_stop_sound(A.snd_stomp)
 			GM.audio_play_sound(A.snd_stomp, 0.0, false)
@@ -381,7 +384,7 @@ func _collision_obj_boomboom(other: GMObject) -> void:
 
 # from objects/obj_clown/Collision_obj_clown.gml
 func _collision_obj_clown(other: GMObject) -> void:
-	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 0.0:
+	if (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 0.0:
 		GM.audio_stop_sound(A.snd_stomp)
 		GM.audio_play_sound(A.snd_stomp, 0.0, false)
 		if rot == 0.0:
@@ -444,7 +447,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 
 # from objects/obj_clown/Collision_obj_pinchos.gml
 func _collision_obj_pinchos(other: GMObject) -> void:
-	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 0.0:
+	if (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).editor == 0.0:
 		GM.audio_stop_sound(Scr.scr_snd_clown_damage(self))
 		GM.audio_play_sound(Scr.scr_snd_clown_damage(self), 0.0, false)
 		enablecontrol = 0.0

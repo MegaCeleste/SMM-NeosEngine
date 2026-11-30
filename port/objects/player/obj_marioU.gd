@@ -95,17 +95,17 @@ func _step() -> void:
 			y = (solidtop.y - 32.0)
 			vspeed = 0.0
 			gravity = 0.0
-			_user_15()
+			reset_landing_state()
 		if solidphy != null and bbox_bottom < (solidphy.yprevious + 5.0) and (collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (solidphy.y - 1.0), A.obj_solid, true, false) == null):
 			y = (solidphy.y - 32.0)
 			vspeed = 0.0
 			gravity = 0.0
-			_user_15()
+			reset_landing_state()
 		if b_drybones != null and bbox_bottom < (b_drybones.yprevious + 5.0) and (collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (b_drybones.y - 1.0), A.obj_solid, true, false) == null) and (GM.instance_exists(A.obj_kuribo_drybones) or (G.powerup == Scr.cs_penguin and slide == 1.0)):
 			y = (b_drybones.y - 32.0)
 			vspeed = 0.0
 			gravity = 0.0
-			_user_15()
+			reset_landing_state()
 	if stuntime > 0.0:
 		stuntime -= 1.0
 		if stuntime == 0.0:
@@ -114,15 +114,15 @@ func _step() -> void:
 	if isswim == 0.0:
 		match int(state):
 			3:
-				_user_4()
+				step_climbing()
 			_:
-				_user_2()
+				step_land_movement()
 	else:
 		match int(state):
 			3:
-				_user_4()
+				step_climbing()
 			_:
-				_user_3()
+				step_swimming()
 	if new_swim == 0.0 and GM.audio_is_playing(A.snd_NSMBU_swim2):
 		GM.audio_stop_sound(A.snd_NSMBU_swim2)
 	if collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 1.0), A.obj_solid, true, false) != null:
@@ -131,14 +131,14 @@ func _step() -> void:
 		while collision_rectangle(bbox_right, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_solid, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_solid, false, false) == null):
 			x -= 1.0
 		if collision_rectangle((bbox_left + 4.0), (bbox_top + 4.0), (bbox_right + 1.0), bbox_bottom, A.obj_pinchos, false, false) != null:
-			_user_0()
+			take_contact_damage()
 	elif collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 1.0), A.obj_solid, true, false) != null:
 		if hspeed < 0.0:
 			hspeed = 0.0
 		while collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_left, (bbox_bottom - 1.0), A.obj_solid, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_solid, false, false) == null):
 			x += 1.0
 		if collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), (bbox_right - 4.0), bbox_bottom, A.obj_pinchos, false, false) != null:
-			_user_0()
+			take_contact_damage()
 	if collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 1.0), A.obj_physicssolid, true, false) != null:
 		if hspeed > 0.0:
 			hspeed = 0.0
@@ -146,7 +146,7 @@ func _step() -> void:
 			while collision_rectangle(bbox_right, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_physicssolid, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_physicssolid, false, false) == null):
 				x -= 1.0
 		if collision_rectangle((bbox_left + 4.0), (bbox_top + 4.0), (bbox_right + 1.0), bbox_bottom, A.obj_muncher, false, false) != null:
-			_user_0()
+			take_contact_damage()
 	elif collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 1.0), A.obj_physicssolid, true, false) != null:
 		if hspeed < 0.0:
 			hspeed = 0.0
@@ -154,7 +154,7 @@ func _step() -> void:
 			while collision_rectangle(bbox_left, (bbox_top + 4.0), (bbox_left + 1.0), (bbox_bottom - 1.0), A.obj_physicssolid, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_physicssolid, false, false) == null):
 				x += 1.0
 		if collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), (bbox_right - 4.0), bbox_bottom, A.obj_muncher, false, false) != null:
-			_user_0()
+			take_contact_damage()
 	if collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 1.0), A.obj_bullebill_base, true, false) != null:
 		if hspeed > 0.0:
 			hspeed = 0.0
@@ -191,8 +191,10 @@ func _step() -> void:
 			GM.other = _o2
 		while collision_rectangle(bbox_right, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_onewaygate_left, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_onewaygate_left, false, false) == null):
 			x -= 1.0
-	pow = collision_rectangle((bbox_left + 1.0), (bbox_top - 2.0), (bbox_right - 1.0), bbox_top, A.obj_block_pow_hold, true, false)
-	if vspeed < 0.0 and pow != null and pow.get("held") == 0.0 and pow.get("inmune") == 0.0 and (pow.y + 8.0) < bbox_top:
+	pow = collision_rectangle(
+		(bbox_left + 1.0), (bbox_top - 2.0), (bbox_right - 1.0), bbox_top, A.obj_block_pow_hold, true, false
+	) as HoldableBase
+	if vspeed < 0.0 and pow != null and pow.held == 0.0 and pow.inmune == 0.0 and (pow.y + 8.0) < bbox_top:
 		vspeed = 0.0
 		var _o3: GMObject = GM.other
 		GM.other = self
@@ -200,8 +202,10 @@ func _step() -> void:
 			inst.set("explode", 1.0)
 			inst.event_user(6)
 		GM.other = _o3
-	pswitch = collision_rectangle(bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_pswitch, true, false)
-	if pswitch != null and pswitch.get("inmune") == 0.0 and pswitch.get("inup") == 1.0:
+	pswitch = collision_rectangle(
+		bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_pswitch, true, false
+	) as HoldableBase
+	if pswitch != null and pswitch.inmune == 0.0 and pswitch.inup == 1.0:
 		var _o4: GMObject = GM.other
 		GM.other = self
 		for inst in GM.with_list(pswitch):
@@ -209,14 +213,14 @@ func _step() -> void:
 		GM.other = _o4
 	var one_2 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false)
 	# If moving upwards
-	if vspeed < 0.0 and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or (pswitch != null and pswitch.get("held") == 0.0 and (pswitch.y + 16.0) < bbox_top) or (one_2 != null and (bbox_top + 5.0) >= one_2.bbox_bottom)):
+	if vspeed < 0.0 and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or (pswitch != null and pswitch.held == 0.0 and (pswitch.y + 16.0) < bbox_top) or (one_2 != null and (bbox_top + 5.0) >= one_2.bbox_bottom)):
 		# Prevent the player from getting stuck on a ceiling when jumping/climbing
 		if state > 1.0 and canjump == 1.0:
 			while collision_rectangle(bbox_left, (bbox_top + 1.0), bbox_right, (bbox_top + 1.0), A.obj_solid, true, false) != null:
 				y += 1.0
 		vspeed = 0.0
 		if helmet == 0.0 and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, (bbox_bottom - 2.0), A.obj_pinchos, false, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, (bbox_bottom - 2.0), A.obj_muncher, false, false) != null):
-			_user_0()
+			take_contact_damage()
 		var col_one_bottom = collision_rectangle(bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false)
 		if col_one_bottom != null:
 			var _o5: GMObject = GM.other
@@ -228,7 +232,9 @@ func _step() -> void:
 		elif not GM.audio_is_playing(Scr.scr_snd_bump(self)):
 			GM.audio_stop_sound(Scr.scr_jump(self))
 			GM.audio_play_sound(Scr.scr_snd_bump(self), 0.0, false)
-		var block_col = collision_rectangle(bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_blockparent, false, false)
+		var block_col: BlockBase = collision_rectangle(
+			bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_blockparent, false, false
+		) as BlockBase
 		var rock_parent = collision_rectangle(bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_rockparent, true, false)
 		if GM.instance_exists(A.obj_helmet_spiny) and rock_parent != null and rock_parent.vspeed == 0.0:
 			for inst in GM.with_list(rock_parent):
@@ -239,14 +245,14 @@ func _step() -> void:
 		if block_col != null and block_col.vspeed == 0.0 and block_col.object_index == A.obj_flipblock and G.apariencia != Scr.SMW and (G.powerup != Scr.cs_small or (G.powerup == Scr.cs_small and GM.instance_exists(A.obj_helmet))):
 			for inst in GM.with_list(block_col):
 				inst.alarm[2] = 1.0
-		elif block_col != null and block_col.object_index == A.obj_onoffblock and block_col.get("ready_v") == 0.0:
+		elif block_col != null and block_col.object_index == A.obj_onoffblock and block_col.ready_v == 0.0:
 			var _o6: GMObject = GM.other
 			GM.other = self
 			for inst in GM.with_list(block_col):
 				inst.event_user(1)
 			GM.other = _o6
 		elif block_col != null:
-			if block_col.get("ready_v") == 0.0:
+			if block_col.ready_v == 0.0:
 				var _o7: GMObject = GM.other
 				GM.other = self
 				for inst in GM.with_list(block_col):
@@ -288,7 +294,7 @@ func _step() -> void:
 				image_speed = 0.0
 				image_index = 19.0
 				isduck = 0.0
-		if GM.keyboard_check_pressed(G.lanzar_agarrar) and GM.instance_exists(A.obj_levelmanager) and GM.instance_find(A.obj_levelmanager, 0).get("barrier") == 0.0:
+		if GM.keyboard_check_pressed(G.lanzar_agarrar) and GM.instance_exists(A.obj_levelmanager) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).barrier == 0.0:
 			alarm[10] = 1.0
 	else:
 		isduck = 0.0
@@ -296,7 +302,7 @@ func _step() -> void:
 		isswim = 1.0
 		groundpount = 0.0
 		disablecontrols = 0.0
-		_user_15()
+		reset_landing_state()
 		walljump = 0.0
 		if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0):
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_agua)
@@ -402,7 +408,7 @@ func _step_end() -> void:
 	var crh_f  # 局部变量提升（GML 的 var 是函数作用域）
 	var wkhm  # 局部变量提升（GML 的 var 是函数作用域）
 	if GM.instance_exists(A.obj_levelmanager):
-		pmeter = GM.instance_find(A.obj_levelmanager, 0).get("pmeter")
+		pmeter = (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pmeter
 	if airspin > 1.0 and (not GM.instance_exists(A.obj_mario_transform2)):
 		if airspin >= 11.7:
 			airspin = 0.0
@@ -1391,7 +1397,7 @@ func _user_2() -> void:
 				state = 1.0
 			yview = (y + 32.0)
 			if G.yoshi == 0.0 and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_modelsizable, false, false) == null) and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_modelsolid, false, false) == null) and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_rockparent, false, false) == null) and (collision_rectangle(bbox_left, (bbox_top + 8.0), bbox_right, (bbox_bottom + 1.0), A.obj_pinchos, false, false) != null or collision_rectangle(bbox_left, (bbox_top + 8.0), bbox_right, (bbox_bottom + 1.0), A.obj_muncher, false, false) != null):
-				_user_0()
+				take_contact_damage()
 		elif vspeed < 0.0:
 			state = 2.0
 		if groundpount == 1.0:
@@ -1999,8 +2005,8 @@ func _user_2() -> void:
 		state = 3.0
 		gravity = 0.0
 		speed = 0.0
-		_user_15()
-		_user_14()
+		reset_landing_state()
+		stop_player_sounds()
 		fly_cap = 0.0
 		walljump = 0.0
 		airspin = 0.0
@@ -2022,7 +2028,7 @@ func _user_3() -> void:
 			else:
 				state = 1.0
 			if G.yoshi == 0.0 and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_modelsizable, false, false) == null) and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_modelsolid, false, false) == null) and (collision_rectangle((bbox_left + 3.0), (bbox_bottom + 1.0), (bbox_right - 3.0), (bbox_bottom + 1.0), A.obj_rockparent, false, false) == null) and (collision_rectangle(bbox_left, (bbox_top + 8.0), bbox_right, (bbox_bottom + 1.0), A.obj_pinchos, false, false) != null or collision_rectangle(bbox_left, (bbox_top + 8.0), bbox_right, (bbox_bottom + 1.0), A.obj_muncher, false, false) != null):
-				_user_0()
+				take_contact_damage()
 		elif vspeed < 0.0:
 			state = 2.0
 		if groundpount == 1.0:
@@ -2225,8 +2231,8 @@ func _user_3() -> void:
 		state = 3.0
 		gravity = 0.0
 		speed = 0.0
-		_user_15()
-		_user_14()
+		reset_landing_state()
+		stop_player_sounds()
 		walljump = 0.0
 		airspin = 0.0
 		groundpount = 0.0

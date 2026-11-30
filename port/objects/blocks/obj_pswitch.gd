@@ -406,10 +406,10 @@ func _user_6() -> void:
 		image_speed = 0.0
 		var _o9: GMObject = GM.other
 		GM.other = self
-		for inst in GM.with_list(A.obj_levelmanager):
+		for inst: LevelManager in GM.with_list(A.obj_levelmanager):
 			inst.pwarning = 0.0
 			inst.alarm[10] = 600.0
-			inst.event_user(1)
+			inst.start_p_switch()
 		GM.other = _o9
 		press = 1.0
 		alarm[1] = 10.0
@@ -424,10 +424,10 @@ func _user_7() -> void:
 	GM.instance_create(x, y, A.obj_pswitch_press)
 	var _o10: GMObject = GM.other
 	GM.other = self
-	for inst in GM.with_list(A.obj_levelmanager):
+	for inst: LevelManager in GM.with_list(A.obj_levelmanager):
 		inst.pwarning = 0.0
 		inst.alarm[10] = 600.0
-		inst.event_user(1)
+		inst.start_p_switch()
 	GM.other = _o10
 	instance_destroy()
 

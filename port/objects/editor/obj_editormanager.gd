@@ -1,3 +1,4 @@
+class_name EditorManager
 extends GMObject
 
 const ViewGeometry = preload("res://gameplay/view_geometry.gd")
@@ -25,7 +26,7 @@ var card3_s: float = 0.0
 var zoom: float = 0.0
 var OW: float = 0.0
 var OH: float = 0.0
-var panel_circle = null
+var panel_circle: Variant = null
 var door_symbol_1: float = 0.0
 var door_symbol_2: float = 0.0
 var door_symbol_3: float = 0.0
@@ -493,6 +494,8 @@ func _alarm_2() -> void:
 
 
 # from objects/obj_editormanager/Other_10.gml
+## Freezes moving and animated objects in the editor preview.
+## Preserves incoming GM.other. There are no overrides.
 func _user_0() -> void:
 	if GM.instance_exists(A.obj_physicsparent):
 		var _with_target45 = A.obj_physicsparent
@@ -858,6 +861,8 @@ func _user_0() -> void:
 
 
 # from objects/obj_editormanager/Other_12.gml
+## Reactivates instances and restores movement or alarms for playtest.
+## Preserves incoming GM.other. There are no overrides.
 func _user_2() -> void:
 	GM.instance_activate_all()
 	if GM.instance_exists(A.obj_enemyparent):
@@ -1246,6 +1251,8 @@ func _user_2() -> void:
 
 
 # from objects/obj_editormanager/Other_13.gml
+## Removes transient playtest actors and restores the editor preview.
+## Preserves incoming GM.other. There are no overrides.
 func _user_3() -> void:
 	GM.instance_activate_all()
 	if GM.instance_exists(A.obj_physicsparent):
@@ -1976,3 +1983,13 @@ func _gm_draw() -> void:
 		GM.draw_set_halign(GM.fa_left)
 		GM.draw_text(((GM.camera_get_view_x(GM.view_get_camera(0)) + 27.0) + GM.sprite_get_width(A.spr_minitabs_en) / 2.0 + offsetx - GM.instance_find(A.obj_cursor, 0).anim_left), ((GM.camera_get_view_y(GM.view_get_camera(0)) + 33.0) - GM.instance_find(A.obj_cursor, 0).anim_top), Scr.scr_language(self, 156.0))
 	GM.draw_set_halign(GM.fa_left)
+
+
+## Reactivates instances and restores movement or alarms for playtest.
+func activate_playtest_actors() -> void:
+	_user_2()
+
+
+## Removes transient playtest actors and restores the editor preview.
+func restore_editor_preview() -> void:
+	_user_3()

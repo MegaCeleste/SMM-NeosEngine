@@ -231,7 +231,7 @@ P3 moves level I/O from `legacy_files.gd` and UI button scripts into a dedicated
 
 ### Domain Directory Reorganization (`port/objects/` & `port/scripts/`)
 
-Instead of flat 787-file and 241-file directories:
+P2 organizes the 787 object scripts and 240 legacy helper modules by domain. The layout below also shows the planned P3 and P4 modules.
 
 ```text
 port/
@@ -257,8 +257,9 @@ port/
   tests/              # Tiered automated tests + interactive play/shot harnesses
 ```
 
-- **Zero-Breakage Path Resolution**: `tools/gen_runtime.py` generates each object's relative script path into `tables/runtime.json`, so `GM._class_of(obj)` resolves `"res://objects/<domain>/obj_foo.gd"` transparently during incremental moves.
-- **Breaking Up `scr.gd` Eager Preload**: Move reusable logic out of `port/scripts/*.gd` into typed domain utility classes (`PlayerSprites`, `LevelAudio`, `AutoTile`, `Locale`) so editing or parsing one script no longer forces `Scr` to preload all 240 scripts.
+- `tools/gen_runtime.py` appends the relative script path to each object row in `tables/runtime.json`. The runtime reads the path through `GMClass` and delegates resource loading to the gameplay bootstrap. Object IDs, row offsets, and ancestry retain their existing meanings.
+- `tools/gen_scr.py` scans the helper domains recursively. The generated `port/scripts/scr.gd` facade continues to preload the legacy modules and expose their existing APIs. New utilities live with their callers, such as the editor's view geometry helper in `port/gameplay/`.
+- The seven core actor and manager types expose named methods for legacy user events. Their numbered overrides still dispatch through the compatibility API. See [user-events.md](user-events.md).
 
 ### Global State Governance (`port/globals/g.gd`)
 

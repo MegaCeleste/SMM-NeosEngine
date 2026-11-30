@@ -351,9 +351,9 @@ func _collision_obj_mario(other: GMObject) -> void:
 								inst.sprite_index = A.spr_spinthump
 						var _o6: GMObject = GM.other
 						GM.other = self
-						for inst in GM.with_list(A.obj_mario):
+						for inst: PlayerBase in GM.with_list(A.obj_mario):
 							if inst.holding == 0.0 and G.apariencia != Scr.SMB and G.apariencia != Scr.NSMBU:
-								inst.event_user(7)
+								inst.play_kick_animation()
 						GM.other = _o6
 						alarm[5] = -1.0
 						for inst in GM.with_list(GM.instance_create(x, y, A.obj_shell_held)):
@@ -549,8 +549,8 @@ func _user_2() -> void:
 		GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 		var _o: GMObject = GM.other
 		GM.other = self
-		for inst in GM.with_list(A.obj_mario):
-			inst.event_user(7)
+		for inst: PlayerBase in GM.with_list(A.obj_mario):
+			inst.play_kick_animation()
 		GM.other = _o
 		for inst in GM.with_list(A.obj_mario):
 			inst.stompstyle = 0.0
@@ -574,8 +574,8 @@ func _user_2() -> void:
 				inst.sprite_index = A.spr_spinthump
 		var _o2: GMObject = GM.other
 		GM.other = self
-		for inst in GM.with_list(A.obj_mario):
-			inst.event_user(7)
+		for inst: PlayerBase in GM.with_list(A.obj_mario):
+			inst.play_kick_animation()
 		GM.other = _o2
 		for inst in GM.with_list(A.obj_mario):
 			inst.stompstyle = 0.0

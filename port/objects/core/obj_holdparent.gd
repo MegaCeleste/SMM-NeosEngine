@@ -1,22 +1,23 @@
+class_name HoldableBase
 extends "res://objects/core/obj_physicsparent.gd"
 
-var held = null
-var triple_jump = null  # Step 里 with (other.id) 按 U14 写到自身（holdparent/pswitch/block_pow_hold 的 Step_0），第 5 批补声明
-var triple_count = null
-var stomp = null  # obj_enemyfrozen/Other_10.gml:48 给被冻的对象写 stomp，壳类链上原先没有（第 5 批补）
+var held: Variant = null
+var triple_jump: Variant = null  # Written by the player when landing on a holdable.
+var triple_count: Variant = null
+var stomp: Variant = null  # Written by the ice block when restoring a frozen actor.
 var inup: float = 0.0
 var big: float = 0.0
 var modo_lava: float = 0.0
 var inwall: float = 0.0
 var shake: float = 0.0
 var inmune: float = 0.0
-var spin_x = null
+var spin_x: Variant = null
 var kickme: float = 0.0
-var ready_v = null  # 原名 ready（和 Node.ready 撞名）；仅子类（obj_spring 等）赋值
-var ready2 = null  # 仅子类赋值
-var walk = null  # 仅子类赋值
-var fisica = null  # 第 4 批补：由别的 object 写入
-var explode = null  # 第 4 批补：由别的 object 写入
+var ready_v: Variant = null  # Some subclasses initialize this legacy ready flag.
+var ready2: Variant = null  # Initialized only by subclasses that use the second ready flag.
+var walk: Variant = null  # Initialized only by subclasses with a walking state.
+var fisica: Variant = null
+var explode: Variant = null
 
 
 # from objects/obj_holdparent/Create_0.gml
@@ -233,7 +234,7 @@ func _step_end() -> void:
 				depth = 0.0
 				shake = 0.0
 				alarm[0] = -1.0
-				_user_2()
+				release_from_player()
 			visible = true
 		elif GM.instance_exists(A.obj_player_warp):
 			for inst in GM.with_list(A.obj_player_warp):
@@ -466,7 +467,7 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 		kickme = 0.0
 		alarm[2] = 4.0
 	elif held == 0.0 and other.vspeed < 0.0 and vspeed < 0.0:
-		_user_1()
+		respond_to_held_contact()
 
 
 # from objects/obj_holdparent/Collision_obj_mario.gml
@@ -478,7 +479,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 		else:
 			alturabo = 5.0
 		if other.bbox_bottom < ((bbox_top - vspeed) + alturabo) and other.vspeed > 0.0:
-			_user_1()
+			respond_to_held_contact()
 		elif Scr.scr_canhold(self) == 0.0 and inmune == 0.0 and (object_index == A.obj_bobomb_hold or object_index == A.obj_galoomba_hold or object_index == A.obj_galoomba_hold_b or object_index == A.obj_galoomba_hold2 or object_index == A.obj_galoomba_hold2_b or object_index == A.obj_mechakoopa_held or object_index == A.obj_link_bomb):
 			if not GM.audio_is_playing(Scr.scr_snd_kick(self)):
 				GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
@@ -503,11 +504,15 @@ func _room_end() -> void:
 
 
 # from objects/obj_holdparent/Other_11.gml
+## Provides the default empty contact hook for holdables.
+## The base ignores GM.other. Subclasses implement their response without super.
 func _user_1() -> void:
 	pass
 
 
 # from objects/obj_holdparent/Other_12.gml
+## Places, throws, or kicks the object according to the player's input.
+## Preserves the incoming GM.other. Call super to retain the default release.
 func _user_2() -> void:
 	var i_mario = GM.instance_find(A.obj_mario, 0)
 	if GM.keyboard_check(G.abajo):
@@ -581,6 +586,8 @@ func _user_2() -> void:
 
 
 # from objects/obj_holdparent/Other_13.gml
+## Resolves side collisions with holdable-specific direction and speed changes.
+## Preserves the incoming GM.other. Replaces the PhysicsActor implementation.
 func _user_3() -> void:
 	if (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_solid, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_solid, false, false) != null) or (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_physicssolid, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_physicssolid, false, false) != null) or (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_solidphy, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_solidphy, false, false) != null) or (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_bullebill_base, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_bullebill_base, false, false) != null) or (hspeed > 0.0 and collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_onewaygate_left, false, false) != null) or (hspeed < 0.0 and collision_rectangle((bbox_left - 1.0), (bbox_top + 1.0), bbox_left, (bbox_bottom - 4.0), A.obj_onewaygate_right, false, false) != null):
 		var col_one_left = collision_rectangle(bbox_right, (bbox_top + 1.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_onewaygate_left, false, false)
@@ -627,6 +634,8 @@ func _user_3() -> void:
 
 
 # from objects/obj_holdparent/Other_14.gml
+## Resolves vertical contact with holdable-specific bounce and gravity.
+## Preserves the incoming GM.other. Replaces the PhysicsActor implementation.
 func _user_4() -> void:
 	if vspeed >= 0.0:
 		var semisolid = collision_rectangle(bbox_left, (bbox_bottom - 1.0), bbox_right, (bbox_bottom + vspeed), A.obj_solidtop, false, false)
@@ -693,13 +702,15 @@ func _user_4() -> void:
 				if block.ready_v == 0.0:
 					var _o3: GMObject = GM.other
 					GM.other = self
-					for inst in GM.with_list(block):
-						inst.event_user(2)
+					for inst: BlockBase in GM.with_list(block):
+						inst.bump_from_below()
 					GM.other = _o3
 			vspeed = 0.0
 
 
 # from objects/obj_holdparent/Other_15.gml
+## Bounces away from the object that struck this holdable.
+## GM.other must identify the hitter. Call super only to retain the default bounce.
 func _user_5() -> void:
 	vspeed = (-(3.0 - (1.5 * swimming)))
 	if GM.other.hspeed == 0.0:
@@ -725,3 +736,13 @@ func _outside_view_0() -> void:
 # from objects/obj_holdparent/Draw_0.gml
 func _gm_draw() -> void:
 	GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), y, 1.0, 1.0, 0.0, GM.c_white, 1.0)
+
+
+## Provides the default empty contact hook for holdables.
+func respond_to_held_contact() -> void:
+	_user_1()
+
+
+## Places, throws, or kicks the object according to the player's input.
+func release_from_player() -> void:
+	_user_2()
