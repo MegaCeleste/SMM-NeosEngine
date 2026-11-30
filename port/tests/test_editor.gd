@@ -208,4 +208,4 @@ func _ready() -> void:
 	test_compat()
 	print("editor tests: %d checks, %d failed" % [_checks, _fails])
 	GM._reset_for_test()
-	get_tree().quit(1 if _fails else 0)
+	await GM._quit_for_test(1 if _fails else 0)

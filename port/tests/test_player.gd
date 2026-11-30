@@ -155,5 +155,4 @@ func _ready() -> void:
 			print("   end: ", _alive_msg())
 			ok(GM.room == A.rm_guardabot_play, "style %d ride %s：还在关卡里" % [style, ride])
 	print("player tests: %d checks, %d failed" % [_checks, _fails])
-	await get_tree().create_timer(0.3).timeout
-	get_tree().quit(1 if _fails > 0 else 0)
+	await GM._quit_for_test(1 if _fails > 0 else 0)

@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [master, main]
+    tags: ['v*']
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  tier0-and-tier1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-headless
+      - name: Import resources and run Tier 0 and Tier 1
+        run: python tools/run_tests.py --import --tier 1
+
+  tier2-matrix:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-test')
+    runs-on: ubuntu-latest
+    needs: tier0-and-tier1
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-headless
+      - name: Import resources and run the full headless matrix
+        run: python tools/run_tests.py --import --tier 2

@@ -44,4 +44,4 @@ func _ready() -> void:
 	check(true, "freed camera target does not interrupt drawing")
 	GM.camera_set_view_target(0, null)
 	print("end screen tests: %d checks, %d failed" % [checks, failures])
-	get_tree().quit(1 if failures else 0)
+	await GM._quit_for_test(1 if failures else 0)

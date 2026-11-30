@@ -8,6 +8,8 @@ extends "res://gm/gm_particles.gd"
 ## 同一阶段内实例按创建顺序执行。 UNVERIFIED(U4)：HTML5 runner 的 Step 类事件是按创建顺序的
 ## 逆序执行的，Windows runner 的顺序没有资料，这里取创建顺序；顺序只在本文件的各 _phase_* 里出现。
 
+const AUDIO_DRAIN_MS: int = 150
+
 var col: GMCollision = GMCollision.new()
 
 ## GML 的 other：Collision 事件执行期间是碰撞的对方；Step/Alarm/Animation End/Draw/Room Start
@@ -45,6 +47,7 @@ var _shell_warned: Dictionary = {}
 var _pending_room: int = -1
 var _game_started: bool = false
 var _quit_requested: bool = false
+var _shutting_down: bool = false
 
 # 各阶段的实例表（只含活动实例，按创建顺序）。休眠状态变化或有实例销毁后重建。
 var _lists_dirty: bool = true
@@ -114,6 +117,7 @@ var prototype_present_ms: Array[float] = []
 
 func _ready() -> void:
 	process_physics_priority = -1000
+	get_tree().auto_accept_quit = false
 	_load_tables()
 	_pools.resize(classes.size())
 	for i: int in classes.size():
@@ -810,7 +814,7 @@ func tick() -> void:
 		_pending_room = -1
 		_switch_room(r)
 	if _quit_requested:
-		get_tree().quit()
+		quit_cleanly()
 
 
 func _step_once() -> void:
@@ -1713,13 +1717,16 @@ func _switch_room(r: int) -> void:
 			other = null
 
 
-## 测试用：清掉全部实例和 room 状态
+## Clear instances and room state between test cases.
 func _reset_for_test() -> void:
+	audio_stop_all()
 	if _prototype_item.is_valid():
 		prototype_interpolate_actor(null)
 	for inst: GMObject in instances.duplicate():
 		_mark_dead(inst)
 	_sweep()
+	for surface_id: int in _surfaces.keys():
+		surface_free(surface_id)
 	col.clear()
 	_buckets.clear()
 	_depths.clear()
@@ -1737,7 +1744,33 @@ func _reset_for_test() -> void:
 	_cam_target[0] = noone
 
 
+func _quit_for_test(exit_code: int) -> void:
+	_reset_for_test()
+	await quit_cleanly(exit_code)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_cleanly()
+
+
+func quit_cleanly(exit_code: int = 0) -> void:
+	if _shutting_down:
+		return
+	_shutting_down = true
+	auto_tick = false
+	_dispose_audio()
+	# The mixer uses wall time. The first scene frame can include test setup time.
+	var tree: SceneTree = get_tree()
+	var deadline: int = Time.get_ticks_msec() + AUDIO_DRAIN_MS
+	while Time.get_ticks_msec() < deadline:
+		await tree.process_frame
+	await tree.process_frame
+	tree.quit(exit_code)
+
+
 func _exit_tree() -> void:
+	_dispose_audio()
 	if RenderingServer.frame_pre_draw.is_connected(_present_interpolation):
 		RenderingServer.frame_pre_draw.disconnect(_present_interpolation)
 	for item: RID in _prototype_layer_items:
@@ -1747,9 +1780,3 @@ func _exit_tree() -> void:
 	if _prototype_item.is_valid():
 		RenderingServer.free_rid(_prototype_item)
 	super._exit_tree()
-	for h: int in _players.keys():
-		var pl: AudioStreamPlayer = _players[h]
-		pl.stop()
-		pl.stream = null  # 放掉回放对象，否则刚开始播放就退出时 ObjectDB 报泄漏
-	_players.clear()
-	_streams.clear()

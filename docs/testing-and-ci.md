@@ -4,9 +4,8 @@
 > Engine: Godot 4.7.2 (`--headless` for Tiers 0–2; OpenGL `gl_compatibility` for Tier 3)
 > Related: [evolution-roadmap.md](evolution-roadmap.md) | [coding-standards.md](coding-standards.md)
 
-OpenWE already has `40+` test, screenshot, and interactive playtest scripts in `port/tests/` (`4,483` lines total), including `224` deterministic runtime assertions in `test_main.tscn`. However, there is currently no unified master runner, many batch suites only check "no `SCRIPT ERROR`", and shutdown diagnostics (ObjectDB resource-leak messages and occasional `test_enemies` hang on exit) block clean automation.
-
-This document defines the target **4-tier test pyramid**, the **unified runner (`tools/run_tests.py`)**, the **behavioral test upgrade plan**, and **GitHub Actions CI gates**.
+OpenWE's headless test runner and CI use the same cumulative test tiers. The real
+renderer and Android checks remain a separate platform tier.
 
 ---
 
@@ -21,9 +20,17 @@ This document defines the target **4-tier test pyramid**, the **unified runner (
 
 ---
 
-## 2. Unified Test Runner Blueprint (`tools/run_tests.py`)
+## 2. Unified Test Runner
 
-Create `tools/run_tests.py` in Phase **P0** so contributors and CI execute the exact same pipeline locally and remotely:
+Use Python 3.10 or newer and install the pinned lint dependency before running a tier:
+
+```sh
+python -m pip install -r tools/requirements-lint.txt
+python tools/run_tests.py --tier 0
+python tools/run_tests.py --tier 1
+python tools/run_tests.py --tier 2
+python tools/run_tests.py --suite test_enemies
+```
 
 - **Godot Binary Resolution**:
   1. `--godot <path>` CLI argument
@@ -35,10 +42,24 @@ Create `tools/run_tests.py` in Phase **P0** so contributors and CI execute the e
   - `python tools/run_tests.py --tier 1` — run Tier 0 + fast headless unit/core scenes.
   - `python tools/run_tests.py --tier 2` — run Tier 1 + full headless matrix (including per-group `test_enemies.tscn` invocations with bounded per-suite timeout).
   - `python tools/run_tests.py --suite test_level` — run a single named suite for fast iteration.
-- **Pass/Fail Enforcement**:
-  - Require process exit code `0`.
-  - Scrape stdout/stderr and fail immediately if any `SCRIPT ERROR`, `Parse Error`, `LOAD-FAILED`, `FAIL [`, or `ERROR: Pages in use exist at exit` / ObjectDB leak warning appears (once P0 leak remediation is complete).
-  - Print a clear per-suite timing and pass/fail summary table.
+- The runner imports resources on a fresh checkout. Pass `--import` after changing imported
+  assets or to force a refresh. Each Godot process has an isolated user data directory.
+- Each suite has a timeout. A nonzero exit code, script or parse error, failed load or
+  assertion, or a shutdown leak fails the run. The runner prints per-suite timings and
+  includes the relevant output when a check fails.
+- Tier 2 runs up to four independent suites in parallel, including separate enemy
+  group processes. The single-suite command runs all five groups across all four
+  styles in one process with a 30-minute timeout.
+
+### GDScript lint baseline
+
+Tier 0 runs gdtoolkit's `gdlint` rules with the repository's 120-character line limit.
+The checked-in `tools/gdscript_lint_baseline.json` records existing counts per file and
+rule. The checker reuses results when source hashes match and checks changed and new
+files against their allowances. Boundary allowances also identify the legacy reference
+or callback. New gameplay dependencies in `port/gm/` and new engine-managed ticks in
+`port/objects/` fail the check. P1 removes the remaining runtime gameplay references.
+Reduce baseline allowances as legacy violations are fixed.
 
 ---
 
@@ -63,50 +84,25 @@ Batch 3–7 suites (`test_player.tscn`, `test_items.tscn`, `test_enemies.tscn`, 
 
 ## 4. Shutdown Leak & Hang Remediation (P0 Gate)
 
-Current batch notes record two recurring exit-time diagnostics that must be eliminated in **P0** so CI can treat stderr leaks as hard failures:
+Headless suites that create runtime state exit through `GM._quit_for_test()`. It resets
+instances and temporary mask surfaces, then stops audio and allows Godot's mixer and
+scene tree to release pending playback and node references. The game uses the same audio
+drain on normal shutdown. Scene tree ownership releases render viewports, and the
+runtime frees its canvas item RIDs in the exit chain.
 
-1. **Audio & ObjectDB Shutdown Leaks**:
-   - Ensure all active `AudioStreamPlayer` instances, cached `AudioStream` duplicates, `SubViewport`s (`MaskSurface`, `GMApplicationSurface`), and `RenderingServer` RIDs (`_prototype_*`, `_seg_pool`, `_sprite_shadow_pass`, `_ci_world`, `_ci_gui`, `_ci_app`) are stopped and freed deterministically in subsystem `dispose()` methods before scene tree teardown.
-   - Ensure test harnesses call `GM._reset_for_test()` and await frame teardown cleanly without leaving orphaned nodes in `GMInstances`.
-2. **`test_enemies.tscn` Full-Run Shutdown Hang**:
-   - Profile why running all enemy groups back-to-back stalls during exit cleanup (likely accumulated active audio/instance nodes or unawaited cleanup across 2,000+ reset cycles). Fix root cause or split clean per-group reset inside `test_enemies.gd` / `tools/run_tests.py` so the full suite exits reliably with code `0`.
+The enemy and item suites give Godot a frame between entity batches to drain queued
+deletions. Each batch still advances its simulation by the existing manual tick counts.
 
 ---
 
-## 5. GitHub Actions CI Blueprint (`.github/workflows/ci.yml`)
+## 5. GitHub Actions CI
 
-```yaml
-# Target CI workflow structure (implemented in P0)
-name: CI
-on:
-  pull_request:
-  push:
-    branches: [main]
-
-jobs:
-  tier0-and-tier1:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup Godot 4.7.2 Headless
-        # Download official Godot 4.7.2 Linux x86_64 binary + export templates (cached)
-      - name: Import Godot Resources
-        run: godot --headless --path port --import --quit
-      - name: Run Tier 0 + Tier 1 Tests & Lints
-        run: python tools/run_tests.py --tier 1
-
-  tier2-matrix:
-    if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'full-test')
-    runs-on: ubuntu-latest
-    needs: tier0-and-tier1
-    steps:
-      - uses: actions/checkout@v4
-      # Setup cached Godot 4.7.2
-      - name: Run Tier 2 Full Headless Matrix
-        run: python tools/run_tests.py --tier 2
-```
-
-*(Note: Once P4 stabilizes Android UI/touch, add an `android-export-check` job running `godot --headless --path port --export-debug "Android"` on `main` / release PRs.)*
+The [CI workflow](../.github/workflows/ci.yml) runs Tier 0 and Tier 1 on every PR.
+Tier 2 runs after those tiers pass on pushes to `master` or `main`, version tags,
+nightly runs, and PRs with the `full-test` label. Both jobs use Ubuntu, a
+checksum-verified Godot 4.7.2 binary, and an explicit resource import. The
+setup action caches the verified engine and export template archive. Android
+export verification belongs to the P4 platform job.
 
 ---
 
@@ -118,3 +114,4 @@ Every PR targeting `main` must confirm:
 - [ ] **Tests**: `python tools/run_tests.py --tier 1` passes locally; Tier 2 and/or Tier 3 run when touching core runtime, rendering, editor, or broad entity behavior; new features/bugfixes include behavioral assertions.
 - [ ] **Clean Exit**: Zero `SCRIPT ERROR`, `Parse Error`, or ObjectDB leak warnings in Godot output.
 - [ ] **Docs Sync**: Architectural or contract changes update [architecture.md](architecture.md), [evolution-roadmap.md](evolution-roadmap.md), or [content-authoring.md](content-authoring.md) in the same PR.
+- [ ] **Clean tree**: Keep generated conversion drafts, build output, and personal diagnostics out of the project tree. Use ignored `scratch/` to retain local artifacts. Clear `port/_draft/` after using the legacy conversion tools.

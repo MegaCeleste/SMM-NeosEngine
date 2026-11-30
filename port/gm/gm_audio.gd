@@ -68,7 +68,9 @@ func _apply_volume(h: int) -> void:
 
 func _on_player_finished(h: int) -> void:
 	if _players.has(h):
-		(_players[h] as AudioStreamPlayer).queue_free()
+		var player: AudioStreamPlayer = _players[h]
+		player.stream = null
+		player.queue_free()
 		_players.erase(h)
 		_handle_sound.erase(h)
 		_handle_gain.erase(h)
@@ -108,6 +110,11 @@ func audio_stop_all() -> void:
 		_on_player_finished(h)
 
 
+func _dispose_audio() -> void:
+	audio_stop_all()
+	_streams.clear()
+
+
 ## 暂停中的声音也算在播放（与 GMS 一致）
 func audio_is_playing(id: int) -> bool:
 	return not _handles_of(id).is_empty()
@@ -137,7 +144,7 @@ func audio_sound_pitch(id: int, pitch: float) -> void:
 		(_players[h] as AudioStreamPlayer).pitch_scale = maxf(pitch, 0.01)
 
 
-## time_ms 的渐变没有实现，直接跳到目标音量（原版 3 处调用，移植到时再看是否需要渐变）
+## Apply the target gain immediately, regardless of the requested fade duration.
 func audio_sound_gain(id: int, gain: float, _time_ms: float) -> void:
 	if id < FIRST_HANDLE:
 		_asset_gain[id] = gain

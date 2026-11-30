@@ -22,8 +22,7 @@ func _ready() -> void:
 	_test_layers()
 	GM._reset_for_test()
 	print("boot tests: %d checks, %d failed" % [_checks, _fails])
-	await get_tree().create_timer(0.3).timeout
-	get_tree().quit(1 if _fails > 0 else 0)
+	await GM._quit_for_test(1 if _fails > 0 else 0)
 
 
 func ok(cond: bool, msg: String) -> void:

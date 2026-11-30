@@ -125,4 +125,4 @@ func _ready() -> void:
 	ok(GM.prototype_actor == null and not GM._prototype_valid, "room switch clears presentation history")
 	print("interpolation logic style %d: %d checks, %d failed" % [_test_style, _checks, _fails])
 	GM._reset_for_test()
-	get_tree().quit(1 if _fails else 0)
+	await GM._quit_for_test(1 if _fails else 0)

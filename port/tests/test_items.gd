@@ -219,10 +219,11 @@ func _ready() -> void:
 			# 清掉本轮留下的实例，免得影响下一轮
 			for o: GMObject in GM.with_list(idx):
 				GM.instance_destroy(o)
+			# Let Godot release nodes queued by the previous manual ticks.
+			await get_tree().process_frame
 		_targeted(style)
 	print("item tests: %d checks, %d failed" % [_checks, _fails])
-	await get_tree().create_timer(0.3).timeout
-	get_tree().quit(1 if _fails > 0 else 0)
+	await GM._quit_for_test(1 if _fails > 0 else 0)
 
 
 ## 针对性检查：吃到道具后 powerup 变了、星星给无敌、金币加了数

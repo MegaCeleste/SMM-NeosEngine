@@ -234,4 +234,4 @@ func _ready() -> void:
 			_junior_shell(m, style, true)
 			_big_junior_threshold(m)
 	print("boss damage tests: %d checks, %d failed" % [_checks, _fails])
-	get_tree().quit(1 if _fails > 0 else 0)
+	await GM._quit_for_test(1 if _fails > 0 else 0)

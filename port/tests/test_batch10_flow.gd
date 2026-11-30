@@ -39,7 +39,7 @@ func _ready() -> void:
 	GM.auto_tick = false
 	if FileAccess.file_exists("user://settings.cfg"):
 		printerr("Refusing to use an existing settings directory")
-		get_tree().quit(1)
+		await GM._quit_for_test(1)
 		return
 	GM.game_start(A.rm_logo)
 	var persistent = GM.instance_find(A.obj_persistent, 0)
@@ -50,7 +50,7 @@ func _ready() -> void:
 		var path: String = GM._fix_path(G.directorio + "flow_%02d.swe" % i)
 		if FileAccess.file_exists(path):
 			printerr("Refusing to overwrite ", path)
-			get_tree().quit(1)
+			await GM._quit_for_test(1)
 			return
 		DirAccess.copy_absolute(source, path)
 		sample_paths.append(path)
@@ -204,4 +204,4 @@ func finish() -> void:
 	if FileAccess.file_exists("user://settings.cfg"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://settings.cfg"))
 	print("batch10 flow: %d checks, %d failed" % [checks, failures])
-	get_tree().quit(1 if failures else 0)
+	await GM._quit_for_test(1 if failures else 0)

@@ -9,12 +9,12 @@ func _ready() -> void:
 		var path: String = GM._fix_path(G.directorio + "capacity_%02d.swe" % i)
 		if FileAccess.file_exists(path):
 			printerr("Refusing to overwrite ", path)
-			get_tree().quit(1)
+			await GM._quit_for_test(1)
 			return
 		var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 		if file == null:
 			printerr("Could not create ", path)
-			get_tree().quit(1)
+			await GM._quit_for_test(1)
 			return
 		file.close()
 		paths.append(path)
@@ -23,4 +23,4 @@ func _ready() -> void:
 	print("guardabot capacity: ", guard.my_list.size(), " files, ", GM.instance_number(A.obj_gb_button), " cards, ", "passed" if ok else "FAILED")
 	for path: String in paths:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	get_tree().quit(0 if ok else 1)
+	await GM._quit_for_test(0 if ok else 1)

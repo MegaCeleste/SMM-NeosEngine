@@ -37,9 +37,7 @@ func _ready() -> void:
 		call("_test_" + t)
 	GM._reset_for_test()
 	print("tests: %d checks, %d failed" % [_checks, _fails])
-	# 等一会儿再退出：queue_free 的节点要到帧末才释放，音频回放对象要等混音线程放手
-	await get_tree().create_timer(0.3).timeout
-	get_tree().quit(1 if _fails > 0 else 0)
+	await GM._quit_for_test(1 if _fails > 0 else 0)
 
 
 func ok(cond: bool, msg: String) -> void:

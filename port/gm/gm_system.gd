@@ -1,6 +1,5 @@
 extends "res://gm/gm_layer.gd"
-## 兼容层第 2c 层（第 2 批）：系统、日期、窗口/显示、application_surface、动态 sprite、
-## shader、杂项内置函数。
+## System, display, surface, sprite, and shader compatibility functions.
 ##
 ## application_surface：世界层画进一个 SubViewport（见 gm_draw._init_draw），它的纹理就是
 ## application_surface。原版调了 application_surface_draw_enable(false)，由 obj_persistent 的
@@ -18,8 +17,7 @@ const os_permission_granted: int = 1
 const tm_sleep: int = 0
 const tm_countvsyncs: int = 1
 
-## GMS 的 working_directory。原版拼的是 Windows 路径（"Niveles\\"），文件读写在第 3/9 批定，
-## 这里先给 user://。
+## Resolve relative GameMaker paths under the Godot user data directory.
 var working_directory: String = "user://"
 
 # ---- GML 内置的全局游戏变量 ----
@@ -375,7 +373,7 @@ func gpu_get_blendenable() -> bool:
 	return _blend_enable
 
 
-# ---- 混合模式（第 7 批）。GMS 的编号：bm_normal 0、bm_add 1、bm_max 2、bm_subtract 3 ----
+# GameMaker blend mode IDs: normal 0, add 1, max 2, subtract 3.
 const bm_normal: int = 0
 const bm_add: int = 1
 const bm_max: int = 2
@@ -490,14 +488,14 @@ func sprite_delete(spr: float) -> void:
 
 # ======================================================================
 # shader
-# sha_blendreplace（第 4 批）：rgb 换成顶点色，alpha = 顶点 alpha × 贴图 alpha。
+# sha_blendreplace uses vertex RGB and multiplies vertex alpha by texture alpha.
 #
 # 绘制命令都写进同一个 canvas item，而材质只能整个 canvas item 设一个，所以
 # shader_set / shader_reset 各开一个新的“段”（当前绘制目标的子 canvas item，按
 # draw_index 排在后面），之后的命令写进新段，先后顺序不变。
 # ======================================================================
 
-const _BLENDREPLACE_CODE: String = "shader_type canvas_item;
+const _BLENDREPLACE_CODE: String = """shader_type canvas_item;
 varying vec4 v_col;
 void vertex() {
 	v_col = COLOR;
@@ -505,7 +503,7 @@ void vertex() {
 void fragment() {
 	COLOR = vec4(v_col.rgb, v_col.a * texture(TEXTURE, UV).a);
 }
-"
+"""
 
 var _seg_pool: Array[RID] = []
 var _seg_used: int = 0
@@ -654,7 +652,7 @@ func shader_is_compiled(sh: float) -> bool:
 
 
 # ======================================================================
-# 虚拟按键（触屏用；原版只在开了触屏控制时调用，第 9 批再看）
+# Legacy virtual key handles. The native input layer supplies touch input.
 # ======================================================================
 
 var _next_vkey: int = 1
@@ -670,7 +668,7 @@ func virtual_key_delete(_id: Variant) -> void:
 
 
 # ======================================================================
-# 文件与关卡读取（第 3 批）
+# File and level loading
 # ======================================================================
 
 ## GML 路径 → Godot 路径：反斜杠换成斜杠；相对路径放到 working_directory 下
@@ -693,7 +691,7 @@ func directory_create(p: String) -> void:
 	DirAccess.make_dir_recursive_absolute(_fix_path(p).trim_suffix("/"))
 
 
-# 第 9 批：保存脚本使用的固定字节缓冲区。只使用 alignment=1、u8/text/string。
+# Legacy saves use fixed byte buffers with alignment 1 and u8, text, or string values.
 const buffer_fixed: int = 0
 const buffer_u8: int = 1
 const buffer_string: int = 11

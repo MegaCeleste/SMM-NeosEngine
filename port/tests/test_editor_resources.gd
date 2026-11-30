@@ -39,4 +39,4 @@ func _ready() -> void:
 		print("RESOURCE STYLE COMPLETE ", style)
 	GM._reset_for_test()
 	print("editor resource tests: %d checks, %d failed" % [_checks, _fails])
-	get_tree().quit(1 if _fails else 0)
+	await GM._quit_for_test(1 if _fails else 0)

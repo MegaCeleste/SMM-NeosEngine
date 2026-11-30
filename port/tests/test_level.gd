@@ -211,5 +211,4 @@ func _ready() -> void:
 			ok(restarted_at >= 0 and GM.room == A.rm_guardabot_play, "死亡动画后关卡重开，重新有 obj_mario")
 			ok(_count(A.obj_galoomba) == 3, "重开后 3 个 galoomba 都回来了（%d）" % _count(A.obj_galoomba))
 	print("level tests: %d checks, %d failed" % [_checks, _fails])
-	await get_tree().create_timer(0.3).timeout
-	get_tree().quit(1 if _fails > 0 else 0)
+	await GM._quit_for_test(1 if _fails > 0 else 0)

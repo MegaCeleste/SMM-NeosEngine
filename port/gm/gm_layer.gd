@@ -1,13 +1,8 @@
 extends "res://gm/gm_draw.gd"
-## 兼容层第 2b 层：room 图层与 layer_* 函数（第 2 批）。
-##
-## 原版的 1098 处 `__background_set` 都走 GMS 自动生成的兼容脚本（scripts/__background_*），
-## 那些脚本按图层名（Compatibility_Background_N 等）找图层、读写背景元素。这里实现它们用到的
-## layer_* 函数，脚本本身照原样翻译。
-##
-## 只实现了背景元素。实例图层只记名字和 depth（实例自己的 depth 照旧由 GMObject 管）；
-## asset 图层（图块、sprite 元素）只建空图层，内容还没画（rm_template 的
-## Compatibility_Tiles_Depth_9，第 3 批处理）。
+## Room layers and the compatibility layer_* API.
+## The __background_* scripts find background elements by their compatibility layer names.
+## Room definitions supply background elements. Other layers retain their name and depth.
+## GMObject owns each instance's depth.
 
 const layerelementtype_undefined: int = 0
 const layerelementtype_background: int = 1

@@ -28,7 +28,7 @@ func _ready() -> void:
 	var mario: GMObject = GM.instance_find(A.obj_mario, 0)
 	check(mario != null, "level and Mario active before pause")
 	if mario == null:
-		get_tree().quit(1)
+		await GM._quit_for_test(1)
 		return
 	var menu = GM.instance_create(239.0, 0.0, A.obj_menu_pausa)
 	check(not mario._active, "pause deactivates Mario")
@@ -41,4 +41,4 @@ func _ready() -> void:
 	check(not GM.instance_exists(A.obj_pausa_button), "resume removes pause buttons")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GM._fix_path(G.directorio + "pause_test.swe")))
 	print("pause tests: %d checks, %d failed" % [checks, failures])
-	get_tree().quit(1 if failures else 0)
+	await GM._quit_for_test(1 if failures else 0)

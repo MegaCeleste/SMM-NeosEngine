@@ -13,7 +13,7 @@ func _ready() -> void:
 	GM.auto_tick = false
 	if FileAccess.file_exists("user://settings.cfg"):
 		printerr("Refusing to overwrite existing settings in test user directory")
-		get_tree().quit(1)
+		await GM._quit_for_test(1)
 		return
 	GM.game_start(A.rm_logo)
 	var p = GM.instance_find(A.obj_persistent, 0)
@@ -71,4 +71,4 @@ func _ready() -> void:
 	check(GM.room == A.rm_editor, "title editor button enters editor")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://settings.cfg"))
 	print("guest tests: %d checks, %d failed" % [checks, failures])
-	get_tree().quit(1 if failures else 0)
+	await GM._quit_for_test(1 if failures else 0)

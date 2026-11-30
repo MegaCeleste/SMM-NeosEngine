@@ -30,4 +30,4 @@ func _ready() -> void:
 	get_tree().root.size = original
 	GM._refresh_output_layout()
 	print("output layout: 4 sizes, %d failed" % failed)
-	get_tree().quit(1 if failed else 0)
+	await GM._quit_for_test(1 if failed else 0)

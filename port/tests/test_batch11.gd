@@ -121,7 +121,7 @@ func _ready() -> void:
 	await _test_night_level()
 
 	print("batch11 effects: %d checks, %d failed" % [checks, failures])
-	get_tree().quit(1 if failures else 0)
+	await GM._quit_for_test(1 if failures else 0)
 
 
 func _test_night_level() -> void:

@@ -30,4 +30,4 @@ func _ready() -> void:
 	check(not GM.instance_exists(A.obj_bt_gb_play), "closing detail removes buttons")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(target))
 	print("guardabot detail tests: %d checks, %d failed" % [checks, failures])
-	get_tree().quit(1 if failures else 0)
+	await GM._quit_for_test(1 if failures else 0)

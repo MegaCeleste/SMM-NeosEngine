@@ -47,14 +47,14 @@ func _ready() -> void:
 	var group: String = args[0] if not args.is_empty() else "all"
 	if group != "all" and not GROUPS8.has(group):
 		printerr("Unknown boss group: ", group)
-		get_tree().quit(2)
+		await GM._quit_for_test(2)
 		return
 	var styles: Array[int] = []
 	for j: int in range(1, args.size()):
 		var style: int = int(args[j])
 		if style < 0 or style > 3:
 			printerr("Boss style must be 0..3: ", style)
-			get_tree().quit(2)
+			await GM._quit_for_test(2)
 			return
 		styles.append(style)
 	if styles.is_empty():
@@ -69,7 +69,7 @@ func _ready() -> void:
 					_run_boss(style, name, variant, mode)
 	_extra_tests()
 	print("%s: %d checks, %d failed" % [_label(), _checks, _fails])
-	get_tree().quit(1 if _fails > 0 else 0)
+	await GM._quit_for_test(1 if _fails > 0 else 0)
 
 
 func _run_boss(style: int, name: String, variant: String, mode: String) -> void:

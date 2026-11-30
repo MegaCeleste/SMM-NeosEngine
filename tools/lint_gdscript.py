@@ -1,0 +1,123 @@
+"""Check GDScript style and runtime boundaries against the P0 baseline."""
+
+import argparse
+from collections import Counter
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import sys
+
+from gdtoolkit.linter import DEFAULT_CONFIG, lint_code
+from gdtoolkit.linter.problem import Problem
+from lark.exceptions import UnexpectedInput
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PORT = ROOT / "port"
+BASELINE = Path(__file__).with_name("gdscript_lint_baseline.json")
+CONFIG = {**DEFAULT_CONFIG, "max-line-length": 120}
+COMMENTS_AND_STRINGS = re.compile(
+    r"\"{3}[\s\S]*?\"{3}|'{3}[\s\S]*?'{3}|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|#[^\n]*"
+)
+GAMEPLAY_REFERENCE = re.compile(r"\b(?:A\s*\.\s*(?:obj|rm)_\w+|G\s*\.\s*\w+)\b")
+GAMEPLAY_CLASS = re.compile(r"\bobj_\w+\b")
+GAMEPLAY_PATH = re.compile(r"res://(?:objects|rooms)/[^'\"]*")
+ENGINE_TICK = re.compile(
+    r"(?m)^[ \t]*func\s+(_(?:physics_)?process)\s*\(|\b(Timer|AnimatedSprite2D)\s*\.\s*new\s*\("
+)
+
+
+def boundary_problems(path: Path, source: str, gameplay_classes: set[str]) -> list[Problem]:
+    location = path.relative_to(PORT).parts
+    problems = []
+
+    def report(rule: str, token: str, offset: int) -> None:
+        problems.append(Problem(rule, token, source.count("\n", 0, offset) + 1, 1))
+
+    def mask(match: re.Match) -> str:
+        if location[0] == "gm" and not match[0].startswith("#"):
+            for hit in GAMEPLAY_PATH.finditer(match[0]):
+                report("runtime-gameplay-path", hit[0], match.start() + hit.start())
+            if match[0][1:-1] in gameplay_classes:
+                report("runtime-gameplay-name", match[0][1:-1], match.start())
+        return re.sub(r"[^\n]", " ", match[0])
+
+    if location[0] not in ("gm", "objects"):
+        return problems
+    code = COMMENTS_AND_STRINGS.sub(mask, source)
+    if location[0] == "gm":
+        for hit in GAMEPLAY_REFERENCE.finditer(code):
+            report("runtime-gameplay-reference", re.sub(r"\s+", "", hit[0]), hit.start())
+        if path.name != "a.gd":
+            for hit in GAMEPLAY_CLASS.finditer(GAMEPLAY_REFERENCE.sub(mask, code)):
+                if hit[0] in gameplay_classes:
+                    report("runtime-gameplay-class", hit[0], hit.start())
+    else:
+        for hit in ENGINE_TICK.finditer(code):
+            report("actor-engine-tick", hit[1] or hit[2], hit.start())
+    return problems
+
+
+def problem_key(problem: Problem) -> str:
+    if problem.name.startswith(("runtime-gameplay-", "actor-engine-")):
+        return f"{problem.name}: {problem.description}"
+    return problem.name
+
+
+def save_baseline(entries: dict) -> None:
+    lines = [
+        f"  {json.dumps(path)}: {json.dumps(entry, sort_keys=True, separators=(',', ':'))}"
+        for path, entry in entries.items()
+    ]
+    BASELINE.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--initialize-baseline", action="store_true", help="Create the one-time P0 baseline")
+    options = parser.parse_args()
+    if options.initialize_baseline and BASELINE.exists():
+        parser.error("The baseline already exists. Review and update existing entries directly.")
+    baseline = {} if options.initialize_baseline else json.loads(BASELINE.read_text(encoding="utf-8"))
+    entries = {}
+    checked = 0
+    errors = 0
+    paths = sorted(path for path in PORT.rglob("*.gd") if not any(
+        part.startswith((".", "_draft")) for part in path.relative_to(PORT).parts[:-1]
+    ))
+    gameplay_classes = {
+        path.stem for path in paths if path.relative_to(PORT).parts[0] == "objects"
+    }
+    for path in paths:
+        name = path.relative_to(ROOT).as_posix()
+        source = path.read_text(encoding="utf-8")
+        digest = sha256(source.encode("utf-8")).hexdigest()
+        known = baseline.get(name, {})
+        if known.get("sha256") == digest:
+            continue
+        checked += 1
+        try:
+            problems = lint_code(source, CONFIG)
+        except UnexpectedInput as error:
+            problems = [Problem("gdtoolkit-parse", str(error).splitlines()[0], error.line, error.column)]
+        problems.extend(boundary_problems(path, source, gameplay_classes))
+        entries[name] = {"sha256": digest, "counts": dict(Counter(map(problem_key, problems)))}
+        if options.initialize_baseline:
+            continue
+        remaining = Counter(known.get("counts", {}))
+        for problem in problems:
+            key = problem_key(problem)
+            if remaining[key] > 0 and key != "gdtoolkit-parse":
+                remaining[key] -= 1
+                continue
+            print(f"{name}:{problem.line}: {problem.description} ({problem.name})", file=sys.stderr)
+            errors += 1
+    if options.initialize_baseline:
+        save_baseline(entries)
+    print(f"GDScript lint: {checked} files checked, {errors} new violations")
+    return int(errors > 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -278,7 +278,8 @@ func _ready() -> void:
 						"style %d obj %s %s %s：还在关卡里" % [style, name, variant, mode])
 					for o: GMObject in GM.with_list(idx):
 						GM.instance_destroy(o)
+			# Manual ticks cannot drain Godot's queued deletions within this loop.
+			await get_tree().process_frame
 	_extra_tests()
 	print("%s: %d checks, %d failed" % [_label(), _checks, _fails])
-	await get_tree().create_timer(0.3).timeout
-	get_tree().quit(1 if _fails > 0 else 0)
+	await GM._quit_for_test(1 if _fails > 0 else 0)
