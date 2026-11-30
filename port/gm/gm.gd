@@ -30,14 +30,6 @@ const os_type: int = LegacySystem.OS_TYPE
 const os_permission_denied: int = LegacySystem.OS_PERMISSION_DENIED
 const os_permission_granted: int = LegacySystem.OS_PERMISSION_GRANTED
 const tm_sleep: int = LegacySystem.TM_SLEEP
-const buffer_fixed: int = LegacyFiles.BUFFER_FIXED
-const buffer_u8: int = LegacyFiles.BUFFER_U8
-const buffer_string: int = LegacyFiles.BUFFER_STRING
-const buffer_text: int = LegacyFiles.BUFFER_TEXT
-const buffer_seek_start: int = LegacyFiles.BUFFER_SEEK_START
-const SWE_SECTIONS: Dictionary = LegacyFiles.SWE_SECTIONS
-const SWE_KEYS_COMMON: Dictionary = LegacyFiles.SWE_KEYS_COMMON
-const SWE_KEYS: Dictionary = LegacyFiles.SWE_KEYS
 const FIRST_HANDLE: int = AudioManager.FIRST_HANDLE
 const gp_face1: int = InputRouter.GP_FACE1
 const gp_face2: int = InputRouter.GP_FACE2
@@ -218,11 +210,6 @@ var working_directory: String:
 		return _legacy_files.working_directory
 	set(value):
 		_legacy_files.working_directory = value
-var swe_last_was_351: bool:
-	get:
-		return _legacy_files.swe_last_was_351
-	set(value):
-		_legacy_files.swe_last_was_351 = value
 var score: float:
 	get:
 		return _legacy_system.score
@@ -1458,56 +1445,8 @@ func directory_create(p: String) -> void:
 	_legacy_files.directory_create(p)
 
 
-func buffer_create(size_bytes: float, _kind: float, _alignment: float) -> int:
-	return _legacy_files.buffer_create(size_bytes, _kind, _alignment)
-
-
-func buffer_delete(handle: float) -> void:
-	_legacy_files.buffer_delete(handle)
-
-
-func buffer_seek(handle: float, _base: float, offset: float) -> void:
-	_legacy_files.buffer_seek(handle, _base, offset)
-
-
-func buffer_peek(handle: float, offset: float, _kind: float) -> float:
-	return _legacy_files.buffer_peek(handle, offset, _kind)
-
-
-func buffer_poke(handle: float, offset: float, _kind: float, value: float) -> void:
-	_legacy_files.buffer_poke(handle, offset, _kind, value)
-
-
-func buffer_write(handle: float, kind: float, value: Variant) -> void:
-	_legacy_files.buffer_write(handle, kind, value)
-
-
-func buffer_save(handle: float, filename: String) -> void:
-	_legacy_files.buffer_save(handle, filename)
-
-
-func buffer_sha1(handle: float, offset: float, size_bytes: float) -> String:
-	return _legacy_files.buffer_sha1(handle, offset, size_bytes)
-
-
-func sha1_string_utf8(value: String) -> String:
-	return _legacy_files.sha1_string_utf8(value)
-
-
-func base64_encode(value: String) -> String:
-	return _legacy_files.base64_encode(value)
-
-
-func json_encode(value: Variant) -> String:
-	return _legacy_files.json_encode(value)
-
-
 func file_delete(filename: String) -> bool:
 	return _legacy_files.file_delete(filename)
-
-
-func swe_load_json(p: String, key: String) -> Variant:
-	return _legacy_files.swe_load_json(p, key)
 
 
 
@@ -1533,10 +1472,6 @@ func output_rect() -> Rect2:
 
 func track_actor(actor: GMObject) -> void:
 	presentation.track_actor(actor)
-
-
-func open_buffer_count() -> int:
-	return _legacy_files.open_buffer_count()
 
 
 func register_object(

@@ -1,5 +1,4 @@
 # from objects/obj_load_guardabot/（第 3 批移植）
-# ds_map/ds_list 按 §3.3 第 18 条换成 Dictionary/Array；LoadJSONFromFile 返回 Dictionary 或 0.0，故用 `not (mundos is Dictionary)` 判失败。
 extends GMObject
 
 var no_pausar: float = 0.0
@@ -57,50 +56,16 @@ func _room_start() -> void:
 
 # from objects/obj_load_guardabot/Other_11.gml
 func _user_1() -> void:
-	var mundos
-	var _wrapper
-	var _list
-	var _map
-	var _list2
-	var j
-	var _map2
-	var o_ground
-	var _list3
-	var k
-	var _map3
-	var object
-	var o_objecto
-	var _list4
-	var l
-	var _map4
-	var _list5
-	var _map5
-	var sprite
-	var _list6
-	var _map6
-	var _list7
-	var _map7
-	var _list8
-	var _map8
-	var mario_u
+	var mario_u: int
 	if G.levelguardabot != "":
-		if GM.file_exists((G.directorio + G.levelguardabot)):
-			mundos = Scr.LoadJSONFromFile(self, (G.directorio + G.levelguardabot))
-			if not (mundos is Dictionary) or not mundos.has("MAIN"):
-				GM.show_debug_message("Error loading JSON or incorrect structure.")
+		if GM.file_exists(G.directorio + G.levelguardabot):
+			var result: LevelCodecV1.Result = LevelFiles.read(GM._fix_path(G.directorio), G.levelguardabot, G.drez)
+			if not result.succeeded():
+				push_warning(result.error)
 				GM.room_goto(A.rm_guardabot)
 				return
-			_wrapper = mundos.get("MAIN")
-			if not _wrapper.has("AJUSTES"):
-				GM.show_debug_message("Key 'AJUSTES' not found or not a list in JSON.")
-				GM.room_goto(A.rm_guardabot)
-				return
-			_list = _wrapper.get("AJUSTES")
-			if float(_list.size()) == 0.0 or not _list[int(0.0)].has("user"):
-				GM.show_debug_message("Invalid data structure for 'AJUSTES' in JSON.")
-				GM.room_goto(A.rm_guardabot)
-				return
-			_map = _list[int(0.0)]
+			var sections: Dictionary = LegacyLevelData.to_sections(result.document)
+			var _map: Dictionary = sections["AJUSTES"][0]
 			if GM.veq(G.my1, _map.get("user")):
 				G.save_changes = G.levelguardabot
 				G.last_level = G.levelguardabot
@@ -173,134 +138,7 @@ func _user_1() -> void:
 			if not GM.eq(G.water_speed, 0.2) and not GM.eq(G.water_speed, 0.5) and not GM.eq(G.water_speed, 0.8):
 				G.water_speed = 0.2
 			_user_2()
-			_list2 = _wrapper.get("SUELO")
-			j = 0.0
-			while j < float(_list2.size()):
-				_map2 = _list2[int(j)]
-				o_ground = GM.instance_create(0.0, 0.0, A.obj_ground)
-				o_ground.x = _map2.get("x_pos")
-				o_ground.y = _map2.get("y_pos")
-				o_ground.x_draw = _map2.get("x_pos")
-				o_ground.y_draw = _map2.get("y_pos")
-				o_ground.image_index = _map2.get("index")
-				j += 1.0
-			_list3 = _wrapper.get("NIVEL")
-			k = 0.0
-			while k < float(_list3.size()):
-				_map3 = _list3[int(k)]
-				object = GM.asset_get_index(_map3.get("object"))
-				if object != A.obj_tuberia_res and object != A.obj_cannon_res and object != A.obj_cannon_red_res and object != A.obj_semisolid_platform1 and object != A.obj_mushroom_platform_res and object != A.obj_pokey_res and object != A.obj_bullebill_base_red_res and object != A.obj_bullebill_base_res and object != A.obj_vine_res and object != A.obj_platform_res and object != A.obj_platform_blue_res and object != A.obj_puente_res and object != A.obj_door_res and object != A.obj_door_exit_res and object != A.obj_door_switch_res and object != A.obj_door_switch_exit_res and object != A.obj_door_lock_res and object != A.obj_door_lock_exit_res and (object != A.obj_cinta_res) and (object != A.obj_cinta_on_res) and object != A.obj_ground and object != A.obj_slopes:
-					o_objecto = GM.instance_create(0.0, 0.0, object)
-					o_objecto.x = _map3.get("x_pos")
-					o_objecto.y = _map3.get("y_pos")
-					o_objecto.x_draw = _map3.get("x_pos")
-					o_objecto.y_draw = _map3.get("y_pos")
-					o_objecto.sprout = _map3.get("sprout")
-					o_objecto.direct_t = _map3.get("direct_t")
-					o_objecto.progresivo = _map3.get("progresivo")
-					o_objecto.wings = _map3.get("wings")
-					o_objecto.rotacion = _map3.get("rotacion")
-					o_objecto.paracaidas = _map3.get("paracaidas")
-					o_objecto.key = _map3.get("key")
-					o_objecto.inup = _map3.get("inup")
-					o_objecto.modo_water = _map3.get("modo_water")
-					o_objecto.s_scaley = _map3.get("s_scaley")
-				k += 1.0
-			_list4 = _wrapper.get("TUBERIAS")
-			l = 0.0
-			while l < float(_list4.size()):
-				_map4 = _list4[int(l)]
-				o_objecto = GM.instance_create(0.0, 0.0, A.obj_tuberia_res)
-				o_objecto.x = _map4.get("x_pos")
-				o_objecto.y = _map4.get("y_pos")
-				o_objecto.x_draw = _map4.get("x_pos")
-				o_objecto.y_draw = _map4.get("y_pos")
-				o_objecto.size = _map4.get("size")
-				o_objecto.rotacion = _map4.get("rotacion")
-				o_objecto.direct_t = _map4.get("direct_t")
-				o_objecto.s_scalex = _map4.get("scalex")
-				o_objecto.color = _map4.get("color")
-				o_objecto.plant = _map4.get("mask")
-				o_objecto.image_xscale = _map4.get("xscale")
-				o_objecto.image_yscale = _map4.get("yscale")
-				if _map4.has("warp"):
-					o_objecto.warp = _map4.get("warp")
-					o_objecto.t_x_pos = _map4.get("t_x_pos")
-					o_objecto.t_y_pos = _map4.get("t_y_pos")
-					o_objecto.t_size = _map4.get("t_size")
-					o_objecto.t_rotacion = _map4.get("t_rotacion")
-					o_objecto.t_direct_t = _map4.get("t_direct_t")
-					o_objecto.t_s_scalex = _map4.get("t_s_scalex")
-					o_objecto.t_color = _map4.get("t_color")
-					o_objecto.t_xscale = _map4.get("t_xscale")
-					o_objecto.t_yscale = _map4.get("t_yscale")
-				l += 1.0
-			_list5 = _wrapper.get("DECORACION")
-			l = 0.0
-			while l < float(_list5.size()):
-				_map5 = _list5[int(l)]
-				object = GM.asset_get_index(_map5.get("object"))
-				sprite = GM.asset_get_index(_map5.get("sprite"))
-				o_objecto = GM.instance_create(0.0, 0.0, object)
-				o_objecto.x = _map5.get("x_pos")
-				o_objecto.y = _map5.get("y_pos")
-				o_objecto.sprite_index = sprite
-				o_objecto.image_index = _map5.get("index")
-				l += 1.0
-			_list6 = _wrapper.get("CANNON")
-			l = 0.0
-			while l < float(_list6.size()):
-				_map6 = _list6[int(l)]
-				object = GM.asset_get_index(_map6.get("object"))
-				o_objecto = GM.instance_create(0.0, 0.0, object)
-				o_objecto.x = _map6.get("x_pos")
-				o_objecto.y = _map6.get("y_pos")
-				o_objecto.x_draw = _map6.get("x_pos")
-				o_objecto.y_draw = _map6.get("y_pos")
-				o_objecto.direct = _map6.get("direct")
-				o_objecto.d = _map6.get("down")
-				o_objecto.u = _map6.get("up")
-				o_objecto.l = _map6.get("left")
-				o_objecto.r = _map6.get("right")
-				l += 1.0
-			_list7 = _wrapper.get("PLATAFORMAS")
-			l = 0.0
-			while l < float(_list7.size()):
-				_map7 = _list7[int(l)]
-				object = GM.asset_get_index(_map7.get("object"))
-				o_objecto = GM.instance_create(0.0, 0.0, object)
-				o_objecto.x = _map7.get("x_pos")
-				o_objecto.y = _map7.get("y_pos")
-				o_objecto.x_draw = _map7.get("x_pos")
-				o_objecto.y_draw = _map7.get("y_pos")
-				o_objecto.size_x = _map7.get("width")
-				o_objecto.size_y = _map7.get("height")
-				o_objecto.sprite_index = GM.asset_get_index(_map7.get("sprite"))
-				o_objecto.color = _map7.get("color")
-				o_objecto.depth = _map7.get("depth")
-				o_objecto.direct_t = _map7.get("direct_t")
-				o_objecto.wings = _map7.get("wings")
-				l += 1.0
-			_list8 = _wrapper.get("PUERTAS")
-			l = 0.0
-			while l < float(_list8.size()):
-				_map8 = _list8[int(l)]
-				object = GM.asset_get_index(_map8.get("object"))
-				if (object == A.obj_door_res and limit_door_1 < 4.0) or (object == A.obj_door_switch_res and limit_door_2 < 4.0) or (object == A.obj_door_lock_res and limit_door_3 < 4.0):
-					o_objecto = GM.instance_create(0.0, 0.0, object)
-					o_objecto.x = _map8.get("x_pos")
-					o_objecto.y = _map8.get("y_pos")
-					o_objecto.x_draw = _map8.get("x_pos")
-					o_objecto.y_draw = _map8.get("y_pos")
-					o_objecto.door_x = _map8.get("door_x")
-					o_objecto.door_y = _map8.get("door_y")
-					if object == A.obj_door_res:
-						limit_door_1 += 1.0
-					elif object == A.obj_door_switch_res:
-						limit_door_2 += 1.0
-					else:
-						limit_door_3 += 1.0
-				l += 1.0
+			LevelSceneRecords.place(sections, true)
 			if GM.instance_exists(A.obj_parent_resource):
 				# Check for items and enemies above the camera
 				var no_instances_above_camera = true
@@ -317,13 +155,8 @@ func _user_1() -> void:
 			if GM.instance_find(A.obj_ground2, 0).y < ((GM.instance_find(A.obj_levelmanager, 0) as LevelManager).cam_top - 8.0) or GM.instance_find(A.obj_ground3, 0).y < ((GM.instance_find(A.obj_levelmanager, 0) as LevelManager).cam_top - 8.0):
 				for inst in GM.with_list(A.obj_levelmanager):
 					inst.camlock = 0.0
-			# PORT（非原版，用户 2026-11-11 拍板）：3.5.1 存的地面图块编号超出本源码的图块范围（sprite 只有 50 帧，
-			# 文件里有到 64 的编号），照搬会让部分地面变成非实心。3.5.1 格式的文件在这里用源码自己的
-			# scr_auto_tile（obj_ground 的 user event 5）按邻接关系重算；源码格式的文件不动。
-			if GM.swe_last_was_351:
-				for inst in GM.with_list(A.obj_ground):
-					if inst.object_index == A.obj_ground:
-						inst.event_user(5)
+			if result.document["settings"].get("retile_ground") == true:
+				LevelSceneRecords.retile_ground()
 			Scr.scr_edit_to_play(self)
 			if GM.instance_exists(A.obj_parent_resource):
 				for inst in GM.with_list(A.obj_parent_resource):

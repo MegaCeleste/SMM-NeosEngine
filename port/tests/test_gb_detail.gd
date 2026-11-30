@@ -14,9 +14,11 @@ func _ready() -> void:
 	GM.game_start(A.rm_logo)
 	var src: String = ProjectSettings.globalize_path("res://").path_join("../docs/samples/3.5.1level1.swe")
 	GM.directory_create(G.directorio)
-	var target: String = GM._fix_path(G.directorio + "gb_detail_test.swe")
-	DirAccess.copy_absolute(src, target)
-	G.levelguardabot = "gb_detail_test.swe"
+	var target: String = GM._fix_path(G.directorio + "gb_detail_test.json")
+	var imported: LevelCodecV1.Result = LegacySweImporter.read(src, G.drez)
+	check(imported.succeeded(), "sample imports")
+	check(LevelCodecV1.write(target, imported.document).is_empty(), "sample saves as JSON")
+	G.levelguardabot = "gb_detail_test.json"
 	var detail = GM.instance_create(0.0, 0.0, A.obj_gb_level)
 	check(detail != null and not detail._destroyed, "sample detail opens")
 	check(G.apariencia == 2.0, "sample style is read")

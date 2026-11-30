@@ -20,6 +20,7 @@ from typing import Callable, TextIO
 ROOT = Path(__file__).resolve().parents[1]
 PORT = ROOT / "port"
 WINDOWS_GODOT = Path(r"C:\!application\tools\Godot\Godot_v4.7.2-stable_win64.exe")
+CHECK_LOAD_TIMEOUT = 600 if os.name == "nt" else 180
 ENEMY_OTHER_TIMEOUT = 900 if os.name == "nt" else 600
 FAILURE = re.compile(
     r"SCRIPT ERROR|Parse Error|LOAD-FAILED|^\s*FAIL(?:[:\s]|$)|"
@@ -40,10 +41,11 @@ class Suite:
 
 
 TIERS = (
-    (Suite("check_load", 180),),
+    (Suite("check_load", CHECK_LOAD_TIMEOUT),),
     tuple(Suite(name) for name in (
         "test_main", "test_boot", "test_level", "test_boss_damage",
         "test_output_layout", "test_interpolation_logic", "test_settings", "test_settings_ui",
+        "test_level_codec",
     )),
     (
         Suite("test_specials", 900),

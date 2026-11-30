@@ -14,10 +14,6 @@ var text: Array = []
 
 # from objects/obj_gb_level/Create_0.gml
 func _create() -> void:
-	var mundos
-	var _wrapper
-	var _list
-	var _map
 	GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 184.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 105.0), A.obj_bt_gb_play)
 	GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 184.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 82.0), A.obj_bt_gb_edit)
 	GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 297.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 138.0), A.obj_bt_gb_delete)
@@ -37,8 +33,8 @@ func _create() -> void:
 	GM.aset(text_draw, 15, "---")
 	text = ["Tradicional", "Puzles", "Contrarreloj", "Autoavance", "Automatismos", "Corto pero intenso", "Competitivo", "Tematico", "Música", "Artístico", "Habilidad", "Disparos", "Contra jefes", "En solitario", "Link", "---"]
 	if GM.file_exists((G.directorio + G.levelguardabot)):
-		mundos = Scr.LoadJSONFromFile(self, (G.directorio + G.levelguardabot))
-		if GM.veq(mundos, 0.0) or GM.veq(mundos, 0.0):
+		var result: LevelCodecV1.Result = LevelFiles.read(GM._fix_path(G.directorio), G.levelguardabot, G.drez)
+		if not result.succeeded():
 			Scr.scr_toast(self, 1.0, Scr.scr_language(self, 103.0))
 			G.levelguardabot = ""
 			G.apariencia = Scr.SMW
@@ -48,9 +44,7 @@ func _create() -> void:
 			G.condiciones_count = 0.0
 			instance_destroy()
 			return
-		_wrapper = mundos.get("MAIN")
-		_list = _wrapper.get("AJUSTES")
-		_map = _list[0]
+		var _map: Dictionary = LegacyLevelData.to_settings(result.document)
 		G.apariencia = _map.get("apariencia")
 		G.etiqueta1_temp = _map.get("etiqueta1")
 		G.etiqueta2_temp = _map.get("etiqueta2")

@@ -10,7 +10,7 @@ func _ready() -> void:
 	# Keep loaded scripts cached so shared bases are compiled once per suite.
 	var scripts: Array[GDScript] = []
 	var paths: PackedStringArray = PackedStringArray()
-	for dir: String in ["res://objects", "res://scripts"]:
+	for dir: String in ["res://objects", "res://scripts", "res://levels"]:
 		_collect_scripts(dir, paths)
 	var count: int = 0
 	for path: String in paths:

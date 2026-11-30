@@ -71,263 +71,96 @@ func _room_start() -> void:
 
 # from objects/obj_load_level/Other_10.gml
 func _user_0() -> void:
-	var mundos
-	var _wrapper
-	var _list
-	var _map
-	var _list2
-	var j
-	var z
-	var _map2
-	var o_ground
-	var _list3
-	var k
-	var _map3
-	var object
-	var o_objecto
-	var _list4
-	var l
-	var _map4
-	var _list5
-	var _map5
-	var sprite
-	var _list6
-	var _map6
-	var _list7
-	var _map7
-	var _list8
-	var _map8
-	if G.levelguardabot != "":
-		if GM.file_exists((G.directorio + G.levelguardabot)):
-			mundos = Scr.LoadJSONFromFile(self, (G.directorio + G.levelguardabot))
-			_wrapper = mundos.get("MAIN")
-			_list = _wrapper.get("AJUSTES")
-			_map = _list[int(0.0)]
-			if not GM.veq(G.my1, _map.get("user")):
-				pass
-				Scr.scr_toast(self, 1.0, Scr.scr_language(self, 96.0))
-				if GM.instance_exists(A.obj_levelmanager):
-					for _obj_write1 in GM.with_list(A.obj_levelmanager):
-						_obj_write1.leveltime = 300.0
-				_user_1()
-				_user_2()
-				instance_destroy()
-				return
-			G.save_changes = G.levelguardabot
-			G.last_level = G.levelguardabot
-			G.apariencia = _map.get("apariencia")
-			if G.apariencia > Scr.NSMBU or G.apariencia < Scr.SMB:
-				G.apariencia = GM.choose(0.0, 1.0, 2.0, 3.0)
-			G.bg_level = _map.get("entorno")
-			if G.bg_level != "ground" and G.bg_level != "underground" and G.bg_level != "castle" and G.bg_level != "underwater" and G.bg_level != "desert" and G.bg_level != "ghost" and G.bg_level != "airship" and G.bg_level != "sky" and G.bg_level != "forest" and G.bg_level != "snow" and G.bg_level != "beach" and G.bg_level != "fall" and G.bg_level != "mountain":
-				G.bg_level = "ground"
-			G.modo_noche = _map.get("modo_noche")
-			if G.modo_noche != 0.0 and G.modo_noche != 1.0:
-				G.modo_noche = 0.0
-			if GM.instance_exists(A.obj_levelmanager):
-				for _obj_write2 in GM.with_list(A.obj_levelmanager):
-					_obj_write2.leveltime = _map.get("cronometro")
-				if GM.instance_find(A.obj_levelmanager, 0).leveltime > 500.0 or GM.instance_find(A.obj_levelmanager, 0).leveltime < 10.0:
-					for _obj_write3 in GM.with_list(A.obj_levelmanager):
-						_obj_write3.leveltime = 300.0
-			G.autoavance = _map.get("autoavance")
-			if G.autoavance > 3.0 or G.autoavance < 0.0:
-				G.autoavance = 0.0
-			if GM.instance_exists(A.obj_ground2):
-				for _obj_write4 in GM.with_list(A.obj_ground2):
-					_obj_write4.y = _map.get("ground2")
-				for _obj_write5 in GM.with_list(A.obj_ground2):
-					_obj_write5.size_y = ((432.0 - GM.instance_find(A.obj_ground2, 0).y) / 16.0)
-			if GM.instance_exists(A.obj_ground3):
-				for _obj_write6 in GM.with_list(A.obj_ground3):
-					_obj_write6.x = _map.get("ground3_x")
-				for _obj_write7 in GM.with_list(A.obj_ground3):
-					_obj_write7.y = _map.get("ground3_y")
-				for _obj_write8 in GM.with_list(A.obj_ground3):
-					_obj_write8.size_y = ((432.0 - GM.instance_find(A.obj_ground3, 0).y) / 16.0)
-			GM.room_width = _map.get("size")
-			if GM.room_width > 9216.0:
-				GM.room_width = 9216.0
-			if GM.room_width < 384.0:
-				GM.room_width = 496.0
-			if GM.instance_exists(A.obj_card_bout):
-				for _obj_write9 in GM.with_list(A.obj_card_bout):
-					_obj_write9.pos_y = _map.get("water_level")
-				for _obj_write10 in GM.with_list(A.obj_card_bout):
-					_obj_write10.pos_y_limit = _map.get("water_level_limit")
-				G.water_speed = _map.get("water_level_speed")
-				if not GM.eq(G.water_speed, 0.2) and not GM.eq(G.water_speed, 0.5) and not GM.eq(G.water_speed, 0.8):
-					G.water_speed = 0.2
-			G.etiqueta1_temp = _map.get("etiqueta1")
-			G.etiqueta2_temp = _map.get("etiqueta2")
-			G.condiciones = _map.get("condiciones")
-			G.condiciones_type = _map.get("condiciones_type")
-			G.condiciones_object = _map.get("condiciones_object")
-			G.condiciones_count = _map.get("condiciones_count")
-			if G.condiciones != 0.0 and G.condiciones != 1.0:
-				G.condiciones = 0.0
-			if G.condiciones_type != 0.0 or G.condiciones_object != 0.0:
-				G.condiciones_type = 0.0
-				G.condiciones_object = 0.0
-			if G.condiciones_count > 3.0 or G.condiciones_count < 0.0:
-				G.condiciones_count = 0.0
-			if _map.has("ds_s"):
-				G.sounds_level = _map.get("ds_s")
-			if G.sounds_level != 0.0 and G.sounds_level != 1.0:
-				G.sounds_level = 0.0
-			if _map.has("meteorites"):
-				G.meteoritos = _map.get("meteorites")
-			if G.meteoritos != 0.0 and G.meteoritos != 1.0:
-				G.meteoritos = 0.0
-			if _map.has("description"):
-				G.desc = _map.get("description")
-			_user_1()
-			_user_2()
-			_list2 = _wrapper.get("SUELO")
-			j = 0.0
-			while j < float(_list2.size()):
-				_map2 = _list2[int(j)]
-				o_ground = GM.instance_create(0.0, 0.0, A.obj_ground)
-				o_ground.x = _map2.get("x_pos")
-				o_ground.y = _map2.get("y_pos")
-				o_ground.x_draw = _map2.get("x_pos")
-				o_ground.y_draw = _map2.get("y_pos")
-				o_ground.image_index = _map2.get("index")
-				j += 1.0
-			_list3 = _wrapper.get("NIVEL")
-			k = 0.0
-			while k < float(_list3.size()):
-				_map3 = _list3[int(k)]
-				object = GM.asset_get_index(_map3.get("object"))
-				if object != A.obj_tuberia_res and object != A.obj_cannon_res and object != A.obj_cannon_red_res and object != A.obj_semisolid_platform1 and object != A.obj_mushroom_platform_res and object != A.obj_vine_res and object != A.obj_pokey_res and object != A.obj_bullebill_base_red_res and object != A.obj_bullebill_base_res and object != A.obj_platform_res and object != A.obj_platform_blue_res and object != A.obj_puente_res and object != A.obj_door_res and object != A.obj_door_exit_res and object != A.obj_door_switch_res and object != A.obj_door_switch_exit_res and object != A.obj_door_lock_res and object != A.obj_door_lock_exit_res and (object != A.obj_cinta_res) and (object != A.obj_cinta_on_res) and object != A.obj_ground and object != A.obj_slopes:
-					o_objecto = GM.instance_create(0.0, 0.0, object)
-					o_objecto.x = _map3.get("x_pos")
-					o_objecto.y = _map3.get("y_pos")
-					o_objecto.x_draw = _map3.get("x_pos")
-					o_objecto.y_draw = _map3.get("y_pos")
-					o_objecto.sprout = _map3.get("sprout")
-					o_objecto.direct_t = _map3.get("direct_t")
-					o_objecto.progresivo = _map3.get("progresivo")
-					o_objecto.wings = _map3.get("wings")
-					o_objecto.rotacion = _map3.get("rotacion")
-					o_objecto.paracaidas = _map3.get("paracaidas")
-					o_objecto.key = _map3.get("key")
-					o_objecto.inup = _map3.get("inup")
-					o_objecto.modo_water = _map3.get("modo_water")
-					o_objecto.s_scaley = _map3.get("s_scaley")
-				k += 1.0
-			_list4 = _wrapper.get("TUBERIAS")
-			l = 0.0
-			while l < float(_list4.size()):
-				_map4 = _list4[int(l)]
-				o_objecto = GM.instance_create(0.0, 0.0, A.obj_tuberia_res)
-				o_objecto.x = _map4.get("x_pos")
-				o_objecto.y = _map4.get("y_pos")
-				o_objecto.x_draw = _map4.get("x_pos")
-				o_objecto.y_draw = _map4.get("y_pos")
-				o_objecto.size = _map4.get("size")
-				o_objecto.rotacion = _map4.get("rotacion")
-				o_objecto.R = _map4.get("rotacion")
-				o_objecto.direct_t = _map4.get("direct_t")
-				o_objecto.s_scalex = _map4.get("scalex")
-				o_objecto.color = _map4.get("color")
-				o_objecto.plant = _map4.get("mask")
-				o_objecto.image_xscale = _map4.get("xscale")
-				o_objecto.image_yscale = _map4.get("yscale")
-				if _map4.has("warp"):
-					o_objecto.warp = _map4.get("warp")
-					o_objecto.t_x_pos = _map4.get("t_x_pos")
-					o_objecto.t_y_pos = _map4.get("t_y_pos")
-					o_objecto.t_size = _map4.get("t_size")
-					o_objecto.t_rotacion = _map4.get("t_rotacion")
-					o_objecto.t_direct_t = _map4.get("t_direct_t")
-					o_objecto.t_s_scalex = _map4.get("t_s_scalex")
-					o_objecto.t_color = _map4.get("t_color")
-					o_objecto.t_xscale = _map4.get("t_xscale")
-					o_objecto.t_yscale = _map4.get("t_yscale")
-				l += 1.0
-			_list5 = _wrapper.get("DECORACION")
-			l = 0.0
-			while l < float(_list5.size()):
-				_map5 = _list5[int(l)]
-				object = GM.asset_get_index(_map5.get("object"))
-				sprite = GM.asset_get_index(_map5.get("sprite"))
-				o_objecto = GM.instance_create(0.0, 0.0, object)
-				o_objecto.x = _map5.get("x_pos")
-				o_objecto.y = _map5.get("y_pos")
-				o_objecto.sprite_index = sprite
-				o_objecto.image_index = _map5.get("index")
-				l += 1.0
-			_list6 = _wrapper.get("CANNON")
-			l = 0.0
-			while l < float(_list6.size()):
-				_map6 = _list6[int(l)]
-				object = GM.asset_get_index(_map6.get("object"))
-				o_objecto = GM.instance_create(0.0, 0.0, object)
-				o_objecto.x = _map6.get("x_pos")
-				o_objecto.y = _map6.get("y_pos")
-				o_objecto.x_draw = _map6.get("x_pos")
-				o_objecto.y_draw = _map6.get("y_pos")
-				o_objecto.direct = _map6.get("direct")
-				o_objecto.d = _map6.get("down")
-				o_objecto.u = _map6.get("up")
-				o_objecto.l = _map6.get("left")
-				o_objecto.r = _map6.get("right")
-				l += 1.0
-			_list7 = _wrapper.get("PLATAFORMAS")
-			l = 0.0
-			while l < float(_list7.size()):
-				_map7 = _list7[int(l)]
-				object = GM.asset_get_index(_map7.get("object"))
-				o_objecto = GM.instance_create(0.0, 0.0, object)
-				o_objecto.x = _map7.get("x_pos")
-				o_objecto.y = _map7.get("y_pos")
-				o_objecto.x_draw = _map7.get("x_pos")
-				o_objecto.y_draw = _map7.get("y_pos")
-				o_objecto.size_x = _map7.get("width")
-				o_objecto.size_y = _map7.get("height")
-				o_objecto.sprite_index = GM.asset_get_index(_map7.get("sprite"))
-				o_objecto.color = _map7.get("color")
-				o_objecto.depth = _map7.get("depth")
-				o_objecto.direct_t = _map7.get("direct_t")
-				o_objecto.wings = _map7.get("wings")
-				l += 1.0
-			_list8 = _wrapper.get("PUERTAS")
-			l = 0.0
-			while l < float(_list8.size()):
-				_map8 = _list8[int(l)]
-				object = GM.asset_get_index(_map8.get("object"))
-				if (object == A.obj_door_res and limit_door_1 < 4.0) or (object == A.obj_door_switch_res and limit_door_2 < 4.0) or (object == A.obj_door_lock_res and limit_door_3 < 4.0):
-					o_objecto = GM.instance_create(0.0, 0.0, object)
-					o_objecto.x = _map8.get("x_pos")
-					o_objecto.y = _map8.get("y_pos")
-					o_objecto.x_draw = _map8.get("x_pos")
-					o_objecto.y_draw = _map8.get("y_pos")
-					o_objecto.door_x = _map8.get("door_x")
-					o_objecto.door_y = _map8.get("door_y")
-					if object == A.obj_door_res:
-						limit_door_1 += 1.0
-					elif object == A.obj_door_switch_res:
-						limit_door_2 += 1.0
-					else:
-						limit_door_3 += 1.0
-				l += 1.0
-			pass
-			instance_destroy()
-		else:
-			if GM.instance_exists(A.obj_levelmanager):
-				for _obj_write11 in GM.with_list(A.obj_levelmanager):
-					_obj_write11.leveltime = 300.0
-			_user_1()
-			_user_2()
-			instance_destroy()
-	else:
-		if GM.instance_exists(A.obj_levelmanager):
-			for _obj_write12 in GM.with_list(A.obj_levelmanager):
-				_obj_write12.leveltime = 300.0
+	EditorLevelFiles.remember({})
+	var result: LevelCodecV1.Result = LevelFiles.read(GM._fix_path(G.directorio), G.levelguardabot, G.drez)
+	if not result.succeeded() or not GM.veq(G.my1, LegacyLevelData.to_settings(result.document)["user"]):
+		if not G.levelguardabot.is_empty():
+			Scr.scr_toast(self, 1.0, Scr.scr_language(self, 96.0))
+		G.save_changes = 0.0
+		for manager: LevelManager in GM.with_list(A.obj_levelmanager):
+			manager.leveltime = 300.0
 		_user_1()
 		_user_2()
 		instance_destroy()
+		return
+	var sections: Dictionary = LegacyLevelData.to_sections(result.document)
+	var _map: Dictionary = sections["AJUSTES"][0]
+	G.save_changes = G.levelguardabot
+	G.last_level = G.levelguardabot
+	G.apariencia = _map.get("apariencia")
+	if G.apariencia > Scr.NSMBU or G.apariencia < Scr.SMB:
+		G.apariencia = GM.choose(0.0, 1.0, 2.0, 3.0)
+	G.bg_level = _map.get("entorno")
+	if G.bg_level != "ground" and G.bg_level != "underground" and G.bg_level != "castle" and G.bg_level != "underwater" and G.bg_level != "desert" and G.bg_level != "ghost" and G.bg_level != "airship" and G.bg_level != "sky" and G.bg_level != "forest" and G.bg_level != "snow" and G.bg_level != "beach" and G.bg_level != "fall" and G.bg_level != "mountain":
+		G.bg_level = "ground"
+	G.modo_noche = _map.get("modo_noche")
+	if G.modo_noche != 0.0 and G.modo_noche != 1.0:
+		G.modo_noche = 0.0
+	if GM.instance_exists(A.obj_levelmanager):
+		for _obj_write2 in GM.with_list(A.obj_levelmanager):
+			_obj_write2.leveltime = _map.get("cronometro")
+		if GM.instance_find(A.obj_levelmanager, 0).leveltime > 500.0 or GM.instance_find(A.obj_levelmanager, 0).leveltime < 10.0:
+			for _obj_write3 in GM.with_list(A.obj_levelmanager):
+				_obj_write3.leveltime = 300.0
+	G.autoavance = _map.get("autoavance")
+	if G.autoavance > 3.0 or G.autoavance < 0.0:
+		G.autoavance = 0.0
+	if GM.instance_exists(A.obj_ground2):
+		for _obj_write4 in GM.with_list(A.obj_ground2):
+			_obj_write4.y = _map.get("ground2")
+		for _obj_write5 in GM.with_list(A.obj_ground2):
+			_obj_write5.size_y = ((432.0 - GM.instance_find(A.obj_ground2, 0).y) / 16.0)
+	if GM.instance_exists(A.obj_ground3):
+		for _obj_write6 in GM.with_list(A.obj_ground3):
+			_obj_write6.x = _map.get("ground3_x")
+		for _obj_write7 in GM.with_list(A.obj_ground3):
+			_obj_write7.y = _map.get("ground3_y")
+		for _obj_write8 in GM.with_list(A.obj_ground3):
+			_obj_write8.size_y = ((432.0 - GM.instance_find(A.obj_ground3, 0).y) / 16.0)
+	GM.room_width = _map.get("size")
+	if GM.room_width > 9216.0:
+		GM.room_width = 9216.0
+	if GM.room_width < 384.0:
+		GM.room_width = 496.0
+	if GM.instance_exists(A.obj_card_bout):
+		for _obj_write9 in GM.with_list(A.obj_card_bout):
+			_obj_write9.pos_y = _map.get("water_level")
+		for _obj_write10 in GM.with_list(A.obj_card_bout):
+			_obj_write10.pos_y_limit = _map.get("water_level_limit")
+		G.water_speed = _map.get("water_level_speed")
+		if not GM.eq(G.water_speed, 0.2) and not GM.eq(G.water_speed, 0.5) and not GM.eq(G.water_speed, 0.8):
+			G.water_speed = 0.2
+	G.etiqueta1_temp = _map.get("etiqueta1")
+	G.etiqueta2_temp = _map.get("etiqueta2")
+	G.condiciones = _map.get("condiciones")
+	G.condiciones_type = _map.get("condiciones_type")
+	G.condiciones_object = _map.get("condiciones_object")
+	G.condiciones_count = _map.get("condiciones_count")
+	if G.condiciones != 0.0 and G.condiciones != 1.0:
+		G.condiciones = 0.0
+	if G.condiciones_type != 0.0 or G.condiciones_object != 0.0:
+		G.condiciones_type = 0.0
+		G.condiciones_object = 0.0
+	if G.condiciones_count > 3.0 or G.condiciones_count < 0.0:
+		G.condiciones_count = 0.0
+	if _map.has("ds_s"):
+		G.sounds_level = _map.get("ds_s")
+	if G.sounds_level != 0.0 and G.sounds_level != 1.0:
+		G.sounds_level = 0.0
+	if _map.has("meteorites"):
+		G.meteoritos = _map.get("meteorites")
+	if G.meteoritos != 0.0 and G.meteoritos != 1.0:
+		G.meteoritos = 0.0
+	if _map.has("description"):
+		G.desc = _map.get("description")
+	_user_1()
+	_user_2()
+	var unplaced: Dictionary = LevelSceneRecords.place(sections, false)
+	if result.document["settings"].get("retile_ground") == true:
+		LevelSceneRecords.retile_ground()
+	result.document["settings"].erase("retile_ground")
+	EditorLevelFiles.remember(result.document, unplaced)
+	instance_destroy()
 
 
 # from objects/obj_load_level/Other_11.gml

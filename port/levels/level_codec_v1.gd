@@ -1,0 +1,95 @@
+class_name LevelCodecV1
+extends RefCounted
+
+const EXTENSION: String = ".openwe.json"
+
+
+class Result extends RefCounted:
+	var document: Dictionary = {}
+	var error: String = ""
+
+	func _init(data: Dictionary = {}, message: String = "") -> void:
+		document = data
+		error = message
+
+	func succeeded() -> bool:
+		return error.is_empty()
+
+
+static func read(path: String) -> Result:
+	if not path.to_lower().ends_with(".json"):
+		return Result.new({}, "Expected a .json level path.")
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return Result.new({}, "Could not open level: %s." % error_string(FileAccess.get_open_error()))
+	return decode(file.get_as_text())
+
+
+static func decode(source: String) -> Result:
+	var parser: JSON = JSON.new()
+	if parser.parse(source) != OK:
+		return Result.new({}, "Line %d: %s" % [parser.get_error_line(), parser.get_error_message()])
+	return validate(parser.data)
+
+
+static func write(path: String, document: Dictionary) -> String:
+	if not path.to_lower().ends_with(".json"):
+		return "Expected a .json level path."
+	var checked: Result = validate(document)
+	if not checked.succeeded():
+		return checked.error
+	var temporary: String = "%s.%s.tmp" % [path, Crypto.new().generate_random_bytes(8).hex_encode()]
+	var file: FileAccess = FileAccess.open(temporary, FileAccess.WRITE)
+	if file == null:
+		return error_string(FileAccess.get_open_error())
+	var output: Dictionary = document.duplicate()
+	output["schema_version"] = LevelMigrations.CURRENT_VERSION
+	var written: bool = file.store_string(JSON.stringify(output, "\t", true, true) + "\n")
+	file.flush()
+	var status: Error = file.get_error() if written else ERR_FILE_CANT_WRITE
+	file.close()
+	if status == OK:
+		status = DirAccess.rename_absolute(temporary, path)
+	if status != OK:
+		DirAccess.remove_absolute(temporary)
+		return error_string(status)
+	return ""
+
+
+static func validate(value: Variant) -> Result:
+	if not value is Dictionary:
+		return Result.new({}, "A level must be a JSON object.")
+	var document: Dictionary = value
+	var version_error: String = LevelMigrations.validate_version(document)
+	if not version_error.is_empty():
+		return Result.new({}, version_error)
+	for field: String in ["meta", "settings"]:
+		if not document.get(field) is Dictionary:
+			return Result.new({}, "%s must be an object." % field)
+	for field: String in ["tiles", "entities", "links"]:
+		if not document.get(field) is Array:
+			return Result.new({}, "%s must be an array." % field)
+		for record: Variant in document[field]:
+			if not record is Dictionary or not _valid_record(field, record):
+				return Result.new({}, "Invalid record in %s." % field)
+	return Result.new(document)
+
+
+static func _valid_record(section: String, record: Dictionary) -> bool:
+	if not record.get("props", {}) is Dictionary:
+		return false
+	if section == "links":
+		return record.get("type") is String and is_position(record.get("a")) and is_position(record.get("b"))
+	if not is_number(record.get("x")) or not is_number(record.get("y")):
+		return false
+	if section == "entities":
+		return record.get("id") is String and not String(record["id"]).is_empty()
+	return is_number(record.get("variant", 0))
+
+
+static func is_number(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(float(value))
+
+
+static func is_position(value: Variant) -> bool:
+	return value is Array and value.size() == 2 and is_number(value[0]) and is_number(value[1])

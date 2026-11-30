@@ -27,24 +27,21 @@ func _find(obj: int) -> GMObject:
 	return null
 
 
-## 把样本关卡的画风改掉，重新签名，写到关卡目录
+## Convert the sample to v1 so each style can be tested with the same level geometry.
 func _make_level(style: int) -> String:
 	var src: String = ProjectSettings.globalize_path("res://").path_join("../docs/samples/3.5.1level1.swe")
-	var raw: PackedByteArray = FileAccess.get_file_as_bytes(src)
-	while not raw.is_empty() and raw[raw.size() - 1] == 0:
-		raw.resize(raw.size() - 1)
-	var s: String = raw.get_string_from_utf8()
-	var data: Dictionary = JSON.parse_string(Marshalls.base64_to_utf8(s.substr(0, s.length() - 40)))
-	data["S0"]["S1"][0]["gamestyle"] = style
-	var b64: String = Marshalls.utf8_to_base64(JSON.stringify(data))
-	var mac: String = Crypto.new().hmac_digest(HashingContext.HASH_SHA1, String(G.drez).to_utf8_buffer(), b64.to_utf8_buffer()).hex_encode()
-	var fname: String = "t4_style%d.swe" % style
+	var result: LevelCodecV1.Result = LegacySweImporter.read(src, G.drez)
+	if not result.succeeded():
+		push_error(result.error)
+		return ""
+	result.document["settings"]["game_style"] = LegacyLevelData.STYLES[style]
+	var filename: String = "t4_style%d%s" % [style, LevelCodecV1.EXTENSION]
 	GM.directory_create(G.directorio)
-	var f: FileAccess = FileAccess.open(GM._fix_path(G.directorio + fname), FileAccess.WRITE)
-	f.store_string(b64 + mac)
-	f.store_8(0)
-	f.close()
-	return fname
+	var failure: String = LevelCodecV1.write(GM._fix_path(G.directorio + filename), result.document)
+	if not failure.is_empty():
+		push_error(failure)
+		return ""
+	return filename
 
 
 func _start(style: int) -> GMObject:

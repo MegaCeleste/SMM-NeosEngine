@@ -19,10 +19,6 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_ground):
 			inst.visible = false
 			inst.event_user(3)
-	if GM.instance_exists(A.obj_slopes):
-		for inst in GM.with_list(A.obj_slopes):
-			inst.visible = false
-			inst.event_user(3)
 	if GM.instance_exists(A.obj_decoracion_1):
 		for inst in GM.with_list(A.obj_decoracion_1):
 			inst.visible = false

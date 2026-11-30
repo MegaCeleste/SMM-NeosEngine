@@ -46,13 +46,19 @@ func _ready() -> void:
 	persistent.alarm[4] = -1.0
 	GM.directory_create(G.directorio)
 	var source: String = ProjectSettings.globalize_path("res://").path_join("../docs/samples/3.5.1level1.swe")
+	var imported: LevelCodecV1.Result = LegacySweImporter.read(source, G.drez)
+	check(imported.succeeded(), "sample imports for the mixed-format course list")
+	if not imported.succeeded():
+		finish()
+		return
 	for i: int in range(11):
-		var path: String = GM._fix_path(G.directorio + "flow_%02d.swe" % i)
+		var extension: String = LevelCodecV1.EXTENSION if i % 2 == 0 else LegacySweImporter.EXTENSION
+		var path: String = GM._fix_path(G.directorio + "flow_%02d%s" % [i, extension])
 		if FileAccess.file_exists(path):
 			printerr("Refusing to overwrite ", path)
 			await GM._quit_for_test(1)
 			return
-		DirAccess.copy_absolute(source, path)
+		_write_course(path, source, imported.document)
 		sample_paths.append(path)
 	G.my1 = 0.0
 	var guest = GM.instance_create(149.0, 138.0, A.obj_btn_invitado)
@@ -99,6 +105,7 @@ func _ready() -> void:
 	if card == null:
 		finish()
 		return
+	check(String(card.texto).ends_with(LevelCodecV1.EXTENSION), "v1 courses are listed before imported files")
 	var initial_y: float = card.y
 	var scroll = GM.instance_find(A.obj_scrollbar2, 0)
 	if scroll != null:
@@ -121,7 +128,7 @@ func _ready() -> void:
 	guard = until_active(A.obj_guardabot)
 	check(guard != null and guard.my_list.size() == 9 and guard.cantidad == "9" and guard.can_x == 310.0, "nine courses and single-digit alignment")
 	for i: int in [9, 10]:
-		DirAccess.copy_absolute(source, sample_paths[i])
+		_write_course(sample_paths[i], source, imported.document)
 	GM.room_restart()
 	GM.tick()
 	guard = until_active(A.obj_guardabot)
@@ -197,6 +204,12 @@ func _ready() -> void:
 		click(return_button)
 		check(GM.room == A.rm_title, "return button enters title")
 	finish()
+
+func _write_course(path: String, source: String, document: Dictionary) -> void:
+	if path.ends_with(LegacySweImporter.EXTENSION):
+		check(DirAccess.copy_absolute(source, path) == OK, "legacy course fixture copied")
+	else:
+		check(LevelCodecV1.write(path, document).is_empty(), "v1 course fixture saved")
 
 func finish() -> void:
 	for path: String in sample_paths:

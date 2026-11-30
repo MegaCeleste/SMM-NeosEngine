@@ -11,7 +11,6 @@ var cont_scroll: float = 0.0
 var my_list: Array = []
 var gb_head: int = 0
 var gb_text_level = null
-var fname = null
 var cantidad: String = ""
 var can_x: float = 0.0
 
@@ -46,15 +45,7 @@ func _create() -> void:
 	else:
 		gb_head = A.spr_guardabot_head
 	gb_text_level = Scr.scr_language(self, 172.0)
-	var dir: DirAccess = DirAccess.open(GM._fix_path(G.directorio))
-	if dir != null:
-		dir.list_dir_begin()
-		fname = dir.get_next()
-		while fname != "":
-			if not dir.current_is_dir() and fname.to_lower().ends_with(".swe"):
-				my_list.append(fname)
-			fname = dir.get_next()
-		dir.list_dir_end()
+	my_list.assign(LevelFiles.list(GM._fix_path(G.directorio)))
 	cantidad = GM.string(float(my_list.size()))
 	# PORT: 原版截图显示 9/90 和 11/90 分别使用一位和两位数量的对齐。
 	if my_list.size() > 9:

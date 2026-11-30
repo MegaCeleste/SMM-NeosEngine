@@ -44,6 +44,7 @@ func test_save() -> void:
 	GM.instance_create(432.0, 320.0, A.obj_semisolid_platform1)
 	GM.instance_create(528.0, 352.0, A.obj_door_res)
 	GM.instance_create(192.0, 352.0, A.obj_decoracion_1)
+	_place_terrain_and_conveyors()
 	# Actual save dialog and Alarm 0 path; fixed names only inside test user data.
 	var button = GM.instance_create(213.0, 62.0, A.obj_button_save_load)
 	button._mouse_4()
@@ -58,34 +59,41 @@ func test_save() -> void:
 	G.etiqueta1 = 0.0
 	G.etiqueta2 = 1.0
 	GM.directory_create(G.directorio)
-	GM.file_delete(G.directorio + "batch9-editor.swe")
+	GM.file_delete(G.directorio + "batch9-editor.openwe.json")
 	first(A.obj_button_notification_aceptar)._mouse_4()
 	ticks(20)
-	ok(GM.file_exists(G.directorio + "batch9-editor.swe"), "save dialog writes swe file")
+	ok(GM.file_exists(G.directorio + "batch9-editor.openwe.json"), "save dialog writes a v1 level")
 	ok(not GM.instance_exists(A.obj_window_alert), "successful save closes dialog")
-	var raw: PackedByteArray = FileAccess.get_file_as_bytes(GM._fix_path(G.directorio + "batch9-editor.swe"))
-	ok(not raw.is_empty() and raw[-1] == 0, "saved file ends with a null byte")
-	var data: Variant = GM.swe_load_json(G.directorio + "batch9-editor.swe", G.drez)
-	ok(data is Dictionary, "saved HMAC and JSON are accepted by loader")
-	if data is Dictionary:
-		ok(data.has("MAIN") and data.has("SUB1"), "source top-level keys")
-		ok(data["MAIN"].size() == 8, "all eight source sections")
-		ok(data["MAIN"]["AJUSTES"][0]["description"] == "Editor roundtrip", "description saved")
-		ok(data["MAIN"]["NIVEL"].any(func(row: Dictionary) -> bool: return row["object"] == "obj_goomba_res"), "placed enemy saved")
+	var path: String = GM._fix_path(G.directorio + "batch9-editor.openwe.json")
+	var plain: String = FileAccess.get_file_as_string(path)
+	ok(plain.begins_with("{\n") and plain.ends_with("}\n"), "saved file is readable JSON")
+	var result: LevelCodecV1.Result = LevelCodecV1.read(path)
+	ok(result.succeeded(), "saved JSON is accepted by the codec")
+	if result.succeeded():
+		ok(result.document["meta"]["description"] == "Editor roundtrip", "description saved")
+		var sections: Dictionary = LegacyLevelData.to_sections(result.document)
+		var placed: Array = sections["NIVEL"]
+		ok(placed.any(func(row: Dictionary) -> bool: return row["object"] == "obj_goomba_res"), "enemy saved")
 		for section: String in ["SUELO", "DECORACION", "TUBERIAS", "CANNON", "PLATAFORMAS", "PUERTAS"]:
-			ok(not data["MAIN"][section].is_empty(), section + " has source records")
-		ok(data["MAIN"]["TUBERIAS"][0].has("t_direct_t") and data["MAIN"]["CANNON"][0].has("down") and data["MAIN"]["PLATAFORMAS"][0].has("width") and data["MAIN"]["PUERTAS"][0].has("door_x"), "dedicated section field names follow source")
-	# Save changes preserves the source structure and updated coordinates.
+			ok(not sections[section].is_empty(), section + " has records")
+	# Exercise the overwrite button and its resource reactivation path.
 	first(A.obj_goomba_res).x += 16.0
 	GM.instance_create(198.0, GM.camera_get_view_y(0), A.obj_panel_save_load)
 	ticks(15)
-	var changes = first(A.obj_button_save_changes)
+	var changes: GMObject = first(A.obj_button_save_changes)
 	changes._mouse_4()
 	ticks(20)
-	data = GM.swe_load_json(G.directorio + "batch9-editor.swe", G.drez)
-	ok(data is Dictionary and data["MAIN"]["NIVEL"].any(func(row: Dictionary) -> bool: return row["object"] == "obj_goomba_res" and row["x_pos"] == 272.0), "save changes updates placed object")
-	ok(data is Dictionary and not data["MAIN"]["PLATAFORMAS"].is_empty() and not data["MAIN"]["PUERTAS"].is_empty(), "overwrite retains offscreen resources through activation and alarm chain")
-	G.last_level = "batch9-editor.swe"
+	result = LevelCodecV1.read(path)
+	ok(result.succeeded(), "overwritten level is valid")
+	if result.succeeded():
+		var sections: Dictionary = LegacyLevelData.to_sections(result.document)
+		var moved: Array = sections["NIVEL"].filter(
+			func(row: Dictionary) -> bool: return row["object"] == "obj_goomba_res" and row["x_pos"] == 272.0
+		)
+		ok(moved.size() == 1, "save changes updates placed object")
+		ok(not sections["PLATAFORMAS"].is_empty(), "overwrite retains offscreen platforms")
+		ok(not sections["PUERTAS"].is_empty(), "overwrite retains offscreen doors")
+	G.last_level = "batch9-editor.openwe.json"
 	GM.room_goto(A.rm_editor)
 	GM.tick()
 	ticks(100)
@@ -94,6 +102,7 @@ func test_save() -> void:
 		ok(first(A.obj_goomba_res).x == 272.0, "reloaded object has saved coordinate")
 	ok(not GM.instance_exists(A.obj_load_level), "room-start loader completes")
 	ok(GM.room == A.rm_editor and first(A.obj_levelmanager).editor == 1.0, "reload remains in editor")
+	_check_terrain_and_conveyors()
 	# Exercise dedicated resource conversion after reloading, including offscreen instances.
 	var play = first(A.obj_creator_jugar_editar)
 	play._user_2()
@@ -104,6 +113,59 @@ func test_save() -> void:
 	ticks(100)
 	ok(first(A.obj_levelmanager).editor == 1.0, "dedicated resources return to editor")
 	ok(not live_including_inactive(A.obj_modelsizable) and live_including_inactive(A.obj_semisolid_platform1), "return removes runtime platform and retains editable platform")
+
+
+func _place_terrain_and_conveyors() -> void:
+	var slope: GMObject = GM.instance_create(160.0, 384.0, A.obj_slopes)
+	slope.image_index = 44.0
+	var ground_slope: GMObject = GM.instance_create(176.0, 384.0, A.obj_ground_slope)
+	ground_slope.image_index = 45.0
+	ground_slope.s_scalex = 1.0
+	ground_slope.s_scaley = 1.0
+	var conveyor: GMObject = GM.instance_create(48.0, 336.0, A.obj_cinta_res)
+	conveyor.size_x = 5.0
+	conveyor.direct_t = 3.0
+	conveyor.color = 1.0
+	var switched: GMObject = GM.instance_create(384.0, 368.0, A.obj_cinta_on_res)
+	switched.size_x = 4.0
+	switched.direct_t = 1.0
+
+
+func _check_terrain_and_conveyors() -> void:
+	var slope: GMObject = first(A.obj_slopes)
+	var ground_slope: GMObject = first(A.obj_ground_slope)
+	ok(slope != null and slope.image_index == 44.0, "slope reloads with its own subtype and frame")
+	ok(ground_slope != null and ground_slope.image_index == 45.0, "ground slope reloads with its subtype and frame")
+	var conveyor: GMObject = first(A.obj_cinta_res)
+	var switched: GMObject = first(A.obj_cinta_on_res)
+	ok(conveyor != null and conveyor.size_x == 5.0, "conveyor width survives editor reload")
+	ok(conveyor != null and conveyor.color == 1.0 and conveyor.direct_t == 3.0, "conveyor speed and direction survive")
+	ok(switched != null and switched.size_x == 4.0 and switched.direct_t == 1.0, "switch conveyor survives")
+
+
+func _test_legacy_overwrite() -> void:
+	var source: String = ProjectSettings.globalize_path("res://").path_join("../docs/samples/3.5.1level1.swe")
+	var directory: String = GM._fix_path(G.directorio)
+	var legacy: String = "convert.swe"
+	var original: String = directory.path_join(legacy)
+	ok(DirAccess.copy_absolute(source, original) == OK, "legacy course copied to the editor directory")
+	var imported: LevelCodecV1.Result = LevelFiles.read(directory, legacy, G.drez)
+	ok(imported.succeeded(), "legacy course is readable")
+	if not imported.succeeded():
+		return
+	G.my1 = imported.document["meta"]["author"]
+	G.last_level = legacy
+	GM.room_goto(A.rm_editor)
+	ticks(100)
+	ok(G.save_changes == legacy, "editor opens the legacy course")
+	var button: GMObject = GM.instance_create(0.0, 0.0, A.obj_button_save_changes)
+	button.event_user(0)
+	ok(G.last_level == "convert.openwe.json" and G.save_changes == G.last_level, "overwrite switches to JSON")
+	ok(FileAccess.get_sha256(original) == FileAccess.get_sha256(source), "overwrite preserves the legacy file")
+	var converted: LevelCodecV1.Result = LevelFiles.read(directory, G.last_level, G.drez)
+	ok(converted.succeeded(), "converted course is readable")
+	if converted.succeeded():
+		ok(converted.document["legacy_worlds"] == imported.document["legacy_worlds"], "conversion keeps subworlds")
 
 
 func test_play() -> void:
@@ -165,7 +227,6 @@ func test_compat() -> void:
 	GM.path_add_point(path, 0.0, 0.0, 100.0)
 	GM.path_add_point(path, 30.0, 40.0, 100.0)
 	ok(GM.path_get_length(path) == 50.0 and GM.path_get_x(path, 0.5) == 15.0 and GM.path_get_y(path, 0.5) == 20.0, "dynamic rail path length and interpolation")
-	ok(GM.open_buffer_count() == 0, "save and HMAC scripts release buffers")
 
 
 func _ready() -> void:
@@ -203,9 +264,8 @@ func _ready() -> void:
 	if GM.instance_exists(A.obj_goomba_res):
 		test_play()
 		test_save()
-	var mac: String = Scr.sha1_string_utf8_hmac(null, "key", "The quick brown fox jumps over the lazy dog")
-	ok(mac == "de7c9b85b8b78aa6bc8a7a36f70a90701c9db4d9", "original HMAC script matches known vector")
 	test_compat()
+	_test_legacy_overwrite()
 	print("editor tests: %d checks, %d failed" % [_checks, _fails])
 	GM._reset_for_test()
 	await GM._quit_for_test(1 if _fails else 0)

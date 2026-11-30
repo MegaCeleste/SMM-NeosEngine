@@ -56,6 +56,7 @@ func _step() -> void:
 # from objects/obj_card_rocket/Alarm_0.gml
 func _alarm_0() -> void:
 	G.save_changes = 0.0
+	EditorLevelFiles.remember({})
 	_user_0()
 
 

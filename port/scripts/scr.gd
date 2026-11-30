@@ -38,8 +38,6 @@ enum e__BG { Visible, Foreground, Index, X, Y, Width, Height, HTiled, VTiled, XS
 enum e__VW { XView, YView, WView, HView, Angle, HBorder, VBorder, HSpeed, VSpeed, Object, Visible, XPort, YPort, WPort, HPort, Camera, SurfaceID }
 
 # ---- 已移植脚本（240 个文件） ----
-const _m_LoadJSONFromFile = preload("res://scripts/legacy/LoadJSONFromFile.gd")
-const _m_SaveStringToFile = preload("res://scripts/legacy/SaveStringToFile.gd")
 const _m_background_get = preload("res://scripts/decorations/__background_get.gd")
 const _m_background_get_element = preload("res://scripts/decorations/__background_get_element.gd")
 const _m_background_get_internal = preload("res://scripts/decorations/__background_get_internal.gd")
@@ -53,7 +51,6 @@ const _m_background_create_from_surface = preload("res://scripts/decorations/bac
 const _m_draw_circle_colour_precise = preload("res://scripts/presentation/draw_circle_colour_precise.gd")
 const _m_draw_sprite_custom_origin = preload("res://scripts/presentation/draw_sprite_custom_origin.gd")
 const _m_draw_sprite_tiled_area_ext = preload("res://scripts/presentation/draw_sprite_tiled_area_ext.gd")
-const _m_hex_string_byte = preload("res://scripts/legacy/hex_string_byte.gd")
 const _m_init_shake = preload("res://scripts/decorations/init_shake.gd")
 const _m_init_shockwave = preload("res://scripts/decorations/init_shockwave.gd")
 const _m_key_to_string = preload("res://scripts/ui/key_to_string.gd")
@@ -275,15 +272,8 @@ const _m_scr_tiles_ground_start = preload("res://scripts/blocks/scr_tiles_ground
 const _m_scr_toast = preload("res://scripts/ui/scr_toast.gd")
 const _m_screen_round = preload("res://scripts/presentation/screen_round.gd")
 const _m_set_keys = preload("res://scripts/ui/set_keys.gd")
-const _m_sha1_string_utf8_hmac = preload("res://scripts/legacy/sha1_string_utf8_hmac.gd")
 const _m_string_add_zeros = preload("res://scripts/ui/string_add_zeros.gd")
 const _m_tile_layer_find = preload("res://scripts/presentation/tile_layer_find.gd")
-
-static func LoadJSONFromFile(me: GMObject, argument0 = null) -> Variant:
-	return _m_LoadJSONFromFile.LoadJSONFromFile(me, argument0)
-
-static func SaveStringToFile(me: GMObject, argument0 = null, argument1 = null):
-	return _m_SaveStringToFile.SaveStringToFile(me, argument0, argument1)
 
 static func __background_get(me: GMObject, argument0 = null, argument1 = null) -> Variant:
 	return _m_background_get.__background_get(me, argument0, argument1)
@@ -323,10 +313,6 @@ static func draw_sprite_custom_origin(me: GMObject, argument0 = null, argument1 
 
 static func draw_sprite_tiled_area_ext(me: GMObject, argument0 = null, argument1 = null, argument2 = null, argument3 = null, argument4 = null, argument5 = null, argument6 = null, argument7 = null, argument8 = null, argument9 = null) -> Variant:
 	return _m_draw_sprite_tiled_area_ext.draw_sprite_tiled_area_ext(me, argument0, argument1, argument2, argument3, argument4, argument5, argument6, argument7, argument8, argument9)
-
-static func hex_string_byte(me: GMObject, argument0 = null, argument1 = null):
-	return _m_hex_string_byte.hex_string_byte(me, argument0, argument1)
-
 static func init_shake(me: GMObject, argument0 = null) -> void:
 	_m_init_shake.init_shake(me, argument0)
 
@@ -989,10 +975,6 @@ static func screen_round(me: GMObject, value = null):
 
 static func set_keys(me: GMObject, argument0: float, argument1: String, argument2: float) -> Variant:
 	return _m_set_keys.set_keys(me, argument0, argument1, argument2)
-
-static func sha1_string_utf8_hmac(me: GMObject, argument0 = null, argument1 = null):
-	return _m_sha1_string_utf8_hmac.sha1_string_utf8_hmac(me, argument0, argument1)
-
 static func string_add_zeros(me: GMObject, argument0 = null, argument1 = null) -> Variant:
 	return _m_string_add_zeros.string_add_zeros(me, argument0, argument1)
 

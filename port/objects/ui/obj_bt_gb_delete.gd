@@ -22,7 +22,12 @@ func _alarm_0() -> void:
 
 # from objects/obj_bt_gb_delete/Alarm_1.gml
 func _alarm_1() -> void:
-	GM.file_delete((G.directorio + G.levelguardabot))
+	var status: Error = LevelFiles.remove(GM._fix_path(G.directorio), G.levelguardabot)
+	if status != OK:
+		push_warning(error_string(status))
+	elif G.last_level == G.levelguardabot:
+		G.last_level = ""
+		G.save_changes = 0.0
 	G.levelguardabot = ""
 	GM.room_restart()
 
