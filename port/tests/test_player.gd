@@ -106,14 +106,118 @@ func _alive_msg() -> String:
 	return "mario=%s pos=(%s,%s) state=%s spr=%s powerup=%s" % [GM.object_get_name(m.object_index), m.x, m.y, m.get("state"), GM.sprite_get_name(m.sprite_index) if m.sprite_index >= 0 else "-1", G.powerup]
 
 
+func _ground_behavior(style: int) -> void:
+	var player: PlayerBase = _start(style) as PlayerBase
+	if player == null:
+		ok(false, "style %d starts with an active player" % style)
+		return
+	G.powerup = Scr.cs_big
+	GM.tick()
+	var start_x: float = player.x
+	GM.keyboard_key_press(int(G.derecha))
+	for i: int in 4:
+		GM.tick()
+	var walking_speed: float = player.hspeed
+	var walking_limit: float = player.hspeedmax
+	ok(player.x > start_x and walking_speed > 0.0, "style %d walks right" % style)
+	_hold(G.lanzar_agarrar, 4)
+	GM.keyboard_key_release(int(G.derecha))
+	ok(
+		player.hspeed > walking_speed and player.hspeedmax > walking_limit,
+		"style %d accelerates with a higher run limit" % style
+	)
+
+	player = _start(style) as PlayerBase
+	if player == null:
+		return
+	G.powerup = Scr.cs_big
+	_hold(G.abajo, 2)
+	ok(player.isduck == 1.0, "style %d ducks while down is held" % style)
+	GM.tick()
+	ok(player.isduck == 0.0, "style %d stands after releasing down" % style)
+	var grounded_y: float = player.y
+	_hold(G.saltar, 3)
+	ok(player.state == 2.0 and player.vspeed < 0.0 and player.y < grounded_y, "style %d jumps" % style)
+
+
+func _water_and_vine_behavior(style: int) -> void:
+	var player: PlayerBase = _start(style) as PlayerBase
+	if player == null:
+		return
+	G.bg_level = "underwater"
+	player.y -= 48.0
+	GM.tick()
+	ok(player.isswim == 1.0, "style %d enters water" % style)
+	_hold(G.saltar, 2)
+	ok(player.vspeed < 0.0, "style %d swims upward with jump" % style)
+
+	player = _start(style) as PlayerBase
+	if player == null:
+		return
+	for segment: int in 4:
+		var vine: GMObject = GM.instance_create(player.x - 8.0, player.y + 8.0 - segment * 16.0, A.obj_vine_green)
+		vine.image_index = 1.0
+	var base_y: float = player.y
+	_hold(G.arriba, 8)
+	ok(player.state == 3.0 and player.y < base_y, "style %d moves upward on a vine" % style)
+	_hold(G.saltar, 1)
+	ok(player.state == 2.0 and player.vspeed < 0.0, "style %d jumps off a vine" % style)
+
+
+func _hold_and_damage_behavior(style: int) -> void:
+	var player: PlayerBase = _start(style) as PlayerBase
+	if player == null:
+		return
+	G.powerup = Scr.cs_big
+	GM.tick()
+	player.direct = 1.0
+	var item: HoldableBase = GM.instance_create(player.bbox_right + 3.0, player.y + 12.0, A.obj_pswitch) as HoldableBase
+	_hold(G.lanzar_agarrar, 2)
+	if style == int(Scr.SMB):
+		ok(item.held == 0.0 and player.holding == 0.0, "SMB leaves ordinary carryable items on the ground")
+	else:
+		ok(item.held == 1.0 and player.holding == 2.0, "style %d picks up the switch" % style)
+		GM.tick()
+		ok(item.held == 0.0 and player.holding == 0.0 and item.hspeed > 0.0, "style %d throws forward" % style)
+
+	player = _start(style) as PlayerBase
+	if player == null:
+		return
+	G.powerup = Scr.cs_big
+	GM.tick()
+	player.take_contact_damage()
+	ok(GM.instance_exists(A.obj_mario_transform2), "style %d starts the damage transformation" % style)
+	for i: int in 80:
+		if not GM.instance_exists(A.obj_mario_transform2):
+			break
+		GM.tick()
+	ok(G.powerup == Scr.cs_small and player.invincible == 1.0, "style %d powers down with protection" % style)
+	GM.tick()
+	ok(player.image_alpha == 0.0, "style %d blinks after damage" % style)
+	player.take_contact_damage()
+	ok(not player._destroyed, "style %d ignores contact during temporary protection" % style)
+	for i: int in 125:
+		GM.tick()
+	ok(player.invincible == 0.0 and player.image_alpha == 1.0, "style %d ends protection and blinking" % style)
+
+
 func _ready() -> void:
 	GM.auto_tick = false
 	var styles: Array[int] = []
+	var behavior_only: bool = false
 	for a: String in OS.get_cmdline_user_args():
-		styles.append(int(a))
+		if a == "behavior":
+			behavior_only = true
+		else:
+			styles.append(int(a))
 	if styles.is_empty():
 		styles = [0, 1, 2, 3]
 	for style: int in styles:
+		_ground_behavior(style)
+		_water_and_vine_behavior(style)
+		_hold_and_damage_behavior(style)
+		if behavior_only:
+			continue
 		for pw: float in POWERUPS:
 			print("== RUN style=%d powerup=%s ==" % [style, pw])
 			var m: GMObject = _start(style)

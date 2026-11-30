@@ -267,24 +267,7 @@ func _destroy() -> void:
 func _step() -> void:
 	# / @description Handles Mario's physics and movements
 	if G.pp == 0.0:
-		var pblock = collision_rectangle((bbox_right - 3.0), (bbox_top + 3.0), (bbox_left + 3.0), (bbox_bottom - 3.0), A.obj_enabledsolid, true, false)
-		if pblock != null:
-			speed = 0.0
-			gravity = 0.0
-			state = 0.0
-			isduck = 1.0
-			jumpnow = 0.0
-			canjump = 0.0
-		else:
-			canjump = 1.0
-		if (G.modo_noche == 1.0 and G.bg_level == "snow") or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_block_ice, false, false) != null or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_icecoin, false, false) != null:
-			snow = 1.0
-		else:
-			snow = 0.0
-		if (collision_rectangle(bbox_left, (bbox_bottom - 5.0), bbox_right, (bbox_bottom + 5.0), A.obj_platform_parent, false, false) != null or collision_rectangle(bbox_left, (bbox_bottom - 5.0), bbox_right, (bbox_bottom + 5.0), A.obj_block_pow_hold, false, false) != null) and state < 2.0:
-			platform_m = 1.0
-		else:
-			platform_m = 0.0
+		PlayerMovement.update_surface(self, 3.0, false)
 		if boostme > 0.0:
 			boostme -= 1.0
 			if absf(hspeed) < hspeedmax:
@@ -415,26 +398,7 @@ func _step() -> void:
 				GM.other = _o2
 			while collision_rectangle(bbox_right, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_onewaygate_left, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_onewaygate_left, false, false) == null):
 				x -= 1.0
-		pow = collision_rectangle(
-			(bbox_left + 1.0), (bbox_top - 2.0), (bbox_right - 1.0), bbox_top, A.obj_block_pow_hold, true, false
-		) as HoldableBase
-		if vspeed < 0.0 and pow != null and pow.held == 0.0 and pow.inmune == 0.0 and (pow.y + 8.0) < bbox_top:
-			vspeed = 0.0
-			var _o3: GMObject = GM.other
-			GM.other = self
-			for inst in GM.with_list(pow):
-				inst.set("explode", 1.0)
-				inst.event_user(6)
-			GM.other = _o3
-		pswitch = collision_rectangle(
-			bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_pswitch, true, false
-		) as HoldableBase
-		if pswitch != null and pswitch.inmune == 0.0 and pswitch.inup == 1.0:
-			var _o4: GMObject = GM.other
-			GM.other = self
-			for inst in GM.with_list(pswitch):
-				inst.event_user(6)
-			GM.other = _o4
+		PlayerHolding.check_overhead(self)
 		var one_2 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false)
 		if vspeed < 0.0 and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or (pswitch != null and pswitch.held == 0.0 and (pswitch.y + 16.0) < bbox_top) or (one_2 != null and (bbox_top + 5.0) >= one_2.bbox_bottom)):
 			var block_col: BlockBase = collision_rectangle(
@@ -550,26 +514,7 @@ func _step() -> void:
 				alarm[10] = 1.0
 		else:
 			isduck = 0.0
-		if isswim == 0.0 and (G.bg_level == "underwater" or (G.bg_level == "castle" and G.modo_noche == 1.0) or (GM.instance_exists(A.obj_lava_water) and (y + 18.0) >= GM.instance_find(A.obj_lava_water, 0).y and ((G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach"))):
-			dash_atack = 0.0
-			dash_cont = 0.0
-			down_atack = 0.0
-			down_cont = 0.0
-			if holding == 2.0 and G.apariencia == Scr.SMW:
-				isswimhold = 1.0
-			isswim = 1.0
-			if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.apariencia != Scr.SMB:
-				GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_agua)
-			if state > 2.0:
-				state = 2.0
-		if isswim == 0.0 and (G.bg_level == "underwater" or (G.bg_level == "castle" and G.modo_noche == 1.0) or (GM.instance_exists(A.obj_lava_water) and G.bg_level == "forest" and G.modo_noche == 0.0 and (y + 18.0) >= GM.instance_find(A.obj_lava_water, 0).y) or (GM.instance_exists(A.obj_lava_water) and G.bg_level == "beach" and (y + 18.0) >= GM.instance_find(A.obj_lava_water, 0).y)):
-			if holding == 2.0 and G.apariencia == Scr.SMW:
-				isswimhold = 1.0
-			isswim = 1.0
-			if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.apariencia != Scr.SMB:
-				GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_agua)
-			if state > 2.0:
-				state = 2.0
+		PlayerSwimming.enter_classic(self)
 		match G.bg_level:
 			"underwater":
 				var _lm1 = GM.instance_find(A.obj_levelmanager, 0)
@@ -612,51 +557,8 @@ func _step() -> void:
 		elif GM.instance_exists(A.obj_lava_water) and ((G.bg_level == "mountain") and (G.modo_noche == 1.0)) and (((y + 32.0) >= GM.instance_find(A.obj_lava_water, 0).y) and (not GM.instance_exists(A.obj_kuribo_drybones))) or (GM.instance_exists(A.obj_lava_water) and ((G.bg_level == "mountain") and (G.modo_noche == 1.0)) and (((y + 32.0) >= (GM.instance_find(A.obj_lava_water, 0).y + 12.0)) and GM.instance_exists(A.obj_kuribo_drybones))):
 			GM.instance_create(x, y, A.obj_deadmario)
 			instance_destroy()
-		if ((G.bg_level == "underwater") and (isswim == 0.0)) or (((G.bg_level == "castle") and ((G.modo_noche == 1.0) and (isswim == 0.0))) or (GM.instance_exists(A.obj_lava_water) and ((G.bg_level == "forest") and ((G.modo_noche == 0.0) and (((y + 18.0) >= GM.instance_find(A.obj_lava_water, 0).y) and (isswim == 0.0)))))):
-			if (holding == 2.0) and (G.apariencia == Scr.SMW):
-				isswimhold = 1.0
-			isswim = 1.0
-			powerupfly = 0.0
-			walljump = 0.0
-			squirrelpropel = 0.0
-			doublejump = 0.0
-			if collision_point(x, (y - 17.0), A.obj_lava_water, false, false) != null and (collision_point(x, (y - 16.0), A.obj_lava_water, false, false) == null):
-				vspeed = 0.0
-				if G.apariencia != Scr.SMB:
-					for inst in GM.with_list(GM.instance_create(x, (y + 7.0), A.obj_smoke)):
-						if G.apariencia == Scr.SMB3:
-							inst.sprite_index = A.spr_SMB3_splash
-						elif G.apariencia == Scr.SMW:
-							inst.sprite_index = A.spr_splash
-						inst.depth = -10.0
-			isfloating = 0.0
-			if floatnow == 1.0:
-				GM.audio_stop_sound(A.snd_spin)
-				floatnow = 0.0
-			if state > 2.0:
-				state = 2.0
-		if GM.instance_exists(A.obj_cinta) and GM.instance_exists(A.obj_mario):
-			conveyor = null  # GML: false (== no instance)
-			player_on_conveyor = collision_rectangle((bbox_left - 2.0), (bbox_top + 10.0), (bbox_right + 2.0), (bbox_bottom + 10.0), A.obj_cinta_parent, false, false)
-			solid_col = (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom - 1.0), A.obj_solidtop, false, false))
-			solid_col_2 = (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false))
-			if player_on_conveyor != null:
-				conveyor_first_col = true
-			elif (solid_col != null) or (solid_col_2 != null):
-				conveyor_first_col = false
-			if conveyor_first_col == true:
-				conveyor = collision_rectangle((bbox_left - 2.0), GM.instance_find(A.obj_cinta_parent, 0).y - 48.0, (bbox_right + 2.0), GM.instance_find(A.obj_cinta_parent, 0).y, A.obj_cinta_parent, false, false)
-			elif conveyor_first_col == false:
-				conveyor = null  # GML: false
-			if conveyor != null and GM.instance_find(A.obj_mario, 0).y > GM.instance_find(A.obj_cinta_parent, 0).y:
-				conveyor = null  # GML: false
-			if conveyor != null and (conveyor.image_speed != 0.0):
-				if conveyor.image_speed > 0.0:
-					if (collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_solid, true, false) == null) and ((collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_pinchos, true, false) == null) and ((collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_muncher, true, false) == null) and ((collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_cannon, true, false) == null) and ((collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_bullebill_base, true, false) == null) and (collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 2.0), (bbox_bottom - 4.0), A.obj_onewaygate_left, true, false) == null))))):
-						x -= conveyor.image_speed
-				elif conveyor.image_speed < 0.0:
-					if (collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_solid, true, false) == null) and ((collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_pinchos, true, false) == null) and ((collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_muncher, true, false) == null) and ((collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_cannon, true, false) == null) and ((collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_bullebill_base, true, false) == null) and (collision_rectangle((bbox_left - 2.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_onewaygate_right, true, false) == null))))):
-						x -= conveyor.image_speed
+		PlayerSwimming.enter_after_hazard_checks(self)
+		PlayerMovement.carry_on_conveyor(self, A.obj_mario)
 
 
 # from objects/obj_mario/Step_2.gml
@@ -1182,28 +1084,17 @@ func _alarm_0() -> void:
 
 # from objects/obj_mario/Alarm_1.gml
 func _alarm_1() -> void:
-	# / @description Make Mario's alpha blink
-	if not GM.instance_exists(A.obj_mario_transform2):
-		if image_alpha == 1.0:
-			image_alpha = 0.0
-		else:
-			image_alpha = 1.0
-	alarm[2] = 4.0
+	PlayerDamage.begin_flash(self)
 
 
 # from objects/obj_mario/Alarm_2.gml
 func _alarm_2() -> void:
-	# / @description Make Mario's alpha blink stop
-	image_alpha = 1.0
-	if invincible == 1.0:
-		alarm[1] = 6.0
+	PlayerDamage.end_flash(self)
 
 
 # from objects/obj_mario/Alarm_3.gml
 func _alarm_3() -> void:
-	# / @description Make Mario no longer invincible
-	if not GM.instance_exists(A.obj_invincibility):
-		invincible = 0.0
+	PlayerDamage.end_protection(self)
 
 
 # from objects/obj_mario/Alarm_4.gml
@@ -1604,7 +1495,6 @@ func _user_1() -> void:
 ## Advances the player's land movement state.
 ## Preserves incoming GM.other. The NSMBU variant replaces this event without super.
 func _user_2() -> void:
-	var climb1  # 局部变量提升（GML 的 var 是函数作用域）
 	var posy  # 局部变量提升（GML 的 var 是函数作用域）
 	# / @description Mario's default step event
 	col_enemigos = collision_rectangle(
@@ -1822,8 +1712,7 @@ func _user_2() -> void:
 				for inst in GM.with_list(A.obj_kuriboshoe):
 					inst.event_user(0)
 				GM.other = _o4
-	if (GM.keyboard_check_released(G.saltar) and jumpnow == 1.0) or (GM.keyboard_check_released(G.saltar_spin) and jumpnow == 1.0):
-		jumpnow = 2.0
+	PlayerMovement.check_jump_release(self)
 	if isduck == 1.0 and state != 2.0:
 		if snow == 1.0:
 			if hspeed > 0.0:
@@ -1844,16 +1733,7 @@ func _user_2() -> void:
 			if holding == 2.0 and direct != 1.0 and stompstyle == 0.0 and G.apariencia == Scr.SMW:
 				turning = 1.0
 				alarm[11] = 7.0
-			if hspeed < hspeedmax:
-				if snow == 1.0 and gravity == 0.0:
-					if hspeed < 0.0:
-						hspeed += 0.03
-					else:
-						hspeed += 0.05
-				else:
-					if hspeed < 0.0:
-						hspeed += 0.07
-					hspeed += 0.06
+			PlayerMovement.accelerate(self, 1.0, 0.07)
 			if modo_vuelo == 0.0 and arrow == 0.0 and (G.apariencia != Scr.SMB or inclown == 2.0 or (G.apariencia == Scr.SMB and state != 2.0) or (G.powerup == -80.0)):
 				direct = 1.0
 			direct_turn = 1.0
@@ -1861,41 +1741,13 @@ func _user_2() -> void:
 			if holding == 2.0 and direct != -1.0 and stompstyle == 0.0 and G.apariencia == Scr.SMW:
 				turning = 1.0
 				alarm[11] = 7.0
-			if hspeed > (-hspeedmax):
-				if snow == 1.0 and gravity == 0.0:
-					if hspeed > 0.0:
-						hspeed += -0.03
-					else:
-						hspeed += -0.05
-				else:
-					if hspeed > 0.0:
-						hspeed += -0.07
-					hspeed += -0.06
+			PlayerMovement.accelerate(self, -1.0, 0.07)
 			if modo_vuelo == 0.0 and arrow == 0.0 and direct_turn != 1.0 and (G.apariencia != Scr.SMB or inclown == 2.0 or (G.apariencia == Scr.SMB and state != 2.0) or (G.powerup == -80.0)):
 				direct = -1.0
 			direct_turn = -1.0
 		elif state != 2.0:
-			if snow == 1.0:
-				if hspeed > 0.0:
-					hspeed -= 0.005
-				if hspeed < 0.0:
-					hspeed += 0.005
-				if absf(hspeed) < 0.005:
-					hspeed = 0.0
-			else:
-				if hspeed > 0.0:
-					hspeed -= 0.05
-				elif hspeed < 0.0:
-					hspeed += 0.05
-				if absf(hspeed) < 0.05:
-					hspeed = 0.0
-		if state != 2.0 and absf(hspeed) > hspeedmax:
-			if hspeed > 0.0:
-				hspeed -= 0.025
-			elif hspeed < 0.0:
-				hspeed += 0.025
-			if absf(hspeed) < 0.025:
-				hspeed = 0.0
+			PlayerMovement.friction(self, 0.005 if snow == 1.0 else 0.05)
+		PlayerMovement.limit_ground_speed(self)
 	if state == 2.0 or statedelay > 0.0:
 		if G.modo_noche == 1.0 and G.bg_level == "sky":
 			if G.powerup == Scr.cs_racoon:
@@ -1937,28 +1789,7 @@ func _user_2() -> void:
 				gravity /= 2.0
 				if vspeed > 1.0:
 					vspeed = 1.0
-	if G.apariencia == Scr.SMB:
-		climb1 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_climb, false, false)
-		if climb1 != null and (((y + 19.0) > climb1.y and climb1.object_index == A.obj_vine_green and climb1.image_index == 0.0) or climb1.object_index != A.obj_vine_green or climb1.image_index != 0.0) and isduck == 0.0 and dash_atack == 0.0 and down_atack == 0.0 and arrow == 0.0 and holding == 0.0 and G.yoshi == 0.0 and (GM.keyboard_check(G.arriba) or (GM.keyboard_check(G.abajo) and state == 2.0)) and disablecontrols == 0.0:
-			reset_landing_state()
-			if hspeed > 0.0:
-				direct = 1.0
-			elif hspeed < 0.0:
-				direct = -1.0
-			x = (climb1.x + 8.0)
-			state = 3.0
-			speed = 0.0
-			gravity = 0.0
-			canhang = 1.0
-			alarm[6] = 8.0
-	else:
-		climb1 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_climb, false, false)
-		if climb1 != null and (((y + 19.0) > climb1.y and climb1.object_index == A.obj_vine_green and climb1.image_index == 0.0) or climb1.object_index != A.obj_vine_green or climb1.image_index != 0.0) and G.yoshi == 0.0 and isduck == 0.0 and (GM.keyboard_check(G.arriba) or (GM.keyboard_check(G.abajo) and state == 2.0)) and holding == 0.0 and disablecontrols == 0.0:
-			reset_landing_state()
-			state = 3.0
-			gravity = 0.0
-			speed = 0.0
-			walljump = 0.0
+	PlayerClimbing.attach_classic(self, true)
 	#
 	# if (keyboard_check_pressed(global.abajo) && disablecontrols == 0 && holding == 0 && global.apariencia != 0)
 	# {
@@ -2157,7 +1988,6 @@ func _user_2() -> void:
 ## Advances the player's swimming state.
 ## Preserves incoming GM.other. The NSMBU variant replaces this event without super.
 func _user_3() -> void:
-	var climb1  # 局部变量提升（GML 的 var 是函数作用域）
 	var posy  # 局部变量提升（GML 的 var 是函数作用域）
 	# / @description Mario's swimming step event
 	col_enemigos = collision_rectangle(
@@ -2410,38 +2240,8 @@ func _user_3() -> void:
 	if noisy == 1.0:
 		noisy = 0.0
 		GM.audio_stop_sound(Scr.scr_swim(self))
-	if G.apariencia == Scr.SMB:
-		climb1 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_climb, false, false)
-		if climb1 != null and (((y + 19.0) > climb1.y and climb1.object_index == A.obj_vine_green and climb1.image_index == 0.0) or climb1.object_index != A.obj_vine_green or climb1.image_index != 0.0) and G.yoshi == 0.0 and isduck == 0.0 and dash_atack == 0.0 and down_atack == 0.0 and arrow == 0.0 and holding == 0.0 and (GM.keyboard_check(G.arriba) or (GM.keyboard_check(G.abajo) and state == 2.0)) and disablecontrols == 0.0:
-			if hspeed > 0.0:
-				direct = 1.0
-			elif hspeed < 0.0:
-				direct = -1.0
-			x = (climb1.x + 8.0)
-			state = 3.0
-			speed = 0.0
-			gravity = 0.0
-			canhang = 1.0
-			alarm[6] = 8.0
-	else:
-		climb1 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_climb, false, false)
-		if climb1 != null and (((y + 19.0) > climb1.y and climb1.object_index == A.obj_vine_green and climb1.image_index == 0.0) or climb1.object_index != A.obj_vine_green or climb1.image_index != 0.0) and G.yoshi == 0.0 and isduck == 0.0 and (GM.keyboard_check(G.arriba) or (GM.keyboard_check(G.abajo) and state == 2.0)) and holding == 0.0 and disablecontrols == 0.0:
-			state = 3.0
-			gravity = 0.0
-			speed = 0.0
-	if GM.instance_exists(A.obj_lava_water) and ((G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach") and (y + 16.0) <= (GM.instance_find(A.obj_lava_water, 0).y - 4.0):
-		isswim = 0.0
-		if place_meeting(x, (y + 16.0), A.obj_lava_water):
-			if G.apariencia != Scr.SMB and vspeed > 0.0:
-				GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_agua)
-			if GM.keyboard_check(G.saltar):
-				vspeed = -4.125
-				jumpnow = 1.0
-				if G.apariencia != Scr.SMB:
-					GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_agua)
-		if noisy == 1.0:
-			noisy = 0.0
-			GM.audio_stop_sound(Scr.scr_swim(self))
+	PlayerClimbing.attach_classic(self, false)
+	PlayerSwimming.leave_surface(self)
 	if G.yoshi != 2.0:
 		stompstyle = 0.0
 
@@ -2450,108 +2250,7 @@ func _user_3() -> void:
 ## Advances climbing on vines and other climbable objects.
 ## GM.other is unused. Call super only to retain the base climbing behavior.
 func _user_4() -> void:
-	# / @description Mario's climbing step event
-	if disablecontrols == 0.0:
-		if G.apariencia == Scr.SMB:
-			jumpnow = 0.0
-			if GM.keyboard_check_pressed(G.derecha):
-				var liana_right = collision_point((x + 16.0), (y + 18.0), A.obj_climb, false, false)
-				if direct == -1.0 and liana_right != null and (collision_point((x + 16.0), (y + 18.0), A.obj_solid, false, false) == null) and (collision_point((x + 16.0), (y + 18.0), A.obj_physicssolid, false, false) == null) and (collision_point((x + 16.0), (y + 18.0), A.obj_solidphy, false, false) == null) and (collision_point((x + 16.0), (y + 18.0), A.obj_bullebill_base, false, false) == null) and (collision_point((x + 16.0), (y + 18.0), A.obj_onewaygate_left, false, false) == null):
-					x = (liana_right.x + 8.0)
-					direct = 1.0
-				else:
-					direct = -1.0
-			elif GM.keyboard_check_pressed(G.izquierda):
-				var liana_left = collision_point((x - 16.0), (y + 18.0), A.obj_climb, false, false)
-				if direct == 1.0 and liana_left != null and (collision_point((x - 16.0), (y + 18.0), A.obj_solid, false, false) == null) and (collision_point((x - 16.0), (y + 18.0), A.obj_physicssolid, false, false) == null) and (collision_point((x - 16.0), (y + 18.0), A.obj_solidphy, false, false) == null) and (collision_point((x - 16.0), (y + 18.0), A.obj_bullebill_base, false, false) == null) and (collision_point((x - 16.0), (y + 18.0), A.obj_onewaygate_right, false, false) == null):
-					x = (liana_left.x + 8.0)
-					direct = -1.0
-				else:
-					direct = 1.0
-			if GM.keyboard_check(G.arriba) and (not GM.keyboard_check(G.abajo)):
-				if collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_top, A.obj_climb, false, false) == null:
-					vspeed = 0.0
-				elif GM.keyboard_check(G.lanzar_agarrar):
-					vspeed = -1.5
-				else:
-					vspeed = -1.0
-			elif GM.keyboard_check(G.abajo) and (not GM.keyboard_check(G.arriba)):
-				if GM.keyboard_check(G.lanzar_agarrar):
-					vspeed = 1.5
-				else:
-					vspeed = 1.0
-				if collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_physicssolid, false, false) != null or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_slopeparent, true, false) != null:
-					state = 0.0
-					jumpnow = 0.0
-			else:
-				vspeed = 0.0
-			if GM.keyboard_check_pressed(G.saltar) or GM.keyboard_check_pressed(G.saltar_spin):
-				GM.audio_play_sound(Scr.scr_jump(self), 0.0, false)
-				state = 2.0
-				jumpnow = 1.0
-				if isswim == 1.0:
-					vspeed = -1.8
-				else:
-					vspeed = -3.75
-			if collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_climb, false, false) == null:
-				if vspeed < 0.0:
-					vspeed = 0.0
-				else:
-					state = 2.0
-		else:
-			if GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)):
-				hspeed += 0.15
-				if GM.keyboard_check(G.lanzar_agarrar):
-					if hspeed > 1.5:
-						hspeed = 1.5
-				elif hspeed > 1.0:
-					hspeed = 1.0
-				direct = 1.0
-			elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)):
-				hspeed += -0.15
-				if GM.keyboard_check(G.lanzar_agarrar):
-					if hspeed < -1.5:
-						hspeed = -1.5
-				elif hspeed < -1.0:
-					hspeed = -1.0
-				direct = -1.0
-			else:
-				hspeed = 0.0
-			if GM.keyboard_check(G.arriba) and (not GM.keyboard_check(G.abajo)):
-				if collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, (bbox_top - 1.0), A.obj_solid, false, false) == null:
-					if collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_top, A.obj_climb, false, false) == null:
-						vspeed = 0.0
-					else:
-						vspeed += -0.15
-						if GM.keyboard_check(G.lanzar_agarrar):
-							if vspeed < -1.5:
-								vspeed = -1.5
-						elif vspeed < -1.0:
-							vspeed = -1.0
-			elif GM.keyboard_check(G.abajo) and (not GM.keyboard_check(G.arriba)):
-				vspeed += 0.15
-				if GM.keyboard_check(G.lanzar_agarrar):
-					if vspeed > 1.5:
-						vspeed = 1.5
-				elif vspeed > 1.0:
-					vspeed = 1.0
-				if collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null:
-					state = 0.0
-					jumpnow = 0.0
-			else:
-				vspeed = 0.0
-			if GM.keyboard_check_pressed(G.saltar) or GM.keyboard_check_pressed(G.saltar_spin):
-				if isswim == 1.0:
-					vspeed = -1.8
-				else:
-					vspeed = -3.75
-				GM.audio_play_sound(Scr.scr_jump(self), 0.0, false)
-				jumpnow = 1.0
-				state = 2.0
-			if collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_climb, false, false) == null:
-				state = 2.0
-	else:
-		speed = 0.0
+	PlayerClimbing.advance(self)
 
 
 # from objects/obj_mario/Other_15.gml
@@ -2573,15 +2272,7 @@ func _user_5() -> void:
 ## Enables temporary invincibility and schedules flashing and recovery.
 ## GM.other is unused. Call super to retain the default timers.
 func _user_6() -> void:
-	# / @description Give Mario temporary invincibility
-	# If Mario is not star invincible
-	if invincible != -1.0:
-		# Make Mario invincible
-		invincible = 1.0
-		# Make Mario's alpha blink
-		alarm[1] = 1.0
-		# Make Mario not invincible after a cooldown
-		alarm[3] = 120.0
+	PlayerDamage.grant_protection(self)
 
 
 # from objects/obj_mario/Other_17.gml

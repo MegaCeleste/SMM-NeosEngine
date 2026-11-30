@@ -63,24 +63,7 @@ func _create() -> void:
 func _step() -> void:
 	if flashAlpha > 0.0:
 		flashAlpha -= 0.03
-	var pblock = collision_rectangle((bbox_right - 5.0), (bbox_top + 5.0), (bbox_left + 5.0), (bbox_bottom - 5.0), A.obj_enabledsolid, true, false)
-	if pblock != null:
-		speed = 0.0
-		gravity = 0.0
-		state = 0.0
-		isduck = 1.0
-		jumpnow = 0.0
-		canjump = 0.0
-	else:
-		canjump = 1.0
-	if (G.modo_noche == 1.0 and G.bg_level == "snow") or ((collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_block_ice, false, false) != null or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_icecoin, false, false) != null) and G.powerup != Scr.cs_penguin):
-		snow = 1.0
-	else:
-		snow = 0.0
-	if (collision_rectangle(bbox_left, (bbox_bottom - 5.0), bbox_right, (bbox_bottom + 5.0), A.obj_platform_parent, false, false) != null or collision_rectangle(bbox_left, (bbox_bottom - 5.0), bbox_right, (bbox_bottom + 5.0), A.obj_block_pow_hold, false, false) != null) and state < 2.0:
-		platform_m = 1.0
-	else:
-		platform_m = 0.0
+	PlayerMovement.update_surface(self, 5.0, G.powerup == Scr.cs_penguin)
 	if walljump == 0.0 and GM.audio_is_playing(A.snd_NSMBU_desllizarse_walljump):
 		GM.audio_stop_sound(A.snd_NSMBU_desllizarse_walljump)
 	if boostme > 0.0:
@@ -191,26 +174,7 @@ func _step() -> void:
 			GM.other = _o2
 		while collision_rectangle(bbox_right, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_onewaygate_left, true, false) != null and (collision_point(x, (bbox_top + 4.0), A.obj_onewaygate_left, false, false) == null):
 			x -= 1.0
-	pow = collision_rectangle(
-		(bbox_left + 1.0), (bbox_top - 2.0), (bbox_right - 1.0), bbox_top, A.obj_block_pow_hold, true, false
-	) as HoldableBase
-	if vspeed < 0.0 and pow != null and pow.held == 0.0 and pow.inmune == 0.0 and (pow.y + 8.0) < bbox_top:
-		vspeed = 0.0
-		var _o3: GMObject = GM.other
-		GM.other = self
-		for inst in GM.with_list(pow):
-			inst.set("explode", 1.0)
-			inst.event_user(6)
-		GM.other = _o3
-	pswitch = collision_rectangle(
-		bbox_left, (bbox_top - 2.0), bbox_right, bbox_top, A.obj_pswitch, true, false
-	) as HoldableBase
-	if pswitch != null and pswitch.inmune == 0.0 and pswitch.inup == 1.0:
-		var _o4: GMObject = GM.other
-		GM.other = self
-		for inst in GM.with_list(pswitch):
-			inst.event_user(6)
-		GM.other = _o4
+	PlayerHolding.check_overhead(self)
 	var one_2 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false)
 	# If moving upwards
 	if vspeed < 0.0 and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or (pswitch != null and pswitch.held == 0.0 and (pswitch.y + 16.0) < bbox_top) or (one_2 != null and (bbox_top + 5.0) >= one_2.bbox_bottom)):
@@ -298,16 +262,7 @@ func _step() -> void:
 			alarm[10] = 1.0
 	else:
 		isduck = 0.0
-	if isswim == 0.0 and (G.bg_level == "underwater" or (G.bg_level == "castle" and G.modo_noche == 1.0) or (GM.instance_exists(A.obj_lava_water) and G.bg_level == "forest" and G.modo_noche == 0.0 and (y + 18.0) >= GM.instance_find(A.obj_lava_water, 0).y) or (GM.instance_exists(A.obj_lava_water) and G.bg_level == "beach" and (y + 18.0) >= GM.instance_find(A.obj_lava_water, 0).y)):
-		isswim = 1.0
-		groundpount = 0.0
-		disablecontrols = 0.0
-		reset_landing_state()
-		walljump = 0.0
-		if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0):
-			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_agua)
-		if state > 2.0:
-			state = 2.0
+	PlayerSwimming.enter_nsmbu(self)
 	match G.bg_level:
 		"underwater":
 			var _lm1 = GM.instance_find(A.obj_levelmanager, 0)
@@ -355,51 +310,8 @@ func _step() -> void:
 		G.dead_type = 2.0
 		GM.instance_create(x, y, A.obj_deadmario)
 		instance_destroy()
-	if ((G.bg_level == "underwater") and (isswim == 0.0)) or (((G.bg_level == "castle") and ((G.modo_noche == 1.0) and (isswim == 0.0))) or (GM.instance_exists(A.obj_lava_water) and ((G.bg_level == "forest") and ((G.modo_noche == 0.0) and (((y + 18.0) >= GM.instance_find(A.obj_lava_water, 0).y) and (isswim == 0.0)))))):
-		if (holding == 2.0) and (G.apariencia == Scr.SMW):
-			isswimhold = 1.0
-		isswim = 1.0
-		powerupfly = 0.0
-		walljump = 0.0
-		squirrelpropel = 0.0
-		doublejump = 0.0
-		if collision_point(x, (y - 17.0), A.obj_lava_water, false, false) != null and (collision_point(x, (y - 16.0), A.obj_lava_water, false, false) == null):
-			vspeed = 0.0
-			if G.apariencia != Scr.SMB:
-				for inst in GM.with_list(GM.instance_create(x, (y + 7.0), A.obj_smoke)):
-					if G.apariencia == Scr.SMB3:
-						inst.sprite_index = A.spr_SMB3_splash
-					elif G.apariencia == Scr.SMW:
-						inst.sprite_index = A.spr_splash
-					inst.depth = -10.0
-		isfloating = 0.0
-		if floatnow == 1.0:
-			GM.audio_stop_sound(A.snd_spin)
-			floatnow = 0.0
-		if state > 2.0:
-			state = 2.0
-	if GM.instance_exists(A.obj_cinta) and GM.instance_exists(A.obj_marioU):
-		conveyor = null  # GML: false (== no instance)
-		player_on_conveyor = collision_rectangle((bbox_left - 2.0), (bbox_top + 10.0), (bbox_right + 2.0), (bbox_bottom + 10.0), A.obj_cinta_parent, false, false)
-		solid_col = (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom - 1.0), A.obj_solidtop, false, false))
-		solid_col_2 = (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false))
-		if player_on_conveyor != null:
-			conveyor_first_col = true
-		elif (solid_col != null) or (solid_col_2 != null):
-			conveyor_first_col = false
-		if conveyor_first_col == true:
-			conveyor = collision_rectangle((bbox_left - 2.0), GM.instance_find(A.obj_cinta_parent, 0).y - 48.0, (bbox_right + 2.0), GM.instance_find(A.obj_cinta_parent, 0).y, A.obj_cinta_parent, false, false)
-		elif conveyor_first_col == false:
-			conveyor = null  # GML: false
-		if conveyor != null and GM.instance_find(A.obj_marioU, 0).y > GM.instance_find(A.obj_cinta_parent, 0).y:
-			conveyor = null  # GML: false
-		if conveyor != null and (conveyor.image_speed != 0.0):
-			if conveyor.image_speed > 0.0:
-				if (collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_solid, true, false) == null) and ((collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_pinchos, true, false) == null) and ((collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_muncher, true, false) == null) and ((collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_cannon, true, false) == null) and ((collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 1.0), (bbox_bottom - 4.0), A.obj_bullebill_base, true, false) == null) and (collision_rectangle(bbox_right, (bbox_top + 4.0), (bbox_right + 2.0), (bbox_bottom - 4.0), A.obj_onewaygate_left, true, false) == null))))):
-					x -= conveyor.image_speed
-			elif conveyor.image_speed < 0.0:
-				if (collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_solid, true, false) == null) and ((collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_pinchos, true, false) == null) and ((collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_muncher, true, false) == null) and ((collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_cannon, true, false) == null) and ((collision_rectangle((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_bullebill_base, true, false) == null) and (collision_rectangle((bbox_left - 2.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_onewaygate_right, true, false) == null))))):
-					x -= conveyor.image_speed
+	PlayerSwimming.enter_after_hazard_checks(self)
+	PlayerMovement.carry_on_conveyor(self, A.obj_marioU)
 
 
 # from objects/obj_marioU/Step_2.gml
@@ -1669,8 +1581,7 @@ func _user_2() -> void:
 		groundpount = 0.0
 		gp_limit = 0.0
 		GM.audio_play_sound(A.snd_NSMBU_airspin, 0.0, false)
-	if (GM.keyboard_check_released(G.saltar) and jumpnow == 1.0) or (GM.keyboard_check_released(G.saltar_spin) and jumpnow == 1.0):
-		jumpnow = 2.0
+	PlayerMovement.check_jump_release(self)
 	if isduck == 1.0 and state != 2.0:
 		if slide == 1.0:
 			if hspeed > 0.0:
@@ -1698,16 +1609,7 @@ func _user_2() -> void:
 			if (sprite_index == A.spr_NSMBU_mario_arcon_fly_start or sprite_index == A.spr_NSMBU_mario_arcon_fly) and direct == -1.0:
 				sprite_index = A.spr_NSMBU_mario_arcon_fly_turn
 				image_index = 15.0
-			if hspeed < hspeedmax:
-				if snow == 1.0 and gravity == 0.0:
-					if hspeed < 0.0:
-						hspeed += 0.03
-					else:
-						hspeed += 0.05
-				else:
-					if hspeed < 0.0:
-						hspeed += 0.075
-					hspeed += 0.06
+			PlayerMovement.accelerate(self, 1.0, 0.075)
 			if walljump == 0.0:
 				direct = 1.0
 			direct_turn = 1.0
@@ -1715,41 +1617,13 @@ func _user_2() -> void:
 			if (sprite_index == A.spr_NSMBU_mario_arcon_fly_start or sprite_index == A.spr_NSMBU_mario_arcon_fly) and direct == 1.0:
 				sprite_index = A.spr_NSMBU_mario_arcon_fly_turn
 				image_index = 0.0
-			if hspeed > (-hspeedmax):
-				if snow == 1.0 and gravity == 0.0:
-					if hspeed > 0.0:
-						hspeed += -0.03
-					else:
-						hspeed += -0.05
-				else:
-					if hspeed > 0.0:
-						hspeed += -0.075
-					hspeed += -0.06
+			PlayerMovement.accelerate(self, -1.0, 0.075)
 			if walljump == 0.0 and sprite_index != A.spr_NSMBU_mario_arcon_fly_turn:
 				direct = -1.0
 			direct_turn = -1.0
 		elif state != 2.0 or (G.powerup == Scr.cs_helice and helice_fly > 0.0 and helice_fly < 5.0):
-			if snow == 1.0:
-				if hspeed > 0.0:
-					hspeed -= 0.005
-				elif hspeed < 0.0:
-					hspeed += 0.005
-				if absf(hspeed) < 0.005:
-					hspeed = 0.0
-			else:
-				if hspeed > 0.0:
-					hspeed -= 0.05
-				elif hspeed < 0.0:
-					hspeed += 0.05
-				if absf(hspeed) < 0.05:
-					hspeed = 0.0
-		if state != 2.0 and absf(hspeed) > hspeedmax:
-			if hspeed > 0.0:
-				hspeed -= 0.025
-			elif hspeed < 0.0:
-				hspeed += 0.025
-			if absf(hspeed) < 0.025:
-				hspeed = 0.0
+			PlayerMovement.friction(self, 0.005 if snow == 1.0 else 0.05)
+		PlayerMovement.limit_ground_speed(self)
 	if state == 2.0 or statedelay > 0.0:
 		if pmeter < 6.0 and triple_jump != 0.0:
 			triple_jump = 0.0
@@ -1998,21 +1872,7 @@ func _user_2() -> void:
 				vspeed -= 1.0
 			squirrel_fly += 1.0
 			jumpnow = 1.0
-	var climb1 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_climb, false, false)
-	if climb1 != null and (((y + 19.0) > climb1.y and climb1.object_index == A.obj_vine_green and climb1.image_index == 0.0) or climb1.object_index != A.obj_vine_green or climb1.image_index != 0.0) and G.yoshi == 0.0 and isduck == 0.0 and (GM.keyboard_check(G.arriba) or (GM.keyboard_check(G.abajo) and state == 2.0)) and holding == 0.0 and disablecontrols == 0.0:
-		GM.audio_stop_sound(A.snd_NSMBU_get_vine)
-		GM.audio_play_sound(A.snd_NSMBU_get_vine, 0.0, false)
-		state = 3.0
-		gravity = 0.0
-		speed = 0.0
-		reset_landing_state()
-		stop_player_sounds()
-		fly_cap = 0.0
-		walljump = 0.0
-		airspin = 0.0
-		groundpount = 0.0
-		triple_jump = 0.0
-		triple_count = 0.0
+	PlayerClimbing.attach_nsmbu(self, true)
 	if stompstyle == 1.0:
 		if state != 2.0:
 			stompstyle = 0.0
@@ -2224,33 +2084,8 @@ func _user_3() -> void:
 		if noisy == 1.0:
 			noisy = 0.0
 			GM.audio_stop_sound(Scr.scr_swim(self))
-	var climb1 = collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_climb, false, false)
-	if climb1 != null and (((y + 19.0) > climb1.y and climb1.object_index == A.obj_vine_green and climb1.image_index == 0.0) or climb1.object_index != A.obj_vine_green or climb1.image_index != 0.0) and G.yoshi == 0.0 and isduck == 0.0 and (GM.keyboard_check(G.arriba) or (GM.keyboard_check(G.abajo) and state == 2.0)) and holding == 0.0 and disablecontrols == 0.0:
-		GM.audio_stop_sound(A.snd_NSMBU_get_vine)
-		GM.audio_play_sound(A.snd_NSMBU_get_vine, 0.0, false)
-		state = 3.0
-		gravity = 0.0
-		speed = 0.0
-		reset_landing_state()
-		stop_player_sounds()
-		walljump = 0.0
-		airspin = 0.0
-		groundpount = 0.0
-		triple_jump = 0.0
-		triple_count = 0.0
-	if GM.instance_exists(A.obj_lava_water) and ((G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach") and (y + 16.0) <= (GM.instance_find(A.obj_lava_water, 0).y - 4.0):
-		isswim = 0.0
-		if place_meeting(x, (y + 16.0), A.obj_lava_water):
-			if G.apariencia != Scr.SMB and vspeed > 0.0:
-				GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_agua)
-			if GM.keyboard_check(G.saltar):
-				vspeed = -4.125
-				jumpnow = 1.0
-				if G.apariencia != Scr.SMB:
-					GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_agua)
-		if noisy == 1.0:
-			noisy = 0.0
-			GM.audio_stop_sound(Scr.scr_swim(self))
+	PlayerClimbing.attach_nsmbu(self, false)
+	PlayerSwimming.leave_surface(self)
 	if G.yoshi != 2.0:
 		stompstyle = 0.0
 
