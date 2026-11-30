@@ -956,6 +956,9 @@ class Proj:
         names = json.loads((TABLES / "asset_names.json").read_text(encoding="utf-8"))
         self.script_assets: list[str] = names["scripts"]
         self.object_names: set[str] = set(names["objects"])
+        self.object_script_paths: dict[str, str] = {
+            path.stem: path.relative_to(PORT).as_posix() for path in (PORT / "objects").rglob("*.gd")
+        }
         # 资源常量：直接取 a.gd 的 const
         self.assets: set[str] = set(re.findall(r"^const (\w+): int", read_text(GMDIR / "a.gd"), re.M))
         g = json.loads((TABLES / "globals.json").read_text(encoding="utf-8"))
@@ -2478,10 +2481,11 @@ def convert_object(proj: Proj, name: str) -> tuple[str, list[str]]:
     d = proj.obj(name)
     em = Emitter(proj, "object", name)
     failures: list[str] = []
+    parent_script = proj.object_script_paths.get(d.parent, f"_draft/objects/{d.parent}.gd")
     em.lines += [
         f"# 草稿：由 tools/gml2gd.py 从 objects/{name}/ 机械转换，未经核对。",
         "# 核对并处理全部 TODO-GML 标记之后才能移入 port/objects/（port-plan §7 的 1b）。",
-        f'extends "res://objects/{d.parent}.gd"' if d.parent else "extends GMObject",
+        f'extends "res://{parent_script}"' if d.parent else "extends GMObject",
         "",
     ]
     decls = proj.decls(name)

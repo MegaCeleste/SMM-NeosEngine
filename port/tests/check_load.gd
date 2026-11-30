@@ -1,27 +1,36 @@
 extends Node
-## 逐个 load() res://objects 和 res://scripts 下的全部 .gd，用来查编译错误。
-## 编译失败时 load() 也可能返回非空，所以要看日志里有没有 "SCRIPT ERROR" / "Parse Error"。
-## 用法：Godot --headless --path port res://tests/check_load.tscn 2>&1 | grep -B2 -A6 "ERROR"
-## 可选参数：-- obj_koopa obj_mario（只查这几个文件名，不带 .gd）
+## Recursively load gameplay scripts so the test runner can detect compilation errors.
+## Pass file basenames after -- to check a subset, for example -- obj_koopa obj_mario.
+
+const MINIMUM_SCRIPT_COUNT: int = 1028
 
 
 func _ready() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	# Keep loaded scripts cached so shared bases are compiled once per suite.
 	var scripts: Array[GDScript] = []
-	var n: int = 0
+	var paths: PackedStringArray = PackedStringArray()
 	for dir: String in ["res://objects", "res://scripts"]:
-		for f: String in DirAccess.get_files_at(dir):
-			if not f.ends_with(".gd"):
-				continue
-			if not only.is_empty() and not only.has(f.get_basename()):
-				continue
-			print("LOAD ", dir, "/", f)
-			var s: GDScript = load(dir + "/" + f) as GDScript
-			if s == null:
-				print("LOAD-FAILED ", f)
-			else:
-				scripts.append(s)
-			n += 1
-	print("check_load: ", n, " files")
-	get_tree().quit()
+		_collect_scripts(dir, paths)
+	var count: int = 0
+	for path: String in paths:
+		if not only.is_empty() and not only.has(path.get_file().get_basename()):
+			continue
+		print("LOAD ", path)
+		var script: GDScript = load(path) as GDScript
+		if script == null:
+			push_error("LOAD-FAILED " + path)
+		else:
+			scripts.append(script)
+		count += 1
+	print("check_load: ", count, " files")
+	var enough_scripts: bool = count >= MINIMUM_SCRIPT_COUNT if only.is_empty() else count == only.size()
+	get_tree().quit(0 if enough_scripts and scripts.size() == count else 1)
+
+
+func _collect_scripts(dir: String, paths: PackedStringArray) -> void:
+	for file: String in DirAccess.get_files_at(dir):
+		if file.ends_with(".gd"):
+			paths.append(dir.path_join(file))
+	for child: String in DirAccess.get_directories_at(dir):
+		_collect_scripts(dir.path_join(child), paths)

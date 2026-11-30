@@ -7,6 +7,7 @@ enum PresentationMode { TICK_ONLY, RIGID_ACTOR, VIEW_ANCHORED, INTERPOLATED_ACTO
 var presentation_mode: PresentationMode = PresentationMode.TICK_ONLY
 var id: int = -1
 var name: String = ""
+var script_path: String = ""
 var parent_id: int = -1
 var gd: GDScript = null
 var sprite: int = -1

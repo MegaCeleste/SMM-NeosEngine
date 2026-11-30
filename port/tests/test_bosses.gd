@@ -82,7 +82,7 @@ func _run_boss(style: int, name: String, variant: String, mode: String) -> void:
 	ok(boss != null and not boss._destroyed, "%s：创建成功" % name)
 	if boss == null or boss._destroyed:
 		return
-	ok(boss.get_script().resource_path == "res://objects/%s.gd" % name, "%s：加载已移植脚本" % name)
+	ok(boss.get_script().resource_path == "res://objects/bosses/%s.gd" % name, "%s: loads its ported script" % name)
 	apply_resource_defaults(boss, name)
 	if variant != "plain":
 		boss.set(variant, 1.0)

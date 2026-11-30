@@ -151,7 +151,7 @@ func class_of(obj: int) -> GMClass:
 	var c: GMClass = _compatibility.classes[obj]
 	if c.gd == null:
 		if _load_object_script.is_valid():
-			c.gd = _load_object_script.call(c.name)
+			c.gd = _load_object_script.call(c.script_path)
 		if c.gd == null:
 			if not _shell_warned.has(obj):
 				_shell_warned[obj] = true

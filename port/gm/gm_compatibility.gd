@@ -180,6 +180,8 @@ func load_tables() -> void:
 		c.visible = int(r[4]) != 0
 		c.persistent = int(r[5]) != 0
 		c.depth = float(r[6])
+		if r.size() > 7:
+			c.script_path = r[7]
 		classes[i] = c
 		obj_name_to_id[c.name] = i
 	for object_id: int in data["sprite_shadow_exclusions"]:

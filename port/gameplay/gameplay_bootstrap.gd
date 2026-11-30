@@ -72,8 +72,10 @@ func _ready() -> void:
 	EditorRoom.install()
 
 
-static func _load_object_script(object_name: String) -> GDScript:
-	var path: String = "res://objects/%s.gd" % object_name
+static func _load_object_script(script_path: String) -> GDScript:
+	if script_path.is_empty():
+		return null
+	var path: String = "res://" + script_path
 	return load(path) as GDScript if ResourceLoader.exists(path) else null
 
 

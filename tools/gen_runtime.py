@@ -28,6 +28,14 @@ def main() -> int:
 
     spr_idx = {n: i for i, n in enumerate(names["sprites"])}
     obj_idx = {n: i for i, n in enumerate(names["objects"])}
+    script_paths: dict[str, str] = {}
+    for path in sorted((PORT / "objects").rglob("*.gd")):
+        relative_path = path.relative_to(PORT).as_posix()
+        if path.stem in script_paths:
+            raise SystemExit(f"gen_runtime: duplicate object scripts: {script_paths[path.stem]} and {relative_path}")
+        if path.stem not in obj_idx:
+            raise SystemExit(f"gen_runtime: object script has no asset index: {relative_path}")
+        script_paths[path.stem] = relative_path
 
     # ---- a.gd ----
     lines = [
@@ -71,6 +79,7 @@ def main() -> int:
             1 if o["visible"] else 0,
             1 if o["persistent"] else 0,
             depths.get(n, 0),
+            script_paths.get(n, ""),
         ])
     rt_sprites = []
     for n in names["sprites"]:

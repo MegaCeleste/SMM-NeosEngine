@@ -1,5 +1,5 @@
 # 由 tools/gen_scr.py 生成，不要手改。
-# 脚本门面：原版的全部宏、枚举，以及 port/scripts/*.gd 里每个已移植脚本函数的转发。
+# Compatibility facade for the original macros, enums, and ported script functions.
 class_name Scr
 extends RefCounted
 
@@ -38,246 +38,252 @@ enum e__BG { Visible, Foreground, Index, X, Y, Width, Height, HTiled, VTiled, XS
 enum e__VW { XView, YView, WView, HView, Angle, HBorder, VBorder, HSpeed, VSpeed, Object, Visible, XPort, YPort, WPort, HPort, Camera, SurfaceID }
 
 # ---- 已移植脚本（240 个文件） ----
-const _m_background_get = preload("res://scripts/__background_get.gd")
-const _m_background_get_element = preload("res://scripts/__background_get_element.gd")
-const _m_background_get_internal = preload("res://scripts/__background_get_internal.gd")
-const _m_background_set = preload("res://scripts/__background_set.gd")
-const _m_background_set_element = preload("res://scripts/__background_set_element.gd")
-const _m_background_set_internal = preload("res://scripts/__background_set_internal.gd")
-const _m_view_get = preload("res://scripts/__view_get.gd")
-const _m_view_set = preload("res://scripts/__view_set.gd")
-const _m_view_set_internal = preload("res://scripts/__view_set_internal.gd")
-const _m_background_create_from_surface = preload("res://scripts/background_create_from_surface.gd")
-const _m_draw_circle_colour_precise = preload("res://scripts/draw_circle_colour_precise.gd")
-const _m_draw_sprite_custom_origin = preload("res://scripts/draw_sprite_custom_origin.gd")
-const _m_draw_sprite_tiled_area_ext = preload("res://scripts/draw_sprite_tiled_area_ext.gd")
-const _m_hex_string_byte = preload("res://scripts/hex_string_byte.gd")
-const _m_init_shake = preload("res://scripts/init_shake.gd")
-const _m_init_shockwave = preload("res://scripts/init_shockwave.gd")
-const _m_key_to_string = preload("res://scripts/key_to_string.gd")
-const _m_LoadJSONFromFile = preload("res://scripts/LoadJSONFromFile.gd")
-const _m_outside_view = preload("res://scripts/outside_view.gd")
-const _m_SaveStringToFile = preload("res://scripts/SaveStringToFile.gd")
-const _m_scr_add3points = preload("res://scripts/scr_add3points.gd")
-const _m_scr_anim_hover = preload("res://scripts/scr_anim_hover.gd")
-const _m_scr_anim_hover2 = preload("res://scripts/scr_anim_hover2.gd")
-const _m_scr_arcon_fly = preload("res://scripts/scr_arcon_fly.gd")
-const _m_scr_arcon_fly_start = preload("res://scripts/scr_arcon_fly_start.gd")
-const _m_scr_auto_tile = preload("res://scripts/scr_auto_tile.gd")
-const _m_scr_auto_tile_slope = preload("res://scripts/scr_auto_tile_slope.gd")
-const _m_scr_bg_airship = preload("res://scripts/scr_bg_airship.gd")
-const _m_scr_bg_beach = preload("res://scripts/scr_bg_beach.gd")
-const _m_scr_bg_castle = preload("res://scripts/scr_bg_castle.gd")
-const _m_scr_bg_desert = preload("res://scripts/scr_bg_desert.gd")
-const _m_scr_bg_fall = preload("res://scripts/scr_bg_fall.gd")
-const _m_scr_bg_forest = preload("res://scripts/scr_bg_forest.gd")
-const _m_scr_bg_ghost_house = preload("res://scripts/scr_bg_ghost_house.gd")
-const _m_scr_bg_ground = preload("res://scripts/scr_bg_ground.gd")
-const _m_scr_bg_mountain = preload("res://scripts/scr_bg_mountain.gd")
-const _m_scr_bg_sky = preload("res://scripts/scr_bg_sky.gd")
-const _m_scr_bg_snow = preload("res://scripts/scr_bg_snow.gd")
-const _m_scr_bg_underground = preload("res://scripts/scr_bg_underground.gd")
-const _m_scr_bg_underwater = preload("res://scripts/scr_bg_underwater.gd")
-const _m_scr_canhold = preload("res://scripts/scr_canhold.gd")
-const _m_scr_canpull = preload("res://scripts/scr_canpull.gd")
-const _m_scr_constant_get_sprite = preload("res://scripts/scr_constant_get_sprite.gd")
-const _m_scr_constant_make_object = preload("res://scripts/scr_constant_make_object.gd")
-const _m_scr_cont_lives = preload("res://scripts/scr_cont_lives.gd")
-const _m_scr_create_bg_anim = preload("res://scripts/scr_create_bg_anim.gd")
-const _m_scr_edit_to_play = preload("res://scripts/scr_edit_to_play.gd")
-const _m_scr_header = preload("res://scripts/scr_header.gd")
-const _m_scr_init_globals = preload("res://scripts/scr_init_globals.gd")
-const _m_scr_insideview = preload("res://scripts/scr_insideview.gd")
-const _m_scr_jump = preload("res://scripts/scr_jump.gd")
-const _m_scr_language = preload("res://scripts/scr_language.gd")
-const _m_scr_link_arrow_jump = preload("res://scripts/scr_link_arrow_jump.gd")
-const _m_scr_link_arrow_swim = preload("res://scripts/scr_link_arrow_swim.gd")
-const _m_scr_link_arrow_walk = preload("res://scripts/scr_link_arrow_walk.gd")
-const _m_scr_lose_condition = preload("res://scripts/scr_lose_condition.gd")
-const _m_scr_mario_cap_fly = preload("res://scripts/scr_mario_cap_fly.gd")
-const _m_scr_mario_cap_fly_acender = preload("res://scripts/scr_mario_cap_fly_acender.gd")
-const _m_scr_mario_cap_fly_acender_decender = preload("res://scripts/scr_mario_cap_fly_acender_decender.gd")
-const _m_scr_mario_cap_fly_decender = preload("res://scripts/scr_mario_cap_fly_decender.gd")
-const _m_scr_mario_drybones = preload("res://scripts/scr_mario_drybones.gd")
-const _m_scr_mario_drybones_goal = preload("res://scripts/scr_mario_drybones_goal.gd")
-const _m_scr_mario_drybones_jump = preload("res://scripts/scr_mario_drybones_jump.gd")
-const _m_scr_mario_pull = preload("res://scripts/scr_mario_pull.gd")
-const _m_scr_mario_shoe = preload("res://scripts/scr_mario_shoe.gd")
-const _m_scr_mario_shoe_fall = preload("res://scripts/scr_mario_shoe_fall.gd")
-const _m_scr_mario_swim_idle = preload("res://scripts/scr_mario_swim_idle.gd")
-const _m_scr_mario_yoshi_atack = preload("res://scripts/scr_mario_yoshi_atack.gd")
-const _m_scr_mario_yoshi_crouch = preload("res://scripts/scr_mario_yoshi_crouch.gd")
-const _m_scr_mario_yoshi_goal = preload("res://scripts/scr_mario_yoshi_goal.gd")
-const _m_scr_marioclimb = preload("res://scripts/scr_marioclimb.gd")
-const _m_scr_mariodead = preload("res://scripts/scr_mariodead.gd")
-const _m_scr_mariodrop = preload("res://scripts/scr_mariodrop.gd")
-const _m_scr_marioduck = preload("res://scripts/scr_marioduck.gd")
-const _m_scr_marioduckhold = preload("res://scripts/scr_marioduckhold.gd")
-const _m_scr_mariogoal = preload("res://scripts/scr_mariogoal.gd")
-const _m_scr_mariohold = preload("res://scripts/scr_mariohold.gd")
-const _m_scr_mariohold_fall = preload("res://scripts/scr_mariohold_fall.gd")
-const _m_scr_mariohold_jump = preload("res://scripts/scr_mariohold_jump.gd")
-const _m_scr_marioidle = preload("res://scripts/scr_marioidle.gd")
-const _m_scr_mariojump = preload("res://scripts/scr_mariojump.gd")
-const _m_scr_mariojumphold = preload("res://scripts/scr_mariojumphold.gd")
-const _m_scr_mariojumpstar = preload("res://scripts/scr_mariojumpstar.gd")
-const _m_scr_mariokick = preload("res://scripts/scr_mariokick.gd")
-const _m_scr_marioride = preload("res://scripts/scr_marioride.gd")
-const _m_scr_mariorun = preload("res://scripts/scr_mariorun.gd")
-const _m_scr_mariorunjump = preload("res://scripts/scr_mariorunjump.gd")
-const _m_scr_marioshoot = preload("res://scripts/scr_marioshoot.gd")
-const _m_scr_marioshoot_drybones = preload("res://scripts/scr_marioshoot_drybones.gd")
-const _m_scr_marioskid = preload("res://scripts/scr_marioskid.gd")
-const _m_scr_marioslide = preload("res://scripts/scr_marioslide.gd")
-const _m_scr_marioswim = preload("res://scripts/scr_marioswim.gd")
-const _m_scr_marioswim2 = preload("res://scripts/scr_marioswim2.gd")
-const _m_scr_marioswim3 = preload("res://scripts/scr_marioswim3.gd")
-const _m_scr_marioswim_hold_idle = preload("res://scripts/scr_marioswim_hold_idle.gd")
-const _m_scr_marioswim_idle = preload("res://scripts/scr_marioswim_idle.gd")
-const _m_scr_marioswimhold = preload("res://scripts/scr_marioswimhold.gd")
-const _m_scr_marioup = preload("res://scripts/scr_marioup.gd")
-const _m_scr_mariouphold = preload("res://scripts/scr_mariouphold.gd")
-const _m_scr_mariowalk = preload("res://scripts/scr_mariowalk.gd")
-const _m_scr_mariowarp = preload("res://scripts/scr_mariowarp.gd")
-const _m_scr_mushroom_platform1_sprites = preload("res://scripts/scr_mushroom_platform1_sprites.gd")
-const _m_scr_mushroom_platform2_sprites = preload("res://scripts/scr_mushroom_platform2_sprites.gd")
-const _m_scr_mushroom_platform3_sprites = preload("res://scripts/scr_mushroom_platform3_sprites.gd")
-const _m_scr_music_link = preload("res://scripts/scr_music_link.gd")
-const _m_scr_musicalscale = preload("res://scripts/scr_musicalscale.gd")
-const _m_scr_musicalscale_kick = preload("res://scripts/scr_musicalscale_kick.gd")
-const _m_scr_musicalscale_SMB3 = preload("res://scripts/scr_musicalscale_SMB3.gd")
-const _m_scr_NSMBU_acrouch = preload("res://scripts/scr_NSMBU_acrouch.gd")
-const _m_scr_NSMBU_airspin1 = preload("res://scripts/scr_NSMBU_airspin1.gd")
-const _m_scr_NSMBU_climb_pole = preload("res://scripts/scr_NSMBU_climb_pole.gd")
-const _m_scr_NSMBU_crouch = preload("res://scripts/scr_NSMBU_crouch.gd")
-const _m_scr_NSMBU_crouch_fall = preload("res://scripts/scr_NSMBU_crouch_fall.gd")
-const _m_scr_NSMBU_crouch_idle = preload("res://scripts/scr_NSMBU_crouch_idle.gd")
-const _m_scr_NSMBU_crouch_jump = preload("res://scripts/scr_NSMBU_crouch_jump.gd")
-const _m_scr_NSMBU_drill_spin = preload("res://scripts/scr_NSMBU_drill_spin.gd")
-const _m_scr_NSMBU_flip = preload("res://scripts/scr_NSMBU_flip.gd")
-const _m_scr_NSMBU_flip_start = preload("res://scripts/scr_NSMBU_flip_start.gd")
-const _m_scr_NSMBU_goal_pole = preload("res://scripts/scr_NSMBU_goal_pole.gd")
-const _m_scr_NSMBU_ground_idle = preload("res://scripts/scr_NSMBU_ground_idle.gd")
-const _m_scr_NSMBU_groundpound = preload("res://scripts/scr_NSMBU_groundpound.gd")
-const _m_scr_NSMBU_groundpound_canceled = preload("res://scripts/scr_NSMBU_groundpound_canceled.gd")
-const _m_scr_NSMBU_groundpound_stop = preload("res://scripts/scr_NSMBU_groundpound_stop.gd")
-const _m_scr_NSMBU_hold = preload("res://scripts/scr_NSMBU_hold.gd")
-const _m_scr_NSMBU_hold_airspin = preload("res://scripts/scr_NSMBU_hold_airspin.gd")
-const _m_scr_NSMBU_hold_ground = preload("res://scripts/scr_NSMBU_hold_ground.gd")
-const _m_scr_NSMBU_hold_jump = preload("res://scripts/scr_NSMBU_hold_jump.gd")
-const _m_scr_NSMBU_hold_spinjump = preload("res://scripts/scr_NSMBU_hold_spinjump.gd")
-const _m_scr_NSMBU_idle = preload("res://scripts/scr_NSMBU_idle.gd")
-const _m_scr_NSMBU_jump1 = preload("res://scripts/scr_NSMBU_jump1.gd")
-const _m_scr_NSMBU_jump2 = preload("res://scripts/scr_NSMBU_jump2.gd")
-const _m_scr_NSMBU_jump3 = preload("res://scripts/scr_NSMBU_jump3.gd")
-const _m_scr_NSMBU_jump_star = preload("res://scripts/scr_NSMBU_jump_star.gd")
-const _m_scr_NSMBU_kick = preload("res://scripts/scr_NSMBU_kick.gd")
-const _m_scr_NSMBU_marioclimb_start = preload("res://scripts/scr_NSMBU_marioclimb_start.gd")
-const _m_scr_NSMBU_musicalscale_minirebote = preload("res://scripts/scr_NSMBU_musicalscale_minirebote.gd")
-const _m_scr_NSMBU_musicalscale_rebote = preload("res://scripts/scr_NSMBU_musicalscale_rebote.gd")
-const _m_scr_NSMBU_penguin_swim = preload("res://scripts/scr_NSMBU_penguin_swim.gd")
-const _m_scr_NSMBU_run = preload("res://scripts/scr_NSMBU_run.gd")
-const _m_scr_NSMBU_runmax = preload("res://scripts/scr_NSMBU_runmax.gd")
-const _m_scr_NSMBU_skid = preload("res://scripts/scr_NSMBU_skid.gd")
-const _m_scr_NSMBU_skid_left = preload("res://scripts/scr_NSMBU_skid_left.gd")
-const _m_scr_NSMBU_skid_right = preload("res://scripts/scr_NSMBU_skid_right.gd")
-const _m_scr_NSMBU_snd_dead = preload("res://scripts/scr_NSMBU_snd_dead.gd")
-const _m_scr_NSMBU_spincrouch = preload("res://scripts/scr_NSMBU_spincrouch.gd")
-const _m_scr_NSMBU_spinjump = preload("res://scripts/scr_NSMBU_spinjump.gd")
-const _m_scr_NSMBU_spinstomp = preload("res://scripts/scr_NSMBU_spinstomp.gd")
-const _m_scr_NSMBU_standup = preload("res://scripts/scr_NSMBU_standup.gd")
-const _m_scr_NSMBU_standup_pole = preload("res://scripts/scr_NSMBU_standup_pole.gd")
-const _m_scr_NSMBU_stun = preload("res://scripts/scr_NSMBU_stun.gd")
-const _m_scr_NSMBU_swim = preload("res://scripts/scr_NSMBU_swim.gd")
-const _m_scr_NSMBU_swim2 = preload("res://scripts/scr_NSMBU_swim2.gd")
-const _m_scr_NSMBU_swim_fall = preload("res://scripts/scr_NSMBU_swim_fall.gd")
-const _m_scr_NSMBU_swim_hold = preload("res://scripts/scr_NSMBU_swim_hold.gd")
-const _m_scr_NSMBU_triple_jump0 = preload("res://scripts/scr_NSMBU_triple_jump0.gd")
-const _m_scr_NSMBU_triple_jump1 = preload("res://scripts/scr_NSMBU_triple_jump1.gd")
-const _m_scr_NSMBU_triple_jump2 = preload("res://scripts/scr_NSMBU_triple_jump2.gd")
-const _m_scr_NSMBU_triple_jump3 = preload("res://scripts/scr_NSMBU_triple_jump3.gd")
-const _m_scr_NSMBU_walk = preload("res://scripts/scr_NSMBU_walk.gd")
-const _m_scr_NSMBU_walkhold = preload("res://scripts/scr_NSMBU_walkhold.gd")
-const _m_scr_NSMBU_walkhome = preload("res://scripts/scr_NSMBU_walkhome.gd")
-const _m_scr_NSMBU_walkpipes = preload("res://scripts/scr_NSMBU_walkpipes.gd")
-const _m_scr_NSMBU_wall_slide = preload("res://scripts/scr_NSMBU_wall_slide.gd")
-const _m_scr_pink_coins = preload("res://scripts/scr_pink_coins.gd")
-const _m_scr_play_to_edit = preload("res://scripts/scr_play_to_edit.gd")
-const _m_scr_powerup_editor = preload("res://scripts/scr_powerup_editor.gd")
-const _m_scr_reset_variables = preload("res://scripts/scr_reset_variables.gd")
-const _m_scr_resources_get_sprite = preload("res://scripts/scr_resources_get_sprite.gd")
-const _m_scr_restart = preload("res://scripts/scr_restart.gd")
-const _m_scr_semisolid_platform1_sprites = preload("res://scripts/scr_semisolid_platform1_sprites.gd")
-const _m_scr_semisolid_platform2_sprites = preload("res://scripts/scr_semisolid_platform2_sprites.gd")
-const _m_scr_semisolid_platform3_sprites = preload("res://scripts/scr_semisolid_platform3_sprites.gd")
-const _m_scr_snd_airship = preload("res://scripts/scr_snd_airship.gd")
-const _m_scr_snd_autumn = preload("res://scripts/scr_snd_autumn.gd")
-const _m_scr_snd_beach = preload("res://scripts/scr_snd_beach.gd")
-const _m_scr_snd_bowserjr_shell = preload("res://scripts/scr_snd_bowserjr_shell.gd")
-const _m_scr_snd_break = preload("res://scripts/scr_snd_break.gd")
-const _m_scr_snd_bump = preload("res://scripts/scr_snd_bump.gd")
-const _m_scr_snd_castle = preload("res://scripts/scr_snd_castle.gd")
-const _m_scr_snd_clown_damage = preload("res://scripts/scr_snd_clown_damage.gd")
-const _m_scr_snd_clown_fire_charge = preload("res://scripts/scr_snd_clown_fire_charge.gd")
-const _m_scr_snd_coin = preload("res://scripts/scr_snd_coin.gd")
-const _m_scr_snd_dead = preload("res://scripts/scr_snd_dead.gd")
-const _m_scr_snd_desert = preload("res://scripts/scr_snd_desert.gd")
-const _m_scr_snd_door_close = preload("res://scripts/scr_snd_door_close.gd")
-const _m_scr_snd_door_open = preload("res://scripts/scr_snd_door_open.gd")
-const _m_scr_snd_editor_airship = preload("res://scripts/scr_snd_editor_airship.gd")
-const _m_scr_snd_editor_castle = preload("res://scripts/scr_snd_editor_castle.gd")
-const _m_scr_snd_editor_desert = preload("res://scripts/scr_snd_editor_desert.gd")
-const _m_scr_snd_editor_forest = preload("res://scripts/scr_snd_editor_forest.gd")
-const _m_scr_snd_editor_ghost = preload("res://scripts/scr_snd_editor_ghost.gd")
-const _m_scr_snd_editor_ground = preload("res://scripts/scr_snd_editor_ground.gd")
-const _m_scr_snd_editor_mountain = preload("res://scripts/scr_snd_editor_mountain.gd")
-const _m_scr_snd_editor_sky = preload("res://scripts/scr_snd_editor_sky.gd")
-const _m_scr_snd_editor_snow = preload("res://scripts/scr_snd_editor_snow.gd")
-const _m_scr_snd_editor_underground = preload("res://scripts/scr_snd_editor_underground.gd")
-const _m_scr_snd_editor_underwater = preload("res://scripts/scr_snd_editor_underwater.gd")
-const _m_scr_snd_explode = preload("res://scripts/scr_snd_explode.gd")
-const _m_scr_snd_fireball = preload("res://scripts/scr_snd_fireball.gd")
-const _m_scr_snd_forest = preload("res://scripts/scr_snd_forest.gd")
-const _m_scr_snd_getcheckpoint = preload("res://scripts/scr_snd_getcheckpoint.gd")
-const _m_scr_snd_ghost_house = preload("res://scripts/scr_snd_ghost_house.gd")
-const _m_scr_snd_ground = preload("res://scripts/scr_snd_ground.gd")
-const _m_scr_snd_hurryup = preload("res://scripts/scr_snd_hurryup.gd")
-const _m_scr_snd_kick = preload("res://scripts/scr_snd_kick.gd")
-const _m_scr_snd_mountain = preload("res://scripts/scr_snd_mountain.gd")
-const _m_scr_snd_oneway = preload("res://scripts/scr_snd_oneway.gd")
-const _m_scr_snd_pipes = preload("res://scripts/scr_snd_pipes.gd")
-const _m_scr_snd_powerdown = preload("res://scripts/scr_snd_powerdown.gd")
-const _m_scr_snd_powerup = preload("res://scripts/scr_snd_powerup.gd")
-const _m_scr_snd_pwarning = preload("res://scripts/scr_snd_pwarning.gd")
-const _m_scr_snd_skid = preload("res://scripts/scr_snd_skid.gd")
-const _m_scr_snd_sky = preload("res://scripts/scr_snd_sky.gd")
-const _m_scr_snd_snow = preload("res://scripts/scr_snd_snow.gd")
-const _m_scr_snd_soplete = preload("res://scripts/scr_snd_soplete.gd")
-const _m_scr_snd_spinjump = preload("res://scripts/scr_snd_spinjump.gd")
-const _m_scr_snd_spring = preload("res://scripts/scr_snd_spring.gd")
-const _m_scr_snd_sprout = preload("res://scripts/scr_snd_sprout.gd")
-const _m_scr_snd_starman = preload("res://scripts/scr_snd_starman.gd")
-const _m_scr_snd_stomp = preload("res://scripts/scr_snd_stomp.gd")
-const _m_scr_snd_switchalert = preload("res://scripts/scr_snd_switchalert.gd")
-const _m_scr_snd_switchsong = preload("res://scripts/scr_snd_switchsong.gd")
-const _m_scr_snd_thwomp = preload("res://scripts/scr_snd_thwomp.gd")
-const _m_scr_snd_underground = preload("res://scripts/scr_snd_underground.gd")
-const _m_scr_snd_underwater = preload("res://scripts/scr_snd_underwater.gd")
-const _m_scr_sprite_get_constant = preload("res://scripts/scr_sprite_get_constant.gd")
-const _m_scr_sprite_get_constant_res = preload("res://scripts/scr_sprite_get_constant_res.gd")
-const _m_scr_sprite_make_object = preload("res://scripts/scr_sprite_make_object.gd")
-const _m_scr_sprite_make_object_rieles = preload("res://scripts/scr_sprite_make_object_rieles.gd")
-const _m_scr_step_sounds = preload("res://scripts/scr_step_sounds.gd")
-const _m_scr_stop_effect_sounds = preload("res://scripts/scr_stop_effect_sounds.gd")
-const _m_scr_swim = preload("res://scripts/scr_swim.gd")
-const _m_scr_tiles_ground = preload("res://scripts/scr_tiles_ground.gd")
-const _m_scr_tiles_ground_start = preload("res://scripts/scr_tiles_ground_start.gd")
-const _m_scr_toast = preload("res://scripts/scr_toast.gd")
-const _m_screen_round = preload("res://scripts/screen_round.gd")
-const _m_set_keys = preload("res://scripts/set_keys.gd")
-const _m_sha1_string_utf8_hmac = preload("res://scripts/sha1_string_utf8_hmac.gd")
-const _m_string_add_zeros = preload("res://scripts/string_add_zeros.gd")
-const _m_tile_layer_find = preload("res://scripts/tile_layer_find.gd")
+const _m_LoadJSONFromFile = preload("res://scripts/legacy/LoadJSONFromFile.gd")
+const _m_SaveStringToFile = preload("res://scripts/legacy/SaveStringToFile.gd")
+const _m_background_get = preload("res://scripts/decorations/__background_get.gd")
+const _m_background_get_element = preload("res://scripts/decorations/__background_get_element.gd")
+const _m_background_get_internal = preload("res://scripts/decorations/__background_get_internal.gd")
+const _m_background_set = preload("res://scripts/decorations/__background_set.gd")
+const _m_background_set_element = preload("res://scripts/decorations/__background_set_element.gd")
+const _m_background_set_internal = preload("res://scripts/decorations/__background_set_internal.gd")
+const _m_view_get = preload("res://scripts/presentation/__view_get.gd")
+const _m_view_set = preload("res://scripts/presentation/__view_set.gd")
+const _m_view_set_internal = preload("res://scripts/presentation/__view_set_internal.gd")
+const _m_background_create_from_surface = preload("res://scripts/decorations/background_create_from_surface.gd")
+const _m_draw_circle_colour_precise = preload("res://scripts/presentation/draw_circle_colour_precise.gd")
+const _m_draw_sprite_custom_origin = preload("res://scripts/presentation/draw_sprite_custom_origin.gd")
+const _m_draw_sprite_tiled_area_ext = preload("res://scripts/presentation/draw_sprite_tiled_area_ext.gd")
+const _m_hex_string_byte = preload("res://scripts/legacy/hex_string_byte.gd")
+const _m_init_shake = preload("res://scripts/decorations/init_shake.gd")
+const _m_init_shockwave = preload("res://scripts/decorations/init_shockwave.gd")
+const _m_key_to_string = preload("res://scripts/ui/key_to_string.gd")
+const _m_outside_view = preload("res://scripts/presentation/outside_view.gd")
+const _m_scr_NSMBU_acrouch = preload("res://scripts/player/scr_NSMBU_acrouch.gd")
+const _m_scr_NSMBU_airspin1 = preload("res://scripts/player/scr_NSMBU_airspin1.gd")
+const _m_scr_NSMBU_climb_pole = preload("res://scripts/player/scr_NSMBU_climb_pole.gd")
+const _m_scr_NSMBU_crouch = preload("res://scripts/player/scr_NSMBU_crouch.gd")
+const _m_scr_NSMBU_crouch_fall = preload("res://scripts/player/scr_NSMBU_crouch_fall.gd")
+const _m_scr_NSMBU_crouch_idle = preload("res://scripts/player/scr_NSMBU_crouch_idle.gd")
+const _m_scr_NSMBU_crouch_jump = preload("res://scripts/player/scr_NSMBU_crouch_jump.gd")
+const _m_scr_NSMBU_drill_spin = preload("res://scripts/player/scr_NSMBU_drill_spin.gd")
+const _m_scr_NSMBU_flip = preload("res://scripts/player/scr_NSMBU_flip.gd")
+const _m_scr_NSMBU_flip_start = preload("res://scripts/player/scr_NSMBU_flip_start.gd")
+const _m_scr_NSMBU_goal_pole = preload("res://scripts/player/scr_NSMBU_goal_pole.gd")
+const _m_scr_NSMBU_ground_idle = preload("res://scripts/player/scr_NSMBU_ground_idle.gd")
+const _m_scr_NSMBU_groundpound = preload("res://scripts/player/scr_NSMBU_groundpound.gd")
+const _m_scr_NSMBU_groundpound_canceled = preload("res://scripts/player/scr_NSMBU_groundpound_canceled.gd")
+const _m_scr_NSMBU_groundpound_stop = preload("res://scripts/player/scr_NSMBU_groundpound_stop.gd")
+const _m_scr_NSMBU_hold = preload("res://scripts/player/scr_NSMBU_hold.gd")
+const _m_scr_NSMBU_hold_airspin = preload("res://scripts/player/scr_NSMBU_hold_airspin.gd")
+const _m_scr_NSMBU_hold_ground = preload("res://scripts/player/scr_NSMBU_hold_ground.gd")
+const _m_scr_NSMBU_hold_jump = preload("res://scripts/player/scr_NSMBU_hold_jump.gd")
+const _m_scr_NSMBU_hold_spinjump = preload("res://scripts/player/scr_NSMBU_hold_spinjump.gd")
+const _m_scr_NSMBU_idle = preload("res://scripts/player/scr_NSMBU_idle.gd")
+const _m_scr_NSMBU_jump1 = preload("res://scripts/player/scr_NSMBU_jump1.gd")
+const _m_scr_NSMBU_jump2 = preload("res://scripts/player/scr_NSMBU_jump2.gd")
+const _m_scr_NSMBU_jump3 = preload("res://scripts/player/scr_NSMBU_jump3.gd")
+const _m_scr_NSMBU_jump_star = preload("res://scripts/player/scr_NSMBU_jump_star.gd")
+const _m_scr_NSMBU_kick = preload("res://scripts/player/scr_NSMBU_kick.gd")
+const _m_scr_NSMBU_marioclimb_start = preload("res://scripts/player/scr_NSMBU_marioclimb_start.gd")
+const _m_scr_NSMBU_musicalscale_minirebote = preload("res://scripts/player/scr_NSMBU_musicalscale_minirebote.gd")
+const _m_scr_NSMBU_musicalscale_rebote = preload("res://scripts/player/scr_NSMBU_musicalscale_rebote.gd")
+const _m_scr_NSMBU_penguin_swim = preload("res://scripts/player/scr_NSMBU_penguin_swim.gd")
+const _m_scr_NSMBU_run = preload("res://scripts/player/scr_NSMBU_run.gd")
+const _m_scr_NSMBU_runmax = preload("res://scripts/player/scr_NSMBU_runmax.gd")
+const _m_scr_NSMBU_skid = preload("res://scripts/player/scr_NSMBU_skid.gd")
+const _m_scr_NSMBU_skid_left = preload("res://scripts/player/scr_NSMBU_skid_left.gd")
+const _m_scr_NSMBU_skid_right = preload("res://scripts/player/scr_NSMBU_skid_right.gd")
+const _m_scr_NSMBU_snd_dead = preload("res://scripts/player/scr_NSMBU_snd_dead.gd")
+const _m_scr_NSMBU_spincrouch = preload("res://scripts/player/scr_NSMBU_spincrouch.gd")
+const _m_scr_NSMBU_spinjump = preload("res://scripts/player/scr_NSMBU_spinjump.gd")
+const _m_scr_NSMBU_spinstomp = preload("res://scripts/player/scr_NSMBU_spinstomp.gd")
+const _m_scr_NSMBU_standup = preload("res://scripts/player/scr_NSMBU_standup.gd")
+const _m_scr_NSMBU_standup_pole = preload("res://scripts/player/scr_NSMBU_standup_pole.gd")
+const _m_scr_NSMBU_stun = preload("res://scripts/player/scr_NSMBU_stun.gd")
+const _m_scr_NSMBU_swim = preload("res://scripts/player/scr_NSMBU_swim.gd")
+const _m_scr_NSMBU_swim2 = preload("res://scripts/player/scr_NSMBU_swim2.gd")
+const _m_scr_NSMBU_swim_fall = preload("res://scripts/player/scr_NSMBU_swim_fall.gd")
+const _m_scr_NSMBU_swim_hold = preload("res://scripts/player/scr_NSMBU_swim_hold.gd")
+const _m_scr_NSMBU_triple_jump0 = preload("res://scripts/player/scr_NSMBU_triple_jump0.gd")
+const _m_scr_NSMBU_triple_jump1 = preload("res://scripts/player/scr_NSMBU_triple_jump1.gd")
+const _m_scr_NSMBU_triple_jump2 = preload("res://scripts/player/scr_NSMBU_triple_jump2.gd")
+const _m_scr_NSMBU_triple_jump3 = preload("res://scripts/player/scr_NSMBU_triple_jump3.gd")
+const _m_scr_NSMBU_walk = preload("res://scripts/player/scr_NSMBU_walk.gd")
+const _m_scr_NSMBU_walkhold = preload("res://scripts/player/scr_NSMBU_walkhold.gd")
+const _m_scr_NSMBU_walkhome = preload("res://scripts/player/scr_NSMBU_walkhome.gd")
+const _m_scr_NSMBU_walkpipes = preload("res://scripts/player/scr_NSMBU_walkpipes.gd")
+const _m_scr_NSMBU_wall_slide = preload("res://scripts/player/scr_NSMBU_wall_slide.gd")
+const _m_scr_add3points = preload("res://scripts/gameplay/scr_add3points.gd")
+const _m_scr_anim_hover = preload("res://scripts/ui/scr_anim_hover.gd")
+const _m_scr_anim_hover2 = preload("res://scripts/ui/scr_anim_hover2.gd")
+const _m_scr_arcon_fly = preload("res://scripts/player/scr_arcon_fly.gd")
+const _m_scr_arcon_fly_start = preload("res://scripts/player/scr_arcon_fly_start.gd")
+const _m_scr_auto_tile = preload("res://scripts/blocks/scr_auto_tile.gd")
+const _m_scr_auto_tile_slope = preload("res://scripts/blocks/scr_auto_tile_slope.gd")
+const _m_scr_bg_airship = preload("res://scripts/decorations/scr_bg_airship.gd")
+const _m_scr_bg_beach = preload("res://scripts/decorations/scr_bg_beach.gd")
+const _m_scr_bg_castle = preload("res://scripts/decorations/scr_bg_castle.gd")
+const _m_scr_bg_desert = preload("res://scripts/decorations/scr_bg_desert.gd")
+const _m_scr_bg_fall = preload("res://scripts/decorations/scr_bg_fall.gd")
+const _m_scr_bg_forest = preload("res://scripts/decorations/scr_bg_forest.gd")
+const _m_scr_bg_ghost_house = preload("res://scripts/decorations/scr_bg_ghost_house.gd")
+const _m_scr_bg_ground = preload("res://scripts/decorations/scr_bg_ground.gd")
+const _m_scr_bg_mountain = preload("res://scripts/decorations/scr_bg_mountain.gd")
+const _m_scr_bg_sky = preload("res://scripts/decorations/scr_bg_sky.gd")
+const _m_scr_bg_snow = preload("res://scripts/decorations/scr_bg_snow.gd")
+const _m_scr_bg_underground = preload("res://scripts/decorations/scr_bg_underground.gd")
+const _m_scr_bg_underwater = preload("res://scripts/decorations/scr_bg_underwater.gd")
+const _m_scr_canhold = preload("res://scripts/player/scr_canhold.gd")
+const _m_scr_canpull = preload("res://scripts/player/scr_canpull.gd")
+const _m_scr_constant_get_sprite = preload("res://scripts/editor/scr_constant_get_sprite.gd")
+const _m_scr_constant_make_object = preload("res://scripts/editor/scr_constant_make_object.gd")
+const _m_scr_cont_lives = preload("res://scripts/gameplay/scr_cont_lives.gd")
+const _m_scr_create_bg_anim = preload("res://scripts/decorations/scr_create_bg_anim.gd")
+const _m_scr_edit_to_play = preload("res://scripts/editor/scr_edit_to_play.gd")
+const _m_scr_header = preload("res://scripts/ui/scr_header.gd")
+const _m_scr_init_globals = preload("res://scripts/gameplay/scr_init_globals.gd")
+const _m_scr_insideview = preload("res://scripts/presentation/scr_insideview.gd")
+const _m_scr_jump = preload("res://scripts/player/scr_jump.gd")
+const _m_scr_language = preload("res://scripts/ui/scr_language.gd")
+const _m_scr_link_arrow_jump = preload("res://scripts/player/scr_link_arrow_jump.gd")
+const _m_scr_link_arrow_swim = preload("res://scripts/player/scr_link_arrow_swim.gd")
+const _m_scr_link_arrow_walk = preload("res://scripts/player/scr_link_arrow_walk.gd")
+const _m_scr_lose_condition = preload("res://scripts/gameplay/scr_lose_condition.gd")
+const _m_scr_mario_cap_fly = preload("res://scripts/player/scr_mario_cap_fly.gd")
+const _m_scr_mario_cap_fly_acender = preload("res://scripts/player/scr_mario_cap_fly_acender.gd")
+const _m_scr_mario_cap_fly_acender_decender = preload("res://scripts/player/scr_mario_cap_fly_acender_decender.gd")
+const _m_scr_mario_cap_fly_decender = preload("res://scripts/player/scr_mario_cap_fly_decender.gd")
+const _m_scr_mario_drybones = preload("res://scripts/player/scr_mario_drybones.gd")
+const _m_scr_mario_drybones_goal = preload("res://scripts/player/scr_mario_drybones_goal.gd")
+const _m_scr_mario_drybones_jump = preload("res://scripts/player/scr_mario_drybones_jump.gd")
+const _m_scr_mario_pull = preload("res://scripts/player/scr_mario_pull.gd")
+const _m_scr_mario_shoe = preload("res://scripts/player/scr_mario_shoe.gd")
+const _m_scr_mario_shoe_fall = preload("res://scripts/player/scr_mario_shoe_fall.gd")
+const _m_scr_mario_swim_idle = preload("res://scripts/player/scr_mario_swim_idle.gd")
+const _m_scr_mario_yoshi_atack = preload("res://scripts/player/scr_mario_yoshi_atack.gd")
+const _m_scr_mario_yoshi_crouch = preload("res://scripts/player/scr_mario_yoshi_crouch.gd")
+const _m_scr_mario_yoshi_goal = preload("res://scripts/player/scr_mario_yoshi_goal.gd")
+const _m_scr_marioclimb = preload("res://scripts/player/scr_marioclimb.gd")
+const _m_scr_mariodead = preload("res://scripts/player/scr_mariodead.gd")
+const _m_scr_mariodrop = preload("res://scripts/player/scr_mariodrop.gd")
+const _m_scr_marioduck = preload("res://scripts/player/scr_marioduck.gd")
+const _m_scr_marioduckhold = preload("res://scripts/player/scr_marioduckhold.gd")
+const _m_scr_mariogoal = preload("res://scripts/player/scr_mariogoal.gd")
+const _m_scr_mariohold = preload("res://scripts/player/scr_mariohold.gd")
+const _m_scr_mariohold_fall = preload("res://scripts/player/scr_mariohold_fall.gd")
+const _m_scr_mariohold_jump = preload("res://scripts/player/scr_mariohold_jump.gd")
+const _m_scr_marioidle = preload("res://scripts/player/scr_marioidle.gd")
+const _m_scr_mariojump = preload("res://scripts/player/scr_mariojump.gd")
+const _m_scr_mariojumphold = preload("res://scripts/player/scr_mariojumphold.gd")
+const _m_scr_mariojumpstar = preload("res://scripts/player/scr_mariojumpstar.gd")
+const _m_scr_mariokick = preload("res://scripts/player/scr_mariokick.gd")
+const _m_scr_marioride = preload("res://scripts/player/scr_marioride.gd")
+const _m_scr_mariorun = preload("res://scripts/player/scr_mariorun.gd")
+const _m_scr_mariorunjump = preload("res://scripts/player/scr_mariorunjump.gd")
+const _m_scr_marioshoot = preload("res://scripts/player/scr_marioshoot.gd")
+const _m_scr_marioshoot_drybones = preload("res://scripts/player/scr_marioshoot_drybones.gd")
+const _m_scr_marioskid = preload("res://scripts/player/scr_marioskid.gd")
+const _m_scr_marioslide = preload("res://scripts/player/scr_marioslide.gd")
+const _m_scr_marioswim = preload("res://scripts/player/scr_marioswim.gd")
+const _m_scr_marioswim2 = preload("res://scripts/player/scr_marioswim2.gd")
+const _m_scr_marioswim3 = preload("res://scripts/player/scr_marioswim3.gd")
+const _m_scr_marioswim_hold_idle = preload("res://scripts/player/scr_marioswim_hold_idle.gd")
+const _m_scr_marioswim_idle = preload("res://scripts/player/scr_marioswim_idle.gd")
+const _m_scr_marioswimhold = preload("res://scripts/player/scr_marioswimhold.gd")
+const _m_scr_marioup = preload("res://scripts/player/scr_marioup.gd")
+const _m_scr_mariouphold = preload("res://scripts/player/scr_mariouphold.gd")
+const _m_scr_mariowalk = preload("res://scripts/player/scr_mariowalk.gd")
+const _m_scr_mariowarp = preload("res://scripts/player/scr_mariowarp.gd")
+const _m_scr_mushroom_platform1_sprites = preload("res://scripts/gimmicks/scr_mushroom_platform1_sprites.gd")
+const _m_scr_mushroom_platform2_sprites = preload("res://scripts/gimmicks/scr_mushroom_platform2_sprites.gd")
+const _m_scr_mushroom_platform3_sprites = preload("res://scripts/gimmicks/scr_mushroom_platform3_sprites.gd")
+const _m_scr_music_link = preload("res://scripts/audio/scr_music_link.gd")
+const _m_scr_musicalscale = preload("res://scripts/audio/scr_musicalscale.gd")
+const _m_scr_musicalscale_SMB3 = preload("res://scripts/audio/scr_musicalscale_SMB3.gd")
+const _m_scr_musicalscale_kick = preload("res://scripts/audio/scr_musicalscale_kick.gd")
+const _m_scr_pink_coins = preload("res://scripts/gameplay/scr_pink_coins.gd")
+const _m_scr_play_to_edit = preload("res://scripts/editor/scr_play_to_edit.gd")
+const _m_scr_powerup_editor = preload("res://scripts/editor/scr_powerup_editor.gd")
+const _m_scr_reset_variables = preload("res://scripts/gameplay/scr_reset_variables.gd")
+const _m_scr_resources_get_sprite = preload("res://scripts/editor/scr_resources_get_sprite.gd")
+const _m_scr_restart = preload("res://scripts/gameplay/scr_restart.gd")
+const _m_scr_semisolid_platform1_sprites = preload("res://scripts/gimmicks/scr_semisolid_platform1_sprites.gd")
+const _m_scr_semisolid_platform2_sprites = preload("res://scripts/gimmicks/scr_semisolid_platform2_sprites.gd")
+const _m_scr_semisolid_platform3_sprites = preload("res://scripts/gimmicks/scr_semisolid_platform3_sprites.gd")
+const _m_scr_snd_airship = preload("res://scripts/audio/scr_snd_airship.gd")
+const _m_scr_snd_autumn = preload("res://scripts/audio/scr_snd_autumn.gd")
+const _m_scr_snd_beach = preload("res://scripts/audio/scr_snd_beach.gd")
+const _m_scr_snd_bowserjr_shell = preload("res://scripts/audio/scr_snd_bowserjr_shell.gd")
+const _m_scr_snd_break = preload("res://scripts/audio/scr_snd_break.gd")
+const _m_scr_snd_bump = preload("res://scripts/audio/scr_snd_bump.gd")
+const _m_scr_snd_castle = preload("res://scripts/audio/scr_snd_castle.gd")
+const _m_scr_snd_clown_damage = preload("res://scripts/audio/scr_snd_clown_damage.gd")
+const _m_scr_snd_clown_fire_charge = preload("res://scripts/audio/scr_snd_clown_fire_charge.gd")
+const _m_scr_snd_coin = preload("res://scripts/audio/scr_snd_coin.gd")
+const _m_scr_snd_dead = preload("res://scripts/audio/scr_snd_dead.gd")
+const _m_scr_snd_desert = preload("res://scripts/audio/scr_snd_desert.gd")
+const _m_scr_snd_door_close = preload("res://scripts/audio/scr_snd_door_close.gd")
+const _m_scr_snd_door_open = preload("res://scripts/audio/scr_snd_door_open.gd")
+const _m_scr_snd_editor_airship = preload("res://scripts/audio/scr_snd_editor_airship.gd")
+const _m_scr_snd_editor_castle = preload("res://scripts/audio/scr_snd_editor_castle.gd")
+const _m_scr_snd_editor_desert = preload("res://scripts/audio/scr_snd_editor_desert.gd")
+const _m_scr_snd_editor_forest = preload("res://scripts/audio/scr_snd_editor_forest.gd")
+const _m_scr_snd_editor_ghost = preload("res://scripts/audio/scr_snd_editor_ghost.gd")
+const _m_scr_snd_editor_ground = preload("res://scripts/audio/scr_snd_editor_ground.gd")
+const _m_scr_snd_editor_mountain = preload("res://scripts/audio/scr_snd_editor_mountain.gd")
+const _m_scr_snd_editor_sky = preload("res://scripts/audio/scr_snd_editor_sky.gd")
+const _m_scr_snd_editor_snow = preload("res://scripts/audio/scr_snd_editor_snow.gd")
+const _m_scr_snd_editor_underground = preload("res://scripts/audio/scr_snd_editor_underground.gd")
+const _m_scr_snd_editor_underwater = preload("res://scripts/audio/scr_snd_editor_underwater.gd")
+const _m_scr_snd_explode = preload("res://scripts/audio/scr_snd_explode.gd")
+const _m_scr_snd_fireball = preload("res://scripts/audio/scr_snd_fireball.gd")
+const _m_scr_snd_forest = preload("res://scripts/audio/scr_snd_forest.gd")
+const _m_scr_snd_getcheckpoint = preload("res://scripts/audio/scr_snd_getcheckpoint.gd")
+const _m_scr_snd_ghost_house = preload("res://scripts/audio/scr_snd_ghost_house.gd")
+const _m_scr_snd_ground = preload("res://scripts/audio/scr_snd_ground.gd")
+const _m_scr_snd_hurryup = preload("res://scripts/audio/scr_snd_hurryup.gd")
+const _m_scr_snd_kick = preload("res://scripts/audio/scr_snd_kick.gd")
+const _m_scr_snd_mountain = preload("res://scripts/audio/scr_snd_mountain.gd")
+const _m_scr_snd_oneway = preload("res://scripts/audio/scr_snd_oneway.gd")
+const _m_scr_snd_pipes = preload("res://scripts/audio/scr_snd_pipes.gd")
+const _m_scr_snd_powerdown = preload("res://scripts/audio/scr_snd_powerdown.gd")
+const _m_scr_snd_powerup = preload("res://scripts/audio/scr_snd_powerup.gd")
+const _m_scr_snd_pwarning = preload("res://scripts/audio/scr_snd_pwarning.gd")
+const _m_scr_snd_skid = preload("res://scripts/audio/scr_snd_skid.gd")
+const _m_scr_snd_sky = preload("res://scripts/audio/scr_snd_sky.gd")
+const _m_scr_snd_snow = preload("res://scripts/audio/scr_snd_snow.gd")
+const _m_scr_snd_soplete = preload("res://scripts/audio/scr_snd_soplete.gd")
+const _m_scr_snd_spinjump = preload("res://scripts/audio/scr_snd_spinjump.gd")
+const _m_scr_snd_spring = preload("res://scripts/audio/scr_snd_spring.gd")
+const _m_scr_snd_sprout = preload("res://scripts/audio/scr_snd_sprout.gd")
+const _m_scr_snd_starman = preload("res://scripts/audio/scr_snd_starman.gd")
+const _m_scr_snd_stomp = preload("res://scripts/audio/scr_snd_stomp.gd")
+const _m_scr_snd_switchalert = preload("res://scripts/audio/scr_snd_switchalert.gd")
+const _m_scr_snd_switchsong = preload("res://scripts/audio/scr_snd_switchsong.gd")
+const _m_scr_snd_thwomp = preload("res://scripts/audio/scr_snd_thwomp.gd")
+const _m_scr_snd_underground = preload("res://scripts/audio/scr_snd_underground.gd")
+const _m_scr_snd_underwater = preload("res://scripts/audio/scr_snd_underwater.gd")
+const _m_scr_sprite_get_constant = preload("res://scripts/editor/scr_sprite_get_constant.gd")
+const _m_scr_sprite_get_constant_res = preload("res://scripts/editor/scr_sprite_get_constant_res.gd")
+const _m_scr_sprite_make_object = preload("res://scripts/editor/scr_sprite_make_object.gd")
+const _m_scr_sprite_make_object_rieles = preload("res://scripts/editor/scr_sprite_make_object_rieles.gd")
+const _m_scr_step_sounds = preload("res://scripts/audio/scr_step_sounds.gd")
+const _m_scr_stop_effect_sounds = preload("res://scripts/audio/scr_stop_effect_sounds.gd")
+const _m_scr_swim = preload("res://scripts/player/scr_swim.gd")
+const _m_scr_tiles_ground = preload("res://scripts/blocks/scr_tiles_ground.gd")
+const _m_scr_tiles_ground_start = preload("res://scripts/blocks/scr_tiles_ground_start.gd")
+const _m_scr_toast = preload("res://scripts/ui/scr_toast.gd")
+const _m_screen_round = preload("res://scripts/presentation/screen_round.gd")
+const _m_set_keys = preload("res://scripts/ui/set_keys.gd")
+const _m_sha1_string_utf8_hmac = preload("res://scripts/legacy/sha1_string_utf8_hmac.gd")
+const _m_string_add_zeros = preload("res://scripts/ui/string_add_zeros.gd")
+const _m_tile_layer_find = preload("res://scripts/presentation/tile_layer_find.gd")
+
+static func LoadJSONFromFile(me: GMObject, argument0 = null) -> Variant:
+	return _m_LoadJSONFromFile.LoadJSONFromFile(me, argument0)
+
+static func SaveStringToFile(me: GMObject, argument0 = null, argument1 = null):
+	return _m_SaveStringToFile.SaveStringToFile(me, argument0, argument1)
 
 static func __background_get(me: GMObject, argument0 = null, argument1 = null) -> Variant:
 	return _m_background_get.__background_get(me, argument0, argument1)
@@ -330,14 +336,173 @@ static func init_shockwave(me: GMObject) -> void:
 static func key_to_string(_me: GMObject, argument0: float) -> Variant:
 	return _m_key_to_string.key_to_string(_me, argument0)
 
-static func LoadJSONFromFile(me: GMObject, argument0 = null) -> Variant:
-	return _m_LoadJSONFromFile.LoadJSONFromFile(me, argument0)
-
 static func outside_view(me: GMObject) -> float:
 	return _m_outside_view.outside_view(me)
 
-static func SaveStringToFile(me: GMObject, argument0 = null, argument1 = null):
-	return _m_SaveStringToFile.SaveStringToFile(me, argument0, argument1)
+static func scr_NSMBU_acrouch(me: GMObject):
+	return _m_scr_NSMBU_acrouch.scr_NSMBU_acrouch(me)
+
+static func scr_NSMBU_airspin1(me: GMObject):
+	return _m_scr_NSMBU_airspin1.scr_NSMBU_airspin1(me)
+
+static func scr_NSMBU_climb_pole(me: GMObject):
+	return _m_scr_NSMBU_climb_pole.scr_NSMBU_climb_pole(me)
+
+static func scr_NSMBU_crouch(me: GMObject):
+	return _m_scr_NSMBU_crouch.scr_NSMBU_crouch(me)
+
+static func scr_NSMBU_crouch_fall(me: GMObject):
+	return _m_scr_NSMBU_crouch_fall.scr_NSMBU_crouch_fall(me)
+
+static func scr_NSMBU_crouch_idle(me: GMObject):
+	return _m_scr_NSMBU_crouch_idle.scr_NSMBU_crouch_idle(me)
+
+static func scr_NSMBU_crouch_jump(me: GMObject):
+	return _m_scr_NSMBU_crouch_jump.scr_NSMBU_crouch_jump(me)
+
+static func scr_NSMBU_drill_spin(me: GMObject):
+	return _m_scr_NSMBU_drill_spin.scr_NSMBU_drill_spin(me)
+
+static func scr_NSMBU_flip(me: GMObject):
+	return _m_scr_NSMBU_flip.scr_NSMBU_flip(me)
+
+static func scr_NSMBU_flip_start(me: GMObject):
+	return _m_scr_NSMBU_flip_start.scr_NSMBU_flip_start(me)
+
+static func scr_NSMBU_goal_pole(me: GMObject):
+	return _m_scr_NSMBU_goal_pole.scr_NSMBU_goal_pole(me)
+
+static func scr_NSMBU_ground_idle(me: GMObject):
+	return _m_scr_NSMBU_ground_idle.scr_NSMBU_ground_idle(me)
+
+static func scr_NSMBU_groundpound(me: GMObject):
+	return _m_scr_NSMBU_groundpound.scr_NSMBU_groundpound(me)
+
+static func scr_NSMBU_groundpound_canceled(me: GMObject):
+	return _m_scr_NSMBU_groundpound_canceled.scr_NSMBU_groundpound_canceled(me)
+
+static func scr_NSMBU_groundpound_stop(me: GMObject):
+	return _m_scr_NSMBU_groundpound_stop.scr_NSMBU_groundpound_stop(me)
+
+static func scr_NSMBU_hold(me: GMObject):
+	return _m_scr_NSMBU_hold.scr_NSMBU_hold(me)
+
+static func scr_NSMBU_hold_airspin(me: GMObject):
+	return _m_scr_NSMBU_hold_airspin.scr_NSMBU_hold_airspin(me)
+
+static func scr_NSMBU_hold_ground(me: GMObject):
+	return _m_scr_NSMBU_hold_ground.scr_NSMBU_hold_ground(me)
+
+static func scr_NSMBU_hold_jump(me: GMObject):
+	return _m_scr_NSMBU_hold_jump.scr_NSMBU_hold_jump(me)
+
+static func scr_NSMBU_hold_spinjump(me: GMObject):
+	return _m_scr_NSMBU_hold_spinjump.scr_NSMBU_hold_spinjump(me)
+
+static func scr_NSMBU_idle(me: GMObject, argument0 = null) -> Variant:
+	return _m_scr_NSMBU_idle.scr_NSMBU_idle(me, argument0)
+
+static func scr_NSMBU_jump1(me: GMObject):
+	return _m_scr_NSMBU_jump1.scr_NSMBU_jump1(me)
+
+static func scr_NSMBU_jump2(me: GMObject):
+	return _m_scr_NSMBU_jump2.scr_NSMBU_jump2(me)
+
+static func scr_NSMBU_jump3(me: GMObject):
+	return _m_scr_NSMBU_jump3.scr_NSMBU_jump3(me)
+
+static func scr_NSMBU_jump_star(me: GMObject):
+	return _m_scr_NSMBU_jump_star.scr_NSMBU_jump_star(me)
+
+static func scr_NSMBU_kick(me: GMObject, argument0 = null):
+	return _m_scr_NSMBU_kick.scr_NSMBU_kick(me, argument0)
+
+static func scr_NSMBU_marioclimb_start(me: GMObject):
+	return _m_scr_NSMBU_marioclimb_start.scr_NSMBU_marioclimb_start(me)
+
+static func scr_NSMBU_musicalscale_minirebote(me: GMObject, argument0 = null, argument1 = null, argument2 = null):
+	return _m_scr_NSMBU_musicalscale_minirebote.scr_NSMBU_musicalscale_minirebote(me, argument0, argument1, argument2)
+
+static func scr_NSMBU_musicalscale_rebote(me: GMObject, argument0 = null, argument1 = null, argument2 = null):
+	return _m_scr_NSMBU_musicalscale_rebote.scr_NSMBU_musicalscale_rebote(me, argument0, argument1, argument2)
+
+static func scr_NSMBU_penguin_swim(me: GMObject, argument0 = null):
+	return _m_scr_NSMBU_penguin_swim.scr_NSMBU_penguin_swim(me, argument0)
+
+static func scr_NSMBU_run(me: GMObject):
+	return _m_scr_NSMBU_run.scr_NSMBU_run(me)
+
+static func scr_NSMBU_runmax(me: GMObject):
+	return _m_scr_NSMBU_runmax.scr_NSMBU_runmax(me)
+
+static func scr_NSMBU_skid(me: GMObject) -> Variant:
+	return _m_scr_NSMBU_skid.scr_NSMBU_skid(me)
+
+static func scr_NSMBU_skid_left(me: GMObject):
+	return _m_scr_NSMBU_skid_left.scr_NSMBU_skid_left(me)
+
+static func scr_NSMBU_skid_right(me: GMObject):
+	return _m_scr_NSMBU_skid_right.scr_NSMBU_skid_right(me)
+
+static func scr_NSMBU_snd_dead(me: GMObject, argument0 = null) -> Variant:
+	return _m_scr_NSMBU_snd_dead.scr_NSMBU_snd_dead(me, argument0)
+
+static func scr_NSMBU_spincrouch(me: GMObject):
+	return _m_scr_NSMBU_spincrouch.scr_NSMBU_spincrouch(me)
+
+static func scr_NSMBU_spinjump(me: GMObject):
+	return _m_scr_NSMBU_spinjump.scr_NSMBU_spinjump(me)
+
+static func scr_NSMBU_spinstomp(me: GMObject, argument0 = null, argument1 = null, argument2 = null):
+	return _m_scr_NSMBU_spinstomp.scr_NSMBU_spinstomp(me, argument0, argument1, argument2)
+
+static func scr_NSMBU_standup(me: GMObject):
+	return _m_scr_NSMBU_standup.scr_NSMBU_standup(me)
+
+static func scr_NSMBU_standup_pole(me: GMObject):
+	return _m_scr_NSMBU_standup_pole.scr_NSMBU_standup_pole(me)
+
+static func scr_NSMBU_stun(me: GMObject):
+	return _m_scr_NSMBU_stun.scr_NSMBU_stun(me)
+
+static func scr_NSMBU_swim(me: GMObject) -> Variant:
+	return _m_scr_NSMBU_swim.scr_NSMBU_swim(me)
+
+static func scr_NSMBU_swim2(me: GMObject):
+	return _m_scr_NSMBU_swim2.scr_NSMBU_swim2(me)
+
+static func scr_NSMBU_swim_fall(me: GMObject):
+	return _m_scr_NSMBU_swim_fall.scr_NSMBU_swim_fall(me)
+
+static func scr_NSMBU_swim_hold(me: GMObject):
+	return _m_scr_NSMBU_swim_hold.scr_NSMBU_swim_hold(me)
+
+static func scr_NSMBU_triple_jump0(me: GMObject):
+	return _m_scr_NSMBU_triple_jump0.scr_NSMBU_triple_jump0(me)
+
+static func scr_NSMBU_triple_jump1(me: GMObject):
+	return _m_scr_NSMBU_triple_jump1.scr_NSMBU_triple_jump1(me)
+
+static func scr_NSMBU_triple_jump2(me: GMObject):
+	return _m_scr_NSMBU_triple_jump2.scr_NSMBU_triple_jump2(me)
+
+static func scr_NSMBU_triple_jump3(me: GMObject):
+	return _m_scr_NSMBU_triple_jump3.scr_NSMBU_triple_jump3(me)
+
+static func scr_NSMBU_walk(me: GMObject, argument0 = null) -> Variant:
+	return _m_scr_NSMBU_walk.scr_NSMBU_walk(me, argument0)
+
+static func scr_NSMBU_walkhold(me: GMObject):
+	return _m_scr_NSMBU_walkhold.scr_NSMBU_walkhold(me)
+
+static func scr_NSMBU_walkhome(me: GMObject):
+	return _m_scr_NSMBU_walkhome.scr_NSMBU_walkhome(me)
+
+static func scr_NSMBU_walkpipes(me: GMObject):
+	return _m_scr_NSMBU_walkpipes.scr_NSMBU_walkpipes(me)
+
+static func scr_NSMBU_wall_slide(me: GMObject):
+	return _m_scr_NSMBU_wall_slide.scr_NSMBU_wall_slide(me)
 
 static func scr_add3points(_me: GMObject, argument0: String, argument1: float, argument2: float) -> Variant:
 	return _m_scr_add3points.scr_add3points(_me, argument0, argument1, argument2)
@@ -597,176 +762,11 @@ static func scr_music_link(me: GMObject) -> Variant:
 static func scr_musicalscale(me: GMObject, argument0 = null, argument1 = null, argument2 = null):
 	return _m_scr_musicalscale.scr_musicalscale(me, argument0, argument1, argument2)
 
-static func scr_musicalscale_kick(me: GMObject, argument0 = null, argument1 = null, argument2 = null):
-	return _m_scr_musicalscale_kick.scr_musicalscale_kick(me, argument0, argument1, argument2)
-
 static func scr_musicalscale_SMB3(me: GMObject, argument0 = null, argument1 = null, argument2 = null):
 	return _m_scr_musicalscale_SMB3.scr_musicalscale_SMB3(me, argument0, argument1, argument2)
 
-static func scr_NSMBU_acrouch(me: GMObject):
-	return _m_scr_NSMBU_acrouch.scr_NSMBU_acrouch(me)
-
-static func scr_NSMBU_airspin1(me: GMObject):
-	return _m_scr_NSMBU_airspin1.scr_NSMBU_airspin1(me)
-
-static func scr_NSMBU_climb_pole(me: GMObject):
-	return _m_scr_NSMBU_climb_pole.scr_NSMBU_climb_pole(me)
-
-static func scr_NSMBU_crouch(me: GMObject):
-	return _m_scr_NSMBU_crouch.scr_NSMBU_crouch(me)
-
-static func scr_NSMBU_crouch_fall(me: GMObject):
-	return _m_scr_NSMBU_crouch_fall.scr_NSMBU_crouch_fall(me)
-
-static func scr_NSMBU_crouch_idle(me: GMObject):
-	return _m_scr_NSMBU_crouch_idle.scr_NSMBU_crouch_idle(me)
-
-static func scr_NSMBU_crouch_jump(me: GMObject):
-	return _m_scr_NSMBU_crouch_jump.scr_NSMBU_crouch_jump(me)
-
-static func scr_NSMBU_drill_spin(me: GMObject):
-	return _m_scr_NSMBU_drill_spin.scr_NSMBU_drill_spin(me)
-
-static func scr_NSMBU_flip(me: GMObject):
-	return _m_scr_NSMBU_flip.scr_NSMBU_flip(me)
-
-static func scr_NSMBU_flip_start(me: GMObject):
-	return _m_scr_NSMBU_flip_start.scr_NSMBU_flip_start(me)
-
-static func scr_NSMBU_goal_pole(me: GMObject):
-	return _m_scr_NSMBU_goal_pole.scr_NSMBU_goal_pole(me)
-
-static func scr_NSMBU_ground_idle(me: GMObject):
-	return _m_scr_NSMBU_ground_idle.scr_NSMBU_ground_idle(me)
-
-static func scr_NSMBU_groundpound(me: GMObject):
-	return _m_scr_NSMBU_groundpound.scr_NSMBU_groundpound(me)
-
-static func scr_NSMBU_groundpound_canceled(me: GMObject):
-	return _m_scr_NSMBU_groundpound_canceled.scr_NSMBU_groundpound_canceled(me)
-
-static func scr_NSMBU_groundpound_stop(me: GMObject):
-	return _m_scr_NSMBU_groundpound_stop.scr_NSMBU_groundpound_stop(me)
-
-static func scr_NSMBU_hold(me: GMObject):
-	return _m_scr_NSMBU_hold.scr_NSMBU_hold(me)
-
-static func scr_NSMBU_hold_airspin(me: GMObject):
-	return _m_scr_NSMBU_hold_airspin.scr_NSMBU_hold_airspin(me)
-
-static func scr_NSMBU_hold_ground(me: GMObject):
-	return _m_scr_NSMBU_hold_ground.scr_NSMBU_hold_ground(me)
-
-static func scr_NSMBU_hold_jump(me: GMObject):
-	return _m_scr_NSMBU_hold_jump.scr_NSMBU_hold_jump(me)
-
-static func scr_NSMBU_hold_spinjump(me: GMObject):
-	return _m_scr_NSMBU_hold_spinjump.scr_NSMBU_hold_spinjump(me)
-
-static func scr_NSMBU_idle(me: GMObject, argument0 = null) -> Variant:
-	return _m_scr_NSMBU_idle.scr_NSMBU_idle(me, argument0)
-
-static func scr_NSMBU_jump1(me: GMObject):
-	return _m_scr_NSMBU_jump1.scr_NSMBU_jump1(me)
-
-static func scr_NSMBU_jump2(me: GMObject):
-	return _m_scr_NSMBU_jump2.scr_NSMBU_jump2(me)
-
-static func scr_NSMBU_jump3(me: GMObject):
-	return _m_scr_NSMBU_jump3.scr_NSMBU_jump3(me)
-
-static func scr_NSMBU_jump_star(me: GMObject):
-	return _m_scr_NSMBU_jump_star.scr_NSMBU_jump_star(me)
-
-static func scr_NSMBU_kick(me: GMObject, argument0 = null):
-	return _m_scr_NSMBU_kick.scr_NSMBU_kick(me, argument0)
-
-static func scr_NSMBU_marioclimb_start(me: GMObject):
-	return _m_scr_NSMBU_marioclimb_start.scr_NSMBU_marioclimb_start(me)
-
-static func scr_NSMBU_musicalscale_minirebote(me: GMObject, argument0 = null, argument1 = null, argument2 = null):
-	return _m_scr_NSMBU_musicalscale_minirebote.scr_NSMBU_musicalscale_minirebote(me, argument0, argument1, argument2)
-
-static func scr_NSMBU_musicalscale_rebote(me: GMObject, argument0 = null, argument1 = null, argument2 = null):
-	return _m_scr_NSMBU_musicalscale_rebote.scr_NSMBU_musicalscale_rebote(me, argument0, argument1, argument2)
-
-static func scr_NSMBU_penguin_swim(me: GMObject, argument0 = null):
-	return _m_scr_NSMBU_penguin_swim.scr_NSMBU_penguin_swim(me, argument0)
-
-static func scr_NSMBU_run(me: GMObject):
-	return _m_scr_NSMBU_run.scr_NSMBU_run(me)
-
-static func scr_NSMBU_runmax(me: GMObject):
-	return _m_scr_NSMBU_runmax.scr_NSMBU_runmax(me)
-
-static func scr_NSMBU_skid(me: GMObject) -> Variant:
-	return _m_scr_NSMBU_skid.scr_NSMBU_skid(me)
-
-static func scr_NSMBU_skid_left(me: GMObject):
-	return _m_scr_NSMBU_skid_left.scr_NSMBU_skid_left(me)
-
-static func scr_NSMBU_skid_right(me: GMObject):
-	return _m_scr_NSMBU_skid_right.scr_NSMBU_skid_right(me)
-
-static func scr_NSMBU_snd_dead(me: GMObject, argument0 = null) -> Variant:
-	return _m_scr_NSMBU_snd_dead.scr_NSMBU_snd_dead(me, argument0)
-
-static func scr_NSMBU_spincrouch(me: GMObject):
-	return _m_scr_NSMBU_spincrouch.scr_NSMBU_spincrouch(me)
-
-static func scr_NSMBU_spinjump(me: GMObject):
-	return _m_scr_NSMBU_spinjump.scr_NSMBU_spinjump(me)
-
-static func scr_NSMBU_spinstomp(me: GMObject, argument0 = null, argument1 = null, argument2 = null):
-	return _m_scr_NSMBU_spinstomp.scr_NSMBU_spinstomp(me, argument0, argument1, argument2)
-
-static func scr_NSMBU_standup(me: GMObject):
-	return _m_scr_NSMBU_standup.scr_NSMBU_standup(me)
-
-static func scr_NSMBU_standup_pole(me: GMObject):
-	return _m_scr_NSMBU_standup_pole.scr_NSMBU_standup_pole(me)
-
-static func scr_NSMBU_stun(me: GMObject):
-	return _m_scr_NSMBU_stun.scr_NSMBU_stun(me)
-
-static func scr_NSMBU_swim(me: GMObject) -> Variant:
-	return _m_scr_NSMBU_swim.scr_NSMBU_swim(me)
-
-static func scr_NSMBU_swim2(me: GMObject):
-	return _m_scr_NSMBU_swim2.scr_NSMBU_swim2(me)
-
-static func scr_NSMBU_swim_fall(me: GMObject):
-	return _m_scr_NSMBU_swim_fall.scr_NSMBU_swim_fall(me)
-
-static func scr_NSMBU_swim_hold(me: GMObject):
-	return _m_scr_NSMBU_swim_hold.scr_NSMBU_swim_hold(me)
-
-static func scr_NSMBU_triple_jump0(me: GMObject):
-	return _m_scr_NSMBU_triple_jump0.scr_NSMBU_triple_jump0(me)
-
-static func scr_NSMBU_triple_jump1(me: GMObject):
-	return _m_scr_NSMBU_triple_jump1.scr_NSMBU_triple_jump1(me)
-
-static func scr_NSMBU_triple_jump2(me: GMObject):
-	return _m_scr_NSMBU_triple_jump2.scr_NSMBU_triple_jump2(me)
-
-static func scr_NSMBU_triple_jump3(me: GMObject):
-	return _m_scr_NSMBU_triple_jump3.scr_NSMBU_triple_jump3(me)
-
-static func scr_NSMBU_walk(me: GMObject, argument0 = null) -> Variant:
-	return _m_scr_NSMBU_walk.scr_NSMBU_walk(me, argument0)
-
-static func scr_NSMBU_walkhold(me: GMObject):
-	return _m_scr_NSMBU_walkhold.scr_NSMBU_walkhold(me)
-
-static func scr_NSMBU_walkhome(me: GMObject):
-	return _m_scr_NSMBU_walkhome.scr_NSMBU_walkhome(me)
-
-static func scr_NSMBU_walkpipes(me: GMObject):
-	return _m_scr_NSMBU_walkpipes.scr_NSMBU_walkpipes(me)
-
-static func scr_NSMBU_wall_slide(me: GMObject):
-	return _m_scr_NSMBU_wall_slide.scr_NSMBU_wall_slide(me)
+static func scr_musicalscale_kick(me: GMObject, argument0 = null, argument1 = null, argument2 = null):
+	return _m_scr_musicalscale_kick.scr_musicalscale_kick(me, argument0, argument1, argument2)
 
 static func scr_pink_coins(me: GMObject) -> Variant:
 	return _m_scr_pink_coins.scr_pink_coins(me)

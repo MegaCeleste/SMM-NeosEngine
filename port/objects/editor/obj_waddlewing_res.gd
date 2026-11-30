@@ -1,0 +1,53 @@
+extends "res://objects/ui/obj_parent_resource.gd"
+
+var direct: float = 0.0
+
+
+# from objects/obj_waddlewing_res/Create_0.gml
+func _create() -> void:
+	super._create()
+	# Set sprites
+	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
+		match G.apariencia:
+			0.0:
+				sprite_index = A.spr_SMB_waddlewing
+			1.0:
+				sprite_index = A.spr_SMB3_waddlewing
+			2.0:
+				sprite_index = A.spr_waddlewing
+			3.0:
+				sprite_index = A.spr_NSMBU_waddlewing_res
+	grid_selected = A.spr_grid_selected_16x16
+	direct = -1.0
+	image_speed = 0.0
+
+
+# from objects/obj_waddlewing_res/Step_2.gml
+func _step_end() -> void:
+	# Set sprites
+	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
+		match G.apariencia:
+			0.0:
+				sprite_index = A.spr_SMB_waddlewing
+			1.0:
+				sprite_index = A.spr_SMB3_waddlewing
+			2.0:
+				sprite_index = A.spr_waddlewing
+			3.0:
+				sprite_index = A.spr_NSMBU_waddlewing_res
+
+
+# from objects/obj_waddlewing_res/Draw_0.gml
+func _gm_draw() -> void:
+	if GM.instance_find(A.obj_levelmanager, 0).editor == 0.0 or Scr.outside_view(self) > 0.5:
+		return
+	if drag == 1.0:
+		GM.draw_sprite_ext(grid_selected, drop_lock, x, y, 1.0, 1.0, 0.0, GM.c_white, 1.0)
+	elif mouse_up == 1.0 and G.cursor == 0.0:
+		GM.draw_sprite_ext(grid_selected, 0.0, x, y, 1.0, 1.0, 0.0, GM.c_white, 1.0)
+	if G.apariencia != 3.0:
+		Scr.draw_sprite_custom_origin(self, sprite_index, image_index, x_draw, y_draw, 13.0, -5.0, s_scalex * direct, s_scaley, rotacion, GM.c_white, m_alpha)
+	else:
+		Scr.draw_sprite_custom_origin(self, sprite_index, image_index, x_draw, y_draw, 16.0, -5.0, s_scalex * direct, s_scaley, rotacion, GM.c_white, m_alpha)
+	if mouse_up == 1.0 and drag == 0.0 and G.cursor == 2.0:
+		GM.draw_sprite_ext(grid_selected, 0.0, x, y, 1.0, 1.0, 0.0, GM.c_white, 1.0)

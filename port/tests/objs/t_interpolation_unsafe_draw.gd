@@ -1,4 +1,4 @@
-extends "res://objects/obj_enemyparent.gd"
+extends "res://objects/core/obj_enemyparent.gd"
 
 
 func _gm_draw() -> void:

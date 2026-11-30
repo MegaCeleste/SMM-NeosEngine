@@ -54,7 +54,7 @@ def macro_value(v: str) -> tuple[str, str]:
 def main() -> int:
     out = [
         "# 由 tools/gen_scr.py 生成，不要手改。",
-        "# 脚本门面：原版的全部宏、枚举，以及 port/scripts/*.gd 里每个已移植脚本函数的转发。",
+        "# Compatibility facade for the original macros, enums, and ported script functions.",
         "class_name Scr",
         "extends RefCounted",
         "",
@@ -88,13 +88,14 @@ def main() -> int:
         out.append(f"enum {name} {{ {members} }}")
     out.append("")
     # ---- 脚本函数转发 ----
-    files = sorted(p for p in SCRIPTS.glob("*.gd") if p.name != "scr.gd")
+    files = sorted((p for p in SCRIPTS.rglob("*.gd") if p != SCRIPTS / "scr.gd"), key=lambda p: p.name)
     out.append(f"# ---- 已移植脚本（{len(files)} 个文件） ----")
     seen: dict[str, str] = {}
     body: list[str] = []
     for p in files:
         mod = "_m_" + p.stem.lstrip("_")
-        out.append(f'const {mod} = preload("res://scripts/{p.name}")')
+        path = p.relative_to(PORT).as_posix()
+        out.append(f'const {mod} = preload("res://{path}")')
         for m in FUNC_RE.finditer(read_text(p)):
             fname, params, ret = m.group(1), m.group(2), m.group(4)
             if fname.startswith("_") and fname == "_toplevel":
