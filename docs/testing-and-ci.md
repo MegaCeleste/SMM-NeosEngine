@@ -14,7 +14,7 @@ renderer and Android checks remain a separate platform tier.
 | Tier | Purpose | Included Suites (`port/tests/`) | Target Runtime | Run Trigger |
 |---|---|---|---|---|
 | **Tier 0: Static & Parse** | Catch syntax/type/boundary violations before running gameplay | `check_load.tscn` (all `objects/` + `scripts/`), `gdlint`, architectural boundary lint (no `A.obj_*`/`G.*` in `port/gm/` post-P1) | < 15 sec | Every local edit & every PR |
-| **Tier 1: Fast Core Regression** | Verify deterministic runtime contracts, persistence, and core gameplay mechanics | `test_main.tscn`, `test_boot.tscn`, `test_level.tscn`, `test_boss_damage.tscn`, `test_output_layout.tscn`, `test_interpolation_logic.tscn`, `test_settings.tscn`, `test_settings_ui.tscn`, plus future `LevelCodecV1` & `LegacySweImporter` unit tests | < 60 sec | Every PR (required CI check) |
+| **Tier 1: Fast Core Regression** | Verify deterministic runtime contracts, persistence, and core gameplay mechanics | `test_main.tscn`, `test_boot.tscn`, `test_level.tscn`, `test_boss_damage.tscn`, `test_output_layout.tscn`, `test_interpolation_logic.tscn`, `test_settings.tscn`, `test_settings_ui.tscn`, `test_level_codec.tscn`, `test_entity_registry.tscn` | < 60 sec | Every PR (required CI check) |
 | **Tier 2: Full Headless Matrix** | Exhaustive smoke + behavioral coverage across all entities, styles, and editor flows | `test_player.tscn`, `test_items.tscn`, `test_enemies.tscn`, `test_bosses.tscn`, `test_specials.tscn`, `test_editor.tscn`, `test_editor_resources.tscn`, `test_batch10_flow.tscn`, `test_batch11.tscn`, `test_guardabot_capacity.tscn`, `test_guest.tscn`, `test_pause.tscn`, `test_end_screens.tscn`, `test_gb_detail.tscn` | 3–8 min | Merge to `main`, release tags, nightly, & P1–P4 phase sign-off |
 | **Tier 3: Real Renderer & Platform** | Verify OpenGL pixels, shadows, shaders, display interpolation, and Android builds | `test_interpolation_render.tscn`, `test_render_output.tscn`, `shot_*.tscn` visual diffs, plus Android APK export & touch-control verification | Manual / GPU runner | Rendering/UI/Android changes & pre-release |
 
@@ -46,7 +46,8 @@ python tools/run_tests.py --suite test_enemies
   assets or to force a refresh. Each Godot process has an isolated user data directory.
 - Each suite has a timeout. A nonzero exit code, script or parse error, failed load or
   assertion, or a shutdown leak fails the run. The runner prints per-suite timings and
-  includes the relevant output when a check fails.
+  includes the relevant output when a check fails. The Windows `check_load`
+  allowance accounts for cold-cache loading of the full script tree.
 - Tier 2 runs up to four independent suites in parallel, including separate enemy
   group processes. The larger `other` group has a 15-minute timeout on Windows.
   The single-suite command runs all five groups across all four styles in one
@@ -80,9 +81,10 @@ Batch 3–7 suites (`test_player.tscn`, `test_items.tscn`, `test_enemies.tscn`, 
 3. **Entity Interactions (`test_items.tscn`, `test_enemies.tscn`, `test_specials.tscn`)**:
    - Assert outcomes: ?-block spawns mushroom/coin, Koopa stomp spawns shell and beach koopa, kicked shell defeats downstream enemy, P-Switch swaps coins/flipblocks, doors/pipes teleport Mario to target exit.
 4. **Level Codec & Legacy `.swe` Round-Trip (`port/tests/test_level_codec.gd`, P3)**:
-   - Verify lossless Schema v1 save → load; verify 3.5.1 and source `.swe` import parity, explicitly asserting that conveyors (`obj_cinta_*`) and slopes (`obj_slopes`) survive import → save v1 → reload intact.
-5. **Editor & `EntityRegistry` Round-Trip (`test_editor.tscn` expansion, P3–P4)**:
-   - Place entity with custom properties → enter playtest → verify spawned runtime state matches → exit playtest → save level → reload level → verify editor items restored accurately.
+   - Check source and short-key import parity, v1 round trips, retained subworld data, slopes and conveyors, and rejection of tampered or unsupported input.
+5. **Editor & `EntityRegistry` Round-Trip (`test_entity_registry.tscn` and `test_editor.tscn`, P3)**:
+   - Place pilots in the editor, check runtime properties in playtest, return to edit, save, reload, and play again. Verify legacy pilot aliases and a custom definition through the same registry paths.
+   - Verify that the editor can save changes to an imported level without changing the original file. Guardabot suites cover mixed-format lists, capacity, v1 details, play, and deletion.
 6. **Native `Control` UI & Input Routing (`port/tests/test_ui_input.gd`, P4)**:
    - Assert that clicking/tapping an open `Control` modal or settings panel updates UI state *without* triggering underlying GMS `_mouse_*` world placement, and verify Android virtual touch inputs drive `InputRouter` identically to keyboard checks.
 

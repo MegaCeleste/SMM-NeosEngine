@@ -56,6 +56,8 @@ static func _capture(title: String, first_save: bool) -> Dictionary:
 		document["meta"]["created_utc"] = Time.get_datetime_string_from_system(true) + "Z"
 		return document
 	var meta: Dictionary = _loaded["meta"].duplicate(true)
+	if not first_save and meta.has("title"):
+		document["meta"]["title"] = meta["title"]
 	meta.merge(document["meta"], true)
 	document["meta"] = meta
 	var retained_settings: Dictionary = _loaded["settings"].duplicate(true)

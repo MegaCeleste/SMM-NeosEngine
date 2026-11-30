@@ -45,7 +45,15 @@ static func _section(inst: ResourceObject) -> String:
 
 static func _capture_row(inst: GMObject, section: String) -> Dictionary:
 	var row: Dictionary = inst.get_meta(LegacyLevelData.RECORD_KEYS, {}).duplicate(true)
-	row.merge({"object": GM.object_get_name(inst.object_index), "x_pos": inst.x, "y_pos": inst.y}, true)
+	var object_name: String = GM.object_get_name(inst.object_index)
+	row.merge({"object": object_name, "x_pos": inst.x, "y_pos": inst.y}, true)
+	var definition: EntityDef = EntityRegistry.by_editor_object(StringName(object_name))
+	if definition != null:
+		var props: Dictionary = row.get(LegacyLevelData.ENTITY_PROPS, {}).duplicate(true)
+		props.merge(definition.read_editor_props(inst), true)
+		row[LegacyLevelData.ENTITY_ID] = String(definition.id)
+		row[LegacyLevelData.ENTITY_PROPS] = definition.normalize_props(props)
+		return row
 	match section:
 		"SUELO":
 			row["index"] = inst.image_index
@@ -132,6 +140,8 @@ static func _place_row(section: String, row: Dictionary, play_mode: bool, door_c
 	resource.x_draw = inst.x
 	resource.y_draw = inst.y
 	_apply_resource(resource, section, row)
+	if row.has(LegacyLevelData.ENTITY_ID):
+		EntityRegistry.apply_editor(inst, StringName(row[LegacyLevelData.ENTITY_ID]), row[LegacyLevelData.ENTITY_PROPS])
 	return true
 
 

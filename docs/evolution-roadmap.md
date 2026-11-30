@@ -164,6 +164,22 @@ P1 + P2 (core base classes and domain paths ready).
 - **Stream A**: `LevelCodecV1` + `LegacySweImporter` + round-trip unit tests.
 - **Stream B**: `EntityDef` / `EntityRegistry` core + editor/playtest adapter integration.
 
+### P3 Implementation
+
+The editor and Guardabot share `LevelFiles` for plaintext `.openwe.json`
+and `.json` levels and read-only `.swe` import. New saves use
+`.openwe.json`. When the editor saves changes to a legacy file, it writes a
+new JSON sibling and switches the active filename. The import records retain
+unmigrated objects, linked doors, pipes and their warp targets, and additional
+legacy worlds. Conveyor sizes and slope identities survive the editor round trip.
+
+`EntityPropDef`, `EntityDef`, and `EntityRegistry` provide property
+normalization, v1 records, and runtime creation. `PilotEntities` registers
+`openwe:koopa_green`, `openwe:question_block`, and `openwe:conveyor`.
+Their existing palette entries and editor controls remain in use. The
+generic editor binding supports further registered definitions, with broader
+palette and inspector work in P4 and legacy migration in P5.
+
 ### Automated Acceptance Criteria
 - Unit tests verify: Schema v1 save/reload lossless round-trip, 3.5.1 + source `.swe` import parity (including conveyors & slopes), and pilot entities completing full editor→play→save→reload flow.
 - All Tier 0–2 tests green; no remaining `.swe` logic inside `port/gm/`.

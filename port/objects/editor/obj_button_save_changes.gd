@@ -55,6 +55,7 @@ func _user_0() -> void:
 	if not failure.is_empty():
 		for loading: GMObject in GM.with_list(A.obj_load_image):
 			loading.instance_destroy()
+		press = 1.0
 		G.instance_deactivate = 1.0
 		push_warning(failure)
 		Scr.scr_toast(self, 1.0, Scr.scr_language(self, 103.0))

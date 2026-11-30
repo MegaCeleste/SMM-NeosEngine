@@ -16,7 +16,10 @@ func _ready() -> void:
 func _test_legacy_round_trip() -> void:
 	var source: Dictionary = {
 		"MAIN": {
-			"AJUSTES": [{"user": "Creator", "apariencia": 2, "description": "Tracks", "water_level": 336}],
+			"AJUSTES": [{
+				"user": "Creator", "apariencia": 2, "description": "Tracks", "water_level": 336,
+				"condiciones": 0, "condiciones_count": 5,
+			}],
 			"SUELO": [{"x_pos": 32, "y_pos": 48, "index": 44}],
 			"NIVEL": [
 				{"object": "obj_slopes", "x_pos": 32, "y_pos": 48, "rotacion": 90},
@@ -44,17 +47,27 @@ func _test_legacy_round_trip() -> void:
 	if not reloaded.succeeded():
 		return
 	_check(_same_json(reloaded.document["legacy_worlds"]["SUB1"], source["SUB1"]), "Subworld data survives.")
+	var settings: Dictionary = LegacyLevelData.to_settings(reloaded.document)
+	_check(settings["condiciones"] == 0 and settings["condiciones_count"] == 5, "Disabled condition data survives.")
 	var tiles: Array = reloaded.document["tiles"]
 	_check(tiles.size() == 1 and tiles[0]["id"] == "legacy:obj_slopes", "Slope records are combined.")
 	_check(tiles[0]["variant"] == 44 and tiles[0]["props"]["rotacion"] == 90, "Slope frame and rotation survive.")
-	var rows: Dictionary = LegacyLevelData.to_sections(reloaded.document)
-	_check(_same_json(rows["NIVEL"], source["MAIN"]["NIVEL"].slice(1)), "Conveyors keep their sizes and settings.")
+	var belts: Array = reloaded.document["entities"].filter(
+		func(row: Dictionary) -> bool: return row["id"] in ["openwe:conveyor", "legacy:obj_cinta_on_res"]
+	)
+	_check(belts.size() == 2, "Both conveyors survive conversion.")
+	if belts.size() == 2:
+		_check(belts[0]["props"] == {"width": 5, "fast": true, "direction": 1}, "Conveyor props are normalized.")
+		_check(_same_json(belts[1]["props"], {"width": 4, "color": 0, "direct_t": 3}), "Switch belt props survive.")
 
 
 func _test_invalid_input() -> void:
 	var corrupt: PackedByteArray = _encode({"MAIN": {"AJUSTES": [{}]}})
 	corrupt[0] = 65 if corrupt[0] != 65 else 66
 	_check(not LegacySweImporter.decode(corrupt, KEY).succeeded(), "Tampered level fails authentication.")
+	corrupt = _encode({"MAIN": {"AJUSTES": [{}]}})
+	corrupt[-2] = 48 if corrupt[-2] != 48 else 49
+	_check(not LegacySweImporter.decode(corrupt, KEY).succeeded(), "Tampered MAC fails authentication.")
 	for version: String in ["0", "2", "1.5", '"1"', "null"]:
 		var result: LevelCodecV1.Result = LevelCodecV1.decode('{"schema_version": %s}' % version)
 		_check(not result.succeeded() and "schema_version" in result.error, "Invalid version provides an error.")

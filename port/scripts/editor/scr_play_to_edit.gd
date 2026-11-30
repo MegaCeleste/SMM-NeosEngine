@@ -532,4 +532,5 @@ static func scr_play_to_edit(me: GMObject):
 			inst.instance_destroy()
 			GM.instance_activate_object(A.obj_bumper_res)
 		GM.other = _other131
+	EntityRegistry.cleanup_playtest()
 	G.instance_deactivate = 1.0

@@ -545,13 +545,7 @@ static func scr_edit_to_play(me: GMObject):
 				inst2.wings = inst.wings
 				inst2.paracaidas = inst.paracaidas
 				inst2.key = inst.key
-	if GM.instance_exists(A.obj_koopa_res):
-		for inst in GM.with_list(A.obj_koopa_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_koopa)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-				inst2.key = inst.key
+	EntityRegistry.spawn_editor_group(A.obj_koopa_res)
 	if GM.instance_exists(A.obj_koopa_b_res):
 		for inst in GM.with_list(A.obj_koopa_b_res):
 			inst.visible = false
@@ -904,10 +898,7 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_clown_fire_res):
 			inst.visible = false
 			GM.instance_create(inst.x, inst.y, A.obj_clown_fire)
-	if GM.instance_exists(A.obj_cinta_res):
-		for inst in GM.with_list(A.obj_cinta_res):
-			inst.visible = false
-			inst.event_user(3)
+	EntityRegistry.spawn_editor_group(A.obj_cinta_res)
 	if GM.instance_exists(A.obj_cinta_on_res):
 		for inst in GM.with_list(A.obj_cinta_on_res):
 			inst.visible = false
@@ -1099,21 +1090,7 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_nube_res):
 			inst.visible = false
 			GM.instance_create(inst.x, inst.y, A.obj_nube)
-	if GM.instance_exists(A.obj_qblock_res):
-		for inst in GM.with_list(A.obj_qblock_res):
-			inst.visible = false
-			match float(inst.sprout):
-				0.0:
-					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_block)):
-						inst2.wings = inst.wings
-				-1.0:
-					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_block_multicoin)):
-						inst2.wings = inst.wings
-				_:
-					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_block)):
-						inst2.sprout = inst.sprout
-						inst2.progresivo = inst.progresivo
-						inst2.wings = inst.wings
+	EntityRegistry.spawn_editor_group(A.obj_qblock_res)
 	if GM.instance_exists(A.obj_noteblock_res):
 		for inst in GM.with_list(A.obj_noteblock_res):
 			inst.visible = false
@@ -1272,5 +1249,6 @@ static func scr_edit_to_play(me: GMObject):
 					inst2.sprout = inst.sprout
 					inst2.progresivo = inst.progresivo
 					inst2.wings = inst.wings
+	EntityRegistry.spawn_remaining_editor_entities()
 	G.instance_deactivate = 1.0
 

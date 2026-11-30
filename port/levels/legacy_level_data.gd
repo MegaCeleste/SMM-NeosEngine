@@ -20,6 +20,8 @@ const SETTING_DEFAULTS: Dictionary = {
 	"condiciones": 0, "condiciones_type": 0, "condiciones_object": 0, "condiciones_count": 0,
 	"ds_s": 0, "meteorites": 0,
 }
+const ENTITY_ID: String = "_entity_id"
+const ENTITY_PROPS: String = "_entity_props"
 const RECORD_KEYS: StringName = &"openwe_level_record"
 
 
@@ -79,6 +81,10 @@ static func _from_settings(source: Dictionary, title: String) -> Dictionary:
 	settings["clear_condition"] = condition if bool(extra.get("condiciones", 0)) else null
 	for field: String in SETTING_DEFAULTS:
 		extra.erase(field)
+	if settings["clear_condition"] == null:
+		for field: String in ["type", "object", "count"]:
+			if LevelCodecV1.is_number(condition[field]) and condition[field] != 0:
+				extra["condiciones_" + field] = condition[field]
 	if not extra.is_empty():
 		settings["legacy_props"] = extra
 	return {
@@ -168,8 +174,20 @@ static func _append_entities(document: Dictionary, section: String, rows: Array)
 				"type": "door", "a": [x, y], "b": target, "id": "legacy:" + obj, "props": props,
 			})
 		else:
-			document["entities"].append({"id": "legacy:" + obj, "kind": kind, "x": x, "y": y, "props": props})
+			document["entities"].append(_entity_record(row, props, obj, kind, x, y))
 	return true
+
+
+static func _entity_record(
+	row: Dictionary, props: Dictionary, object_name: String, kind: String, x: Variant, y: Variant
+) -> Dictionary:
+	if row.has(ENTITY_ID):
+		return {"id": row[ENTITY_ID], "x": x, "y": y, "props": row[ENTITY_PROPS]}
+	if kind == "entity":
+		var canonical: Dictionary = EntityRegistry.from_legacy(object_name, x, y, props)
+		if not canonical.is_empty():
+			return canonical
+	return {"id": "legacy:" + object_name, "kind": kind, "x": x, "y": y, "props": props}
 
 
 static func _merge_slope(document: Dictionary, row: Dictionary) -> void:
@@ -203,11 +221,7 @@ static func to_sections(document: Dictionary) -> Dictionary:
 	for entity: Dictionary in document["entities"]:
 		var section: Variant = ENTITY_SECTIONS.find_key(entity.get("kind", "entity"))
 		if section != null:
-			var row: Dictionary = entity.get("props", {}).duplicate(true)
-			row.merge({
-				"object": String(entity["id"]).trim_prefix("legacy:"), "x_pos": entity["x"], "y_pos": entity["y"],
-			}, true)
-			main[section].append(row)
+			main[section].append(_editor_row(entity))
 	for link: Dictionary in document["links"]:
 		var row: Dictionary = link.get("props", {}).duplicate(true)
 		var a: Array = link["a"]
@@ -223,3 +237,20 @@ static func to_sections(document: Dictionary) -> Dictionary:
 				row.merge({"x_pos": a[0], "y_pos": a[1], "t_x_pos": b[0], "t_y_pos": b[1], "warp": 1}, true)
 				main["TUBERIAS"].append(row)
 	return main
+
+
+static func _editor_row(entity: Dictionary) -> Dictionary:
+	var entity_id: String = entity["id"]
+	var row: Dictionary = {"x_pos": entity["x"], "y_pos": entity["y"]}
+	var props: Dictionary = entity.get("props", {})
+	if entity_id.begins_with("legacy:"):
+		row["object"] = entity_id.trim_prefix("legacy:")
+		row.merge(props)
+		return row
+	var definition: EntityDef = EntityRegistry.by_id(StringName(entity_id))
+	row["object"] = entity_id
+	if definition != null and not definition.legacy_editor_object.is_empty():
+		row["object"] = String(definition.legacy_editor_object)
+	row[ENTITY_ID] = entity_id
+	row[ENTITY_PROPS] = props
+	return row

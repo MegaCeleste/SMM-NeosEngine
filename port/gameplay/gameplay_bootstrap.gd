@@ -40,7 +40,6 @@ const RIGID_DRAW_SCRIPTS: Array[String] = [
 	"obj_grrrol_new",
 	"obj_hammerbro",
 	"obj_jumppiranha",
-	"obj_koopa",
 	"obj_koopa_b",
 	"obj_koopa_red",
 	"obj_koopa_red_b",
@@ -67,6 +66,7 @@ const RIGID_DRAW_SCRIPTS: Array[String] = [
 
 
 func _ready() -> void:
+	PilotEntities.register_all()
 	GM.runtime.configure_objects(_load_object_script, _configure_presentation)
 	GM.presentation.configure(_select_tracked_actor, _sprite_shadows_enabled, 3)
 	EditorRoom.install()
@@ -80,6 +80,10 @@ static func _load_object_script(script_path: String) -> GDScript:
 
 
 static func _configure_presentation(cls: GMClass) -> void:
+	var definition: EntityDef = EntityRegistry.by_runtime_class(cls)
+	if definition != null:
+		EntityRegistry.apply_presentation(cls, definition)
+		return
 	match cls.id:
 		A.obj_levelmanager, A.obj_creator_jugar_editar, A.obj_cursor, A.obj_alert_condicion, A.obj_persistent:
 			cls.presentation_mode = GMClass.PresentationMode.VIEW_ANCHORED

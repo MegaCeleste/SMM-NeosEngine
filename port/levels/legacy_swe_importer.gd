@@ -46,7 +46,11 @@ const SWE_KEYS: Dictionary = {
 		"parachute": "paracaidas",
 		"w_mode": "modo_water",
 		"scl": "s_scaley",
+		"wth": "width",
+		"hht": "height",
+		"clr": "color",
 	},
+	"SUELO": {"rot": "rotacion", "dir": "direct_t", "sclx": "s_scalex", "scl": "s_scaley"},
 	"TUBERIAS":
 	{
 		"sz": "size",

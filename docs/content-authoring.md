@@ -4,7 +4,7 @@
 > Audience: Contributors adding new enemies, blocks, items, gimmicks, decorations, or preparing future themes/powerups.
 > Related: [architecture.md](architecture.md) | [evolution-roadmap.md](evolution-roadmap.md) | [coding-standards.md](coding-standards.md)
 
-This guide defines how new gameplay content is added cleanly—first covering the **target data-driven workflow (Phase P3+)** and then the **transitional rules (Pre-P3)** so contributions today do not create future refactoring debt.
+This guide defines how new gameplay content is added cleanly—first covering the **P3 registry workflow** and then the **transitional rules for unmigrated content** so contributions today do not create future refactoring debt.
 
 ---
 
@@ -18,101 +18,100 @@ This guide defines how new gameplay content is added cleanly—first covering th
 
 ---
 
-## 2. Target Workflow (Post-P3 `EntityRegistry`)
+## 2. Registered Entities
 
-Once Phase P3 lands `EntityRegistry` and `LevelCodecV1`, adding a new placeable entity (enemy, block, gimmick, item, or decoration) requires **four self-contained steps**:
+P3 registers the Green Koopa, Question Block, and Conveyor in
+[pilot_entities.gd](../port/registry/pilot_entities.gd). The registry handles their
+identity, property normalization, level I/O, and runtime creation. Existing editor
+objects and palette tools supply the editor interactions during the transition.
 
-### Step 1: Define the `EntityDef` Descriptor
+### 1. Define the Runtime Actor
 
-Create a declarative `EntityDef` entry (e.g., `port/registry/entities/koopa_spike.tres` or a typed registration module) specifying editor metadata, editable inspector properties, and runtime behavior in one place:
-
-```gdscript
-# Example conceptual EntityDef registration (post-P3)
-static func build_def() -> EntityDef:
-	var def := EntityDef.new()
-	def.id = &"openwe:spike_koopa"
-	def.category = EntityDef.Category.ENEMIES
-	def.display_name = "Spike Koopa"
-	def.editor_sprite = A.spr_SMW_koopa # or dedicated Texture2D
-	def.spawn_offset = Vector2(0.0, 0.0)
-	def.runtime_script = preload("res://objects/enemies/spike_koopa.gd")
-	def.presentation_mode = GMClass.PresentationMode.RIGID_ACTOR
-	def.casts_shadow = true
-	def.editable_props = [
-		EntityPropDef.bool_prop(&"wings", "Wings", false),
-		EntityPropDef.enum_prop(&"direction", "Direction", [-1, 1], -1),
-	]
-	return def
-```
-
-Because `EntityRegistry` drives the editor palette, inspector, playtest spawner, and `LevelCodecV1` JSON serializer automatically:
-- No `obj_*_res` wrapper class is needed.
-- No edits to `scr_edit_to_play.gd`, `obj_load_level.gd`, or `obj_button_save_changes.gd` are needed.
-
-### Step 2: Implement the Typed Runtime Script
-
-Place the script under the appropriate domain folder (e.g., `port/objects/enemies/spike_koopa.gd`) and write strictly typed GDScript following [coding-standards.md](coding-standards.md):
+Create a typed gameplay script in the appropriate domain. This example uses a
+minimal actor to demonstrate the registry contract.
 
 ```gdscript
-class_name SpikeKoopa
-extends EnemyBase
+class_name WeightMarker
+extends GMObject
 
-@export var wings: bool = false
-@export var direction: int = -1
-
-func _create() -> void:
-	super._create()
-	sprite_index = A.spr_SMW_koopa
-	hspeed = 0.5 * float(direction)
-
-func _step() -> void:
-	update_swimming_state()
-	apply_enemy_separation()
-	apply_horizontal_collision()
-	apply_vertical_collision()
-	if hspeed > 0.0:
-		direction = 1
-	elif hspeed < 0.0:
-		direction = -1
-
-func on_stomped(player: PlayerBase) -> void:
-	player.bounce_from_stomp(self)
-	if wings:
-		wings = false
-		return
-	spawn_defeated_effect()
-	instance_destroy()
+var strength: float = 1.0
 ```
 
-**Key Authoring Rules**:
-- Declare every configurable property explicitly as a typed variable (`bool`, `int`, `float`, `StringName`)—never untyped `= null`.
-- Use `GM.eq(a, b)` when comparing accumulated fractional velocities (`hspeed`, `vspeed`) against float thresholds (per GML epsilon semantics).
-- Do not override Godot's `_process` or `_physics_process`; stay inside `_create`, `_step`, `_step_begin`, `_step_end`, `_gm_draw`, etc.
-- If implementing custom `_gm_draw()`, ensure all draw coordinates are relative to `(x, y)` if using `PresentationMode.RIGID_ACTOR`; otherwise mark `PresentationMode.TICK_ONLY` or `VIEW_ANCHORED`.
+Keep actor events on the deterministic runtime. Use a domain parent such as
+`EnemyBase` or `BlockBase` when the gameplay needs the parent's physics,
+collision handling, or interaction behavior.
 
-### Step 3: Register Assets & Collision Masks
+### 2. Define and Register the Entity
 
-- Place raw textures/audio in `port/assets/` following existing naming conventions (`spr_<style>_<name>.png`, `snd_<name>.ogg`).
-- Verify sprite origin (`xo`, `yo`), bounding box (`bl`, `bt`, `br`, `bb`), and collision mask type:
-  - Prefer `COL_AABB` (rectangle) for simple enemies/blocks.
-  - Use `COL_PRECISE` only when slope or irregular pixel hitboxes are genuinely required (see `tools/gen_masks.py`).
-- Verify `cull_r` and sprite shadow behavior if the entity uses custom drawing.
+Subclass `EntityDef` to bind properties to the gameplay actor. Set
+`runtime_object_id` for an existing GM object, or set `runtime_script` for a
+script registered by the spawner. Set `runtime_parent_id` if the script needs
+legacy parent-object queries.
 
-### Step 4: Add Behavioral Tests
+```gdscript
+class_name WeightMarkerDef
+extends EntityDef
 
-Add a focused test under `port/tests/` (see [testing-and-ci.md](testing-and-ci.md)) covering:
-1. Spawning via `EntityRegistry` with custom `props` (e.g., `wings = true`, `direction = 1`).
-2. Core gameplay interaction (e.g., player stomps winged enemy → wings stripped; second stomp → defeated; player bounces).
-3. Schema v1 save → load round-trip preserving `id` and `props`.
+
+func _init() -> void:
+	id = &"openwe:weight_marker"
+	category = Category.GIMMICKS
+	display_name = "Weight Marker"
+	editor_sprite = A.spr_cinta_res
+	runtime_script = WeightMarker
+	spawn_offset = Vector2(8.0, 0.0)
+	casts_shadow = false
+	editable_props = [EntityPropDef.float_prop(&"strength", "Strength", 1.0, 0.0, 4.0)]
+
+
+func apply_runtime_props(inst: GMObject, props: Dictionary) -> void:
+	var marker: WeightMarker = inst as WeightMarker
+	marker.strength = props["strength"]
+```
+
+Register the descriptor once during gameplay bootstrap with
+`EntityRegistry.register(WeightMarkerDef.new())` and check for `OK`.
+`EntityRegistry.serialize(&"openwe:weight_marker", position, props)`
+creates a v1 entity record. `EntityRegistry.spawn_for_play()` applies the
+offset, creates the actor, and applies normalized properties after its create event.
+
+### 3. Bind Editor and Import Properties
+
+For an entity placed through the current editor, set `legacy_editor_object`
+to its object name. The object must descend from `obj_parent_resource`.
+The existing palette controls still select the editor object. Override
+`read_editor_props()` and `apply_editor_props()` when the editor object
+owns typed property fields. Call the base methods to retain extension
+properties. Set `legacy_object_name` to an existing runtime name for class
+metadata and import lookup where applicable.
+
+`EntityPropDef.bool_prop()`, `int_prop()`, `float_prop()`, and
+`enum_prop()` define defaults and legal values. Supply the optional final
+alias argument when the source file used a different key, as with
+`parachute` and `paracaidas`. Each descriptor can choose a variant runtime
+object by overriding `select_runtime_object()`. The Question Block uses
+this for its multi-coin variant.
+
+The save buttons, editor loader, and play conversion already call the
+registry. Use the generic path for new objects. The three existing
+pilots keep their original play conversion positions to preserve creation order.
+
+### 4. Verify the Entity
+
+Add coverage for non-default properties through the editor, playtest,
+return to editing, v1 save, reload, and another playtest. If a legacy alias
+exists, verify import also resolves the canonical ID and props. For visible
+actors, check collision masks, the sprite origin, and whether the presentation
+mode is suitable for the actor's draw code on desktop and Android.
 
 ---
 
-## 3. Transitional Workflow (Pre-P3)
+## 3. Transitional Workflow for Unmigrated Entities
 
-Until Phase P3 (`EntityRegistry` + `LevelCodecV1`) is complete, follow these guardrails when prototyping or adding content:
+Use these guardrails when maintaining existing content before its P5 migration:
 
-1. **No `gm.gd` Edits**: If an entity needs smooth display interpolation or shadow exclusion, configure it via `GMClass` metadata / gameplay adapter (available after P1), **never** by editing `_RIGID_DRAW_OWNERS` in `gm.gd`.
-2. **Isolate New Code**: Write the runtime entity in clean, statically typed GDScript in its own file; keep any unavoidable glue into `scr_edit_to_play.gd` or legacy `_res` objects to a 1–3 line adapter call with `# TODO(P3): migrate to EntityRegistry`.
+1. **Configure Presentation in Gameplay**: Set interpolation and shadow policy through the gameplay adapter or a descriptor.
+2. **Keep Legacy Bindings Local**: Use typed code in the owning object and use the registered workflow for new entities.
 3. **Avoid `scr.gd` & `g.gd` Bloat**: Put helper functions in a domain script (`class_name FooHelpers`) rather than adding global functions to `scr.gd` or flat fields to `g.gd`.
 4. **Use Named Methods Internally**: Even if a legacy parent invokes `_user_0` / `_user_1`, implement the logic in a clean named method (`func _handle_stomp() -> void`) and delegate `_user_1()` to it.
 

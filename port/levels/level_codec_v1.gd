@@ -42,7 +42,7 @@ static func write(path: String, document: Dictionary) -> String:
 	var file: FileAccess = FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return error_string(FileAccess.get_open_error())
-	var output: Dictionary = document.duplicate()
+	var output: Dictionary = checked.document.duplicate()
 	output["schema_version"] = LevelMigrations.CURRENT_VERSION
 	var written: bool = file.store_string(JSON.stringify(output, "\t", true, true) + "\n")
 	file.flush()
@@ -72,7 +72,23 @@ static func validate(value: Variant) -> Result:
 		for record: Variant in document[field]:
 			if not record is Dictionary or not _valid_record(field, record):
 				return Result.new({}, "Invalid record in %s." % field)
-	return Result.new(document)
+	var normalized: Dictionary = document.duplicate()
+	var entities: Array[Dictionary] = []
+	for entity: Dictionary in document["entities"]:
+		if String(entity["id"]).begins_with("legacy:") and entity.get("kind", "entity") == "entity":
+			var canonical: Dictionary = EntityRegistry.from_legacy(
+				String(entity["id"]).trim_prefix("legacy:"), entity["x"], entity["y"], entity.get("props", {})
+			)
+			if not canonical.is_empty():
+				entities.append(canonical)
+				continue
+		var definition: EntityDef = EntityRegistry.by_id(StringName(entity["id"]))
+		if definition != null:
+			entity = entity.duplicate()
+			entity["props"] = definition.normalize_props(entity.get("props", {}))
+		entities.append(entity)
+	normalized["entities"] = entities
+	return Result.new(normalized)
 
 
 static func _valid_record(section: String, record: Dictionary) -> bool:

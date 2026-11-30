@@ -159,18 +159,22 @@ Each content entity is defined once via a typed `EntityDef extends Resource` (`.
 |---|---|---|
 | `id` | `StringName` | Stable canonical ID (e.g. `&"openwe:koopa_green"`). |
 | `legacy_object_name` | `StringName` | Optional alias for `.swe` import & legacy code compatibility (e.g. `&"obj_koopa"`). |
-| `category` | `EntityCategory` | Editor palette tab (`TERRAIN`, `BLOCKS`, `ITEMS`, `ENEMIES`, `BOSSES`, `GIMMICKS`, `DECORATIONS`, `AUDIO`). |
-| `editor_icon` | `Texture2D` / sprite ref | Preview graphic and snap grid offset in editor palette & canvas. |
+| `legacy_editor_object` | `StringName` | Optional editor object alias (e.g. `&"obj_koopa_res"`). |
+| `category` | `EntityDef.Category` | Palette grouping (`TERRAIN`, `BLOCKS`, `ITEMS`, `ENEMIES`, `BOSSES`, `GIMMICKS`, `DECORATIONS`, `AUDIO`). |
+| `display_name` | `String` | Human-readable entity name. |
+| `editor_sprite` | `int` | Sprite resource ID for an editor preview. |
 | `editable_props` | `Array[EntityPropDef]` | Declarative inspector options (e.g. `wings: bool`, `parachute: bool`, `direction: int`, `variant: int`, `has_key: bool`) replacing per-`_res` wheel/menu code. |
-| `runtime_script` | `Script` | Gameplay `GMObject` subclass instantiated in play mode. |
-| `presentation_mode` | `PresentationMode` | Declarative interpolation policy (`TICK_ONLY`, `RIGID_ACTOR`, etc.). |
+| `runtime_script` / `runtime_object_id` | `Script` / `int` | Runtime script or existing GM object ID used by the spawner. |
+| `presentation_mode` | `GMClass.PresentationMode` | Declarative interpolation policy (`TICK_ONLY`, `RIGID_ACTOR`, etc.). |
 | `casts_shadow` | `bool` | Whether gameplay sprite shadows apply. |
 | `spawn_offset` | `Vector2` | Editor-grid to gameplay-origin offset (replacing ad-hoc offsets in `scr_edit_to_play.gd`). |
 
-### What `EntityRegistry` Replaces
-1. **Editor Placement**: A generic `EditorPlacementGhost` / `EditorItemNode` renders and edits any `EntityDef` from its `editable_props` instead of maintaining 173 individual `obj_*_res` scripts.
-2. **Edit ↔ Play Transition**: `EntityRegistry.spawn_for_play(entity_id, pos, props)` replaces the giant hardcoded `if GM.instance_exists(A.obj_*_res)` chains in `scr_edit_to_play.gd` (1,280 lines) and `obj_editormanager.gd` (1,976 lines).
-3. **Serialization**: `LevelCodecV1` serializes `{ "id": def.id, "x": x, "y": y, "props": props }` uniformly, eliminating `obj_button_save_changes.gd` / `obj_load_level.gd` per-object switch cases.
+### P3 Integration
+
+- `PilotEntities.register_all()` registers the Green Koopa, Question Block, and Conveyor at gameplay bootstrap. Bootstrap uses the runtime alias to apply their presentation and shadow policies.
+- Existing palette tools place the pilot editor objects. `EntityDef.read_editor_props()`, `apply_editor_props()`, and `apply_runtime_props()` bind the descriptor to those objects. The generic inspector is planned for P4.
+- The play converter calls `EntityRegistry.spawn_for_play()` through the editor bridge. Pilot objects keep their positions in the legacy creation order. New registered editor objects use the generic conversion and cleanup path.
+- The level codec stores registered instances as `{ "id", "x", "y", "props" }`. Both source-format and 3.5.1 imports resolve editor aliases to canonical IDs. Legacy instances outside the pilot use the record format described below.
 
 ### Reserved Extension Seams (Post-Phase 1)
 - **`ThemeDef` Seam**: Centralizes background layers, tileset mappings, music tracks, and night-mode shaders per biome (`ground`, `castle`, `underwater`, etc.) so new themes do not scatter conditionals across `scr_bg_*` and `obj_levelmanager`.
@@ -218,12 +222,16 @@ P3 moves level I/O from `legacy_files.gd` and UI button scripts into a dedicated
 }
 ```
 - **Migrations**: `LevelMigrations` upgrades future `schema_version: N -> N+1` deterministically on load.
-- **No HMAC Lockout**: Plain JSON is git-diffable, human-inspectable, and supports arbitrary `props` per entity.
+- **Version checking**: `LevelMigrations` validates the version before record decoding. Version 1 is currently supported. Future upgrades belong at this boundary.
+- **Plain JSON**: `LevelCodecV1` writes indented UTF-8 JSON with sorted keys. `meta` contains the title, author, tags, description, and available timestamps. The `date` and `time` fields preserve the legacy display values. New levels also carry `created_utc`.
+- **Legacy records**: An unregistered entity has an ID such as `legacy:obj_cinta_on_res`, coordinates, a `kind`, and `props`. Kinds distinguish general entities, decorations, pipes, cannons, and platforms. Pipe warp coordinates and target properties live on the pipe record. Doors use `links` with two endpoints and a door ID when needed.
+- **Tiles and extra worlds**: `tiles` stores terrain frames as `variant`. Slope tiles add a legacy object ID and retain their sprite and transform properties. The `legacy_worlds` extension preserves legacy top-level worlds such as `SUB1`, and `legacy_sections` and `legacy_settings_rows` carry additional source data.
 
 ### `LegacySweImporter` (Read-Only)
-- Isolates `LoadJSONFromFile` HMAC-SHA1 verification, base64 decoding, `SWE_SECTIONS`, `SWE_KEYS` (3.5.1 short-key translation), and legacy Spanish section parsing (`AJUSTES`, `SUELO`, `DECORACION`, `NIVEL`, `TUBERIAS`, `CANNON`, `PLATAFORMAS`, `PUERTAS`) into `port/levels/legacy_swe_importer.gd`.
-- Converts `.swe` payloads in memory into Schema v1 dictionaries before passing them to the editor or play loader—fixing legacy conveyor (`obj_cinta_res` / `obj_cinta_on_res`) and slope (`obj_slopes` / `obj_ground_slope`) round-trip asymmetries when saved back to v1.
-- Legacy `buffer_*` and `swe_load_json` wrappers on `GM` are removed once `obj_load_level`, `obj_load_guardabot`, and `obj_button_save_changes` migrate.
+- `LegacySweImporter` verifies the original HMAC-SHA1, decodes Base64, and expands 3.5.1 short keys. `LegacyLevelData` normalizes the source sections to v1. `retile_ground` carries the 3.5.1 terrain compatibility decision through loading.
+- The importer combines legacy slope subtype records with their terrain frames. Conveyor records retain size, speed and direction when these fields are present. Older saves that lack size or speed use the editor object's defaults.
+- `LevelFiles` routes both formats for the editor and Guardabot. `EditorLevelFiles` saves the live editor as v1, retaining imported extensions. Saving changes to a `.swe` creates a sibling `.openwe.json` and updates the selected save path.
+- `LevelSceneRecords` bridges the v1 data to existing editor objects. `port/gm/` provides general file path functions, while the level module owns level persistence.
 
 ---
 
