@@ -5,17 +5,17 @@ extends RefCounted
 # from scripts/scr_snd_dead/scr_snd_dead.gml
 static func scr_snd_dead(me: GMObject) -> Variant:
 	match G.apariencia:
-		0.0:
-			if G.powerup == -85.0:
+		Scr.SMB:
+			if G.powerup == Scr.cs_link:
 				return A.snd_SMB_link_dead
-			elif G.powerup == -50.0:
+			elif G.powerup == Scr.cs_superball:
 				return A.snd_SMB_superball_dead
 			else:
 				return A.snd_SMB_dead
-		1.0:
+		Scr.SMB3:
 			return A.snd_SMB3_dead
-		2.0:
+		Scr.SMW:
 			return A.snd_dead
-		3.0:
+		Scr.NSMBU:
 			return A.snd_NSMBU_dead
 	return null  # GML 走到结尾返回 undefined

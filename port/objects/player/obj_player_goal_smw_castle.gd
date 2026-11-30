@@ -21,7 +21,7 @@ var stream: float = 0.0
 func _create() -> void:
 	for inst in GM.with_list(A.obj_levelmanager):
 		inst.temp_ready = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = Scr.scr_NSMBU_idle(self, 0.0)
 	else:
 		sprite_index = Scr.scr_marioidle(self)
@@ -100,7 +100,7 @@ func _create() -> void:
 func _step() -> void:
 	var col_spring_land
 	_user_3()
-	if fall == 1.0 and G.powerup != -82.0:
+	if fall == 1.0 and G.powerup != Scr.cs_pballoon:
 		_user_4()
 	if readys == 1.0:
 		hspeed = 0.0
@@ -146,15 +146,15 @@ func _step() -> void:
 # from objects/obj_player_goal_smw_castle/Step_2.gml
 func _step_end() -> void:
 	match G.powerup:
-		0.0:
+		Scr.cs_small:
 			mask_index = A.spr_smallmask
-		-85.0:
+		Scr.cs_link:
 			mask_index = A.spr_smallmask
-		-77.0:
+		Scr.cs_mega:
 			mask_index = A.spr_megamask
 		_:
 			mask_index = A.spr_bigmask
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if gravity == 0.0:
 			if hspeed == 0.0:
 				if fall == 1.0:
@@ -193,7 +193,7 @@ func _step_end() -> void:
 				image_speed = 0.5
 	elif gravity == 0.0:
 		if hspeed == 0.0:
-			if G.powerup == -85.0 and link_mode == 1.0 and G.yoshi == 0.0 and (not GM.instance_exists(A.obj_brickhelmet)):
+			if G.powerup == Scr.cs_link and link_mode == 1.0 and G.yoshi == 0.0 and (not GM.instance_exists(A.obj_brickhelmet)):
 				match helmet:
 					1.0:
 						sprite_index = A.spr_SMB_link_victory_helmet
@@ -226,14 +226,14 @@ func _alarm_2() -> void:
 			inst.mov = 1.0
 	else:
 		hspeed = 1.5
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_clear_castle_voice, 0.0, false)
 	link_mode = 2.0
 
 
 # from objects/obj_player_goal_smw_castle/Alarm_5.gml
 func _alarm_5() -> void:
-	if G.powerup != -82.0:
+	if G.powerup != Scr.cs_pballoon:
 		direct = 1.0
 
 
@@ -241,16 +241,16 @@ func _alarm_5() -> void:
 func _alarm_6() -> void:
 	if (not GM.audio_is_playing(A.snd_SMB_bowser_dead)) and (not GM.audio_is_playing(A.snd_SMB3_bowser_dead)) and (not GM.audio_is_playing(A.snd_bowser_dead)):
 		match G.apariencia:
-			0.0:
-				if G.powerup == -85.0:
+			Scr.SMB:
+				if G.powerup == Scr.cs_link:
 					GM.audio_play_sound(A.snd_SMB_clear_castle_link, 0.0, false)
 				else:
 					GM.audio_play_sound(A.snd_SMB_course_clear_castle, 0.0, false)
-			1.0:
+			Scr.SMB3:
 				GM.audio_play_sound(A.snd_SMB3_course_clear_castle, 0.0, false)
-			2.0:
+			Scr.SMW:
 				GM.audio_play_sound(A.bgm_smwclear_castle, 0.0, false)
-			3.0:
+			Scr.NSMBU:
 				GM.audio_play_sound(A.snd_NSMBU_clear_castle, 0.0, false)
 		var _o1: GMObject = GM.other
 		GM.other = self
@@ -261,7 +261,7 @@ func _alarm_6() -> void:
 		if GM.instance_exists(A.obj_castle):
 			for inst in GM.with_list(A.obj_castle):
 				inst.alarm[0] = 60.0
-		if G.powerup == -85.0 and link_mode == 0.0 and G.yoshi == 0.0 and (not GM.instance_exists(A.obj_brickhelmet)):
+		if G.powerup == Scr.cs_link and link_mode == 0.0 and G.yoshi == 0.0 and (not GM.instance_exists(A.obj_brickhelmet)):
 			GM.audio_play_sound(A.snd_SMB_link_victory, 0.0, false)
 			link_mode = 1.0
 		alarm[5] = 90.0

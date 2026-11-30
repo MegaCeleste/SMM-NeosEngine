@@ -15,19 +15,19 @@ var mario2 = null
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_pswitch
 			image_speed = 0.15
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_pswitch
 			image_speed = 0.15
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_pswitch
 			image_speed = 0.15
 			sprite_wings = A.spr_wings_items
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_pswitch
 			image_speed = 0.3
 			sprite_wings = A.spr_NSMBU_wings_items
@@ -88,10 +88,10 @@ func _step() -> void:
 					inst.sprite_index = A.spr_wings_dead2
 					inst.direct = -1.0
 				wings = 0.0
-			if G.apariencia == 2.0 and i_mario.isduck == 1.0:
+			if G.apariencia == Scr.SMW and i_mario.isduck == 1.0:
 				for inst in GM.with_list(A.obj_mario):
 					inst.isduckhold = 1.0
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				GM.audio_play_sound(GM.choose(A.snd_NSMBU_hold1, A.snd_NSMBU_hold2), 0.0, false)
 				for inst in GM.with_list(GM.other):  # UNSURE: Step 事件里的 other.id，原版意图疑为 obj_mario；按字面取 GM.other（U14，同 obj_holdparent/Step_0）
 					# PORT: 此处 GM.other 是本实例（obj_pswitch），它没有声明 triple_jump/triple_count，直接赋值会报错，改用 set()（不存在时静默无效）
@@ -136,11 +136,11 @@ func _step() -> void:
 			_user_3()
 			_user_4()
 		if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) >= (i_lava_water.y - 12.0) and G.bg_level == "castle" and modo_lava == 0.0:
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				GM.instance_create((x + 8.0), (i_lava_water.y - 26.0), A.obj_splash_lava)
 			modo_lava = 1.0
 		elif GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) >= i_lava_water.y and G.bg_level == "forest" and G.modo_noche == 1.0 and modo_lava == 0.0:
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				GM.instance_create((x + 8.0), (i_lava_water.y - 26.0), A.obj_splash_posion)
 			modo_lava = 1.0
 		elif y > GM.room_height and held == 0.0:
@@ -156,7 +156,7 @@ func _step() -> void:
 		mytop = A.obj_lighting
 	if wings == 1.0:
 		if not GM.instance_exists(A.obj_deadmario):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				wings_anim += 0.5
 			else:
 				wings_anim += 0.12
@@ -395,7 +395,7 @@ func _user_4() -> void:
 # from objects/obj_pswitch/Other_16.gml
 func _user_6() -> void:
 	if press == 0.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_play_sound(A.snd_NSMBU_switch, 0.0, false)
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_smoke)):
 				inst.sprite_index = A.spr_NSMBU_ppress_anim
@@ -417,7 +417,7 @@ func _user_6() -> void:
 
 # from objects/obj_pswitch/Other_17.gml
 func _user_7() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_smoke)):
 			inst.sprite_index = A.spr_NSMBU_ppress_anim
 	GM.audio_play_sound(Scr.scr_snd_pwarning(self), 0.0, false)
@@ -439,7 +439,7 @@ func _gm_draw() -> void:
 	else:
 		GM.draw_sprite_ext(sprite_index, image_index, (x + 16.0), (y + 16.0), 1.0, 1.0, 180.0, GM.c_white, 1.0)
 	if wings == 1.0:
-		if G.apariencia > 1.0:
+		if G.apariencia > Scr.SMB3:
 			GM.draw_sprite(sprite_wings, wings_anim, x, y)
 		else:
 			GM.draw_sprite(sprite_wings, wings_anim, (x + 8.0), y)

@@ -5,7 +5,7 @@ extends "res://objects/editor/obj_parent_sound_o.gd"
 func _create() -> void:
 	super._create()
 	sprite = A.spr_es_bombilla
-	if G.powerup == -85.0 and G.apariencia == 0.0:
+	if G.powerup == Scr.cs_link and G.apariencia == Scr.SMB:
 		sonido = A.snd_es_bombilla_link
 	else:
 		sonido = A.snd_es_bombilla
@@ -14,7 +14,7 @@ func _create() -> void:
 
 # from objects/obj_bombilla_or/Step_0.gml
 func _step() -> void:
-	if G.powerup == -85.0 and G.apariencia == 0.0:
+	if G.powerup == Scr.cs_link and G.apariencia == Scr.SMB:
 		sonido = A.snd_es_bombilla_link
 	else:
 		sonido = A.snd_es_bombilla

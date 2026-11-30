@@ -22,13 +22,13 @@ var col_pokey = null
 # from objects/obj_spring_land/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_spring_land
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_spring_land
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_spring_land
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_spring_land
 	image_speed = 0.0
 	image_index = 0.0
@@ -315,13 +315,13 @@ func _collision_obj_shell(other: GMObject) -> void:
 func _collision_obj_snow_ball_held(other: GMObject) -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 0.0:
 		if collision_rectangle(bbox_left, bbox_top, (bbox_right - 4.0), bbox_top, A.obj_physicsparent, false, false) != null and (other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
-			if G.apariencia != 2.0:
+			if G.apariencia != Scr.SMW:
 				other.fisica = 1.0
 			other.hspeed = -3.0
 			other.vspeed = (-((2.9 - (1.5 * swimming))))
 			_user_1()
 		elif collision_rectangle((bbox_left - 4.0), bbox_top, bbox_right, bbox_top, A.obj_physicsparent, false, false) != null and (other.bbox_left + (bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
-			if G.apariencia != 2.0:
+			if G.apariencia != Scr.SMW:
 				other.fisica = 1.0
 			other.hspeed = 3.0
 			other.vspeed = (-((2.9 - (1.5 * swimming))))
@@ -332,13 +332,13 @@ func _collision_obj_snow_ball_held(other: GMObject) -> void:
 func _collision_obj_spike_ball(other: GMObject) -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 0.0:
 		if collision_rectangle(bbox_left, bbox_top, (bbox_right - 4.0), bbox_top, A.obj_physicsparent, false, false) != null and (other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				other.fisica = 1.0
 			other.hspeed = -3.0
 			other.vspeed = (-(2.9 - (1.5 * swimming)))
 			_user_1()
 		elif collision_rectangle((bbox_left - 4.0), bbox_top, bbox_right, bbox_top, A.obj_physicsparent, false, false) != null and (other.bbox_left + (bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				other.fisica = 1.0
 			other.hspeed = 3.0
 			other.vspeed = (-(2.9 - (1.5 * swimming)))

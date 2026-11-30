@@ -5,12 +5,12 @@ extends RefCounted
 # from scripts/scr_snd_oneway/scr_snd_oneway.gml
 static func scr_snd_oneway(me: GMObject) -> Variant:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			return A.snd_SMB3_oneway
-		1.0:
+		Scr.SMB3:
 			return A.snd_SMB3_oneway
-		2.0:
+		Scr.SMW:
 			return A.snd_oneway
-		3.0:
+		Scr.NSMBU:
 			return A.snd_NSMBU_oneway
 	return null

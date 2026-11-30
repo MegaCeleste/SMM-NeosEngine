@@ -5,15 +5,15 @@ extends "res://objects/core/obj_powerupparent.gd"
 # from objects/obj_star/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_star
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_star
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			sprite_wings = A.spr_wings_items
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_star
 			sprite_wings = A.spr_NSMBU_wings_items
 	swimming = 0.0
@@ -86,7 +86,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 		for inst in GM.with_list(A.obj_levelmanager):
 			inst.alarm[1] = 1.0
 	GM.audio_play_sound(Scr.scr_snd_powerup(self), 0.0, false)
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_NSMBU_get_start1)
 		GM.audio_stop_sound(A.snd_NSMBU_get_start2)
 		GM.audio_play_sound(GM.choose(A.snd_NSMBU_get_start1, A.snd_NSMBU_get_start2), 0.0, false)

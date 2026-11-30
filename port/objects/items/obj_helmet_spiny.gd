@@ -145,22 +145,22 @@ func _collision_obj_thwomp(other: GMObject) -> void:
 
 # from objects/obj_helmet_spiny/Other_16.gml
 func _user_6() -> void:
-	if G.powerup == -82.0:
+	if G.powerup == Scr.cs_pballoon:
 		sprite_index = A.spr_helmet_pballoon
 		image_speed = 0.0
 		image_index = 1.0
 		return
-	if G.apariencia == 0.0:
-		if G.powerup == 0.0 or G.powerup == -78.0 or G.powerup == -85.0:
+	if G.apariencia == Scr.SMB:
+		if G.powerup == Scr.cs_small or G.powerup == Scr.cs_hen or G.powerup == Scr.cs_link:
 			sprite_index = A.spr_SMB_helmet_spiny_small
-		elif G.powerup == -77.0:
+		elif G.powerup == Scr.cs_mega:
 			sprite_index = A.spr_SMB_helmet_spiny_mega
 		else:
 			sprite_index = A.spr_SMB_helmet_spiny_big
 		image_index = 0.0
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).sprite_index == Scr.scr_marioclimb(self):
-			if G.powerup == 0.0:
+			if G.powerup == Scr.cs_small:
 				sprite_index = A.spr_SMB3_helmet_spiny_small_climb
 				image_index = 0.0
 			else:
@@ -169,13 +169,13 @@ func _user_6() -> void:
 		elif GM.instance_exists(A.obj_spinner):
 			sprite_index = A.spr_SMB3_helmet_spiny_round
 			image_index = GM.instance_find(A.obj_spinner, 0).image_index
-		elif G.powerup == 0.0:
+		elif G.powerup == Scr.cs_small:
 			sprite_index = A.spr_SMB3_helmet_spiny_small
 			image_index = 0.0
 		else:
 			sprite_index = A.spr_SMB3_helmet_spiny_big
 			image_index = 0.0
-	if G.apariencia == 2.0:
+	if G.apariencia == Scr.SMW:
 		if GM.instance_exists(A.obj_yoshi2):
 			sprite_index = A.spr_helmet_spiny_yoshi
 			image_index = 0.0

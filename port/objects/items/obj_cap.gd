@@ -8,7 +8,7 @@ var up: float = 0.0
 
 # from objects/obj_cap/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 1.0:
+	if G.apariencia == Scr.SMB3:
 		sprite_index = A.spr_leaf
 		sprite_wings = A.spr_SMB3_wings2
 	else:
@@ -111,8 +111,8 @@ func _alarm_10() -> void:
 func _collision_obj_mario(other: GMObject) -> void:
 	if GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
 		return
-	if G.powerup == 0.0 and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_pinchos, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_muncher, true, false) != null):
-		if other.holding == 2.0 and G.apariencia == 2.0:
+	if G.powerup == Scr.cs_small and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_pinchos, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_muncher, true, false) != null):
+		if other.holding == 2.0 and G.apariencia == Scr.SMW:
 			other.isduck = 1.0
 			other.isduckhold = 1.0
 		else:
@@ -122,8 +122,8 @@ func _collision_obj_mario(other: GMObject) -> void:
 	for inst in GM.with_list(GM.instance_create(x, y, A.obj_score)):
 		inst.event_user(3)
 	GM.other = _o
-	if G.apariencia == 1.0:
-		if G.powerup == 0.0:
+	if G.apariencia == Scr.SMB3:
+		if G.powerup == Scr.cs_small:
 			if GM.instance_find(A.obj_mario, 0).holding != 2.0:
 				for inst in GM.with_list(A.obj_mario):
 					inst.holding = 0.0
@@ -133,7 +133,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 					inst.c_powerup = 1.0
 					inst.sprite_powerup = sprite_index
 					GM.audio_play_sound(A.snd_changeleaf, 0.0, false)
-		elif G.powerup == 2.0 or G.powerup == -46.0:
+		elif G.powerup == Scr.cs_fire or G.powerup == Scr.cs_hammer:
 			if GM.instance_find(A.obj_mario, 0).holding != 2.0:
 				for inst in GM.with_list(A.obj_mario):
 					inst.holding = 0.0
@@ -143,7 +143,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 					inst.c_powerup = 1.0
 					inst.sprite_powerup = sprite_index
 					GM.audio_play_sound(A.snd_changeleaf, 0.0, false)
-		elif G.powerup == 1.0:
+		elif G.powerup == Scr.cs_big:
 			if GM.instance_find(A.obj_mario, 0).holding != 2.0:
 				for inst in GM.with_list(A.obj_mario):
 					inst.holding = 0.0
@@ -155,8 +155,8 @@ func _collision_obj_mario(other: GMObject) -> void:
 					GM.audio_play_sound(A.snd_changeleaf, 0.0, false)
 		else:
 			GM.audio_play_sound(Scr.scr_snd_powerup(self), 0.0, false)
-	elif G.apariencia == 2.0:
-		if G.powerup == 0.0:
+	elif G.apariencia == Scr.SMW:
+		if G.powerup == Scr.cs_small:
 			if GM.instance_find(A.obj_mario, 0).holding != 2.0:
 				for inst in GM.with_list(A.obj_mario):
 					inst.holding = 0.0
@@ -168,7 +168,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 					inst.cap = 1.0
 					inst.sprite_powerup = sprite_index
 					GM.audio_play_sound(A.snd_powerup_cap, 0.0, false)
-		elif G.powerup == 2.0:
+		elif G.powerup == Scr.cs_fire:
 			if GM.instance_find(A.obj_mario, 0).holding != 2.0:
 				for inst in GM.with_list(A.obj_mario):
 					inst.holding = 0.0
@@ -180,13 +180,13 @@ func _collision_obj_mario(other: GMObject) -> void:
 					inst.cap = 1.0
 					inst.sprite_powerup = A.spr_cap
 					GM.audio_play_sound(A.snd_powerup_cap, 0.0, false)
-		elif G.powerup == 1.0:
+		elif G.powerup == Scr.cs_big:
 			if GM.instance_find(A.obj_mario, 0).holding != 2.0:
 				for inst in GM.with_list(A.obj_mario):
 					inst.holding = 0.0
 			GM.instance_create(other.x, other.y, A.obj_cap_mario)
 			GM.instance_create((GM.instance_find(A.obj_mario, 0).x - 8.0), (GM.instance_find(A.obj_mario, 0).y + 8.0), A.obj_smoke_cap)
-			G.powerup = 3.0
+			G.powerup = Scr.cs_hero
 			if GM.instance_exists(A.obj_mario):
 				for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_mario_transform2)):
 					inst.cap = 1.0

@@ -9,15 +9,15 @@ var object_jump2: float = 0.0
 # from objects/obj_spring/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_spring
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_spring
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_spring
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_spring
-		4.0:
+		Scr.SMB2:
 			# UNSURE: 原文 sprite_index = spr_SMB2_spring，但工程里没有这个资源（原版读未定义变量会报错）；apariencia 取值 0-3，此分支应不可达，这里不赋值
 			pass
 	image_speed = 0.0
@@ -36,7 +36,7 @@ func _step() -> void:
 	if GM.instance_exists(A.obj_mario) and held == 0.0 and ready2 == 1.0:
 		if image_index >= 2.7:
 			ready2 = 2.0
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if GM.keyboard_check(int(G.saltar)) or GM.keyboard_check(int(G.saltar_spin)):
 					GM.audio_play_sound(A.snd_NSMBU_spring_high, 0.0, false)
 				else:
@@ -109,10 +109,10 @@ func _collision_obj_mario(other: GMObject) -> void:
 					inst.helice_fly = 0.0
 					inst.disablecontrols = 0.0
 				if GM.keyboard_check(int(G.abajo)):
-					if G.apariencia == 1.0 or G.apariencia == 3.0:
+					if G.apariencia == Scr.SMB3 or G.apariencia == Scr.NSMBU:
 						if inst.holding != 2.0:
 							inst.isduck = 1.0
-					elif G.apariencia == 2.0:
+					elif G.apariencia == Scr.SMW:
 						if inst.holding == 2.0:
 							inst.isduck = 1.0
 							inst.isduckhold = 1.0
@@ -140,7 +140,7 @@ func _collision_obj_physicsparent(other: GMObject) -> void:
 				spd = 5.225
 			else:
 				spd = 0.5
-			if other.object_index == A.obj_clown or other.object_index == A.obj_clown_fire or (other.object_index == A.obj_jumppiranha and G.apariencia == 2.0):
+			if other.object_index == A.obj_clown or other.object_index == A.obj_clown_fire or (other.object_index == A.obj_jumppiranha and G.apariencia == Scr.SMW):
 				spd = (spd / 3.5)
 			if G.bg_level == "underwater" or (G.bg_level == "sky" and G.modo_noche == 1.0) or (GM.instance_exists(A.obj_lava_water) and other.y > (GM.instance_find(A.obj_lava_water, 0).y + 16.0) and G.bg_level == "forest" and G.modo_noche == 0.0):
 				other.vspeed = (-(spd / 2.0))

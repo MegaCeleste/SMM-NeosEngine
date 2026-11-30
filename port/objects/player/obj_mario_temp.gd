@@ -7,7 +7,7 @@ var yview: float = 0.0
 
 # from objects/obj_mario_temp/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = Scr.scr_NSMBU_idle(self, 0.0)
 	else:
 		sprite_index = Scr.scr_marioidle(self)
@@ -21,7 +21,7 @@ func _create() -> void:
 # from objects/obj_mario_temp/Alarm_0.gml
 func _alarm_0() -> void:
 	var marioU: int = 0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		marioU = A.obj_marioU
 	else:
 		marioU = A.obj_mario

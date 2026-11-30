@@ -9,13 +9,13 @@ var wings: float = 0.0
 # from objects/obj_block_hidden/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_block_hidden
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_block_hidden
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_block_hidden
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_block_hidden
 	image_speed = 0.0
 	sprout = -1.0
@@ -31,11 +31,11 @@ func _step() -> void:
 		var _o: GMObject = GM.other
 		GM.other = self
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_block)):
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				inst.sprite_index = A.spr_SMB_empty_block
-			elif G.apariencia == 1.0:
+			elif G.apariencia == Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_empty_block
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				inst.sprite_index = A.spr_qblock_empty
 			inst.ready_v = 1.0
 			inst.vspeed = -2.0
@@ -54,9 +54,9 @@ func _collision_obj_shell(other: GMObject) -> void:
 		var _o: GMObject = GM.other
 		GM.other = self
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_block)):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_block_hidden
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				inst.sprite_index = A.spr_qblock_empty
 			inst.ready_v = 1.0
 			inst.vspeed = -2.0
@@ -73,9 +73,9 @@ func _collision_obj_shell_held(other: GMObject) -> void:
 		var _o: GMObject = GM.other
 		GM.other = self
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_block)):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_block_hidden
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				inst.sprite_index = A.spr_qblock_empty
 			inst.ready_v = 1.0
 			inst.vspeed = -2.0
@@ -91,9 +91,9 @@ func _collision_obj_spinner(other: GMObject) -> void:
 	var _o: GMObject = GM.other
 	GM.other = self
 	for inst in GM.with_list(GM.instance_create(x, y, A.obj_block)):
-		if G.apariencia == 1.0:
+		if G.apariencia == Scr.SMB3:
 			inst.sprite_index = A.spr_SMB3_block_hidden
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			inst.sprite_index = A.spr_qblock_empty
 		inst.ready_v = 1.0
 		inst.vspeed = -2.0

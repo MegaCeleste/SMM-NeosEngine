@@ -6,27 +6,27 @@ extends RefCounted
 # from scripts/scr_bg_fall/scr_bg_fall.gml
 static func scr_bg_fall(me: GMObject) -> Variant:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if G.modo_noche == 0.0:
 				return A.bg_SMB_autumn
 			else:
 				return A.bg_SMB_night_1
-		1.0:
+		Scr.SMB3:
 			if G.modo_noche == 0.0:
 				return A.bg_SMB3_autumn
 			else:
 				return A.bg_SMB3_night_1
-		2.0:
+		Scr.SMW:
 			if G.modo_noche == 0.0:
 				return A.bg_autumn
 			else:
 				return A.bg_night_1
-		3.0:
+		Scr.NSMBU:
 			if G.modo_noche == 0.0:
 				return A.bg_NSMBU_autumn_1
 			else:
 				return A.bg_NSMBU_night
-		4.0:
+		Scr.SMB2:
 			if G.modo_noche == 0.0:
 				return A.bg_SMB_desert
 			else:

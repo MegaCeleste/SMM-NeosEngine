@@ -39,7 +39,7 @@ func _create() -> void:
 
 # from objects/obj_cinta_res/Step_2.gml
 func _step_end() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		if G.bg_level == "castle":
 			if color == 0.0:
 				sprite_index = A.spr_SMB_cinta_dark_res
@@ -54,7 +54,7 @@ func _step_end() -> void:
 			sprite_index = A.spr_SMB_cinta_res
 		else:
 			sprite_index = A.spr_SMB_cinta_fast_res
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if G.bg_level == "castle":
 			if color == 0.0:
 				sprite_index = A.spr_SMB3_cinta_dark_res
@@ -69,12 +69,12 @@ func _step_end() -> void:
 			sprite_index = A.spr_SMB3_cinta_res
 		else:
 			sprite_index = A.spr_SMB3_cinta_fast_res
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		if color == 0.0:
 			sprite_index = A.spr_cinta_res
 		else:
 			sprite_index = A.spr_cinta_fast_res
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		if color == 0.0:
 			sprite_index = A.spr_NSMBU_cinta_res
 		else:

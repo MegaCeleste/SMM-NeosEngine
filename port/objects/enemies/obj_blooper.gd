@@ -9,13 +9,13 @@ var lava: float = 0.0
 # from objects/obj_blooper/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_blooper
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_blooper
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_blooper
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_blooper
 	hardness = 0.0
 	stomp = 0.0
@@ -29,7 +29,7 @@ func _create() -> void:
 	apilar = 0.0
 	lava = 0.0
 	paracaidas = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.0
@@ -64,7 +64,7 @@ func _step() -> void:
 # from objects/obj_blooper/Step_2.gml
 func _step_end() -> void:
 	if vspeed < 0.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			if sprite_index != A.spr_NSMBU_blooper_up:
 				sprite_index = A.spr_NSMBU_blooper_up
 				image_index = 0.0
@@ -72,7 +72,7 @@ func _step_end() -> void:
 				image_index = 11.0
 		else:
 			image_index = 0.0  # PORT: 原版 image_single = 0（GM 旧内置变量：定格到第 0 帧）。用户确认 Blooper 会随上浮/下沉换帧；非 NSMBU 画风 image_speed 已是 0
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_blooper
 	else:
 		image_index = 1.0  # PORT: 原版 image_single = 1（定格到第 1 帧）
@@ -110,11 +110,11 @@ func _user_0() -> void:
 	imdead.direct = 1.0
 	imdead.direct_y = -1.0
 	match G.apariencia:
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_NSMBU_blooper
 		_:
 			imdead.sprite_index = sprite_index
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		imdead.image_speed = 0.2
 	else:
 		imdead.image_speed = 0.05

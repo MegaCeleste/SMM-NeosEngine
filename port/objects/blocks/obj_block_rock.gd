@@ -11,7 +11,7 @@ var wings_anim: float = 0.0
 func _create() -> void:
 	image_speed = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_block_rock
 			match G.bg_level:
 				"snow":
@@ -33,7 +33,7 @@ func _create() -> void:
 					image_index = 0.0
 			sprite_wings = A.spr_SMB_wings_16x16
 			shard = A.spr_SMB_shard_rock
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_block_rock
 			match G.bg_level:
 				"snow":
@@ -56,7 +56,7 @@ func _create() -> void:
 					image_index = 0.0
 			sprite_wings = A.spr_SMB3_wings2
 			shard = A.spr_SMB3_shard_rock
-		2.0:
+		Scr.SMW:
 			match G.bg_level:
 				"ghost":
 					sprite_index = A.spr_madera
@@ -68,7 +68,7 @@ func _create() -> void:
 					sprite_index = A.spr_block_rock
 					shard = A.spr_shard_g
 			sprite_wings = A.spr_wings_items
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_block_rock
 			match G.bg_level:
 				"ghost":
@@ -92,7 +92,7 @@ func _create() -> void:
 					image_index = 0.0
 			sprite_wings = A.spr_NSMBU_wings_items
 			shard = A.spr_NSMBU_shardhard
-		4.0:
+		Scr.SMB2:
 			sprite_index = A.spr_SMB_block_rock
 			if (G.bg_level == "castle") or ((G.bg_level == "underground") or ((G.bg_level == "ghost") or (G.modo_noche == 1.0))):
 				image_index = 1.0

@@ -4,10 +4,10 @@ extends "res://objects/items/obj_egg.gd"
 
 # from objects/obj_egg_red/Alarm_2.gml
 func _alarm_2() -> void:
-	if G.apariencia == 1.0:
+	if G.apariencia == Scr.SMB3:
 		anim += 1.0
 		alarm[2] = 7.0
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		if GM.instance_number(A.obj_yoshi_abandon) < 2 and GM.instance_number(A.obj_egg_hatch) < 2:
 			for inst in GM.with_list(GM.instance_create((x - 3.0), (y - 16.0), A.obj_egg_hatch)):
 				inst.color = 1.0
@@ -18,21 +18,21 @@ func _alarm_2() -> void:
 
 # from objects/obj_egg_red/Draw_0.gml
 func _gm_draw() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		if object_index == A.obj_egg_red:
 			GM.draw_sprite_ext(A.spr_SMB_kuriboshoe2, anim, GM.gm_round(x), (GM.gm_round(y) + 1.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 		else:
 			GM.draw_sprite_ext(A.spr_SMB_kuriboshoe, anim, GM.gm_round(x), (GM.gm_round(y) + 1.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 		if ready_v > 0.5:
 			GM.draw_sprite_ext(sprite_index, -1.0, x, (GM.gm_round(y) - 15.0), direct, 1.0, 0.0, GM.c_white, 1.0)
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if object_index == A.obj_egg_red:
 			GM.draw_sprite_ext(A.spr_kuriboshoe2, anim, GM.gm_round(x), (GM.gm_round(y) + 1.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 		else:
 			GM.draw_sprite_ext(A.spr_kuriboshoe, anim, GM.gm_round(x), (GM.gm_round(y) + 1.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 		if ready_v > 0.5:
 			GM.draw_sprite_ext(sprite_index, -1.0, x, (GM.gm_round(y) - 15.0), direct, 1.0, 0.0, GM.c_white, 1.0)
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		GM.draw_sprite_ext(sprite_index, -1.0, GM.gm_round(x), (GM.gm_round(y) + 1.0), 1.0, 1.0, 0.0, GM.c_white, 1.0)
 		if wings == 1.0:
 			GM.draw_sprite(A.spr_wings_items_big, wings_anim, (x - 16.0), (y - 16.0))

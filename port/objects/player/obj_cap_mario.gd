@@ -33,7 +33,7 @@ func _step() -> void:
 	var i_mario = GM.instance_find(A.obj_mario, 0)
 	if GM.instance_exists(A.obj_mario):
 		vvelocidad = i_mario.vspeed
-	if G.powerup != 3.0 and (not GM.instance_exists(A.obj_mario_transform2)):
+	if G.powerup != Scr.cs_hero and (not GM.instance_exists(A.obj_mario_transform2)):
 		instance_destroy()
 
 

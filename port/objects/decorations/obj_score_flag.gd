@@ -7,14 +7,14 @@ var limit: float = 0.0  # obj_flagpole 在 instance_create 之后写入
 # from objects/obj_score_flag/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_points
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_points
 	image_speed = 0.0
 	ready_v = 0.0
 	limit = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		alarm[1] = 150.0
 	else:
 		alarm[2] = 30.0

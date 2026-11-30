@@ -10,13 +10,13 @@ var time_blow: float = 0.0
 # from objects/obj_door_exit/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_door
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_door
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_door
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_door
 	image_speed = 0.0
 	image_index = 0.0
@@ -96,13 +96,13 @@ func _alarm_1() -> void:
 		for inst in GM.with_list(returndoor):
 			inst.image_index = 0.0
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					inst.sprite_index = A.spr_SMB_door_close
-				1.0:
+				Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_door_close
-				2.0:
+				Scr.SMW:
 					inst.sprite_index = A.spr_door_close
-				3.0:
+				Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_door_close
 			inst.image_speed = 0.12
 
@@ -119,13 +119,13 @@ func _animation_end() -> void:
 		image_index = 2.0
 	elif sprite_index == A.spr_door_close or sprite_index == A.spr_SMB3_door_close or sprite_index == A.spr_SMB_door_close or sprite_index == A.spr_NSMBU_door_close:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_door
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_door
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_door
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_door
 		image_speed = 0.0
 		image_index = 0.0

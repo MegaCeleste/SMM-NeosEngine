@@ -9,7 +9,7 @@ func _create() -> void:
 	w_sprite = A.spr_wings_editor_32x32
 	wings_x = -16.0
 	wings_y = 16.0
-	if G.apariencia != 2.0:
+	if G.apariencia != Scr.SMW:
 		image_speed = 0.25
 
 
@@ -17,7 +17,7 @@ func _create() -> void:
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_shoe_red_res
 				grid_selected = A.spr_grid_selected_16x16
 				para_x = 0.0
@@ -25,7 +25,7 @@ func _step_end() -> void:
 				w_sprite = A.spr_wings_editor
 				wings_x = 20.0
 				wings_y = 20.0
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_shoe_red_res
 				grid_selected = A.spr_grid_selected_16x16
 				para_x = 0.0
@@ -33,7 +33,7 @@ func _step_end() -> void:
 				w_sprite = A.spr_wings_editor
 				wings_x = 20.0
 				wings_y = 20.0
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_egg_red
 				grid_selected = A.spr_grid_selected_32x32_2
 				para_x = -8.0
@@ -41,7 +41,7 @@ func _step_end() -> void:
 				w_sprite = A.spr_wings_editor_32x32
 				wings_x = -16.0
 				wings_y = 16.0
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_egg_red
 				grid_selected = A.spr_grid_selected_32x32_2
 				para_x = -8.0
@@ -53,14 +53,14 @@ func _step_end() -> void:
 
 # from objects/obj_egg_red_res/Other_7.gml
 func _animation_end() -> void:
-	if G.apariencia != 2.0:
+	if G.apariencia != Scr.SMW:
 		image_speed = 0.0
 		image_index = 4.0
 
 
 # from objects/obj_egg_red_res/Other_10.gml
 func _user_0() -> void:
-	if G.apariencia == 2.0:
+	if G.apariencia == Scr.SMW:
 		for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 9.0), A.obj_ventana)):
 			inst.sprite_index = A.spr_windows_3
 			inst.id_object = self
@@ -98,7 +98,7 @@ func _user_1() -> void:
 
 # from objects/obj_egg_red_res/Other_13.gml
 func _user_3() -> void:
-	if G.apariencia == 2.0:
+	if G.apariencia == Scr.SMW:
 		GM.audio_play_sound(A.snd_remove_hongo_enemigos, 0.0, false)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemy_dead)):
 			inst.girar = 1.0

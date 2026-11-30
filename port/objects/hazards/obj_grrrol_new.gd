@@ -73,7 +73,7 @@ func _step() -> void:
 			hspeed = -1.2
 	if (modo_lava == 0.0 and GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle") or (modo_lava == 0.0 and GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0):
 		modo_lava = 1.0
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			if G.bg_level == "castle":
 				GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 			else:
@@ -241,7 +241,7 @@ func _user_3() -> void:
 			GM.other = _o
 		GM.audio_stop_sound(Scr.scr_snd_bump(self))
 		GM.audio_play_sound(Scr.scr_snd_bump(self), 0.0, false)
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			for inst in GM.with_list(GM.instance_create((x + (22.0 * GM.gm_sign(hspeed))), y, A.obj_smoke)):
 				inst.sprite_index = A.spr_NSMBU_stargrrrol
 		hspeed = (-hspeed)

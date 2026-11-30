@@ -4,7 +4,7 @@ extends RefCounted
 
 # from scripts/scr_mariodead/scr_mariodead.gml
 static func scr_mariodead(me: GMObject) -> Variant:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		match G.jugador:
 			0.0:
 				return A.spr_SMB_mario_dead
@@ -14,7 +14,7 @@ static func scr_mariodead(me: GMObject) -> Variant:
 				return A.spr_SMB_toad_dead
 			3.0:
 				return A.spr_SMB_toadette_dead
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		match G.jugador:
 			0.0:
 				return A.spr_SMB3_mario_dead
@@ -24,7 +24,7 @@ static func scr_mariodead(me: GMObject) -> Variant:
 				return A.spr_SMB3_toad_dead
 			3.0:
 				return A.spr_SMB3_toadette_dead
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		match G.jugador:
 			0.0:
 				return A.spr_mario_dead
@@ -34,21 +34,21 @@ static func scr_mariodead(me: GMObject) -> Variant:
 				return A.spr_toad_dead
 			3.0:
 				return A.spr_toadette_dead
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		match G.powerup:
-			0.0:
+			Scr.cs_small:
 				return A.spr_NSMBU_mario_small_dead1
-			1.0:
+			Scr.cs_big:
 				return A.spr_NSMBU_mario_big_dead1
-			2.0:
+			Scr.cs_fire:
 				return A.spr_NSMBU_mario_fire_dead1
-			-30.0:
+			Scr.cs_helice:
 				return A.spr_NSMBU_mario_helice_dead1
-			-43.0:
+			Scr.cs_arcon:
 				return A.spr_NSMBU_mario_arcon_dead1
-			-38.0:
+			Scr.cs_penguin:
 				return A.spr_NSMBU_mario_penguin_dead1
-	if G.apariencia == 4.0:
+	if G.apariencia == Scr.SMB2:
 		match G.jugador:
 			0.0:
 				return A.spr_SMB2_mario_dead

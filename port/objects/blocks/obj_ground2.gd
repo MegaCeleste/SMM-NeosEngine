@@ -42,7 +42,7 @@ func _create() -> void:
 # from objects/obj_ground2/Step_0.gml
 func _step() -> void:
 	sprite_index = Scr.scr_tiles_ground_start(self)
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		match G.bg_level:
 			"snow":
 				if G.modo_noche == 1.0:
@@ -152,13 +152,13 @@ func _gm_draw() -> void:
 			h += 1.0
 		v += 1.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			arrow = A.spr_SMB_arrow_big
-		1.0:
+		Scr.SMB3:
 			arrow = A.spr_SMB3_arrow_big
-		2.0:
+		Scr.SMW:
 			arrow = A.spr_arrow_big
-		3.0:
+		Scr.NSMBU:
 			arrow = A.spr_NSMBU_arrow_start
 	GM.draw_sprite(arrow, arrow_image, (x + 16.0), (y - 48.0))
 	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0:

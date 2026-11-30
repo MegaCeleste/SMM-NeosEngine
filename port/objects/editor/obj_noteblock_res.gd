@@ -12,7 +12,7 @@ func _create() -> void:
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_noteblock
 				match G.bg_level:
 					"snow":
@@ -23,7 +23,7 @@ func _step_end() -> void:
 						image_index = 1.0
 					_:
 						image_index = 1.0 if G.modo_noche == 1.0 else 0.0
-			1.0:
+			Scr.SMB3:
 				match G.bg_level:
 					"snow":
 						sprite_index = A.spr_SMB3_noteblock_ice if G.modo_noche == 1.0 else A.spr_SMB3_noteblock
@@ -33,10 +33,10 @@ func _step_end() -> void:
 						sprite_index = A.spr_SMB3_noteblock_night
 					_:
 						sprite_index = A.spr_SMB3_noteblock_night if G.modo_noche == 1.0 else A.spr_SMB3_noteblock
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_noteblock
 				image_index = 0.0
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_noteblock
 				image_index = 0.0
 

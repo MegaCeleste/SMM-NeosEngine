@@ -17,13 +17,13 @@ var ready_v: float = 0.0
 # from objects/obj_panel_circle/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_selected = A.spr_cards_SMB
-		1.0:
+		Scr.SMB3:
 			sprite_selected = A.spr_cards_SMB3
-		2.0:
+		Scr.SMW:
 			sprite_selected = A.spr_cards_SMW
-		3.0:
+		Scr.NSMBU:
 			sprite_selected = A.spr_cards_NSMBU
 	image_selected = 0.0
 	image_speed = 0.0

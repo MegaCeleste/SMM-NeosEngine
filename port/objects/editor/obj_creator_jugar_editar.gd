@@ -211,7 +211,7 @@ func _user_3() -> void:
 	var marioU
 	var no_instances_above_camera
 	G.instance_deactivate = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		marioU = A.obj_marioU
 	else:
 		marioU = A.obj_mario
@@ -301,7 +301,7 @@ func _user_3() -> void:
 			_switch_case48 = 1
 		while true:
 			if _switch_case48 >= 0 and _switch_case48 <= 0:
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					if G.modo_noche == 1.0:
 						Scr.__background_set(self, (int(11) << int(0)), 1.0, -0.1)
 						Scr.__background_set(self, (int(11) << int(0)), 2.0, -0.2)
@@ -309,13 +309,13 @@ func _user_3() -> void:
 						Scr.__background_set(self, (int(11) << int(0)), 4.0, -0.4)
 						Scr.__background_set(self, (int(11) << int(0)), 5.0, -0.5)
 						Scr.__background_set(self, (int(11) << int(0)), 7.0, -0.6)
-				elif G.apariencia != 3.0:
+				elif G.apariencia != Scr.NSMBU:
 					if G.modo_noche == 0.0:
 						Scr.__background_set(self, (int(11) << int(0)), 0.0, -0.3)
 					else:
 						Scr.__background_set(self, (int(11) << int(0)), 0.0, -1.0)
 			if _switch_case48 >= 0 and _switch_case48 <= 1:
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					Scr.__background_set(self, Scr.e__BG.HSpeed, 1.0, -0.1)
 					Scr.__background_set(self, Scr.e__BG.HSpeed, 2.0, -0.2)
 					Scr.__background_set(self, Scr.e__BG.HSpeed, 3.0, -0.3)
@@ -325,13 +325,13 @@ func _user_3() -> void:
 				elif G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.HSpeed, 0.0, -0.2)
 			break
-		if G.bg_level == "airship" and G.modo_noche == 1.0 and G.apariencia != 0.0:
+		if G.bg_level == "airship" and G.modo_noche == 1.0 and G.apariencia != Scr.SMB:
 			GM.instance_create(0.0, 0.0, A.obj_rainmaker)
 		if G.bg_level == "snow":
 			GM.instance_create(0.0, 0.0, A.obj_snowmaker)
 		if G.bg_level == "fall":
 			GM.instance_create(0.0, 0.0, A.obj_leafmaker)
-		if G.bg_level == "castle" and G.apariencia == 3.0:
+		if G.bg_level == "castle" and G.apariencia == Scr.NSMBU:
 			GM.instance_create(0.0, 0.0, A.obj_firemaker)
 		for _obj_write49 in GM.with_list(A.obj_levelmanager):
 			_obj_write49.editor = 0.0
@@ -365,7 +365,7 @@ func _user_3() -> void:
 				inst.instance_destroy()
 			GM.other = _other56
 		GM.audio_play_sound(A.snd_play_start_create, 0.0, false)
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_play_sound(A.snd_letsgo, 0.0, false)
 		else:
 			match float(G.jugador):
@@ -523,7 +523,7 @@ func _user_3() -> void:
 			for _obj_write92 in GM.with_list(A.obj_levelmanager):
 				_obj_write92.sound_effect = 0.0
 		GM.audio_play_sound(music_editor, 99.0, true)
-		G.powerup = 0.0
+		G.powerup = Scr.cs_small
 		var _with_target94 = A.obj_levelmanager
 		var _other93: GMObject = GM.other
 		GM.other = self

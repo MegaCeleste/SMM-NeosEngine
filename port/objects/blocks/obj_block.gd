@@ -8,7 +8,7 @@ var new_index: float = 0.0
 # from objects/obj_block/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if G.bg_level == "snow" and G.modo_noche == 1.0:
 				sprite_index = A.spr_SMB_block_ice
 			elif G.bg_level == "snow":
@@ -21,7 +21,7 @@ func _create() -> void:
 				sprite_index = A.spr_SMB_block_night
 			else:
 				sprite_index = A.spr_SMB_block
-		1.0:
+		Scr.SMB3:
 			if G.bg_level == "snow" and G.modo_noche == 1.0:
 				sprite_index = A.spr_SMB3_blocks_ice
 			elif G.bg_level == "castle":
@@ -32,7 +32,7 @@ func _create() -> void:
 				sprite_index = A.spr_SMB3_block_night
 			else:
 				sprite_index = A.spr_SMB3_block
-		3.0:
+		Scr.NSMBU:
 			if G.bg_level == "castle":
 				sprite_index = A.spr_NSMBU_qblock_dark
 			elif (G.bg_level == "mountain") and (G.modo_noche == 1.0):
@@ -41,7 +41,7 @@ func _create() -> void:
 				sprite_index = A.spr_NSMBU_qblock_night
 			else:
 				sprite_index = A.spr_NSMBU_qblock
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.2
 	else:
 		image_speed = 0.15
@@ -57,9 +57,9 @@ func _create() -> void:
 	expand = 0.0
 	expand2 = 0.0
 	expand3 = 0.0
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		sprite_wings = A.spr_SMB_wings_16x16
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		sprite_wings = A.spr_SMB3_wings2
 	else:
 		sprite_wings = A.spr_wings_items
@@ -72,7 +72,7 @@ func _alarm_1() -> void:
 	y = ystart
 	if sprout != -1.0:
 		if progresivo == 1.0:
-			if G.powerup == 0.0:
+			if G.powerup == Scr.cs_small:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_powerupsprout)):
 					inst.sprite_index = Scr.scr_constant_get_sprite(inst, 1.0)
 					inst.downwards = downwards
@@ -91,7 +91,7 @@ func _alarm_1() -> void:
 				inst.wings = wings
 				inst.s_sprout = sprout
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_empty_block
 			image_speed = 0.0
 			match G.bg_level:
@@ -117,7 +117,7 @@ func _alarm_1() -> void:
 						image_index = 1.0
 					else:
 						image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_empty_block
 			image_speed = 0.0
 			match G.bg_level:
@@ -142,9 +142,9 @@ func _alarm_1() -> void:
 						image_index = 1.0
 					else:
 						image_index = 0.0
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_qblock_empty
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_qblock_empty
 			image_speed = 0.0
 			match G.bg_level:

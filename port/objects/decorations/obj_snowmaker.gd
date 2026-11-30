@@ -14,25 +14,25 @@ func _create() -> void:
 	direct = 255.0
 	snow = GM.part_type_create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if G.modo_noche == 1.0:
 				sprite = A.spr_snow_night
 				direct = 270.0
 			else:
 				sprite = A.spr_SMB_snow
-		1.0:
+		Scr.SMB3:
 			if G.modo_noche == 1.0:
 				sprite = A.spr_snow_night
 				direct = 270.0
 			else:
 				sprite = A.spr_snow
-		2.0:
+		Scr.SMW:
 			if G.modo_noche == 1.0:
 				sprite = A.spr_snow_night
 				direct = 270.0
 			else:
 				sprite = A.spr_snow
-		3.0:
+		Scr.NSMBU:
 			if G.modo_noche == 1.0:
 				sprite = A.spr_NSMBU_snow_night
 				direct = 270.0
@@ -44,7 +44,7 @@ func _create() -> void:
 	else:
 		GM.part_type_sprite(snow, sprite, false, false, false)
 		GM.part_system_depth(snow_sys, -8.0)
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		GM.part_type_size(snow, 0.9, 1.0, 0.0, 0.0)
 	else:
 		GM.part_type_size(snow, 0.5, 1.0, 0.0, 0.0)

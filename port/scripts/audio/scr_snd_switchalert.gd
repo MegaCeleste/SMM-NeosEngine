@@ -6,12 +6,12 @@ extends RefCounted
 # from scripts/scr_snd_switchalert/scr_snd_switchalert.gml
 static func scr_snd_switchalert(me: GMObject) -> Variant:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			return A.snd_switchalert
-		1.0:
+		Scr.SMB3:
 			return A.snd_switchalert
-		2.0:
+		Scr.SMW:
 			return A.snd_switchalert
-		3.0:
+		Scr.NSMBU:
 			return A.snd_NSMBU_switchalert
 	return null  # GML 走到结尾返回 undefined

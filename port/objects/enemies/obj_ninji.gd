@@ -28,11 +28,11 @@ func _create() -> void:
 	# Start jumping
 	alarm[1] = 15.0 + GM.random(GM.gm_round(30.0))
 	# Set sprites
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		sprite_index = A.spr_SMB_ninji
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		sprite_index = A.spr_SMB3_ninji
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		sprite_index = A.spr_ninji
 
 
@@ -78,7 +78,7 @@ func _alarm_0() -> void:
 		vspeed = -3.0
 		hopcount += 1.0
 	# Jump animation
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		image_index = 1.0
 	else:
 		sprite_index = A.spr_NSMBU_ninji_jump2  # PORT: 原工程缺这个 sprite，用 spr_NSMBU_ninji_jump 复制补上（用户确认同图，tools/gmlib.py PORT_EXTRA_SPRITES）

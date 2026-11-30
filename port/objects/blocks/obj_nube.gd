@@ -5,7 +5,7 @@ extends "res://objects/blocks/obj_solidtop.gd"
 # from objects/obj_nube/Create_0.gml
 func _create() -> void:
 	image_speed = 0.0
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		sprite_index = A.spr_SMB_nube
 		if G.bg_level == "snow" and G.modo_noche == 1.0:
 			image_index = 5.0
@@ -19,7 +19,7 @@ func _create() -> void:
 			image_index = 1.0
 		else:
 			image_index = 0.0
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		sprite_index = A.spr_SMB3_nube
 		if G.bg_level == "snow" and G.modo_noche == 1.0:
 			image_index = 4.0
@@ -31,13 +31,13 @@ func _create() -> void:
 			image_index = 1.0
 		else:
 			image_index = 0.0
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		sprite_index = A.spr_nube
 		if G.bg_level == "underwater":
 			image_index = 1.0
 		else:
 			image_index = 0.0
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_nube
 		if G.bg_level == "ghost":
 			image_index = 5.0

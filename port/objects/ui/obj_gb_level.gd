@@ -41,7 +41,7 @@ func _create() -> void:
 		if GM.veq(mundos, 0.0) or GM.veq(mundos, 0.0):
 			Scr.scr_toast(self, 1.0, Scr.scr_language(self, 103.0))
 			G.levelguardabot = ""
-			G.apariencia = 2.0
+			G.apariencia = Scr.SMW
 			G.condiciones = 0.0
 			G.condiciones_type = 0.0
 			G.condiciones_object = 0.0

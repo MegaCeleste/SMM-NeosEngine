@@ -51,7 +51,7 @@ func _step_begin() -> void:
 			else:
 				shake = 0.0
 	if GM.instance_exists(A.obj_lava_water) and y > (i_lava_water.y + 16.0) and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (i_lava_water.y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create((x + 8.0), y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -59,7 +59,7 @@ func _step_begin() -> void:
 			inst.set("direct", 1.0)
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and y > (i_lava_water.y + 16.0) and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (i_lava_water.y - 26.0), A.obj_splash_posion)
 		for inst in GM.with_list(GM.instance_create((x + 8.0), y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -67,7 +67,7 @@ func _step_begin() -> void:
 			inst.set("direct", 1.0)
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and y > (i_lava_water.y + 16.0) and G.bg_level == "mountain" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (i_lava_water.y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create((x + 8.0), y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -250,9 +250,9 @@ func _collision_obj_mario(other: GMObject) -> void:
 		if held == 0.0:
 			if Scr.scr_canhold(self) > 0.5 and (inwall <= 0.5) and sprite_height <= 19.0:
 				o.holding = 2.0
-				if G.apariencia == 2.0 and o.isduck == 1.0:
+				if G.apariencia == Scr.SMW and o.isduck == 1.0:
 					isduckhold = 1.0
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					GM.audio_play_sound(GM.choose(A.snd_NSMBU_hold1, A.snd_NSMBU_hold2), 0.0, false)
 					for inst in GM.with_list(other):
 						inst.triple_jump = 0.0
@@ -261,12 +261,12 @@ func _collision_obj_mario(other: GMObject) -> void:
 				depth = -7.0
 				gravity = 0.0
 				speed = 0.0
-			elif bbox_bottom < ((other.bbox_top - other.vspeed) + 5.0) and vspeed >= 0.0 and object_index == A.obj_shell_empty and (not GM.instance_exists(A.obj_helmet)) and G.apariencia != 3.0 and o.helmet == 0.0:
+			elif bbox_bottom < ((other.bbox_top - other.vspeed) + 5.0) and vspeed >= 0.0 and object_index == A.obj_shell_empty and (not GM.instance_exists(A.obj_helmet)) and G.apariencia != Scr.NSMBU and o.helmet == 0.0:
 				GM.audio_play_sound(A.snd_helmet_add, 0.0, false)
 				o.helmet = 1.0
 				GM.instance_create(other.x, (other.y + 15.0), A.obj_helmet)
 				instance_destroy()
-			elif bbox_bottom < ((other.bbox_top - other.vspeed) + 5.0) and vspeed >= 0.0 and object_index == A.obj_spiny_empty and (not GM.instance_exists(A.obj_helmet)) and G.apariencia != 3.0 and o.helmet == 0.0:
+			elif bbox_bottom < ((other.bbox_top - other.vspeed) + 5.0) and vspeed >= 0.0 and object_index == A.obj_spiny_empty and (not GM.instance_exists(A.obj_helmet)) and G.apariencia != Scr.NSMBU and o.helmet == 0.0:
 				GM.audio_play_sound(A.snd_helmet_spiny_add, 0.0, false)
 				for inst in GM.with_list(A.obj_mario):
 					inst.helmet = 1.0
@@ -275,7 +275,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 					inst.sprite_index = A.spr_sparkles_helmet
 				instance_destroy()
 			elif inmune == 0.0:
-				if G.apariencia == 3.0 and other.bbox_bottom < ((bbox_top - vspeed) + 14.0) and o.groundpount == 2.0:
+				if G.apariencia == Scr.NSMBU and other.bbox_bottom < ((bbox_top - vspeed) + 14.0) and o.groundpount == 2.0:
 					GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 					GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)
 					if object_index == A.obj_bobomb_hold:
@@ -292,7 +292,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 						_user_0()
 				elif (o.stompstyle == 1.0 or G.yoshi == 1.0) and other.bbox_bottom < ((bbox_top - vspeed) + 5.0) and other.vspeed > 0.0:
 					if other.bbox_bottom < ((bbox_top - vspeed) + 5.0) and other.vspeed > 0.0:
-						if object_index == A.obj_spiny_empty and G.apariencia > 1.0:
+						if object_index == A.obj_spiny_empty and G.apariencia > Scr.SMB3:
 							var _o: GMObject = GM.other
 							GM.other = self
 							for inst in GM.with_list(other):
@@ -307,7 +307,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 							for inst in GM.with_list(A.obj_mario):
 								inst.event_user(1)
 							GM.other = _o2
-							if G.apariencia == 3.0:
+							if G.apariencia == Scr.NSMBU:
 								Scr.scr_NSMBU_spinstomp(self, other, self, 1.0)
 							GM.instance_create((((bbox_left + bbox_right) / 2.0) - 8.0), y, A.obj_spinsmoke)
 							instance_destroy()
@@ -318,7 +318,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 						for inst in GM.with_list(other):
 							inst.event_user(1)
 						GM.other = _o3
-						if G.apariencia < 2.0:
+						if G.apariencia < Scr.SMW:
 							if GM.instance_exists(A.obj_kuribo_drybones):
 								GM.audio_play_sound(A.snd_SMB3_kick, 0.0, false)
 							else:
@@ -352,7 +352,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 						var _o6: GMObject = GM.other
 						GM.other = self
 						for inst in GM.with_list(A.obj_mario):
-							if inst.holding == 0.0 and G.apariencia != 0.0 and G.apariencia != 3.0:
+							if inst.holding == 0.0 and G.apariencia != Scr.SMB and G.apariencia != Scr.NSMBU:
 								inst.event_user(7)
 						GM.other = _o6
 						alarm[5] = -1.0
@@ -545,7 +545,7 @@ func _user_2() -> void:
 			inst.isduckhold = 0.0
 		inmune = 1.0
 		alarm[6] = 15.0
-	elif GM.keyboard_check(G.arriba) and G.apariencia == 2.0:
+	elif GM.keyboard_check(G.arriba) and G.apariencia == Scr.SMW:
 		GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 		var _o: GMObject = GM.other
 		GM.other = self
@@ -566,7 +566,7 @@ func _user_2() -> void:
 		for inst in GM.with_list(A.obj_mario):
 			inst.isduckhold = 0.0
 	elif vspeed >= 0.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_play_sound(GM.choose(A.snd_NSMBU_throw1, A.snd_NSMBU_throw2, A.snd_NSMBU_throw1), 0.0, false)
 		else:
 			GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
@@ -643,7 +643,7 @@ func _user_7() -> void:
 		imheld.hspeed = 0.5
 	elif (GM.other.bbox_left + (GM.other.bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
 		imheld.hspeed = -0.5
-	if G.apariencia == 2.0:
+	if G.apariencia == Scr.SMW:
 		if koopainside != 0.0:
 			imheld.koopainside = koopainside
 			imheld.alarm[3] = 540.0

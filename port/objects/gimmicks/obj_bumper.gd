@@ -8,13 +8,13 @@ var scale: float = 0.0
 # from objects/obj_bumper/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bumper
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bumper
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bumper
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bumper
 	image_speed = 0.0
 	image_index = 0.0
@@ -50,9 +50,9 @@ func _alarm_0() -> void:
 # from objects/obj_bumper/Collision_obj_clown.gml
 func _collision_obj_clown(other: GMObject) -> void:
 	if ready_v == 0.0:
-		if G.apariencia == 0.0 or G.apariencia == 1.0:
+		if G.apariencia == Scr.SMB or G.apariencia == Scr.SMB3:
 			GM.audio_play_sound(A.snd_SMB3_bumper1, 0.0, false)
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			GM.audio_play_sound(A.snd_bumper1, 0.0, false)
 		ready_v = 1.0
 	for inst in GM.with_list(other):
@@ -73,11 +73,11 @@ func _collision_obj_clown(other: GMObject) -> void:
 # from objects/obj_bumper/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
 	if ready_v == 0.0:
-		if G.apariencia < 2.0:
+		if G.apariencia < Scr.SMW:
 			GM.audio_play_sound(A.snd_SMB3_bumper1, 0.0, false)
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			GM.audio_play_sound(A.snd_bumper1, 0.0, false)
-		elif G.apariencia == 3.0:
+		elif G.apariencia == Scr.NSMBU:
 			GM.audio_play_sound(A.snd_NSMBU_bumper1, 0.0, false)
 		ready_v = 1.0
 	other.hspeed = GM.lengthdir_x(3.0, GM.point_direction(x, y, other.x, (other.y + 16.0)))
@@ -88,13 +88,13 @@ func _collision_obj_mario(other: GMObject) -> void:
 			inst.event_user(1)
 		GM.other = _o
 		if GM.keyboard_check(G.saltar) or GM.keyboard_check(G.saltar_spin):
-			if G.apariencia < 2.0:
+			if G.apariencia < Scr.SMW:
 				GM.audio_stop_sound(A.snd_SMB3_bumper1)
 				GM.audio_play_sound(A.snd_SMB3_bumper2, 0.0, false)
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				GM.audio_stop_sound(A.snd_bumper1)
 				GM.audio_play_sound(A.snd_bumper2, 0.0, false)
-			elif G.apariencia == 3.0:
+			elif G.apariencia == Scr.NSMBU:
 				GM.audio_stop_sound(A.snd_NSMBU_bumper1)
 				GM.audio_play_sound(A.snd_NSMBU_bumper2, 0.0, false)
 		if G.bg_level == "underwater" or (G.bg_level == "sky" and G.modo_noche == 1.0):

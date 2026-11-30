@@ -20,7 +20,7 @@ var imdead = null
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_walk = A.spr_SMB_bowserjr_walk
 			s_fire = A.spr_SMB_bowserjr_fire
 			s_jump = A.spr_SMB_bowserjr_groundpount
@@ -28,7 +28,7 @@ func _create() -> void:
 			s_hammer = A.spr_SMB_bowserjr_walk
 			sprite_wings = A.spr_SMB_wings
 			wings_x = 12.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bowserjr_walk
 			s_walk = A.spr_SMB3_bowserjr_walk
 			s_fire = A.spr_SMB3_bowserjr_fire
@@ -37,7 +37,7 @@ func _create() -> void:
 			s_hammer = A.spr_SMB3_bowserjr_hammer
 			sprite_wings = A.spr_SMB3_wings
 			wings_x = 12.0
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bowserjr_walk
 			s_walk = A.spr_bowserjr_walk
 			s_fire = A.spr_bowserjr_fire
@@ -126,7 +126,7 @@ func _step() -> void:
 
 # from objects/obj_bowserjr/Step_2.gml
 func _step_end() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		return
 	if state == 1.0:
 		if groundpount > 0.0:
@@ -181,11 +181,11 @@ func _alarm_0() -> void:
 func _alarm_1() -> void:
 	if vspeed == 0.0:
 		if wings == 1.0:
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				sprite_index = s_hammer
 				image_speed = 0.15
 			alarm[11] = 20.0
-		elif G.apariencia == 0.0:
+		elif G.apariencia == Scr.SMB:
 			sprite_index = A.spr_SMB_bowserjr_fire
 			image_speed = 0.0
 			image_index = 0.0
@@ -207,14 +207,14 @@ func _alarm_2() -> void:
 	match fire:
 		3.0:
 			fire = 0.0
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				sprite_index = A.spr_SMB_bowserjr_walk
 				image_speed = 0.1
 			alarm[1] = GM.choose(240.0, 300.0, 240.0, 300.0)
 		2.0:
 			fire = 3.0
 			fire_anim = 0.0
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				sprite_index = A.spr_SMB_bowserjr_walk
 				image_speed = 0.1
 			alarm[1] = 20.0
@@ -227,7 +227,7 @@ func _alarm_2() -> void:
 # from objects/obj_bowserjr/Alarm_3.gml
 func _alarm_3() -> void:
 	if vspeed == 0.0:
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			sprite_index = s_walk
 			image_speed = 0.1
 		hspeed = 0.0
@@ -262,7 +262,7 @@ func _alarm_7() -> void:
 # from objects/obj_bowserjr/Alarm_8.gml
 func _alarm_8() -> void:
 	if fire != 3.0:
-		if G.apariencia == 1.0:
+		if G.apariencia == Scr.SMB3:
 			GM.audio_stop_sound(A.snd_SMB3_bowser_fire)
 			GM.audio_play_sound(A.snd_SMB3_bowser_fire, 0.0, false)
 		else:
@@ -309,13 +309,13 @@ func _alarm_11() -> void:
 			x_pos = (x - 10.0)
 		for inst in GM.with_list(GM.instance_create(x_pos, (y - 5.0), A.obj_shell_held)):
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					inst.sprite_index = A.spr_SMB_shell
-				1.0:
+				Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_shell
-				2.0:
+				Scr.SMW:
 					inst.sprite_index = A.spr_shell
-				3.0:
+				Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_shell
 			inst.prevhspeed = (2.8 * self.direct)
 			inst.hspeed = (2.8 * self.direct)
@@ -334,14 +334,14 @@ func _alarm_11() -> void:
 	match fire:
 		4.0:
 			fire = 0.0
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				sprite_index = A.spr_SMB_bowserjr_walk
 				image_speed = 0.1
 			alarm[1] = GM.choose(60.0, 120.0, 90.0, 180.0)
 		3.0:
 			fire = 4.0
 			fire_anim = 0.0
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				sprite_index = A.spr_SMB_bowserjr_walk
 				image_speed = 0.1
 			alarm[11] = 15.0
@@ -352,7 +352,7 @@ func _alarm_11() -> void:
 
 # from objects/obj_bowserjr/Other_7.gml
 func _animation_end() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		return
 	if sprite_index == s_fire:
 		alarm[8] = 1.0
@@ -376,11 +376,11 @@ func _user_0() -> void:
 		for inst in GM.with_list(GM.instance_create((x - (9.0 * direct)), (y + 9.0), A.obj_wings_dead)):
 			inst.direct = 1.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_bowserjr_dead
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_bowserjr_dead
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_bowserjr_dead
 	if dead_h == 0.0:
 		if GM.other.hspeed == 0.0:
@@ -500,18 +500,18 @@ func _user_4() -> void:
 		if key == 1.0:
 			for inst in GM.with_list(GM.instance_create((x - 8.0), (y - 8.0), A.obj_key_appear)):
 				inst.vspeed = -4.0
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			if G.bg_level == "forest":
 				GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 28.0), A.obj_splash_posion)
 			else:
 				GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 28.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemy_dead)):
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					inst.sprite_index = A.spr_SMB_bowserjr_dead
-				1.0:
+				Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_bowserjr_dead
-				2.0:
+				Scr.SMW:
 					inst.sprite_index = A.spr_bowserjr_dead
 			inst.image_speed = 0.15
 			inst.direct = self.direct
@@ -524,7 +524,7 @@ func _user_4() -> void:
 		if GM.instance_exists(A.obj_levelmanager):
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.dead_bowser = 1.0
-				if G.apariencia == 0.0:
+				if G.apariencia == Scr.SMB:
 					inst.alarm[11] = 90.0
 				else:
 					inst.alarm[11] = 120.0

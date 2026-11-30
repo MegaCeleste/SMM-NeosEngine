@@ -10,21 +10,21 @@ var i: float = 0.0
 # from objects/obj_lave_draw/Create_0.gml
 func _create() -> void:
 	image_speed = 0.1
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		if G.modo_noche == 1.0 and G.bg_level == "forest":
 			sprite_index = A.spr_SMB_lava_purple
 		elif G.bg_level == "castle":
 			sprite_index = A.spr_SMB_lava
 		elif G.modo_noche == 1.0 and G.bg_level == "mountain":
 			sprite_index = A.spr_SMB_lava
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if G.modo_noche == 1.0 and G.bg_level == "forest":
 			sprite_index = A.spr_SMB3_lava_purple
 		elif G.bg_level == "castle":
 			sprite_index = A.spr_SMB3_lava
 		elif G.modo_noche == 1.0 and G.bg_level == "mountain":
 			sprite_index = A.spr_SMB3_lava
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		if G.modo_noche == 1.0 and G.bg_level == "forest":
 			sprite_index = A.spr_lava_purple
 		elif G.bg_level == "castle":
@@ -35,21 +35,21 @@ func _create() -> void:
 
 # from objects/obj_lave_draw/Step_0.gml
 func _step() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		if G.modo_noche == 1.0 and G.bg_level == "forest":
 			sprite_index = A.spr_SMB_lava_purple
 		elif G.bg_level == "castle":
 			sprite_index = A.spr_SMB_lava
 		elif G.modo_noche == 1.0 and G.bg_level == "mountain":
 			sprite_index = A.spr_SMB_lava
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if G.modo_noche == 1.0 and G.bg_level == "forest":
 			sprite_index = A.spr_SMB3_lava_purple
 		elif G.bg_level == "castle":
 			sprite_index = A.spr_SMB3_lava
 		elif G.modo_noche == 1.0 and G.bg_level == "mountain":
 			sprite_index = A.spr_SMB3_lava
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		if G.modo_noche == 1.0 and G.bg_level == "forest":
 			sprite_index = A.spr_lava_purple
 		elif G.bg_level == "castle":

@@ -21,11 +21,11 @@ var activate_move: float = 0.0
 func _create() -> void:
 	# / @description Cooligan
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_idle = A.spr_SMB_cooligan_idle
 			s_fly = A.spr_SMB_cooligan_fly
 			s_hurt = A.spr_SMB_cooligan_hurt
-		1.0:
+		Scr.SMB3:
 			if (G.modo_noche == 0.0) and (G.bg_level != "underground") and (G.bg_level != "ghost"):
 				s_idle = A.spr_SMB3_cooligan_idle
 				s_fly = A.spr_SMB3_cooligan_fly
@@ -34,25 +34,25 @@ func _create() -> void:
 				s_idle = A.spr_SMB3_cooligan_idle_n
 				s_fly = A.spr_SMB3_cooligan_fly_n
 				s_hurt = A.spr_SMB3_cooligan_hurt_n
-		2.0:
+		Scr.SMW:
 			s_idle = A.spr_cooligan_idle
 			s_fly = A.spr_cooligan_fly
 			s_hurt = A.spr_cooligan_hurt
-		3.0:
+		Scr.NSMBU:
 			s_idle = A.spr_NSMBU_cooligan_idle
 			s_fly = A.spr_NSMBU_cooligan_fly
 			s_hurt = A.spr_NSMBU_cooligan_hurt
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		s_deads = A.spr_NSMBU_cooligan_deads
-	elif G.apariencia != 3.0:
+	elif G.apariencia != Scr.NSMBU:
 		s_deads = A.spr_cooligan_deads
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		mask_index = A.spr_NSMBU_cooligan_mask
 	else:
 		mask_index = A.spr_cooligan_mask
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		s_gafas = A.spr_NSMBU_cooligan_gafas
-	elif G.apariencia != 3.0:
+	elif G.apariencia != Scr.NSMBU:
 		s_gafas = A.spr_cooligan_gafas
 	sprite_index = s_idle
 	# How vulnerable is this enemy to various items?
@@ -77,7 +77,7 @@ func _create() -> void:
 	modo_lava = 0.0
 	hurted = 0.0
 	can_walk = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.15
@@ -92,11 +92,11 @@ func _step_begin() -> void:
 	# Inherit the parent event
 	super._step_begin()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_idle = A.spr_SMB_cooligan_idle
 			s_fly = A.spr_SMB_cooligan_fly
 			s_hurt = A.spr_SMB_cooligan_hurt
-		1.0:
+		Scr.SMB3:
 			if (G.modo_noche == 0.0) and (G.bg_level != "underground") and (G.bg_level != "ghost"):
 				s_idle = A.spr_SMB3_cooligan_idle
 				s_fly = A.spr_SMB3_cooligan_fly
@@ -105,11 +105,11 @@ func _step_begin() -> void:
 				s_idle = A.spr_SMB3_cooligan_idle_n
 				s_fly = A.spr_SMB3_cooligan_fly_n
 				s_hurt = A.spr_SMB3_cooligan_hurt_n
-		2.0:
+		Scr.SMW:
 			s_idle = A.spr_cooligan_idle
 			s_fly = A.spr_cooligan_fly
 			s_hurt = A.spr_cooligan_hurt
-		3.0:
+		Scr.NSMBU:
 			s_idle = A.spr_NSMBU_cooligan_idle
 			sprite_index = A.spr_NSMBU_cooligan_idle
 			s_fly = A.spr_NSMBU_cooligan_fly
@@ -202,16 +202,16 @@ func _user_0() -> void:
 	imdead.direct = direct
 	imdead.sprite_index = s_deads
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			if (G.modo_noche != 1.0) and (G.bg_level != "underground") and (G.bg_level != "ghost"):
 				imdead.image_index = 1.0
 			else:
 				imdead.image_index = 3.0
-		2.0:
+		Scr.SMW:
 			imdead.image_index = 2.0
-		3.0:
+		Scr.NSMBU:
 			imdead.image_index = 0.0
 	var lm = GM.instance_find(A.obj_levelmanager, 0)
 	if key == 1.0 and lm.editor == 0.0:
@@ -266,16 +266,16 @@ func _user_15() -> void:
 	imdead.direct = direct
 	imdead.sprite_index = s_gafas
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			if (G.modo_noche != 1.0) and (G.bg_level != "underground") and (G.bg_level != "ghost"):
 				imdead.image_index = 1.0
 			else:
 				imdead.image_index = 3.0
-		2.0:
+		Scr.SMW:
 			imdead.image_index = 2.0
-		3.0:
+		Scr.NSMBU:
 			imdead.image_index = 0.0
 	if dead_h == 0.0:
 		if GM.other.hspeed == 0.0:

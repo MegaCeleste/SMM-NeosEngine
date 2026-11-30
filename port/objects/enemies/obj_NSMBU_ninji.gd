@@ -73,7 +73,7 @@ func _alarm_0() -> void:
 		vspeed = -3.0
 		hopcount += 1.0
 	# Jump animation
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		image_index = 1.0
 	else:
 		sprite_index = A.spr_NSMBU_ninji_jump2  # PORT: 原工程缺这个 sprite，用 spr_NSMBU_ninji_jump 复制补上（用户确认同图，tools/gmlib.py PORT_EXTRA_SPRITES）

@@ -8,19 +8,19 @@ var anim: float = 0.0
 # from objects/obj_bulletbill/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bulletbill
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bulletbill
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bulletbill
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bulletbill
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.15
 	else:
 		image_speed = 0.0
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
 			image_index = 1.0
 		else:
@@ -37,13 +37,13 @@ func _create() -> void:
 	apilar = 0.0
 	anim = 0.0
 	alarm[0] = 15.0
-	if G.apariencia != 0.0 and G.apariencia != 3.0:
+	if G.apariencia != Scr.SMB and G.apariencia != Scr.NSMBU:
 		alarm[1] = 10.0
 
 
 # from objects/obj_bulletbill/Step_0.gml
 func _step() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		anim += 0.3
 
 
@@ -54,7 +54,7 @@ func _alarm_0() -> void:
 
 # from objects/obj_bulletbill/Alarm_1.gml
 func _alarm_1() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if direct == 1.0:
 			for inst in GM.with_list(GM.instance_create((x - 20.0), (y - 4.0), A.obj_smoke)):
 				inst.image_index = 6.0
@@ -83,13 +83,13 @@ func _user_0() -> void:
 	imdead.girar = 1.0
 	imdead.direct = direct
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_bulletbill_deads
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_bulletbill_deads
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_bill_deads
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_NSMBU_bulletbill_deads
 	imdead.image_speed = 0.0
 	if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
@@ -120,7 +120,7 @@ func _user_1() -> void:
 	imdead.direct = direct
 	imdead.sprite_index = sprite_index
 	imdead.image_speed = 0.0
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
 			imdead.image_index = 1.0
 		else:
@@ -140,6 +140,6 @@ func _outside_view_0() -> void:
 
 # from objects/obj_bulletbill/Draw_0.gml
 func _gm_draw() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.draw_sprite_ext(A.spr_NSMBU_bullet_smoke, anim, x, (y + 8.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 	GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), y, direct, 1.0, 0.0, GM.c_white, 1.0)

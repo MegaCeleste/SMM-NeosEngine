@@ -9,13 +9,13 @@ func _create() -> void:
 	else:
 		sud_imagen = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imagen = A.spr_SMB_spike_ball_b
-		1.0:
+		Scr.SMB3:
 			imagen = A.spr_SMB3_spike_ball_b
-		2.0:
+		Scr.SMW:
 			imagen = A.spr_spike_ball_b
-		3.0:
+		Scr.NSMBU:
 			imagen = A.spr_NSMBU_spike_ball_b
 	image_speed = 0.0
 	s_part = A.spr_spike_ball_part
@@ -37,19 +37,19 @@ func _user_0() -> void:
 	GM.audio_stop_sound(Scr.scr_snd_kick(self))
 	GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if sud_imagen == 1.0:
 				s_part = A.spr_SMB3_spike_ball_part_night
 			else:
 				s_part = A.spr_SMB3_spike_ball_part
-		1.0:
+		Scr.SMB3:
 			if sud_imagen == 1.0:
 				s_part = A.spr_SMB3_spike_ball_part_night
 			else:
 				s_part = A.spr_SMB3_spike_ball_part
-		2.0:
+		Scr.SMW:
 			s_part = A.spr_spike_ball_part
-		3.0:
+		Scr.NSMBU:
 			s_part = A.spr_NSMBU_spike_ball_part
 	i = 0.0
 	while i < 6.0:

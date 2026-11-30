@@ -19,16 +19,16 @@ func _create() -> void:
 	sprite = A.spr_NSMBU_boo_overworld
 	sprite_hidden = A.spr_NSMBU_boo_overworld_hidden
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_boo
 			sprite_wings = A.spr_SMB_wings
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_boo
 			sprite_wings = A.spr_SMB3_wings
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_boo
 			sprite_wings = A.spr_wings
-		3.0:
+		Scr.NSMBU:
 			if G.bg_level == "ghost":
 				sprite_index = A.spr_NSMBU_boo_ghost
 				sprite = A.spr_NSMBU_boo_ghost
@@ -52,7 +52,7 @@ func _create() -> void:
 	inup = 0.0
 	stretch = 0.0
 	cankill = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.3
 	else:
 		image_speed = 0.0
@@ -104,7 +104,7 @@ func _step() -> void:
 					if speed > 0.4:
 						speed = 0.4
 				else:
-					if G.apariencia == 3.0:
+					if G.apariencia == Scr.NSMBU:
 						wings_anim += 1.0
 					else:
 						wings_anim += 0.12
@@ -117,7 +117,7 @@ func _step() -> void:
 func _step_end() -> void:
 	if stretch == 2.0:
 		if image_index < 1.0:
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_boo_stretch
 				image_speed = 0.5
 				GM.audio_stop_sound(A.snd_NSMBU_boo)
@@ -141,16 +141,16 @@ func _step_end() -> void:
 # from objects/obj_boo/Alarm_0.gml
 func _alarm_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_boo_stretch_d
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_boo_stretch_d
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_boo_stretch_d
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_boo_stretch_hide
 	image_index = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_index = 0.3
 	else:
 		image_speed = 0.15
@@ -165,7 +165,7 @@ func _alarm_1() -> void:
 		alarm[1] = 2.0
 		return
 	else:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			image_speed = -0.3
 		else:
 			image_speed = -0.15
@@ -182,7 +182,7 @@ func _alarm_2() -> void:
 # from objects/obj_boo/Alarm_10.gml
 func _alarm_10() -> void:
 	if inup > 0.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_boo_stretch
 		else:
 			sprite_index = A.spr_boo_stretch
@@ -221,7 +221,7 @@ func _user_0() -> void:
 	imdead.sprite_index = sprite_index
 	imdead.image_index = image_index
 	imdead.direct = direct
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_NSMBU_boo_dead)
 		GM.audio_play_sound(A.snd_NSMBU_boo_dead, 0.0, false)
 	if dead_h == 0.0:
@@ -280,7 +280,7 @@ func _user_8() -> void:
 		if GM.instance_find(A.obj_mario, 0).x > (x + 4.0):
 			if GM.instance_find(A.obj_mario, 0).direct == 1.0:
 				movenow = 0.0
-				if G.apariencia == 3.0 and move_sound == 1.0:
+				if G.apariencia == Scr.NSMBU and move_sound == 1.0:
 					GM.audio_stop_sound(A.snd_NSMBU_boo)
 					GM.audio_stop_sound(A.snd_NSMBU_boo_stop)
 					if GM.choose(0.0, 1.0, 0.0, 1.0, 0.0, 1.0) == 1.0 and (Scr.outside_view(self) <= 0.5):
@@ -288,7 +288,7 @@ func _user_8() -> void:
 					move_sound = 0.0
 			else:
 				movenow = 1.0
-				if G.apariencia == 3.0 and move_sound == 0.0:
+				if G.apariencia == Scr.NSMBU and move_sound == 0.0:
 					GM.audio_stop_sound(A.snd_NSMBU_boo)
 					GM.audio_stop_sound(A.snd_NSMBU_boo_stop)
 					if Scr.outside_view(self) <= 0.5:
@@ -297,7 +297,7 @@ func _user_8() -> void:
 		elif GM.instance_find(A.obj_mario, 0).x < (x - 4.0):
 			if GM.instance_find(A.obj_mario, 0).direct == -1.0:
 				movenow = 0.0
-				if G.apariencia == 3.0 and move_sound == 1.0:
+				if G.apariencia == Scr.NSMBU and move_sound == 1.0:
 					GM.audio_stop_sound(A.snd_NSMBU_boo)
 					GM.audio_stop_sound(A.snd_NSMBU_boo_stop)
 					if GM.choose(0.0, 1.0, 0.0, 1.0, 0.0, 1.0) == 1.0 and (Scr.outside_view(self) <= 0.5):
@@ -305,7 +305,7 @@ func _user_8() -> void:
 					move_sound = 0.0
 			else:
 				movenow = 1.0
-				if G.apariencia == 3.0 and move_sound == 0.0:
+				if G.apariencia == Scr.NSMBU and move_sound == 0.0:
 					GM.audio_stop_sound(A.snd_NSMBU_boo)
 					GM.audio_stop_sound(A.snd_NSMBU_boo_stop)
 					if Scr.outside_view(self) <= 0.5:
@@ -313,7 +313,7 @@ func _user_8() -> void:
 					move_sound = 1.0
 		else:
 			movenow = 1.0
-			if G.apariencia == 3.0 and move_sound == 0.0:
+			if G.apariencia == Scr.NSMBU and move_sound == 0.0:
 				GM.audio_stop_sound(A.snd_NSMBU_boo)
 				GM.audio_stop_sound(A.snd_NSMBU_boo_stop)
 				if Scr.outside_view(self) <= 0.5:
@@ -321,13 +321,13 @@ func _user_8() -> void:
 				move_sound = 1.0
 	else:
 		movenow = 1.0
-		if G.apariencia == 3.0 and move_sound == 0.0:
+		if G.apariencia == Scr.NSMBU and move_sound == 0.0:
 			GM.audio_stop_sound(A.snd_NSMBU_boo)
 			GM.audio_stop_sound(A.snd_NSMBU_boo_stop)
 			if Scr.outside_view(self) <= 0.5:
 				GM.audio_play_sound(A.snd_NSMBU_boo_stop, 0.0, false)
 			move_sound = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if movenow == 0.0:
 			sprite_index = sprite
 			image_speed = 0.3
@@ -348,7 +348,7 @@ func _gm_draw() -> void:
 		2.0:
 			GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), y, direct, 1.0, 0.0, GM.c_white, 1.0)
 		_:
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.bg_level == "ghost":
 					GM.draw_sprite(A.spr_NSMBU_boo_light, 0.0, GM.gm_round(x), y)
 				GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), y, direct, 1.0, 0.0, GM.c_white, 1.0)

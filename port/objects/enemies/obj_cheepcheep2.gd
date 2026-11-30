@@ -5,11 +5,11 @@ extends "res://objects/enemies/obj_cheepcheep.gd"
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_cheepcheep2
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_cheepcheep2
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_cheepcheep2
 
 
@@ -100,7 +100,7 @@ func _step() -> void:
 				else:
 					hspeed += 0.015
 	if lava == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			anim += 0.5
 		else:
 			anim += 0.15

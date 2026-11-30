@@ -13,19 +13,19 @@ var back = null
 # from objects/obj_door_switch_exit/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_door_switch = A.spr_SMB_door_switch
 			s_door_switch_close = A.spr_SMB_door_switch_close
 			s_door_switch_outline = A.spr_SMB_door_switch_outline
-		1.0:
+		Scr.SMB3:
 			s_door_switch = A.spr_SMB3_door_switch
 			s_door_switch_close = A.spr_SMB3_door_switch_close
 			s_door_switch_outline = A.spr_SMB3_door_switch_outline
-		2.0:
+		Scr.SMW:
 			s_door_switch = A.spr_door_switch
 			s_door_switch_close = A.spr_door_switch_close
 			s_door_switch_outline = A.spr_door_switch_outline
-		3.0:
+		Scr.NSMBU:
 			s_door_switch = A.spr_NSMBU_door_switch
 			s_door_switch_close = A.spr_NSMBU_door_switch_close
 			s_door_switch_outline = A.spr_NSMBU_door_switch_outline

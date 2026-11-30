@@ -15,7 +15,7 @@ func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0:
 		image_index = G.apariencia
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				para_y = 14.0
 			_:
 				para_y = 16.0

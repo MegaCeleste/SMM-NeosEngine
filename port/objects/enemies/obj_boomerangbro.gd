@@ -5,22 +5,22 @@ extends "res://objects/enemies/obj_hammerbro.gd"
 # from objects/obj_boomerangbro/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_hammerbro = A.spr_SMB_boomerangbro
 			s_hammerbro_jump = A.spr_SMB_boomerangbro
 			s_hammerbro_throw = A.spr_SMB_boomerangbro_throw
 			sprite_wings = A.spr_SMB_wings
-		1.0:
+		Scr.SMB3:
 			s_hammerbro = A.spr_SMB3_boomerangbro
 			s_hammerbro_jump = A.spr_SMB3_boomerangbro_jump
 			s_hammerbro_throw = A.spr_SMB3_boomerangbro_throw
 			sprite_wings = A.spr_SMB3_wings
-		2.0:
+		Scr.SMW:
 			s_hammerbro = A.spr_boomerangbro
 			s_hammerbro_jump = A.spr_boomerangbro_jump
 			s_hammerbro_throw = A.spr_boomerangbro_throw
 			sprite_wings = A.spr_wings
-		3.0:
+		Scr.NSMBU:
 			s_hammerbro = A.spr_NSMBU_boomerangbro
 			sprite_index = A.spr_NSMBU_boomerangbro
 			s_hammerbro_jump = A.spr_NSMBU_boomerangbro_jump
@@ -47,7 +47,7 @@ func _create() -> void:
 	salto = "big"
 	start = y
 	alarm[10] = 2.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 		alarm[7] = 360.0
 	else:
@@ -67,7 +67,7 @@ func _alarm_2() -> void:
 		if hspeed != 0.0:
 			prev_hspeed = hspeed
 		hspeed = 0.0
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_boomerangbro_throw
 			image_index = 0.0
 			image_speed = 0.5
@@ -78,7 +78,7 @@ func _alarm_2() -> void:
 		trow = 0.0
 		hammers = GM.choose(1.0, 2.0)
 		hspeed = prev_hspeed
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			alarm[2] = 120.0
 		else:
 			alarm[2] = 120.0
@@ -86,7 +86,7 @@ func _alarm_2() -> void:
 
 # from objects/obj_boomerangbro/Alarm_3.gml
 func _alarm_3() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_NSMBU_hammer_throw)
 		GM.audio_play_sound(A.snd_NSMBU_hammer_throw, 0.0, false)
 	if GM.instance_exists(A.obj_mario):
@@ -106,7 +106,7 @@ func _alarm_3() -> void:
 			inst.parent = self
 			inst.direct = 1.0
 	trow = 2.0
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		alarm[6] = 5.0
 
 
@@ -125,7 +125,7 @@ func _alarm_7() -> void:
 
 # from objects/obj_boomerangbro/Other_7.gml
 func _animation_end() -> void:
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		pass
 	if sprite_index == A.spr_NSMBU_boomerangbro_throw:
 		sprite_index = A.spr_NSMBU_boomerangbro
@@ -140,7 +140,7 @@ func _animation_end() -> void:
 
 # from objects/obj_boomerangbro/Other_17.gml
 func _user_7() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if sprite_index == A.spr_NSMBU_boomerangbro_throw:
 			if image_index >= 17.0 and image_index < 17.5:
 				alarm[3] = 1.0

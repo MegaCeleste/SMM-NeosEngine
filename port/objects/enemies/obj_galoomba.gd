@@ -14,13 +14,13 @@ var cambio_gombaya = null
 # from objects/obj_galoomba/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_goomba
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_goomba
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_galoomba
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_goomba
 	hardness = 0.0
 	stomp = 0.0
@@ -38,7 +38,7 @@ func _create() -> void:
 	swimming = 0.0
 	modo_lava = 0.0
 	direct2 = -1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.15
@@ -56,7 +56,7 @@ func _create() -> void:
 # from objects/obj_galoomba/Destroy_0.gml
 func _destroy() -> void:
 	if wings == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			for inst in GM.with_list(GM.instance_create((x + (9.0 * direct)), (y + 8.0), A.obj_wings_dead)):
 				inst.set("direct", self.direct)
 		else:
@@ -72,12 +72,12 @@ func _step() -> void:
 	super._step()
 	if paracaidas == 1.0:
 		image_speed = 0.1
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			anim += 0.5
 		else:
 			anim += 0.15
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				if object_index == A.obj_galoomba2:
 					sprite_index = A.spr_SMB_goomba2_float
 				elif object_index == A.obj_galoomba2_b:
@@ -86,7 +86,7 @@ func _step() -> void:
 					sprite_index = A.spr_SMB_goomba_float_b
 				else:
 					sprite_index = A.spr_SMB_goomba_float
-			1.0:
+			Scr.SMB3:
 				if object_index == A.obj_galoomba2:
 					sprite_index = A.spr_SMB3_goomba2_float
 				elif object_index == A.obj_galoomba2_b:
@@ -95,7 +95,7 @@ func _step() -> void:
 					sprite_index = A.spr_SMB3_goomba_float_b
 				else:
 					sprite_index = A.spr_SMB3_goomba_float
-			2.0:
+			Scr.SMW:
 				if object_index == A.obj_galoomba2:
 					sprite_index = A.spr_goomba2_float
 				elif object_index == A.obj_galoomba2_b:
@@ -117,7 +117,7 @@ func _step() -> void:
 				hspeed += 0.015
 		if gravity == 0.0:
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					if object_index == A.obj_galoomba2:
 						sprite_index = A.spr_SMB_goomba2
 					elif object_index == A.obj_galoomba2_b:
@@ -126,7 +126,7 @@ func _step() -> void:
 						sprite_index = A.spr_SMB_goomba_b
 					else:
 						sprite_index = A.spr_SMB_goomba
-				1.0:
+				Scr.SMB3:
 					if object_index == A.obj_galoomba2:
 						sprite_index = A.spr_SMB3_goomba2
 					elif object_index == A.obj_galoomba2_b:
@@ -135,7 +135,7 @@ func _step() -> void:
 						sprite_index = A.spr_SMB3_goomba_b
 					else:
 						sprite_index = A.spr_SMB3_goomba
-				2.0:
+				Scr.SMW:
 					if object_index == A.obj_galoomba2:
 						sprite_index = A.spr_galoomba2
 					elif object_index == A.obj_galoomba2_b:
@@ -147,7 +147,7 @@ func _step() -> void:
 			GM.instance_create(x, y, A.obj_paracaidas_go)
 			paracaidas = 0.0
 			anim = 0.0
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				image_speed = 0.5
 			else:
 				image_speed = 0.15
@@ -189,11 +189,11 @@ func _step_end() -> void:
 	if wings == 1.0 and paracaidas == 0.0 and GM.instance_exists(A.obj_mario):
 		if jumping > 0.0:
 			if jumping > 3.0:
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					anim += 1.0
 				else:
 					anim += 0.25
-			elif G.apariencia == 3.0:
+			elif G.apariencia == Scr.NSMBU:
 				anim += 0.5
 			else:
 				anim += 0.15
@@ -266,7 +266,7 @@ func _user_0() -> void:
 # from objects/obj_galoomba/Other_11.gml
 func _user_1() -> void:
 	if wings == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			for inst in GM.with_list(GM.instance_create((x + (9.0 * direct)), (y + 8.0), A.obj_wings_dead)):
 				inst.set("direct", self.direct)
 		else:
@@ -280,22 +280,22 @@ func _user_1() -> void:
 		wings = 0.0
 	else:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_stomped)):
 					inst.sprite_index = A.spr_SMB_goomba_stomped
-			1.0:
+			Scr.SMB3:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_stomped)):
 					inst.sprite_index = A.spr_SMB3_goomba_stomped
-			2.0:
+			Scr.SMW:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_galoomba_hold)):
 					inst.set("key", self.key)
 					inst.set("direct", self.direct)
 				key = 0.0
-			3.0:
+			Scr.NSMBU:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_stomped)):
 					inst.sprite_index = A.spr_NSMBU_goomba_stomped
 					inst.set("direct", self.direct)
-		if key == 1.0 and G.apariencia != 2.0:
+		if key == 1.0 and G.apariencia != Scr.SMW:
 			for inst in GM.with_list(GM.instance_create((x - 8.0), (y - 8.0), A.obj_key_appear)):
 				inst.vspeed = -4.0
 			key = 0.0
@@ -305,7 +305,7 @@ func _user_1() -> void:
 # from objects/obj_galoomba/Other_15.gml
 func _user_5() -> void:
 	var imheld
-	if G.apariencia == 2.0:
+	if G.apariencia == Scr.SMW:
 		imheld = GM.instance_create(x, (y - 2.0), A.obj_galoomba_hold)
 		if (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solidphy, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) == null):
 			if swimming == 1.0:
@@ -321,17 +321,17 @@ func _user_5() -> void:
 # from objects/obj_galoomba/Other_17.gml
 func _user_7() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if object_index == A.obj_galoomba2:
 				sprite_index = A.spr_SMB_goomba2
 			else:
 				sprite_index = A.spr_SMB_goomba
-		1.0:
+		Scr.SMB3:
 			if object_index == A.obj_galoomba2:
 				sprite_index = A.spr_SMB3_goomba2
 			else:
 				sprite_index = A.spr_SMB3_goomba
-		2.0:
+		Scr.SMW:
 			if object_index == A.obj_galoomba2:
 				sprite_index = A.spr_galoomba2
 			else:
@@ -343,13 +343,13 @@ func _gm_draw() -> void:
 	GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), y, direct, image_yscale, image_angle, GM.c_white, 1.0)
 	if wings == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				GM.draw_sprite_ext(A.spr_SMB_wings_16x16, anim, GM.gm_round(x), y, direct, 1.0, image_angle, GM.c_white, 1.0)
-			1.0:
+			Scr.SMB3:
 				GM.draw_sprite_ext(A.spr_SMB3_wings2, anim, GM.gm_round(x), y, direct, 1.0, image_angle, GM.c_white, 1.0)
-			2.0:
+			Scr.SMW:
 				GM.draw_sprite_ext(A.spr_wings2, anim, GM.gm_round(x), y, direct, 1.0, image_angle, GM.c_white, 1.0)
-			3.0:
+			Scr.NSMBU:
 				GM.draw_sprite_ext(A.spr_NSMBU_wings_enemigos, anim, (x - (9.0 * direct)), (y - 25.0), direct, 1.0, image_angle, GM.c_white, 1.0)
 	if paracaidas == 1.0:
 		GM.draw_sprite_ext(A.spr_paracaidas, G.apariencia, x, y, 1.0, 1.0, image_angle, GM.c_white, 1.0)

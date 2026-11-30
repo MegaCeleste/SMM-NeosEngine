@@ -8,13 +8,13 @@ var w_wings: float = 0.0
 # from objects/obj_onoffblock/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_onoffblock_on
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_onoffblock_on
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_onoffblock_on
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_onoffblock_on
 	image_speed = 0.09
 	ready_v = 0.0
@@ -75,43 +75,43 @@ func _gm_draw() -> void:
 # from objects/obj_onoffblock/Other_10.gml
 func _user_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			GM.audio_play_sound(A.snd_SMB_switch, 0.0, false)
-		1.0:
+		Scr.SMB3:
 			GM.audio_play_sound(A.snd_SMB3_switch, 0.0, false)
-		2.0:
+		Scr.SMW:
 			GM.audio_play_sound(A.snd_warning, 0.0, false)
-		3.0:
+		Scr.NSMBU:
 			GM.audio_play_sound(A.snd_NSMBU_switch, 0.0, false)
 	if enable == 0.0:
 		if G.onoffblock == 0.0:
 			G.onoffblock = 1.0
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					for inst in GM.with_list(A.obj_onoffblock):
 						inst.sprite_index = A.spr_SMB_onoffblock_off
-				1.0:
+				Scr.SMB3:
 					for inst in GM.with_list(A.obj_onoffblock):
 						inst.sprite_index = A.spr_SMB3_onoffblock_off
-				2.0:
+				Scr.SMW:
 					for inst in GM.with_list(A.obj_onoffblock):
 						inst.sprite_index = A.spr_onoffblock_off
-				3.0:
+				Scr.NSMBU:
 					for inst in GM.with_list(A.obj_onoffblock):
 						inst.sprite_index = A.spr_NSMBU_onoffblock_off
 		else:
 			G.onoffblock = 0.0
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					for inst in GM.with_list(A.obj_onoffblock):
 						inst.sprite_index = A.spr_SMB_onoffblock_on
-				1.0:
+				Scr.SMB3:
 					for inst in GM.with_list(A.obj_onoffblock):
 						inst.sprite_index = A.spr_SMB3_onoffblock_on
-				2.0:
+				Scr.SMW:
 					for inst in GM.with_list(A.obj_onoffblock):
 						inst.sprite_index = A.spr_onoffblock_on
-				3.0:
+				Scr.NSMBU:
 					for inst in GM.with_list(A.obj_onoffblock):
 						inst.sprite_index = A.spr_NSMBU_onoffblock_on
 		for inst in GM.with_list(A.obj_onoffblock):
@@ -136,30 +136,30 @@ func _step() -> void:
 	var cap2
 	if G.onoffblock == 0.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				for inst in GM.with_list(A.obj_onoffblock):
 					inst.sprite_index = A.spr_SMB_onoffblock_on
-			1.0:
+			Scr.SMB3:
 				for inst in GM.with_list(A.obj_onoffblock):
 					inst.sprite_index = A.spr_SMB3_onoffblock_on
-			2.0:
+			Scr.SMW:
 				for inst in GM.with_list(A.obj_onoffblock):
 					inst.sprite_index = A.spr_onoffblock_on
-			3.0:
+			Scr.NSMBU:
 				for inst in GM.with_list(A.obj_onoffblock):
 					inst.sprite_index = A.spr_NSMBU_onoffblock_on
 	else:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				for inst in GM.with_list(A.obj_onoffblock):
 					inst.sprite_index = A.spr_SMB_onoffblock_off
-			1.0:
+			Scr.SMB3:
 				for inst in GM.with_list(A.obj_onoffblock):
 					inst.sprite_index = A.spr_SMB3_onoffblock_off
-			2.0:
+			Scr.SMW:
 				for inst in GM.with_list(A.obj_onoffblock):
 					inst.sprite_index = A.spr_onoffblock_off
-			3.0:
+			Scr.NSMBU:
 				for inst in GM.with_list(A.obj_onoffblock):
 					inst.sprite_index = A.spr_NSMBU_onoffblock_off
 	col_estalactita = collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_icicle, true, false)

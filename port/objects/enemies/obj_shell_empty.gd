@@ -12,19 +12,19 @@ func _create() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB_shell_empty_night
 			else:
 				sprite_index = A.spr_SMB_shell_empty
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB3_shell_empty_night
 			else:
 				sprite_index = A.spr_SMB3_shell_empty
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_shell_buzzy_empty
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_shell_buzzy_empty
 			direct = -1.0
 

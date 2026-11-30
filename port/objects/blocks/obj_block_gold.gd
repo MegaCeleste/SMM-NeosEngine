@@ -9,17 +9,17 @@ var limit_coins: float = 0.0
 # from objects/obj_block_gold/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_qblock
 			image_index = 5.0
 			image_speed = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_qblock_gold
 			image_speed = 0.15
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_flipblock_gold
 			image_speed = 0.15
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_block_gold
 			image_speed = 0.2
 	ready_v = 0.0

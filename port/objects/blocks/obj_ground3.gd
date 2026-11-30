@@ -120,7 +120,7 @@ func _gm_draw() -> void:
 	var castle_index: float = 0.0
 	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				if G.bg_level == "snow":
 					GM.draw_sprite(A.spr_SMB_meta_res, 0.0, (x - 8.0), (y - 168.0))
 					GM.draw_sprite(A.spr_castles_res, 1.0, (x + 80.0), (y - 80.0))
@@ -131,7 +131,7 @@ func _gm_draw() -> void:
 				else:
 					GM.draw_sprite(A.spr_SMB_meta_res, 0.0, (x - 8.0), (y - 168.0))
 					GM.draw_sprite(A.spr_castles_res, 0.0, (x + 80.0), (y - 80.0))
-			1.0:
+			Scr.SMB3:
 				if G.bg_level == "castle":
 					GM.draw_sprite(A.spr_hacha_res, 1.0, x, y)
 					GM.draw_sprite(A.spr_hacha2_res, 1.0, x, y)
@@ -140,14 +140,14 @@ func _gm_draw() -> void:
 					GM.draw_sprite(A.spr_SMB3_bg_goal, 0.0, (GM.room_width - 310.0), 0.0)
 					GM.draw_sprite(A.spr_SMB3_goal_draw, 0.0, (GM.room_width - 307.0), (y - 97.0))
 					GM.draw_sprite(A.spr_SMB3_meta_res, 0.0, x, (y - 95.0))
-			2.0:
+			Scr.SMW:
 				if G.bg_level == "castle":
 					GM.draw_sprite(A.spr_hacha_res, 2.0, x, y)
 					GM.draw_sprite(A.spr_hacha2_res, 2.0, x, y)
 					GM.draw_sprite(A.spr_castles_res, 4.0, (x + 80.0), (y - 80.0))
 				else:
 					GM.draw_sprite(A.spr_SMW_meta_res, 0.0, x, (y - 137.0))
-			3.0:
+			Scr.NSMBU:
 				if G.bg_level == "castle":
 					GM.draw_sprite(A.spr_hacha_res, 3.0, x, y)
 					GM.draw_sprite(A.spr_hacha2_res, 3.0, x, y)

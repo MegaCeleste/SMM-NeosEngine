@@ -8,15 +8,15 @@ var modo_lava: float = 0.0
 # from objects/obj_bowser_dead/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			image_speed = 0.15
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bowser_dead
 			image_speed = 0.15
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bowser_walk
 			image_speed = 0.15
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bowser_dead
 			image_speed = 1.0
 	direct = 1.0
@@ -31,7 +31,7 @@ func _destroy() -> void:
 		if GM.instance_exists(A.obj_levelmanager):
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.dead_bowser = 1.0
-				if G.apariencia == 0.0 or G.apariencia == 3.0:
+				if G.apariencia == Scr.SMB or G.apariencia == Scr.NSMBU:
 					inst.alarm[11] = 90.0
 				else:
 					inst.alarm[11] = 120.0
@@ -40,15 +40,15 @@ func _destroy() -> void:
 # from objects/obj_bowser_dead/Step_0.gml
 func _step() -> void:
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle" and modo_lava == 0.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			alarm[0] = 1.0
 		modo_lava = 1.0
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			alarm[0] = 1.0
 		modo_lava = 1.0
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "mountain" and G.modo_noche == 1.0 and modo_lava == 0.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			alarm[0] = 1.0
 		modo_lava = 1.0
 	if G.bg_level == "underwater" or (G.modo_noche == 1.0 and G.bg_level == "sky") or (G.modo_noche == 1.0 and G.bg_level == "airship") or (GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y + 12.0) and ((G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach")):

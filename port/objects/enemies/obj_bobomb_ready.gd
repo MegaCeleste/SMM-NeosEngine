@@ -7,15 +7,15 @@ var sonido_antibomb: int = 0  # 原版只在 apariencia == 3 时赋值，其余�
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bobomb_ready
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bobomb_ready
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bobomb_ready
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bobomb_ready
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if Scr.outside_view(self) <= 0.5:
 			sonido_antibomb = GM.audio_play_sound(A.snd_NSMBU_bobomb_charge, 0.0, false)
 		else:
@@ -33,7 +33,7 @@ func _create() -> void:
 # from objects/obj_bobomb_ready/Destroy_0.gml
 func _destroy() -> void:
 	super._destroy()
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(sonido_antibomb)
 
 
@@ -48,7 +48,7 @@ func _alarm_0() -> void:
 
 # from objects/obj_bobomb_ready/Alarm_1.gml
 func _alarm_1() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(sonido_antibomb)
 	GM.instance_create((x - 8.0), y, A.obj_explosion)
 	instance_destroy()
@@ -67,13 +67,13 @@ func _alarm_10() -> void:
 		hspeed = (0.7 * direct)
 	if wings == 1.0 or paracaidas == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_bobomb_ready_wings
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_bobomb_ready_wings
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_bobomb_ready_wings
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_bobomb_hold
 
 

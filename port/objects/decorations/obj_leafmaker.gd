@@ -12,13 +12,13 @@ func _create() -> void:
 	ind = 1.0
 	snow = GM.part_type_create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			leaf = A.spr_SMB_hoja
-		1.0:
+		Scr.SMB3:
 			leaf = A.spr_SMB3_hoja
-		2.0:
+		Scr.SMW:
 			leaf = A.spr_hoja
-		3.0:
+		Scr.NSMBU:
 			leaf = A.spr_NSMBU_hoja
 	GM.part_type_sprite(snow, leaf, false, false, false)
 	GM.part_system_depth(snow_sys, -8.0)

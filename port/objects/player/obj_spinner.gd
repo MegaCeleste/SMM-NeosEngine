@@ -32,7 +32,7 @@ func _destroy() -> void:
 # from objects/obj_spinner/Step_0.gml
 func _step() -> void:
 	if GM.instance_exists(A.obj_mario):
-		if G.powerup == -39.0:
+		if G.powerup == Scr.cs_racoon:
 			var i_mario = GM.instance_find(A.obj_mario, 0)
 			x = GM.gm_round(i_mario.x)
 			y = GM.gm_round(i_mario.y)
@@ -186,7 +186,7 @@ func _animation_end() -> void:
 func _gm_draw() -> void:
 	if GM.instance_exists(A.obj_mario):
 		var i_mario = GM.instance_find(A.obj_mario, 0)
-		if G.apariencia != 3.0:
+		if G.apariencia != Scr.NSMBU:
 			GM.draw_sprite_ext(sprite_index, image_index, i_mario.x, (i_mario.y + 1.0), i_mario.direct, 1.0, 0.0, GM.c_white, i_mario.image_alpha)
 		else:
 			GM.draw_sprite_ext(sprite_index, image_index, i_mario.x, (i_mario.y + 1.0), i_mario.direct, 0.5, 0.0, GM.c_white, i_mario.image_alpha)

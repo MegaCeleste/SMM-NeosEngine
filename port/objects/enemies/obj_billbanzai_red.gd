@@ -43,7 +43,7 @@ func _step() -> void:
 			direction = lastdir
 	elif homing == 2.0:
 		direction = lastdir
-	if G.apariencia == 3.0 and (not GM.instance_exists(A.obj_deadmario)):
+	if G.apariencia == Scr.NSMBU and (not GM.instance_exists(A.obj_deadmario)):
 		anim += 0.3
 
 
@@ -72,6 +72,6 @@ func _user_1() -> void:
 
 # from objects/obj_billbanzai_red/Draw_0.gml
 func _gm_draw() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.draw_sprite_ext(A.spr_NSMBU_smoke_bz, anim, x, y, -1.0, 1.0, direction, GM.c_white, 1.0)
 	GM.draw_sprite_ext(sprite_index, -1.0, GM.gm_round(x), GM.gm_round(y), 1.0, 1.0, direction, GM.c_white, 1.0)

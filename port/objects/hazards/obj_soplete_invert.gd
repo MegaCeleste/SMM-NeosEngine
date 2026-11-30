@@ -4,16 +4,16 @@ extends "res://objects/hazards/obj_soplete.gd"
 # from objects/obj_soplete_invert/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			GM.aset(soplete, 0, A.spr_SMB_soplete_start)
 			GM.aset(soplete, 1, A.spr_SMB_soplete)
-		1.0:
+		Scr.SMB3:
 			GM.aset(soplete, 0, A.spr_SMB3_soplete_start)
 			GM.aset(soplete, 1, A.spr_SMB3_soplete)
-		2.0:
+		Scr.SMW:
 			GM.aset(soplete, 0, A.spr_soplete_start)
 			GM.aset(soplete, 1, A.spr_soplete)
-		3.0:
+		Scr.NSMBU:
 			GM.aset(soplete, 0, A.spr_NSMBU_soplete_start)
 			GM.aset(soplete, 1, A.spr_NSMBU_soplete)
 	direct_t = 0.0

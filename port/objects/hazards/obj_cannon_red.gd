@@ -6,11 +6,11 @@ extends "res://objects/hazards/obj_cannon.gd"
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_cannon_red
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_cannon_red
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_cannon_red
 	sprite_anim = A.spr_NSMBU_cannon_red_anim
 
@@ -22,9 +22,9 @@ func _alarm_0() -> void:
 		return
 	GM.audio_stop_sound(Scr.scr_snd_explode(self))
 	GM.audio_play_sound(Scr.scr_snd_explode(self), 0.0, false)
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		anim_shoot = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		for inst in GM.with_list(GM.instance_create(((x + 8.0) + GM.lengthdir_x(8.0, direct)), ((y + 8.0) + GM.lengthdir_y(8.0, direction)), A.obj_smoke)):
 			inst.sprite_index = A.spr_NSMBU_cannon_smoke
 			inst.image_speed = 0.5
@@ -42,11 +42,11 @@ func _alarm_0() -> void:
 func _user_0() -> void:
 	imdead = GM.instance_create((x + 8.0), (y + 8.0), A.obj_enemy_dead)
 	imdead.girar = 1.0
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		imdead.sprite_index = A.spr_SMB_cannon_deads
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		imdead.sprite_index = A.spr_SMB3_cannon_deads
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		imdead.sprite_index = A.spr_cannon_deads
 	imdead.image_index = 2.0
 	imdead.image_speed = 0.0

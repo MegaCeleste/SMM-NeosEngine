@@ -10,19 +10,19 @@ var wings_anim: float = 0.0
 # from objects/obj_block_ice/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_blockice
 			shard = A.spr_SMB_shard_ice
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_block_ice
 			shard = A.spr_SMB3_shard_ice
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_block_ice
 			shard = A.spr_shard_ice
 			sprite_wings = A.spr_wings_items
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_block_ice
 			shard = A.spr_NSMBU_shardice
 			sprite_wings = A.spr_NSMBU_wings_items

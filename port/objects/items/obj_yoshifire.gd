@@ -25,27 +25,27 @@ func _step_end() -> void:
 	if GM.instance_exists(A.obj_lava_water) and y > (GM.instance_find(A.obj_lava_water, 0).y + 16.0) and G.bg_level == "castle":
 		GM.audio_play_sound(A.snd_podoboo, 0.0, false)
 		for inst in GM.with_list(GM.instance_create(x, (y - 8.0), A.obj_smoke)):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_splash_lava
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				inst.sprite_index = A.spr_splash_lava
 			inst.depth = -10.0
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and y > (GM.instance_find(A.obj_lava_water, 0).y + 16.0) and G.bg_level == "forest" and G.modo_noche == 1.0:
 		GM.audio_play_sound(A.snd_podoboo, 0.0, false)
 		for inst in GM.with_list(GM.instance_create(x, (y - 8.0), A.obj_smoke)):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_splash_lava_purple
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				inst.sprite_index = A.spr_splash_lava_purple
 			inst.depth = -10.0
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and y > (GM.instance_find(A.obj_lava_water, 0).y + 16.0) and G.bg_level == "mountain" and G.modo_noche == 1.0:
 		GM.audio_play_sound(A.snd_podoboo, 0.0, false)
 		for inst in GM.with_list(GM.instance_create(x, (y - 8.0), A.obj_smoke)):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_splash_lava
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				inst.sprite_index = A.spr_splash_lava
 			inst.depth = -10.0
 		instance_destroy()

@@ -23,22 +23,22 @@ var altura_min = null
 # from objects/obj_hammerbro/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_hammerbro = A.spr_SMB_hammerbro
 			s_hammerbro_jump = A.spr_SMB3_hammerbro_jump
 			s_hammerbro_throw = A.spr_SMB_hammerbro_throw
 			sprite_wings = A.spr_SMB_wings
-		1.0:
+		Scr.SMB3:
 			s_hammerbro = A.spr_SMB3_hammerbro
 			s_hammerbro_jump = A.spr_SMB3_hammerbro_jump
 			s_hammerbro_throw = A.spr_SMB3_hammerbro_throw
 			sprite_wings = A.spr_SMB3_wings
-		2.0:
+		Scr.SMW:
 			s_hammerbro = A.spr_hammerbro
 			s_hammerbro_jump = A.spr_hammerbro_jump
 			s_hammerbro_throw = A.spr_hammerbro_throw
 			sprite_wings = A.spr_wings
-		3.0:
+		Scr.NSMBU:
 			s_hammerbro = A.spr_NSMBU_hammerbro
 			sprite_index = A.spr_NSMBU_hammerbro
 			s_hammerbro_jump = A.spr_NSMBU_hammerbro_jump
@@ -65,7 +65,7 @@ func _create() -> void:
 	salto = "big"
 	start = y
 	alarm[10] = 2.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 		alarm[7] = 360.0
 	else:
@@ -136,20 +136,20 @@ func _step() -> void:
 				throughsolid = 0.0
 				vspeed = 0.0
 				y = (ss.y - 16.0)
-				if G.apariencia < 3.0:
+				if G.apariencia < Scr.NSMBU:
 					hspeed = prev_hspeed
 			elif ps != null and ((salto == "small" and y > start) or salto == "big") and (not place_meeting((ps.x + 8.0), (ps.y - 16.0), A.obj_solid)) and ((not place_meeting((ps.x + 8.0), (ps.y - 16.0), A.obj_modelbgo)) or place_meeting((ps.x + 8.0), (ps.y - 16.0), A.obj_modelbgo_dec)) and (not place_meeting((ps.x + 8.0), (ps.y - 16.0), A.obj_physicssolid)):
 				throughsolid = 0.0
 				vspeed = 0.0
 				y = (ps.y - 16.0)
-				if G.apariencia < 3.0:
+				if G.apariencia < Scr.NSMBU:
 					hspeed = prev_hspeed
 	if (not GM.instance_exists(A.obj_mario)) or GM.instance_find(A.obj_mario, 0).x < x:
 		direct = -1.0
 	else:
 		direct = 1.0
 	if wings == 1.0 and GM.instance_exists(A.obj_mario):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			if gravity > 0.0:
 				wings_anim += 1.5
 			else:
@@ -176,14 +176,14 @@ func _step() -> void:
 			hspeed = 0.0
 			alarm[10] = 10.0
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
 			inst.direct = self.direct
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -193,7 +193,7 @@ func _step() -> void:
 
 # from objects/obj_hammerbro/Step_2.gml
 func _step_end() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		return
 	if not GM.instance_exists(A.obj_deadmario):
 		if gravity > 0.0:
@@ -201,7 +201,7 @@ func _step_end() -> void:
 				sprite_index = s_hammerbro_throw
 				image_speed = 0.0
 				image_index = (trow - 1.0)
-			elif trow == 0.0 and G.apariencia == 2.0:
+			elif trow == 0.0 and G.apariencia == Scr.SMW:
 				sprite_index = s_hammerbro_jump
 				image_speed = 0.0
 			else:
@@ -226,7 +226,7 @@ func _alarm_1() -> void:
 			altura_max = (-((6.19 - (3.0 * swimming))))
 			altura_min = (-((2.5 - (1.0 * swimming))))
 		start = (y + 16.0)
-		if G.apariencia < 3.0 and hspeed != 0.0:
+		if G.apariencia < Scr.NSMBU and hspeed != 0.0:
 			prev_hspeed = hspeed
 		if collision_rectangle(bbox_left, (bbox_top - 40.0), bbox_right, (bbox_top - 40.0), A.obj_blockparent, false, false) != null and collision_rectangle(bbox_left, (bbox_bottom + 8.0), bbox_right, (bbox_bottom + 8.0), A.obj_blockparent, false, false) != null:
 			if (not place_meeting(x, (y + 32.0), A.obj_solidtop)) and (not place_meeting(x, (y + 48.0), A.obj_solidtop)) and (not place_meeting(x, (y + 64.0), A.obj_solidtop)) and (not place_meeting(x, (y + 80.0), A.obj_solidtop)) and (not place_meeting(x, (y + 112.0), A.obj_solidtop)) and (not place_meeting(x, (y + 128.0), A.obj_solidtop)):
@@ -261,7 +261,7 @@ func _alarm_1() -> void:
 			gravity = 0.2
 		else:
 			gravity = 0.25
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			alarm[7] = 360.0
 		else:
 			alarm[1] = 360.0
@@ -280,7 +280,7 @@ func _alarm_2() -> void:
 		if hspeed != 0.0:
 			prev_hspeed = hspeed
 		hspeed = 0.0
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_hammerbro_throw
 			image_index = 0.0
 			image_speed = 0.5
@@ -291,7 +291,7 @@ func _alarm_2() -> void:
 		trow = 0.0
 		hammers = (0.0 + GM.random(GM.gm_round(3.0)))
 		hspeed = prev_hspeed
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			alarm[2] = 120.0
 		else:
 			alarm[2] = 80.0
@@ -299,7 +299,7 @@ func _alarm_2() -> void:
 
 # from objects/obj_hammerbro/Alarm_3.gml
 func _alarm_3() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_NSMBU_hammer_throw)
 		GM.audio_play_sound(A.snd_NSMBU_hammer_throw, 0.0, false)
 	if GM.instance_exists(A.obj_mario):
@@ -316,7 +316,7 @@ func _alarm_3() -> void:
 			inst.hspeed = (1.5 * self.direct)
 			inst.direct = self.direct
 	trow = 2.0
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		alarm[6] = 5.0
 
 
@@ -367,7 +367,7 @@ func _alarm_10() -> void:
 
 # from objects/obj_hammerbro/Other_7.gml
 func _animation_end() -> void:
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		pass
 	if sprite_index == A.spr_NSMBU_hammerbro_throw:
 		sprite_index = A.spr_NSMBU_hammerbro
@@ -386,15 +386,15 @@ func _user_0() -> void:
 	imdead.girar = 1.0
 	imdead.direct = direct
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_hammerbro_deads
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_hammerbro_deads
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_hammerbro_deads
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = s_hammerbro
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		imdead.image_index = 9.0
 	else:
 		match object_index:
@@ -522,7 +522,7 @@ func _user_4() -> void:
 
 # from objects/obj_hammerbro/Other_17.gml
 func _user_7() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if sprite_index == A.spr_NSMBU_hammerbro_throw:
 			if image_index >= 17.0 and image_index < 17.5:
 				alarm[3] = 1.0
@@ -577,7 +577,7 @@ func _user_15() -> void:
 			gravity = 0.2
 		else:
 			gravity = 0.25
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			alarm[7] = 360.0
 		else:
 			alarm[1] = 360.0
@@ -592,7 +592,7 @@ func _gm_draw() -> void:
 		GM.draw_sprite_ext(A.spr_paracaidas, G.apariencia, (x - (3.0 * direct)), y, 1.0, 1.0, image_angle, GM.c_white, 1.0)
 	GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), y, direct, image_yscale, 0.0, GM.c_white, 1.0)
 	if wings == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			ypos = 27.0
 		else:
 			ypos = 22.0

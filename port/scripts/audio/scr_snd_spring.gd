@@ -6,12 +6,12 @@ extends RefCounted
 # from scripts/scr_snd_spring/scr_snd_spring.gml
 static func scr_snd_spring(me: GMObject) -> Variant:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			return A.snd_SMB3_spring
-		1.0:
+		Scr.SMB3:
 			return A.snd_SMB3_spring
-		2.0:
+		Scr.SMW:
 			return A.snd_spring
-		3.0:
+		Scr.NSMBU:
 			return A.snd_NSMBU_spring
 	return null  # GML 走到结尾返回 undefined

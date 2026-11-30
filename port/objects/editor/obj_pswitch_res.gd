@@ -20,13 +20,13 @@ func _step() -> void:
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_pswitch
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_pswitch
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_pswitch
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_pswitch
 	if (place_meeting(x, (y - 16.0), A.obj_ground) or place_meeting(x, (y - 16.0), A.obj_parent_resource_block)) and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_ground, false, false) == null) and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_parent_resource_block, false, false) == null):
 		inup = 1.0

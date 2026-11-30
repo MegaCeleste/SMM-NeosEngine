@@ -7,7 +7,7 @@ static func scr_restart(me: GMObject) -> Variant:
 	# Reset the level variables and restart the room
 	G.coins = 0.0
 	GM.score = 0.0
-	G.powerup = 0.0
+	G.powerup = Scr.cs_small
 	G.timer = 0.0
 	G.onoffblock = 0.0
 	G.liveleves = 0.0

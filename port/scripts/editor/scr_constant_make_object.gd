@@ -62,7 +62,7 @@ static func scr_constant_make_object(me: GMObject, argument0 = null, argument1 =
 			2:
 				return GM.instance_create(argument0, argument1, A.obj_fireflower)
 			-50:
-				if G.apariencia == 0.0:
+				if G.apariencia == Scr.SMB:
 					return GM.instance_create(argument0, argument1, A.obj_superflower)
 				else:
 					return GM.instance_create(argument0, argument1, A.obj_fireflower)

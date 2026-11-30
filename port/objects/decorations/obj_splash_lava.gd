@@ -4,11 +4,11 @@ extends GMObject
 # from objects/obj_splash_lava/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_splash_lava
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_splash_lava
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.2

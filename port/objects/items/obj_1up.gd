@@ -19,30 +19,30 @@ func _create() -> void:
 		rotten = 1.0
 		sprite_index = A.spr_rotten_b
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_wings = A.spr_SMB_wings_16x16
-			1.0:
+			Scr.SMB3:
 				sprite_wings = A.spr_SMB3_wings2
-			2.0:
+			Scr.SMW:
 				sprite_wings = A.spr_wings_items
-			3.0:
+			Scr.NSMBU:
 				sprite_wings = A.spr_NSMBU_wings_items
 	else:
 		rotten = 0.0
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_1up
 				image_index = 1.0
 				sprite_wings = A.spr_SMB_wings_16x16
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_1up
 				image_index = 1.0
 				sprite_wings = A.spr_SMB3_wings2
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_1up
 				image_index = 1.0
 				sprite_wings = A.spr_wings_items
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_1up
 				image_speed = 0.25
 				sprite_wings = A.spr_NSMBU_wings_items
@@ -180,10 +180,10 @@ func _collision_obj_mario(other: GMObject) -> void:
 			instance_destroy()
 	else:
 		match G.apariencia:
-			2.0:
+			Scr.SMW:
 				GM.audio_stop_sound(A.snd_1up)
 				GM.audio_play_sound(A.snd_1up, 0.0, false)
-			3.0:
+			Scr.NSMBU:
 				GM.audio_stop_sound(A.snd_NSMBU_1up_original)
 				GM.audio_play_sound(A.snd_NSMBU_1up_original, 0.0, false)
 			_:
@@ -252,7 +252,7 @@ func _gm_draw() -> void:
 	if rotten == 1.0:
 		GM.draw_sprite_ext(A.spr_rotten, G.apariencia, GM.gm_round((x + 8.0)), GM.gm_round((y + 16.0)), (xscale2 * direct), yscale2, 0.0, GM.c_white, 1.0)
 		if wings == 1.0:
-			if G.apariencia > 1.0:
+			if G.apariencia > Scr.SMB3:
 				GM.draw_sprite(int(sprite_wings), wings_anim, x, y)
 			else:
 				GM.draw_sprite(int(sprite_wings), wings_anim, (x + 8.0), y)

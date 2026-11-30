@@ -24,17 +24,17 @@ var castle = null
 # from objects/obj_axe_smw/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_axe
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_axe
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_axe_smw
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_axe
-		4.0:
+		Scr.SMB2:
 			sprite_index = A.spr_SMB_axe
-	if G.apariencia == 1.0:
+	if G.apariencia == Scr.SMB3:
 		image_speed = 0.09
 	else:
 		image_speed = 0.15
@@ -116,7 +116,7 @@ func _step() -> void:
 	if caer == 1.0:
 		if image_angle >= 90.0:
 			image_angle = 90.0
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				GM.audio_play_sound(A.snd_NSMBU_hacha, 0.0, false)
 			else:
 				GM.audio_play_sound(Scr.scr_snd_thwomp(self), 0.0, false)

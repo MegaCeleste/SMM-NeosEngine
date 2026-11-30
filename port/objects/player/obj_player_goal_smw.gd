@@ -53,7 +53,7 @@ func _step() -> void:
 	else:
 		swimming = 0.0
 	_user_3()
-	if G.powerup != -82.0:
+	if G.powerup != Scr.cs_pballoon:
 		_user_4()
 	if G.bg_level == "underwater" or (GM.instance_exists(A.obj_lava_water) and y > (GM.instance_find(A.obj_lava_water, 0).y + 16.0) and ((G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach")):
 		swim = 1.0
@@ -71,7 +71,7 @@ func _step() -> void:
 			if flashAlpha > 0.9:
 				cp_cont = 0.0
 		blend_star = color[int(cp)]
-	if gravity == 0.0 and G.powerup != -82.0:
+	if gravity == 0.0 and G.powerup != Scr.cs_pballoon:
 		if can_walk == 1.0:
 			if swimming == 1.0:
 				hspeed += 0.125
@@ -101,11 +101,11 @@ func _step() -> void:
 
 # from objects/obj_player_goal_smw/Step_2.gml
 func _step_end() -> void:
-	if G.powerup == 0.0:
+	if G.powerup == Scr.cs_small:
 		mask_index = A.spr_smallmask
-	elif G.powerup == -77.0:
+	elif G.powerup == Scr.cs_mega:
 		mask_index = A.spr_megamask
-	elif G.powerup == -85.0:
+	elif G.powerup == Scr.cs_link:
 		mask_index = A.spr_smallmask
 	else:
 		mask_index = A.spr_bigmask

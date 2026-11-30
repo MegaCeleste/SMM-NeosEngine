@@ -17,13 +17,13 @@ func _step_end() -> void:
 			image_index = G.apariencia
 		else:
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					sprite_index = A.spr_SMB_1up
-				1.0:
+				Scr.SMB3:
 					sprite_index = A.spr_SMB3_1up
-				2.0:
+				Scr.SMW:
 					sprite_index = A.spr_1up
-				3.0:
+				Scr.NSMBU:
 					sprite_index = A.spr_NSMBU_1up
 
 

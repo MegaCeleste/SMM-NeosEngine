@@ -5,7 +5,7 @@ extends RefCounted
 
 # from scripts/scr_sprite_make_object/scr_sprite_make_object.gml
 static func scr_sprite_make_object(me: GMObject, argument0 = null, argument1 = null, argument2 = null) -> Variant:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		match int(argument2):
 			A.spr_SMB_mushroom:
 				return GM.instance_create(argument0, argument1, A.obj_mushroom)
@@ -111,7 +111,7 @@ static func scr_sprite_make_object(me: GMObject, argument0 = null, argument1 = n
 				return GM.instance_create(argument0, argument1, A.obj_spiny_empty)
 			A.spr_SMB_waddlewing:
 				return GM.instance_create(argument0, argument1, A.obj_waddlewing)
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		match int(argument2):
 			A.spr_SMB3_mushroom:
 				return GM.instance_create(argument0, argument1, A.obj_mushroom)
@@ -215,7 +215,7 @@ static func scr_sprite_make_object(me: GMObject, argument0 = null, argument1 = n
 				return GM.instance_create(argument0, argument1, A.obj_spiny_empty)
 			A.spr_SMB3_waddlewing:
 				return GM.instance_create(argument0, argument1, A.obj_waddlewing)
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		match int(argument2):
 			A.spr_mushroom:
 				return GM.instance_create(argument0, argument1, A.obj_mushroom)
@@ -309,7 +309,7 @@ static func scr_sprite_make_object(me: GMObject, argument0 = null, argument1 = n
 				return GM.instance_create(argument0, argument1, A.obj_spiny_empty)
 			A.spr_waddlewing:
 				return GM.instance_create(argument0, argument1, A.obj_waddlewing)
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		match int(argument2):
 			A.spr_NSMBU_mushroom:
 				return GM.instance_create(argument0, argument1, A.obj_mushroom)
@@ -405,7 +405,7 @@ static func scr_sprite_make_object(me: GMObject, argument0 = null, argument1 = n
 				return GM.instance_create(argument0, argument1, A.obj_spiny_empty)
 			A.spr_NSMBU_waddlewing:
 				return GM.instance_create(argument0, argument1, A.obj_waddlewing)
-	elif G.apariencia == 4.0:
+	elif G.apariencia == Scr.SMB2:
 		match int(argument2):
 			A.spr_SMB2_mushroom:
 				return GM.instance_create(argument0, argument1, A.obj_mushroom)

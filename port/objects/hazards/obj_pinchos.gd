@@ -7,7 +7,7 @@ var mysolid = null  # PORT: “没有”时存 A.obj_lighting（int，原版用 
 func _create() -> void:
 	image_speed = 0.1
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			match G.bg_level:
 				"snow":
 					if G.modo_noche == 1.0:
@@ -30,7 +30,7 @@ func _create() -> void:
 						sprite_index = A.spr_SMB_pinchos_night
 					else:
 						sprite_index = A.spr_SMB_pinchos
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"snow":
 					if G.modo_noche == 1.0:
@@ -55,10 +55,10 @@ func _create() -> void:
 						sprite_index = A.spr_SMB3_pinchos_night
 					else:
 						sprite_index = A.spr_SMB3_pinchos
-		2.0:
+		Scr.SMW:
 			if G.bg_level == "underwater":
 				sprite_index = A.spr_pinchos_swin
-		3.0:
+		Scr.NSMBU:
 			match G.bg_level:
 				"ghost":
 					sprite_index = A.spr_NSMBU_pinchos_night

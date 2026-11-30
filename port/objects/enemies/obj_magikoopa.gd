@@ -13,21 +13,21 @@ var ready_v: float = 0.0  # 原名 ready（和 Node.ready 撞名）
 # from objects/obj_magikoopa/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_magikoopa
 			s_magikoopa = A.spr_SMB_magikoopa
 			s_magikoopa_appear = A.spr_SMB_magikoopa_appear
 			s_magikoopa_disappear = A.spr_SMB_magikoopa_disappear
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_magikoopa
 			s_magikoopa = A.spr_SMB3_magikoopa
 			s_magikoopa_appear = A.spr_SMB3_magikoopa_appear
 			s_magikoopa_disappear = A.spr_SMB3_magikoopa_disappear
-		2.0:
+		Scr.SMW:
 			s_magikoopa = A.spr_magikoopa
 			s_magikoopa_appear = A.spr_magikoopa_appear
 			s_magikoopa_disappear = A.spr_magikoopa_disappear
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_magikoopa
 			s_magikoopa = A.spr_NSMBU_magikoopa
 			s_magikoopa_appear = A.spr_NSMBU_magikoopa_appear
@@ -45,7 +45,7 @@ func _create() -> void:
 	dead_h = 0.0
 	innave = 0.0
 	ready_v = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.0
@@ -55,7 +55,7 @@ func _create() -> void:
 func _step() -> void:
 	if ready_v == 0.0:
 		if GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).x > xmin and GM.instance_find(A.obj_mario, 0).x < xmax:
-			if G.apariencia == 3.0 and (Scr.outside_view(self) <= 0.5):
+			if G.apariencia == Scr.NSMBU and (Scr.outside_view(self) <= 0.5):
 				GM.audio_stop_sound(A.snd_NSMBU_kamek_disappear)
 				GM.audio_play_sound(A.snd_NSMBU_kamek_disappear, 0.0, false)
 			sprite_index = s_magikoopa_disappear
@@ -69,7 +69,7 @@ func _step() -> void:
 			stomp = -1.0
 			ready_v = 1.0
 	elif ready_v == 2.0:
-		if G.apariencia == 3.0 and (Scr.outside_view(self) <= 0.5):
+		if G.apariencia == Scr.NSMBU and (Scr.outside_view(self) <= 0.5):
 			GM.audio_stop_sound(A.snd_NSMBU_kamek_appear)
 			GM.audio_play_sound(A.snd_NSMBU_kamek_appear, 0.0, false)
 		visible = true
@@ -87,7 +87,7 @@ func _step() -> void:
 		direct = 1.0
 	if ready_v == 1.0:
 		_user_4()
-	if G.apariencia == 3.0 and sprite_index == A.spr_NSMBU_magikoopa_atack:
+	if G.apariencia == Scr.NSMBU and sprite_index == A.spr_NSMBU_magikoopa_atack:
 		if image_index >= 9.0 and image_index < 9.5:
 			alarm[0] = 1.0
 
@@ -96,23 +96,23 @@ func _step() -> void:
 func _alarm_0() -> void:
 	if Scr.outside_view(self) <= 0.5:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				GM.audio_stop_sound(A.snd_SMB3_magicbean)
 				GM.audio_play_sound(A.snd_SMB3_magicbean, 0.0, false)
-			1.0:
+			Scr.SMB3:
 				GM.audio_stop_sound(A.snd_SMB3_magicbean)
 				GM.audio_play_sound(A.snd_SMB3_magicbean, 0.0, false)
-			2.0:
+			Scr.SMW:
 				GM.audio_stop_sound(A.snd_magicbean)
 				GM.audio_play_sound(A.snd_magicbean, 0.0, false)
-			3.0:
+			Scr.NSMBU:
 				GM.audio_stop_sound(A.snd_NSMBU_magic)
 				GM.audio_play_sound(A.snd_NSMBU_magic, 0.0, false)
 		if direct == 1.0:
 			GM.instance_create((x + 14.0), (y + 5.0), A.obj_magic)
 		else:
 			GM.instance_create((x - 14.0), (y + 5.0), A.obj_magic)
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		image_speed = 0.09
 	alarm[1] = 70.0
 
@@ -152,7 +152,7 @@ func _animation_end() -> void:
 	if sprite_index == s_magikoopa_disappear:
 		visible = false
 		sprite_index = s_magikoopa
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			image_speed = 0.5
 		else:
 			image_speed = 0.0
@@ -173,13 +173,13 @@ func _animation_end() -> void:
 			ready_v = 1.0
 			return
 		sprite_index = s_magikoopa
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			image_speed = 0.5
 		else:
 			image_speed = 0.09
 		hardness = 0.0
 		stomp = 0.0
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			alarm[3] = 50.0
 		else:
 			alarm[0] = 75.0
@@ -194,13 +194,13 @@ func _user_0() -> void:
 	imdead.girar = 1.0
 	imdead.direct = direct
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_magikoopa_deads
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_magikoopa_deads
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_magikoopa_deads
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_NSMBU_magikoopa_deads
 	if dead_h == 0.0:
 		# ORIG-BUG: other.bbox_left + (bbox_right / 2) 把 other 与 self 的包围盒混用，照搬

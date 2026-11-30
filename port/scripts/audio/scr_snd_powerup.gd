@@ -6,13 +6,13 @@ extends RefCounted
 # from scripts/scr_snd_powerup/scr_snd_powerup.gml
 static func scr_snd_powerup(me: GMObject) -> Variant:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			return A.snd_SMB3_powerup
-		1.0:
+		Scr.SMB3:
 			return A.snd_SMB3_powerup
-		2.0:
+		Scr.SMW:
 			return A.snd_powerup
-		3.0:
+		Scr.NSMBU:
 			if me.object_index == A.obj_propellershroom:
 				return A.snd_NSMBU_powerup_helice
 			elif me.object_index == A.obj_penguin_suit:

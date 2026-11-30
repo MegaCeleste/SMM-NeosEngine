@@ -103,5 +103,5 @@ func _collision_obj_mario(other: GMObject) -> void:
 # from objects/obj_grinder/Draw_0.gml
 func _gm_draw() -> void:
 	GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), y, 1.0, 1.0, image_angle, GM.c_white, 1.0)
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.draw_sprite(A.spr_NSMBU_grinder_support, 0.0, x, y)

@@ -4,16 +4,16 @@ extends "res://objects/hazards/obj_podoboo.gd"
 # from objects/obj_podoboo_b/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_podoboo_b
 			image_speed = 0.2
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_podoboo_b
 			image_speed = 0.2
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_podoboo_b
 			image_speed = 0.2
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_podoboo_b
 			image_speed = 0.3
 	hardness = 100.0

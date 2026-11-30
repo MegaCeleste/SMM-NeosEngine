@@ -15,27 +15,27 @@ var blowtime: float = 0.0
 # from objects/obj_foo/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_foo_idle
 			s_foo_idle = A.spr_SMB_foo_idle
 			s_foo_mist = A.spr_SMB_foo_mist
 			image_speed = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_foo_idle
 			s_foo_idle = A.spr_SMB3_foo_idle
 			s_foo_mist = A.spr_SMB3_foo_mist
 			image_speed = 0.0
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_foo_idle
 			s_foo_idle = A.spr_foo_idle
 			s_foo_mist = A.spr_foo_mist
 			image_speed = 0.0
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_foo_idle
 			s_foo_idle = A.spr_NSMBU_foo_idle
 			s_foo_mist = A.spr_NSMBU_foo_mist
 			image_speed = 0.25
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		pos_y = 10.0
 	else:
 		pos_y = 9.0
@@ -59,7 +59,7 @@ func _create() -> void:
 
 # from objects/obj_foo/Destroy_0.gml
 func _destroy() -> void:
-	if G.apariencia == 3.0 and sound != -4.0:
+	if G.apariencia == Scr.NSMBU and sound != -4.0:
 		GM.audio_stop_sound(sound)
 
 
@@ -67,7 +67,7 @@ func _destroy() -> void:
 func _step() -> void:
 	if dead == 1.0:
 		return
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		y = (ystart + (sin((timer * 0.04375)) * 2.0))
 		timer += 1.0
 	if sprite_index == s_foo_mist:
@@ -85,7 +85,7 @@ func _step() -> void:
 	else:
 		direct = 1.0
 	if blowtime <= 200.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			if sprite_index == A.spr_NSMBU_foo_mist:
 				image_speed = 0.5
 			else:
@@ -96,20 +96,20 @@ func _step() -> void:
 				if image_index >= 30.5:
 					sprite_index = A.spr_NSMBU_foo_mist
 					image_index = 0.0
-					if G.apariencia == 3.0:
+					if G.apariencia == Scr.NSMBU:
 						sound = GM.audio_play_sound(A.snd_foo, 0.0, false)
 		else:
 			sprite_index = s_foo_mist
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					image_speed = 0.0
-				1.0:
+				Scr.SMB3:
 					image_speed = 0.0
-				2.0:
+				Scr.SMW:
 					image_speed = 0.15
 	elif blowtime > 200.0:
 		sprite_index = s_foo_idle
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			image_speed = 0.25
 		else:
 			image_speed = 0.0
@@ -126,7 +126,7 @@ func _animation_end() -> void:
 
 # from objects/obj_foo/Other_10.gml
 func _user_0() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if dead == 0.0:
 			dead = 1.0
 			sprite_index = A.spr_NSMBU_foo_deads

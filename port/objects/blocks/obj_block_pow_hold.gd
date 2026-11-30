@@ -11,13 +11,13 @@ var mytop = null
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_pow
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_pow
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_block_pow
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_pow
 	image_speed = 0.15
 	explode = 0.0
@@ -54,7 +54,7 @@ func _step() -> void:
 		y = -20.0
 	col_mario = collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_mario, true, false)
 	if GM.instance_exists(A.obj_mario):
-		if col_mario != null and G.powerup == -77.0 and G.yoshi == 0.0 and i_mario.can_break_block == 1.0:
+		if col_mario != null and G.powerup == Scr.cs_mega and G.yoshi == 0.0 and i_mario.can_break_block == 1.0:
 			explode = 1.0
 			_user_6()
 			for inst in GM.with_list(A.obj_mario):
@@ -105,10 +105,10 @@ func _step() -> void:
 				mytop = A.obj_lighting
 			for inst in GM.with_list(A.obj_mario):
 				inst.holding = 2.0
-			if G.apariencia == 2.0 and i_mario.isduck == 1.0:
+			if G.apariencia == Scr.SMW and i_mario.isduck == 1.0:
 				for inst in GM.with_list(A.obj_mario):
 					inst.isduckhold = 1.0
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				GM.audio_play_sound(GM.choose(A.snd_NSMBU_hold1, A.snd_NSMBU_hold2), 0.0, false)
 				for inst in GM.with_list(GM.other):  # UNSURE: Step 事件里的 other.id，原版意图疑为 obj_mario；按字面取 GM.other（U14，同 obj_holdparent/Step_0）
 					# PORT: 此处 GM.other 是本实例（obj_block_pow_hold），它没有声明 triple_jump/triple_count，直接赋值会报错，改用 set()（不存在时静默无效）
@@ -172,15 +172,15 @@ func _step() -> void:
 			_user_3()
 			_user_4()
 		if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= (i_lava_water.y - 12.0) and G.bg_level == "castle" and modo_lava == 0.0:
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				GM.instance_create((x + 8.0), (i_lava_water.y - 26.0), A.obj_splash_lava)
 			modo_lava = 1.0
 		elif GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= i_lava_water.y and G.bg_level == "forest" and G.modo_noche == 1.0 and modo_lava == 0.0:
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				GM.instance_create((x + 8.0), (i_lava_water.y - 26.0), A.obj_splash_posion)
 			modo_lava = 1.0
 		elif GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= i_lava_water.y and G.bg_level == "mountain" and G.modo_noche == 1.0 and modo_lava == 0.0:
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				GM.instance_create((x + 8.0), (i_lava_water.y - 26.0), A.obj_splash_lava)
 			modo_lava = 1.0
 		elif y > GM.room_height and held == 0.0:
@@ -289,7 +289,7 @@ func _user_2() -> void:
 		alarm[1] = 15.0
 		for inst in GM.with_list(A.obj_mario):
 			inst.isduckhold = 0.0
-	elif GM.keyboard_check(G.arriba) and G.apariencia == 2.0:
+	elif GM.keyboard_check(G.arriba) and G.apariencia == Scr.SMW:
 		explode = 1.0
 		GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 		var _o9: GMObject = GM.other
@@ -319,7 +319,7 @@ func _user_2() -> void:
 			inst.isduckhold = 0.0
 	else:
 		explode = 1.0
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_play_sound(GM.choose(A.snd_NSMBU_throw1, A.snd_NSMBU_throw2), 0.0, false)
 		else:
 			GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)

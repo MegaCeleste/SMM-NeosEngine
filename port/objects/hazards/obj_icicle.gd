@@ -77,16 +77,16 @@ func _step() -> void:
 # from objects/obj_icicle/Alarm_0.gml
 func _alarm_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			GM.audio_stop_sound(A.snd_SMB3_estalactita_fall)
 			GM.audio_play_sound(A.snd_SMB3_estalactita_fall, 0.0, false)
-		1.0:
+		Scr.SMB3:
 			GM.audio_stop_sound(A.snd_SMB3_estalactita_fall)
 			GM.audio_play_sound(A.snd_SMB3_estalactita_fall, 0.0, false)
-		2.0:
+		Scr.SMW:
 			GM.audio_stop_sound(A.snd_estalactita_fall)
 			GM.audio_play_sound(A.snd_estalactita_fall, 0.0, false)
-		3.0:
+		Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_NSMBU_estalactita_fall)
 			GM.audio_play_sound(A.snd_NSMBU_estalactita_fall, 0.0, false)
 	gravity = 0.15
@@ -147,16 +147,16 @@ func _collision_obj_solidtop(other: GMObject) -> void:
 # from objects/obj_icicle/Other_10.gml
 func _user_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			GM.audio_stop_sound(A.snd_SMB3_estalactita_break)
 			GM.audio_play_sound(A.snd_SMB3_estalactita_break, 0.0, false)
-		1.0:
+		Scr.SMB3:
 			GM.audio_stop_sound(A.snd_SMB3_estalactita_break)
 			GM.audio_play_sound(A.snd_SMB3_estalactita_break, 0.0, false)
-		2.0:
+		Scr.SMW:
 			GM.audio_stop_sound(A.snd_estalactita_break)
 			GM.audio_play_sound(A.snd_estalactita_break, 0.0, false)
-		3.0:
+		Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_NSMBU_estalactita_break)
 			GM.audio_play_sound(A.snd_NSMBU_estalactita_break, 0.0, false)
 	for inst in GM.with_list(GM.instance_create((x - 4.0), (y + 4.0), A.obj_shard)):

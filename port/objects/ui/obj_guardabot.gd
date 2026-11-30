@@ -21,7 +21,7 @@ func _create() -> void:
 	#
 	# audio_bus_main.effects[0] = undefined;
 	# /*
-	G.powerup = 0.0
+	G.powerup = Scr.cs_small
 	G.mariostart = 0.0
 	G.modojuego = 0.0
 	G.level_g = 1.0

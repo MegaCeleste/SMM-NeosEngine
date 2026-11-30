@@ -7,17 +7,17 @@ static func scr_NSMBU_airspin1(me: GMObject):
 	# gml_Script_scr_NSMBU_airspin1
 	# if global.jugador = 0{
 	match G.powerup:
-		0.0:
+		Scr.cs_small:
 			return A.spr_NSMBU_mario_small_airspin1
-		1.0:
+		Scr.cs_big:
 			return A.spr_NSMBU_mario_big_airspin1
-		2.0:
+		Scr.cs_fire:
 			return A.spr_NSMBU_mario_fire_airspin1
-		-30.0:
+		Scr.cs_helice:
 			return A.spr_NSMBU_mario_helice_airspin1
-		-43.0:
+		Scr.cs_arcon:
 			return A.spr_NSMBU_mario_arcon_airspin
-		-38.0:
+		Scr.cs_penguin:
 			return A.spr_NSMBU_mario_penguin_airspin
 	# }
 	# 	else{

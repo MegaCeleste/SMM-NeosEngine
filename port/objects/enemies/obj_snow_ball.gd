@@ -14,16 +14,16 @@ var apilar: float = 0.0
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imagen = A.spr_SMB_spike_ball
 			sprite_index = A.spr_SMB_snow_ball
-		1.0:
+		Scr.SMB3:
 			imagen = A.spr_SMB3_spike_ball
 			sprite_index = A.spr_SMB3_snow_ball
-		2.0:
+		Scr.SMW:
 			imagen = A.spr_spike_ball
 			sprite_index = A.spr_snow_ball
-		3.0:
+		Scr.NSMBU:
 			imagen = A.spr_NSMBU_spike_ball
 			sprite_index = A.spr_NSMBU_snow_ball
 	image_speed = 0.0
@@ -124,7 +124,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 				speed = 0.0
 			elif inmune == 0.0:
 				if (other.stompstyle == 1.0 and other.bbox_bottom < ((bbox_top - vspeed) + 5.0)) or (G.yoshi == 2.0 and other.bbox_bottom < ((bbox_top - vspeed) + 5.0) and other.vspeed > 0.0):
-					if G.apariencia < 2.0:
+					if G.apariencia < Scr.SMW:
 						if GM.instance_exists(A.obj_kuribo_drybones):
 							GM.audio_play_sound(A.snd_SMB3_kick, 0.0, false)
 						else:
@@ -145,7 +145,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 					var _o2: GMObject = GM.other
 					GM.other = self
 					for inst in GM.with_list(A.obj_mario):
-						if inst.holding == 0.0 and G.apariencia != 0.0 and G.apariencia != 3.0:
+						if inst.holding == 0.0 and G.apariencia != Scr.SMB and G.apariencia != Scr.NSMBU:
 							inst.event_user(7)
 					GM.other = _o2
 					for inst in GM.with_list(GM.instance_create((x + 8.0), y, A.obj_snow_ball_held)):
@@ -171,9 +171,9 @@ func _collision_obj_mario(other: GMObject) -> void:
 func _user_0() -> void:
 	for inst in GM.with_list(GM.instance_create(x, y, A.obj_smoke)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_snow_ball_effect
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_snow_ball_effect
 			_:
 				inst.sprite_index = A.spr_SMB3_snow_ball_effect
@@ -196,7 +196,7 @@ func _user_2() -> void:
 			inst.isduckhold = 0.0
 		inmune = 1.0
 		alarm[6] = 15.0
-	elif GM.keyboard_check(G.arriba) and G.apariencia == 2.0:
+	elif GM.keyboard_check(G.arriba) and G.apariencia == Scr.SMW:
 		GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 		var _o: GMObject = GM.other
 		GM.other = self
@@ -219,7 +219,7 @@ func _user_2() -> void:
 		if collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_solid, false, false) != null:
 			inwall = 1.0
 	elif vspeed >= 0.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_play_sound(GM.choose(A.snd_NSMBU_throw1, A.snd_NSMBU_throw2, A.snd_NSMBU_throw1), 0.0, false)
 		else:
 			GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)

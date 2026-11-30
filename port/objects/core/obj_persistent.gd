@@ -144,13 +144,13 @@ func _create() -> void:
 	G.idioma = 0.0
 	G.modo_noche = 0.0
 	G.entorno = "ground"
-	G.apariencia = 2.0
+	G.apariencia = Scr.SMW
 	G.dsm = 0.0
 	G.difficultyd = -1.0
 	G.difficulty = 0.0
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		G.fade = 0.3
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		G.fade = 0.5
 	else:
 		G.fade = 0.25
@@ -433,9 +433,9 @@ func _alarm_9() -> void:
 
 # from objects/obj_persistent/Alarm_10.gml
 func _alarm_10() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		G.fade = 0.3
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		G.fade = 0.5
 	else:
 		G.fade = 0.25

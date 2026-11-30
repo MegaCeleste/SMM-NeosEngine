@@ -32,15 +32,15 @@ func _create() -> void:
 	image_speed = 0.0
 	if GM.room == G.checkpointroom:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_checkpoint
 				image_speed = 0.0
 				image_index = G.jugador
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_checkpoint
 				image_speed = 0.0
 				image_index = G.jugador
-			2.0:
+			Scr.SMW:
 				match G.jugador:
 					0.0:
 						sprite_index = A.spr_flag_mario
@@ -51,18 +51,18 @@ func _create() -> void:
 					3.0:
 						sprite_index = A.spr_flag_toadette
 				image_speed = 0.15
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_checkpoint_mario
 				image_speed = 0.5
 	else:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_checkpoint_bowser
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_checkpoint_bowser
-			2.0:
+			Scr.SMW:
 				image_speed = 0.15
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_checkpoint
 				image_speed = 0.5
 	rotacion = 0.0
@@ -95,17 +95,17 @@ func _create() -> void:
 func _collision_obj_mario(other: GMObject) -> void:
 	if (sprite_index == A.spr_flag_bowser or sprite_index == A.spr_SMB3_checkpoint_bowser or sprite_index == A.spr_SMB_checkpoint_bowser or sprite_index == A.spr_NSMBU_checkpoint) and (not GM.audio_is_playing(Scr.scr_snd_getcheckpoint(self))):
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				for inst in GM.with_list(A.obj_checkpoint):
 					inst.sprite_index = A.spr_SMB_checkpoint_bowser
 				sprite_index = A.spr_SMB_checkpoint_ready
 				image_speed = 0.22
-			1.0:
+			Scr.SMB3:
 				for inst in GM.with_list(A.obj_checkpoint):
 					inst.sprite_index = A.spr_SMB3_checkpoint_bowser
 				sprite_index = A.spr_SMB3_checkpoint_ready
 				image_speed = 0.22
-			2.0:
+			Scr.SMW:
 				for inst in GM.with_list(A.obj_checkpoint):
 					inst.sprite_index = A.spr_flag_bowser
 				match G.jugador:
@@ -117,7 +117,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 						sprite_index = A.spr_flag_move_toad
 					3.0:
 						sprite_index = A.spr_flag_move_toadette
-			3.0:
+			Scr.NSMBU:
 				for inst in GM.with_list(A.obj_checkpoint):
 					inst.sprite_index = A.spr_NSMBU_checkpoint
 				sprite_index = A.spr_NSMBU_checkpoint_move
@@ -130,7 +130,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 			G.ms = 0.0
 		_user_1()
 		GM.audio_play_sound(Scr.scr_snd_getcheckpoint(self), 0.0, false)
-		if G.apariencia == 2.0:
+		if G.apariencia == Scr.SMW:
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_spinthump)):
 				inst.sprite_index = A.spr_checkpoint_effect
 				inst.depth = 9.0
@@ -144,17 +144,17 @@ func _collision_obj_mario(other: GMObject) -> void:
 func _collision_obj_shell_held(other: GMObject) -> void:
 	if (sprite_index == A.spr_flag_bowser or sprite_index == A.spr_SMB3_checkpoint_bowser or sprite_index == A.spr_SMB_checkpoint_bowser or sprite_index == A.spr_NSMBU_checkpoint) and (not GM.audio_is_playing(Scr.scr_snd_getcheckpoint(self))):
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				for inst in GM.with_list(A.obj_checkpoint):
 					inst.sprite_index = A.spr_SMB_checkpoint_bowser
 				sprite_index = A.spr_SMB_checkpoint_ready
 				image_speed = 0.22
-			1.0:
+			Scr.SMB3:
 				for inst in GM.with_list(A.obj_checkpoint):
 					inst.sprite_index = A.spr_SMB3_checkpoint_bowser
 				sprite_index = A.spr_SMB3_checkpoint_ready
 				image_speed = 0.22
-			2.0:
+			Scr.SMW:
 				for inst in GM.with_list(A.obj_checkpoint):
 					inst.sprite_index = A.spr_flag_bowser
 				match G.jugador:
@@ -166,7 +166,7 @@ func _collision_obj_shell_held(other: GMObject) -> void:
 						sprite_index = A.spr_flag_move_toad
 					3.0:
 						sprite_index = A.spr_flag_move_toadette
-			3.0:
+			Scr.NSMBU:
 				for inst in GM.with_list(A.obj_checkpoint):
 					inst.sprite_index = A.spr_NSMBU_checkpoint
 				sprite_index = A.spr_NSMBU_checkpoint_move
@@ -179,7 +179,7 @@ func _collision_obj_shell_held(other: GMObject) -> void:
 			G.ms = 0.0
 		_user_1()
 		GM.audio_play_sound(Scr.scr_snd_getcheckpoint(self), 0.0, false)
-		if G.apariencia == 2.0:
+		if G.apariencia == Scr.SMW:
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_spinthump)):
 				inst.sprite_index = A.spr_checkpoint_effect
 				inst.depth = 9.0
@@ -193,15 +193,15 @@ func _collision_obj_shell_held(other: GMObject) -> void:
 func _room_start() -> void:
 	if GM.room == G.checkpointroom:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_checkpoint
 				image_speed = 0.0
 				image_index = G.jugador
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_checkpoint
 				image_speed = 0.0
 				image_index = G.jugador
-			2.0:
+			Scr.SMW:
 				match G.jugador:
 					0.0:
 						sprite_index = A.spr_flag_mario
@@ -212,24 +212,24 @@ func _room_start() -> void:
 					3.0:
 						sprite_index = A.spr_flag_toadette
 				image_speed = 0.15
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_checkpoint_mario
 				image_speed = 0.5
 
 
 # from objects/obj_checkpoint/Other_7.gml
 func _animation_end() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		if sprite_index == A.spr_SMB_checkpoint_ready:
 			sprite_index = A.spr_SMB_checkpoint
 			image_speed = 0.0
 			image_index = G.jugador
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if sprite_index == A.spr_SMB3_checkpoint_ready:
 			sprite_index = A.spr_SMB3_checkpoint
 			image_speed = 0.0
 			image_index = G.jugador
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		match sprite_index:
 			A.spr_flag_move:
 				sprite_index = A.spr_flag_mario
@@ -239,7 +239,7 @@ func _animation_end() -> void:
 				sprite_index = A.spr_flag_toad
 			A.spr_flag_move_toadette:
 				sprite_index = A.spr_flag_toadette
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		if sprite_index == A.spr_NSMBU_checkpoint_move:
 			sprite_index = A.spr_NSMBU_checkpoint_mario
 			image_speed = 0.5
@@ -249,15 +249,15 @@ func _animation_end() -> void:
 func _user_0() -> void:
 	if GM.room == G.checkpointroom:
 		if x == G.checkpoint_x and y == G.checkpoint_y:
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				sprite_index = A.spr_SMB_checkpoint
 				image_speed = 0.0
 				image_index = G.jugador
-			elif G.apariencia == 1.0:
+			elif G.apariencia == Scr.SMB3:
 				sprite_index = A.spr_SMB3_checkpoint
 				image_speed = 0.0
 				image_index = G.jugador
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				match G.jugador:
 					0.0:
 						sprite_index = A.spr_flag_mario
@@ -267,7 +267,7 @@ func _user_0() -> void:
 						sprite_index = A.spr_flag_toad
 					3.0:
 						sprite_index = A.spr_flag_toadette
-			elif G.apariencia == 3.0:
+			elif G.apariencia == Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_checkpoint_mario
 				image_speed = 0.5
 

@@ -5,12 +5,12 @@ extends RefCounted
 # from scripts/scr_snd_skid/scr_snd_skid.gml
 static func scr_snd_skid(me: GMObject) -> Variant:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			return A.snd_SMB3_skid
-		1.0:
+		Scr.SMB3:
 			return A.snd_SMB3_skid
-		2.0:
+		Scr.SMW:
 			return A.snd_skid
-		3.0:
+		Scr.NSMBU:
 			return A.snd_NSMBU_skid
 	return null  # GML 走到结尾返回 undefined

@@ -15,7 +15,7 @@ var sprite_wings: int = 0  ## sprite 编号
 
 # from objects/obj_donut/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		sprite_index = A.spr_SMB_donut
 		s_donut = A.spr_SMB_donut
 		s_donut_fall = A.spr_SMB_donut_fall
@@ -31,7 +31,7 @@ func _create() -> void:
 			image_index = 1.0
 		else:
 			image_index = 0.0
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		sprite_index = A.spr_SMB3_donut
 		s_donut = A.spr_SMB3_donut
 		s_donut_fall = A.spr_SMB3_donut_fall
@@ -43,11 +43,11 @@ func _create() -> void:
 			image_index = 1.0
 		else:
 			image_index = 0.0
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		s_donut = A.spr_donut
 		s_donut_fall = A.spr_donut_fall
 		image_index = 0.0
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		s_donut = A.spr_NSMBU_donut
 		s_donut_fall = A.spr_NSMBU_donut_fall
 		image_index = 0.0
@@ -59,9 +59,9 @@ func _create() -> void:
 	ready_v = 0.0
 	wings = 0.0
 	wings_anim = 0.0
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		sprite_wings = A.spr_SMB_wings_16x16
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		sprite_wings = A.spr_SMB3_wings2
 	else:
 		sprite_wings = A.spr_wings_items
@@ -188,7 +188,7 @@ func _alarm_10() -> void:
 
 # from objects/obj_donut/Other_10.gml
 func _user_0() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		if G.bg_level == "snow" and G.modo_noche == 1.0:
 			image_index = 5.0
 		elif G.bg_level == "snow":
@@ -201,7 +201,7 @@ func _user_0() -> void:
 			image_index = 1.0
 		else:
 			image_index = 0.0
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if G.bg_level == "snow" and G.modo_noche == 1.0:
 			image_index = 3.0
 		elif G.bg_level == "castle":
@@ -218,7 +218,7 @@ func _user_0() -> void:
 func _gm_draw() -> void:
 	draw_self()
 	if wings == 1.0:
-		if G.apariencia == 2.0:
+		if G.apariencia == Scr.SMW:
 			GM.draw_sprite(sprite_wings, wings_anim, (x - 8.0), y)
 		else:
 			GM.draw_sprite(sprite_wings, wings_anim, x, y)

@@ -22,7 +22,7 @@ func _alarm_0() -> void:
 	if GM.instance_exists(A.obj_levelmanager):
 		var manager = GM.instance_find(A.obj_levelmanager, 0)
 		if manager.editor == 0.0:
-			if G.bg_level == "airship" and G.apariencia != 0.0:
+			if G.bg_level == "airship" and G.apariencia != Scr.SMB:
 				if type == 0.0:
 					match cont:
 						0:

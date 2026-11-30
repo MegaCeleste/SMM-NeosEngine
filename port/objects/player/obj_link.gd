@@ -27,7 +27,7 @@ func _step() -> void:
 	else:
 		swimming = 0.0
 	if progresivo == 1.0 and Scr.outside_view(self) == 0.0:
-		if G.powerup == 0.0:
+		if G.powerup == Scr.cs_small:
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_mushroom)):
 				inst.wings = self.wings
 				inst.paracaidas = self.paracaidas
@@ -55,7 +55,7 @@ func _step() -> void:
 			alarm[10] = 10.0
 	if wings == 1.0 and paracaidas == 0.0:
 		if not GM.instance_exists(A.obj_deadmario):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				wings_anim += 0.5
 			else:
 				wings_anim += 0.12
@@ -94,7 +94,7 @@ func _alarm_10() -> void:
 func _collision_obj_mario(other: GMObject) -> void:
 	if GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
 		return
-	if G.powerup == 0.0 and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_pinchos, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_muncher, true, false) != null):
+	if G.powerup == Scr.cs_small and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_pinchos, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_muncher, true, false) != null):
 		other.isduck = 1.0
 	var _o: GMObject = GM.other
 	GM.other = self
@@ -107,10 +107,10 @@ func _collision_obj_mario(other: GMObject) -> void:
 	GM.audio_stop_sound(A.snd_SMB_powerup_supermushroom)
 	GM.audio_stop_sound(A.snd_SMB3_powerup)
 	GM.audio_stop_sound(A.snd_SMB_powerup_link)
-	if G.powerup == -50.0:
+	if G.powerup == Scr.cs_superball:
 		for inst in GM.with_list(A.obj_levelmanager):
 			inst.mchange = 3.0
-	if G.powerup == -85.0:
+	if G.powerup == Scr.cs_link:
 		GM.audio_play_sound(A.snd_SMB_link_getitem, 0.0, false)
 	else:
 		GM.audio_play_sound(A.snd_SMB_powerup_link, 0.0, false)

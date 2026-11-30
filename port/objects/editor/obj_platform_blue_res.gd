@@ -33,13 +33,13 @@ func _create() -> void:
 # from objects/obj_platform_blue_res/Step_2.gml
 func _step_end() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_platform_blue
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_platform_blue
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_platform_blue
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_platform_blue
 	if poder_girar == 1.0:
 		anim += 0.06

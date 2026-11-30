@@ -31,7 +31,7 @@ func _create() -> void:
 
 # from objects/obj_puente_res/Step_2.gml
 func _step_end() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		match G.bg_level:
 			"snow":
 				if G.modo_noche == 1.0:
@@ -53,7 +53,7 @@ func _step_end() -> void:
 					sprite_index = A.spr_SMB_puente
 			_:
 				sprite_index = A.spr_SMB_puente
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		var _switch_value1 = G.bg_level
 		var _switch_case2: int = -1
 		if _switch_case2 < 0 and GM.veq(_switch_value1, "snow"):
@@ -97,7 +97,7 @@ func _step_end() -> void:
 				else:
 					sprite_index = A.spr_SMB3_puente
 			break
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		match G.bg_level:
 			"snow":
 				if G.modo_noche == 1.0:
@@ -121,7 +121,7 @@ func _step_end() -> void:
 					sprite_index = A.spr_puente
 			_:
 				sprite_index = A.spr_puente
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		var _switch_value3 = G.bg_level
 		var _switch_case4: int = -1
 		if _switch_case4 < 0 and GM.veq(_switch_value3, "snow"):

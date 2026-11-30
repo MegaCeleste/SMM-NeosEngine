@@ -5,7 +5,7 @@ extends RefCounted
 
 # from scripts/scr_constant_get_sprite/scr_constant_get_sprite.gml
 static func scr_constant_get_sprite(me: GMObject, argument0 = null) -> Variant:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		match int(argument0):
 			1:
 				return A.spr_SMB_mushroom
@@ -123,7 +123,7 @@ static func scr_constant_get_sprite(me: GMObject, argument0 = null) -> Variant:
 				return A.spr_SMB_waddlewing
 			_:
 				return -1
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		match int(argument0):
 			1:
 				return A.spr_SMB3_mushroom
@@ -241,7 +241,7 @@ static func scr_constant_get_sprite(me: GMObject, argument0 = null) -> Variant:
 				return A.spr_SMB3_waddlewing
 			_:
 				return -1
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		match int(argument0):
 			1:
 				return A.spr_mushroom
@@ -356,7 +356,7 @@ static func scr_constant_get_sprite(me: GMObject, argument0 = null) -> Variant:
 				return A.spr_waddlewing
 			_:
 				return -1
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		match int(argument0):
 			1:
 				return A.spr_NSMBU_mushroom
@@ -471,7 +471,7 @@ static func scr_constant_get_sprite(me: GMObject, argument0 = null) -> Variant:
 				return A.spr_NSMBU_waddlewing
 			_:
 				return -1
-	elif G.apariencia == 4.0:
+	elif G.apariencia == Scr.SMB2:
 		match int(argument0):
 			1:
 				return A.spr_SMB2_mushroom

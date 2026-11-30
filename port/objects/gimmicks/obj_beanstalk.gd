@@ -11,15 +11,15 @@ var ready_v: float = 0.0  # PORT: 原名 ready（和 Node.ready 撞名）；obj_
 # from objects/obj_beanstalk/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_beanstalk
 			s_vine = A.spr_SMB_vine_green
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_beanstalk
 			s_vine = A.spr_SMB3_vine_green
-		2.0:
+		Scr.SMW:
 			s_vine = A.spr_vine_green
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_beanstalk
 			s_vine = A.spr_NSMBU_vine_green
 	first_bean = 0.0
@@ -27,7 +27,7 @@ func _create() -> void:
 	bean_last = null  # PORT: 原版 bean_last = 0
 	ready_v = 0.0
 	alarm[2] = 60.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.3
 	else:
 		image_speed = 0.12

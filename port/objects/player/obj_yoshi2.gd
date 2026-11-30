@@ -41,7 +41,7 @@ var sprite_wings = null  # 仅子类（obj_yoshi_blue / obj_yoshi_red）赋值
 
 # from objects/obj_yoshi2/Create_0.gml
 func _create() -> void:
-	if G.apariencia != 2.0:
+	if G.apariencia != Scr.SMW:
 		instance_destroy()
 		return
 	G.yoshi = 1.0
@@ -111,7 +111,7 @@ func _step_end() -> void:
 	if GM.instance_exists(A.obj_frozenmario):
 		_user_1()
 	if GM.instance_exists(A.obj_mario):
-		if G.powerup == -82.0 and (not GM.instance_exists(A.obj_mario_transform2)):
+		if G.powerup == Scr.cs_pballoon and (not GM.instance_exists(A.obj_mario_transform2)):
 			_user_1()
 		mario = GM.instance_find(A.obj_mario, 0)
 		x = mario.x

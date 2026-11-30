@@ -10,16 +10,16 @@ var v: float = 0.0
 # from objects/obj_vine_green/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite = A.spr_SMB_vine_green
 			sprite_index = A.spr_SMB_vine_green
-		1.0:
+		Scr.SMB3:
 			sprite = A.spr_SMB3_vine_green
 			sprite_index = A.spr_SMB3_vine_green
-		2.0:
+		Scr.SMW:
 			sprite = A.spr_vine_green
 			sprite_index = A.spr_vine_green
-		3.0:
+		Scr.NSMBU:
 			sprite = A.spr_NSMBU_vine_green
 			sprite_index = A.spr_NSMBU_vine_green
 	mask_index = A.spr_square

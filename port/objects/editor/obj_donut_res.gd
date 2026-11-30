@@ -13,7 +13,7 @@ func _create() -> void:
 
 # from objects/obj_donut_res/Step_2.gml
 func _step_end() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		sprite_index = A.spr_SMB_donut_res
 		if G.bg_level == "snow" and G.modo_noche == 1.0:
 			image_index = 5.0
@@ -27,7 +27,7 @@ func _step_end() -> void:
 			image_index = 1.0
 		else:
 			image_index = 0.0
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		sprite_index = A.spr_SMB3_donut_res
 		if G.bg_level == "snow" and G.modo_noche == 1.0:
 			image_index = 3.0
@@ -37,10 +37,10 @@ func _step_end() -> void:
 			image_index = 1.0
 		else:
 			image_index = 0.0
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		sprite_index = A.spr_donut_res
 		image_index = 0.0
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_donut_res
 		image_index = 1.0
 

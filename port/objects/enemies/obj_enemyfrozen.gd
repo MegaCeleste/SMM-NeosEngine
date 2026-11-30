@@ -21,7 +21,7 @@ func _create() -> void:
 	image_index = G.apariencia
 	sprite = -4  # PORT: 存的是 sprite 编号（不是实例），-4 照原值写成 int，传给 draw_sprite_ext 的 int 形参
 	index = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_break = A.spr_frozenblock_break
 	else:
 		sprite_break = A.spr_icicle_break
@@ -99,7 +99,7 @@ func _step() -> void:
 				mytop = A.obj_lighting
 			for inst in GM.with_list(A.obj_mario):
 				inst.holding = 2.0
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				GM.audio_play_sound(GM.choose(A.snd_NSMBU_hold1, A.snd_NSMBU_hold2), 0.0, false)
 				for inst in GM.with_list(GM.other):  # UNSURE: Step 事件里的 other.id，原版意图疑为 obj_mario；按字面取 GM.other（同 obj_holdparent）
 					inst.triple_jump = 0.0
@@ -262,7 +262,7 @@ func _user_0() -> void:
 	for inst in GM.with_list(GM.instance_create((x + 6.0), (y + 8.0), A.obj_shard)):
 		inst.motion_set(45.0, 4.0)
 		inst.sprite_index = int(self.sprite_break)  # PORT: sprite_break 声明为 float（存 sprite 编号），赋给 int 型 sprite_index 时显式转换
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			inst.image_index = 0.0
 		else:
 			inst.image_index = G.apariencia
@@ -270,7 +270,7 @@ func _user_0() -> void:
 	for inst in GM.with_list(GM.instance_create((x + 6.0), y, A.obj_shard)):
 		inst.motion_set(60.0, 4.0)
 		inst.sprite_index = int(self.sprite_break)
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			inst.image_index = 1.0
 		else:
 			inst.image_index = G.apariencia
@@ -278,7 +278,7 @@ func _user_0() -> void:
 	for inst in GM.with_list(GM.instance_create((x - 6.0), y, A.obj_shard)):
 		inst.motion_set(120.0, 4.0)
 		inst.sprite_index = int(self.sprite_break)
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			inst.image_index = 2.0
 		else:
 			inst.image_index = G.apariencia
@@ -286,7 +286,7 @@ func _user_0() -> void:
 	for inst in GM.with_list(GM.instance_create((x - 6.0), (y + 8.0), A.obj_shard)):
 		inst.motion_set(135.0, 4.0)
 		inst.sprite_index = int(self.sprite_break)
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			inst.image_index = 3.0
 		else:
 			inst.image_index = G.apariencia
@@ -407,16 +407,16 @@ func _user_4() -> void:
 # from objects/obj_enemyfrozen/Other_18.gml
 func _user_8() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			GM.audio_stop_sound(A.snd_SMB3_estalactita_break)
 			GM.audio_play_sound(A.snd_SMB3_estalactita_break, 0.0, false)
-		1.0:
+		Scr.SMB3:
 			GM.audio_stop_sound(A.snd_SMB3_estalactita_break)
 			GM.audio_play_sound(A.snd_SMB3_estalactita_break, 0.0, false)
-		2.0:
+		Scr.SMW:
 			GM.audio_stop_sound(A.snd_estalactita_break)
 			GM.audio_play_sound(A.snd_estalactita_break, 0.0, false)
-		3.0:
+		Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_NSMBU_estalactita_break)
 			GM.audio_play_sound(A.snd_NSMBU_estalactita_break, 0.0, false)
 

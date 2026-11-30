@@ -12,13 +12,13 @@ var oldy: Array = []
 # from objects/obj_key_fallow/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_key
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_key
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_key
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_key
 	image_speed = 0.25
 	followers = 2.0

@@ -3,7 +3,7 @@ extends RefCounted
 
 # from scripts/scr_semisolid_platform1_sprites/scr_semisolid_platform1_sprites.gml
 static func scr_semisolid_platform1_sprites(me: GMObject):
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		var _switch_value1 = G.bg_level
 		var _switch_case2: int = -1
 		if _switch_case2 < 0 and GM.veq(_switch_value1, "ground"):
@@ -66,7 +66,7 @@ static func scr_semisolid_platform1_sprites(me: GMObject):
 				else:
 					return A.spr_SMB_ssp1_mountain
 			break
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		var _switch_value3 = G.bg_level
 		var _switch_case4: int = -1
 		if _switch_case4 < 0 and GM.veq(_switch_value3, "ground"):
@@ -134,7 +134,7 @@ static func scr_semisolid_platform1_sprites(me: GMObject):
 					return A.spr_SMB3_ssp1_mountain
 				break
 			break
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		var _switch_value5 = G.bg_level
 		var _switch_case6: int = -1
 		if _switch_case6 < 0 and GM.veq(_switch_value5, "ground"):
@@ -197,7 +197,7 @@ static func scr_semisolid_platform1_sprites(me: GMObject):
 				else:
 					return A.spr_ssp1_mountain
 			break
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		var _switch_value7 = G.bg_level
 		var _switch_case8: int = -1
 		if _switch_case8 < 0 and GM.veq(_switch_value7, "ground"):

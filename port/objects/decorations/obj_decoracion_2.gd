@@ -5,41 +5,41 @@ extends "res://objects/decorations/obj_decoracion_parent.gd"
 # from objects/obj_decoracion_2/Step_2.gml
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
-		if G.bg_level == "beach" and G.apariencia == 3.0:
+		if G.bg_level == "beach" and G.apariencia == Scr.NSMBU:
 			if G.modo_noche == 1.0:
 				sprite_index = A.spr_NSMBU_decoracion_beach_night
 			else:
 				sprite_index = A.spr_NSMBU_decoracion_beach
 			image_index = 1.0
-		elif G.bg_level == "mountain" and G.apariencia == 3.0 and G.modo_noche == 0.0:
+		elif G.bg_level == "mountain" and G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 			sprite_index = A.spr_NSMBU_decoracion_mountain_2
 			image_index = 0.0
-		elif G.bg_level == "mountain" and G.apariencia == 3.0 and G.modo_noche == 1.0:
+		elif G.bg_level == "mountain" and G.apariencia == Scr.NSMBU and G.modo_noche == 1.0:
 			sprite_index = A.spr_NSMBU_decoracion_2_night
 			image_index = 12.0
 		else:
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					if G.modo_noche == 1.0:
 						sprite_index = A.spr_SMB_decoracion_2_night
 					else:
 						sprite_index = A.spr_SMB_decoracion_2
-				1.0:
+				Scr.SMB3:
 					if G.modo_noche == 1.0:
 						sprite_index = A.spr_SMB3_decoracion_2_night
 					else:
 						sprite_index = A.spr_SMB3_decoracion_2
-				2.0:
+				Scr.SMW:
 					if G.modo_noche == 1.0:
 						sprite_index = A.spr_decoracion_2_night
 					else:
 						sprite_index = A.spr_decoracion_2
-				3.0:
+				Scr.NSMBU:
 					if G.modo_noche == 1.0:
 						sprite_index = A.spr_NSMBU_decoracion_2_night
 					else:
 						sprite_index = A.spr_NSMBU_decoracion_2
-				4.0:
+				Scr.SMB2:
 					# ORIG-BUG: 工程里没有 spr_SMB2_decoracion_2(_night) 这两个资源，原版 apariencia==4 时会因未声明变量崩溃；移植里整段注释掉（TODO-PORT: 资源缺失）
 					# if G.modo_noche == 1.0: sprite_index = spr_SMB2_decoracion_2_night
 					# else: sprite_index = spr_SMB2_decoracion_2

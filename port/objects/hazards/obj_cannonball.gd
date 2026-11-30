@@ -7,13 +7,13 @@ var edible: float = 0.0
 # from objects/obj_cannonball/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_cannonball
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_cannonball
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_cannonball
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_cannonball
 	if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
 		image_index = 1.0

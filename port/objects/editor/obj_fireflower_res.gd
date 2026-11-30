@@ -14,20 +14,20 @@ func _create() -> void:
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_fireflower_res
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_fireflower_res
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_fireflower_res
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_fireflower_res
 		image_index = progresivo
 
 
 # from objects/obj_fireflower_res/Other_10.gml
 func _user_0() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 9.0), A.obj_ventana)):
 			inst.id_object = self
 			inst.index_object1 = 61.0

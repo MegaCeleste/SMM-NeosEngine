@@ -7,16 +7,16 @@ var prevhspeed = null
 # from objects/obj_fireball/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_fireball
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_fireball
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_fireball
 	swimming = 0.0
 	GM.audio_stop_sound(Scr.scr_snd_fireball(self))
 	GM.audio_play_sound(Scr.scr_snd_fireball(self), 0.0, false)
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.3
 		alarm[0] = 5.0
 	else:
@@ -116,7 +116,7 @@ func _user_0() -> void:
 	GM.audio_stop_sound(Scr.scr_snd_bump(self))
 	GM.audio_play_sound(Scr.scr_snd_bump(self), 0.0, false)
 	for inst in GM.with_list(GM.instance_create((x - 8.0), y, A.obj_smoke)):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			inst.sprite_index = A.spr_NSMBU_fireball_destroy
 	icecoin = collision_rectangle((bbox_left - 2.0), (bbox_top - 2.0), (bbox_right + 2.0), (bbox_bottom + 2.0), A.obj_icecoin, false, false)
 	if icecoin != null:
@@ -160,11 +160,11 @@ func _user_4() -> void:
 		if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and (bbox_bottom - 8.0) < (GM.instance_find(A.obj_lava_water, 0).y - 10.0) and (G.bg_level == "forest" or G.bg_level == "beach"):
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 24.0), A.obj_splash_agua)
 		elif GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle":
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 			instance_destroy()
 		if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "forest" and G.modo_noche == 1.0:
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 			instance_destroy()
 		else:

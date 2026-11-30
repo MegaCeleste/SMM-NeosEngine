@@ -37,20 +37,20 @@ func _create() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite = A.spr_SMB_pipes
 			part = A.spr_SMB_pipes_part
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				sprite = A.spr_SMB3_pipes_night
 				part = A.spr_SMB3_pipes_part_night
 			else:
 				sprite = A.spr_SMB3_pipes
 				part = A.spr_SMB3_pipes_part
-		2.0:
+		Scr.SMW:
 			sprite = A.spr_pipes
 			part = A.spr_pipes_part
-		3.0:
+		Scr.NSMBU:
 			sprite = A.spr_NSMBU_pipes
 			part = A.spr_NSMBU_pipes_part
 	image_speed = 0.0
@@ -102,7 +102,7 @@ func _step() -> void:
 				alarm[1] = 35.0
 				for inst in GM.with_list(A.obj_mario):
 					inst.instance_destroy()
-		elif direct_t == 1.0 and GM.keyboard_check(G.izquierda) and (GM.instance_find(A.obj_mario, 0).state < 2.0 or G.powerup == -82.0) and (collision_rectangle((bbox_right + 8.0), (y + 8.0), (bbox_right + 8.0), (y + 24.0), A.obj_solid, false, false) == null) and (collision_rectangle((bbox_right + 8.0), (y + 8.0), (bbox_right + 8.0), (y + 24.0), A.obj_physicssolid, false, false) == null) and (collision_rectangle((bbox_right + 8.0), (y + 8.0), (bbox_right + 8.0), (y + 24.0), A.obj_bullebill_base, false, false) == null):
+		elif direct_t == 1.0 and GM.keyboard_check(G.izquierda) and (GM.instance_find(A.obj_mario, 0).state < 2.0 or G.powerup == Scr.cs_pballoon) and (collision_rectangle((bbox_right + 8.0), (y + 8.0), (bbox_right + 8.0), (y + 24.0), A.obj_solid, false, false) == null) and (collision_rectangle((bbox_right + 8.0), (y + 8.0), (bbox_right + 8.0), (y + 24.0), A.obj_physicssolid, false, false) == null) and (collision_rectangle((bbox_right + 8.0), (y + 8.0), (bbox_right + 8.0), (y + 24.0), A.obj_bullebill_base, false, false) == null):
 			player = collision_rectangle((bbox_right + 2.0), (y + 28.0), (bbox_right + 2.0), (y + 32.0), A.obj_mario, false, false)
 			if player != null and GM.instance_find(A.obj_mario, 0).y <= (y + 8.0):
 				warpme = GM.instance_create(GM.instance_find(A.obj_mario, 0).x, (GM.instance_find(A.obj_mario, 0).y - 2.0), A.obj_player_warp)
@@ -141,7 +141,7 @@ func _step() -> void:
 				alarm[1] = 35.0
 				for inst in GM.with_list(A.obj_mario):
 					inst.instance_destroy()
-		elif direct_t == 3.0 and GM.keyboard_check(G.derecha) and (GM.instance_find(A.obj_mario, 0).state < 2.0 or G.powerup == -82.0) and (collision_rectangle((x - 8.0), (y + 8.0), (x - 8.0), (y + 24.0), A.obj_solid, false, false) == null) and (collision_rectangle((x - 8.0), (y + 8.0), (x - 8.0), (y + 24.0), A.obj_physicssolid, false, false) == null) and (collision_rectangle((x - 8.0), (y + 8.0), (x - 8.0), (y + 24.0), A.obj_bullebill_base, false, false) == null):
+		elif direct_t == 3.0 and GM.keyboard_check(G.derecha) and (GM.instance_find(A.obj_mario, 0).state < 2.0 or G.powerup == Scr.cs_pballoon) and (collision_rectangle((x - 8.0), (y + 8.0), (x - 8.0), (y + 24.0), A.obj_solid, false, false) == null) and (collision_rectangle((x - 8.0), (y + 8.0), (x - 8.0), (y + 24.0), A.obj_physicssolid, false, false) == null) and (collision_rectangle((x - 8.0), (y + 8.0), (x - 8.0), (y + 24.0), A.obj_bullebill_base, false, false) == null):
 			player = collision_rectangle((x - 2.0), (y + 28.0), (x - 2.0), (y + 32.0), A.obj_mario, false, false)
 			if player != null and GM.instance_find(A.obj_mario, 0).y <= (y + 8.0):
 				warpme = GM.instance_create(GM.instance_find(A.obj_mario, 0).x, (GM.instance_find(A.obj_mario, 0).y - 2.0), A.obj_player_warp)

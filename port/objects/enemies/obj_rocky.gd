@@ -85,7 +85,7 @@ func _step() -> void:
 	else:
 		direct = 1.0
 	if GM.instance_exists(A.obj_lava_water) and (bbox_top - 2.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -93,7 +93,7 @@ func _step() -> void:
 			inst.set("direct", self.direct)
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_top - 2.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -117,7 +117,7 @@ func _alarm_1() -> void:
 
 # from objects/obj_rocky/Alarm_2.gml
 func _alarm_2() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_rocky_throw
 		image_index = 0.0
 		image_speed = 0.5
@@ -155,14 +155,14 @@ func _animation_end() -> void:
 func _user_0() -> void:
 	imdead = GM.instance_create(x, (y + 8.0), A.obj_enemy_dead)
 	imdead.direct = direct
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		imdead.sprite_index = A.spr_NSMBU_rocky_deads
 		imdead.image_speed = 0.5
 	else:
 		imdead.sprite_index = A.spr_rocky_deads
 		imdead.image_index = G.apariencia
 	# ORIG-BUG(疑似): 速度/烟雾分支只在 apariencia == 3 时执行，其余画风 imdead.hspeed 不设；照搬
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if dead_h == 0.0:
 			if GM.other.hspeed == 0.0:
 				if (GM.other.bbox_left + (GM.other.bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):

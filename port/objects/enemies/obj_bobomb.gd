@@ -18,22 +18,22 @@ func _create() -> void:
 	else:
 		night_sprite = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if night_sprite == 1.0:
 				sprite_index = A.spr_SMB_bobomb_night
 			else:
 				sprite_index = A.spr_SMB_bobomb
 			sprite_wings = A.spr_SMB_wings
-		1.0:
+		Scr.SMB3:
 			if night_sprite == 1.0:
 				sprite_index = A.spr_SMB3_bobomb_night
 			else:
 				sprite_index = A.spr_SMB3_bobomb
 			sprite_wings = A.spr_SMB3_wings
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bobomb
 			sprite_wings = A.spr_wings
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bobomb
 			sprite_wings = A.spr_NSMBU_wings_enemigos
 	destroy_door = 0.0
@@ -53,7 +53,7 @@ func _create() -> void:
 	apilar = 0.0
 	startTime = GM.current_time
 	alarm[10] = 2.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.6
 	else:
 		image_speed = 0.15
@@ -74,7 +74,7 @@ func _destroy() -> void:
 func _step() -> void:
 	if wings == 1.0 and paracaidas == 0.0:
 		if GM.instance_exists(A.obj_mario):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				wings_anim += 0.5
 			else:
 				wings_anim += 0.12
@@ -131,19 +131,19 @@ func _alarm_10() -> void:
 	super._alarm_10()
 	if wings == 1.0 or paracaidas == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				if night_sprite == 1.0:
 					sprite_index = A.spr_SMB_bobomb_wings_night
 				else:
 					sprite_index = A.spr_SMB_bobomb_wings
-			1.0:
+			Scr.SMB3:
 				if night_sprite == 1.0:
 					sprite_index = A.spr_SMB3_bobomb_wings_night
 				else:
 					sprite_index = A.spr_SMB3_bobomb_wings
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_bobomb_wings
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_bobomb_wings
 
 
@@ -152,23 +152,23 @@ func _user_0() -> void:
 	imdead = GM.instance_create(x, (y + 8.0), A.obj_enemy_dead)
 	imdead.girar = 1.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_bobomb_deads
 			imdead.image_speed = 0.0
 			if night_sprite == 1.0:
 				imdead.image_index = 1.0
 			else:
 				imdead.image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_bobomb_deads
 			imdead.image_speed = 0.0
 			if night_sprite == 1.0:
 				imdead.image_index = 1.0
 			else:
 				imdead.image_index = 0.0
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_bobomb_deads
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_NSMBU_bobomb_deads
 	if dead_h == 0.0:
 		if GM.other.hspeed == 0.0:
@@ -195,19 +195,19 @@ func _user_1() -> void:
 		hspeed = 0.0
 		wings = 0.0
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				if night_sprite == 1.0:
 					sprite_index = A.spr_SMB_bobomb_night
 				else:
 					sprite_index = A.spr_SMB_bobomb
-			1.0:
+			Scr.SMB3:
 				if night_sprite == 1.0:
 					sprite_index = A.spr_SMB3_bobomb_night
 				else:
 					sprite_index = A.spr_SMB3_bobomb_wings
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_bobomb
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_bobomb
 		alarm[10] = 1.0
 	else:
@@ -232,35 +232,35 @@ func _user_5() -> void:
 func _user_7() -> void:
 	if object_index == A.obj_bobomb_ready:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_bobomb_ready
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_bobomb_ready
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_bobomb_ready
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_bobomb_ready
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			image_speed = 1.0
 		else:
 			image_speed = 0.2
 	else:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				if night_sprite == 1.0:
 					sprite_index = A.spr_SMB_bobomb_night
 				else:
 					sprite_index = A.spr_SMB_bobomb
-			1.0:
+			Scr.SMB3:
 				if night_sprite == 1.0:
 					sprite_index = A.spr_SMB3_bobomb_night
 				else:
 					sprite_index = A.spr_SMB3_bobomb
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_bobomb
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_bobomb
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			image_speed = 0.6
 		else:
 			image_speed = 0.15

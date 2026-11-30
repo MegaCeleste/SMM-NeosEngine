@@ -7,16 +7,16 @@ static func scr_musicalscale_kick(me: GMObject, argument0 = null, argument1 = nu
 	var kick_1up  # 局部变量提升（GML 的 var 是函数作用域）
 	var scoreobject = GM.instance_create(GM.gm_round((((argument1.bbox_left + argument1.bbox_right) / 2.0) - 8.0)), GM.gm_round(argument1.y), A.obj_score)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			kick = A.snd_SMB3_kick
 			kick_1up = A.snd_step_enemy_1up
-		1.0:
+		Scr.SMB3:
 			kick = A.snd_SMB3_kick
 			kick_1up = A.snd_step_enemy_1up
-		2.0:
+		Scr.SMW:
 			kick = A.snd_kick
 			kick_1up = A.snd_kick_1up
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		match argument0.hitpoint:  # hitpoint 为 float（各 object 里都是数值）
 			0.0:
 				if argument2 > 0.5:

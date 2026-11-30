@@ -8,7 +8,7 @@ var spd_temp = null  # 第 4 批补：由别的 object 写入
 # from objects/obj_flipblock/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_qblock
 			image_speed = 0.0
 			match G.bg_level:
@@ -30,7 +30,7 @@ func _create() -> void:
 					image_index = 1.0
 				_:
 					image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_SMB3_qblock_dark
@@ -49,10 +49,10 @@ func _create() -> void:
 					else:
 						sprite_index = A.spr_SMB3_qblock
 			image_speed = 0.15
-		2.0:
+		Scr.SMW:
 			image_speed = 0.0
 			sprite_index = A.spr_flipblock
-		3.0:
+		Scr.NSMBU:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_NSMBU_block_dark
@@ -82,9 +82,9 @@ func _create() -> void:
 	expand = 0.0
 	expand2 = 0.0
 	expand3 = 0.0
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		sprite_wings = A.spr_SMB_wings_16x16
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		sprite_wings = A.spr_SMB3_wings2
 	else:
 		sprite_wings = A.spr_wings_items
@@ -109,7 +109,7 @@ func _step() -> void:
 			instance_destroy()
 	if place_meeting(x, y, A.obj_skewertrunk):
 		alarm[2] = 1.0
-	if ready_v == 0.0 and G.powerup != 0.0 and G.yoshi == 0.0 and GM.instance_exists(A.obj_mario) and _mario.stompstyle == 1.0 and G.apariencia == 2.0 and _mario.vspeed > 0.0 and place_meeting(x, (y - (_mario.vspeed * 2.5)), A.obj_mario):
+	if ready_v == 0.0 and G.powerup != Scr.cs_small and G.yoshi == 0.0 and GM.instance_exists(A.obj_mario) and _mario.stompstyle == 1.0 and G.apariencia == Scr.SMW and _mario.vspeed > 0.0 and place_meeting(x, (y - (_mario.vspeed * 2.5)), A.obj_mario):
 		GM.audio_play_sound(A.snd_break, 0.0, false)
 		var _o1: GMObject = GM.other
 		GM.other = self
@@ -129,7 +129,7 @@ func _step() -> void:
 		for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_shard)):
 			inst.motion_set(135.0, 6.0)
 			inst.sprite_index = A.spr_shard
-	if ready_v == 0.0 and G.apariencia == 3.0 and G.yoshi == 0.0 and GM.instance_exists(A.obj_marioU) and _marioU.get("helice_fly") == 4.0 and _marioU.vspeed > 1.0 and place_meeting(x, (y - (_marioU.vspeed * 2.5)), A.obj_marioU):  # obj_marioU 本批不移植（空壳），自定义变量用 get
+	if ready_v == 0.0 and G.apariencia == Scr.NSMBU and G.yoshi == 0.0 and GM.instance_exists(A.obj_marioU) and _marioU.get("helice_fly") == 4.0 and _marioU.vspeed > 1.0 and place_meeting(x, (y - (_marioU.vspeed * 2.5)), A.obj_marioU):  # obj_marioU 本批不移植（空壳），自定义变量用 get
 		GM.audio_play_sound(A.snd_NSMBU_break, 0.0, false)
 		for inst in GM.with_list(A.obj_marioU):
 			inst.vspeed = 0.0
@@ -175,7 +175,7 @@ func _alarm_0() -> void:
 func _alarm_1() -> void:
 	vspeed = 0.0
 	y = ystart
-	if G.apariencia == 2.0:
+	if G.apariencia == Scr.SMW:
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_flipblock_anim)):
 			inst.set("convertirse", convertirse)
 		instance_destroy()

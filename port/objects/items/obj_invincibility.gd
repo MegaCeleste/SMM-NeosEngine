@@ -14,7 +14,7 @@ func _create() -> void:
 	cp = 0.0
 	cp_cont = 0.0
 	flashAlpha = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.aset(color, 0.0, GM.make_colour_rgb(255.0, 140.0, 199.0))
 		GM.aset(color, 1.0, GM.make_colour_rgb(254.0, 252.0, 143.0))
 		GM.aset(color, 2.0, GM.make_colour_rgb(102.0, 245.0, 157.0))
@@ -28,12 +28,12 @@ func _create() -> void:
 	for inst in GM.with_list(A.obj_persistent):
 		inst.alarm[6] = -1.0
 		inst.alarm[6] = 420.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_sparkles
 		image_speed = 0.3
 	else:
 		image_speed = 0.4
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		visible = false
 	else:
 		alarm[1] = 1.0
@@ -47,7 +47,7 @@ func _step() -> void:
 	# PORT: 原文 default 分支里 if 的第一支末尾有 break，它是该 case 的最后一条语句的最后一支，
 	# 等于直接结束 switch，所以翻成 match 时去掉（GDScript 的 match 里 break 会跳出外层循环）。
 	match G.apariencia:
-		3.0:
+		Scr.NSMBU:
 			if cp_cont == 0.0:
 				flashAlpha -= 0.05
 				if flashAlpha < 0.6:
@@ -159,7 +159,7 @@ func _collision_obj_bossparent(other: GMObject) -> void:
 
 # from objects/obj_invincibility/Collision_obj_enemyparent.gml
 func _collision_obj_enemyparent(other: GMObject) -> void:
-	if G.apariencia > 1.0 and (other.object_index == A.obj_egg or other.object_index == A.obj_egg_red):
+	if G.apariencia > Scr.SMB3 and (other.object_index == A.obj_egg or other.object_index == A.obj_egg_red):
 		return
 	if other.object_index != A.obj_grinder and other.object_index != A.obj_crumblebones:
 		Scr.scr_musicalscale(self, self, other, 1.0)

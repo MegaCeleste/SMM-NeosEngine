@@ -192,7 +192,7 @@ func _collision_obj_coin10(other: GMObject) -> void:
 		for inst in GM.with_list(GM.instance_create(other.x, other.y, A.obj_score)):
 			inst.event_user(0)
 		GM.other = _o
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create((other.x + 8.0), other.y, A.obj_sparkles_coin)
 		for inst in GM.with_list(other):
 			inst.instance_destroy()

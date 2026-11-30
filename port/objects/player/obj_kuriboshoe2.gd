@@ -4,7 +4,7 @@ extends "res://objects/player/obj_kuriboshoe.gd"
 
 # from objects/obj_kuriboshoe2/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		sprite_index = A.spr_SMB_kuriboshoe2
 	G.yoshi = 2.0
 	image_speed = 0.0

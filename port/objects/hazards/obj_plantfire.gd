@@ -5,13 +5,13 @@ extends GMObject
 # from objects/obj_plantfire/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_fireball
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_fireball
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_fireball
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.25
 		alarm[0] = 5.0
 	else:
@@ -74,6 +74,6 @@ func _collision_obj_solidtop(other: GMObject) -> void:
 func _user_0() -> void:
 	GM.audio_play_sound(Scr.scr_snd_bump(self), 0.0, false)
 	for inst in GM.with_list(GM.instance_create((x - 8.0), y, A.obj_smoke)):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			inst.sprite_index = A.spr_NSMBU_fireball_destroy
 	instance_destroy()

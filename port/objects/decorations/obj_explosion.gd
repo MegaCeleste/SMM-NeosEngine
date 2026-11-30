@@ -9,19 +9,19 @@ var ready_v: float = 0.0  # 原名 ready（和 Node.ready 撞名）
 
 # from objects/obj_explosion/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		sprite_index = A.spr_SMB3_explotion
 		image_speed = 0.4
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		sprite_index = A.spr_SMB3_explotion
 		image_speed = 0.4
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_explotion
 		image_speed = 0.5
 	else:
 		image_speed = 0.45
 	if Scr.outside_view(self) <= 0.5:
-		if G.powerup == -85.0:
+		if G.powerup == Scr.cs_link:
 			GM.audio_stop_sound(A.snd_SMB_link_explosion)
 			GM.audio_play_sound(A.snd_SMB_link_explosion, 0.0, false)
 		else:

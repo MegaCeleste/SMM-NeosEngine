@@ -5,7 +5,7 @@ extends "res://objects/items/obj_coin10.gd"
 # from objects/obj_coin50/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_SMB_coin_50_dark
@@ -18,7 +18,7 @@ func _create() -> void:
 						sprite_index = A.spr_SMB_coin_50_night
 					else:
 						sprite_index = A.spr_SMB_coin_50
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_SMB3_coin_50_dark
@@ -31,9 +31,9 @@ func _create() -> void:
 						sprite_index = A.spr_SMB3_coin_50_night
 					else:
 						sprite_index = A.spr_SMB3_coin_50
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_coin_50
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_coin_50
 	active = 0.0
 	image_speed = 0.15

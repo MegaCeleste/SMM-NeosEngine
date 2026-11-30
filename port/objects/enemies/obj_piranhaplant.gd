@@ -16,18 +16,18 @@ var ready2: float = 0.0
 # from objects/obj_piranhaplant/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_pplant
 			image_speed = 0.125
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_pplant
 			image_speed = 0.125
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			image_speed = 0.125
 			sprite_wings = A.spr_wings2
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_pplant
 			image_speed = 0.3
 			sprite_wings = A.spr_wings2
@@ -150,16 +150,16 @@ func _collision_obj_mario(other: GMObject) -> void:
 # from objects/obj_piranhaplant/Other_10.gml
 func _user_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead = GM.instance_create((x + 8.0), (y + 4.0), A.obj_enemy_dead)
 			imdead.sprite_index = A.spr_SMB_pplant_deads
-		1.0:
+		Scr.SMB3:
 			imdead = GM.instance_create((x + 8.0), (y + 4.0), A.obj_enemy_dead)
 			imdead.sprite_index = A.spr_SMB3_pplant_deads
-		2.0:
+		Scr.SMW:
 			imdead = GM.instance_create((x + 8.0), y, A.obj_enemy_dead)
 			imdead.sprite_index = A.spr_jumppiranha_deads
-		3.0:
+		Scr.NSMBU:
 			imdead = GM.instance_create((x + 8.0), y, A.obj_enemy_dead)
 			imdead.sprite_index = A.spr_NSMBU_pplant_deads
 	imdead.girar = 1.0

@@ -10,21 +10,21 @@ func _create() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB_buzzybeetle_night_b
 			else:
 				sprite_index = A.spr_SMB_buzzybeetle_b
 			sprite_wings = A.spr_SMB_wings_b
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB3_buzzybeetle_night_b
 			else:
 				sprite_index = A.spr_SMB3_buzzybeetle_b
 			sprite_wings = A.spr_SMB3_wings_b
-		2.0:
+		Scr.SMW:
 			sprite_wings = A.spr_wings_b
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_buzzybeetle_b
 			sprite_wings = A.spr_NSMBU_wings_enemigos_b
 	hardness = 1.0
@@ -48,7 +48,7 @@ func _create() -> void:
 	cankill = 0.0
 	alarm[0] = 5.0
 	alarm[10] = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.15
@@ -99,7 +99,7 @@ func _step() -> void:
 				direct = -1.0
 		else:
 			_user_8()
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if ready_v == 1.0:
 					wings_anim += 1.5
 				else:
@@ -156,7 +156,7 @@ func _step() -> void:
 		elif hspeed < 0.0:
 			direct = -1.0
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (y - 8.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			if self.inup == 1.0:
@@ -178,7 +178,7 @@ func _step() -> void:
 			inst.direct = self.direct
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and bbox_bottom > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (y - 8.0), A.obj_splash_posion)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			if self.inup == 1.0:
@@ -215,23 +215,23 @@ func _alarm_10() -> void:
 		else:
 			dark = 0.0
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_buzzybeetle_b_wings
 				image_speed = 0.0
 				if dark == 1.0:
 					image_index = 1.0
 				else:
 					image_index = 0.0
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_buzzybeetle_b_wings
 				image_speed = 0.0
 				if dark == 1.0:
 					image_index = 1.0
 				else:
 					image_index = 0.0
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_buzzybeetle_b_wings
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_buzzybeetle_b_wings
 				image_speed = 0.3
 		if GM.veq(mytopid, A.obj_lighting):
@@ -250,19 +250,19 @@ func _user_0() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				imdead.sprite_index = A.spr_SMB_shell_buzzy_night_b
 			else:
 				imdead.sprite_index = A.spr_SMB_shell_buzzy_b
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				imdead.sprite_index = A.spr_SMB3_shell_buzzy_night_b
 			else:
 				imdead.sprite_index = A.spr_SMB3_shell_buzzy_b
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_shell_buzzy_b
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_NSMBU_shell_buzzy_b
 	if dead_h == 0.0:
 		if GM.other.hspeed == 0.0:
@@ -293,19 +293,19 @@ func _user_1() -> void:
 		else:
 			dark = 0.0
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				if dark == 1.0:
 					inst.sprite_index = A.spr_SMB_shell_buzzy_night_b
 				else:
 					inst.sprite_index = A.spr_SMB_shell_buzzy_b
-			1.0:
+			Scr.SMB3:
 				if dark == 1.0:
 					inst.sprite_index = A.spr_SMB3_shell_buzzy_night_b
 				else:
 					inst.sprite_index = A.spr_SMB3_shell_buzzy_b
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_shell_buzzy_b
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_shell_buzzy_b
 		inst.direct = self.direct
 		inst.koopainside = -1.0
@@ -331,19 +331,19 @@ func _user_5() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				imheld.sprite_index = A.spr_SMB_shell_buzzy_night_b
 			else:
 				imheld.sprite_index = A.spr_SMB_shell_buzzy_b
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				imheld.sprite_index = A.spr_SMB3_shell_buzzy_night_b
 			else:
 				imheld.sprite_index = A.spr_SMB3_shell_buzzy_b
-		2.0:
+		Scr.SMW:
 			imheld.sprite_index = A.spr_shell_buzzy_b
-		3.0:
+		Scr.NSMBU:
 			imheld.sprite_index = A.spr_NSMBU_shell_buzzy_b
 	imheld.koopainside = -1.0
 	hardness = 100.0  # ORIG-BUG: 原文是 hardness = 100（写 self，不是 imheld.hardness），照搬
@@ -371,19 +371,19 @@ func _user_9() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				imheld.sprite_index = A.spr_SMB_shell_buzzy_night_b
 			else:
 				imheld.sprite_index = A.spr_SMB_shell_buzzy_b
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				imheld.sprite_index = A.spr_SMB3_shell_buzzy_night_b
 			else:
 				imheld.sprite_index = A.spr_SMB3_shell_buzzy_b
-		2.0:
+		Scr.SMW:
 			imheld.sprite_index = A.spr_shell_buzzy_b
-		3.0:
+		Scr.NSMBU:
 			imheld.sprite_index = A.spr_NSMBU_shell_buzzy_b
 	imheld.koopainside = -1.0
 	imheld.hardness = 100.0

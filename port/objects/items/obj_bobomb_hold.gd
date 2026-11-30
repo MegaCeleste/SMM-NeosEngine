@@ -8,15 +8,15 @@ var sonido_antibomb: int = 0  # 原版只在 apariencia == 3 时赋值（audio_p
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bobomb_hold
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bobomb_hold
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bobomb_hold
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bobomb_hold
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sonido_antibomb = GM.audio_play_sound(A.snd_NSMBU_bobomb_charge, 0.0, false)
 		image_speed = 0.5
 		alarm[4] = 1.0
@@ -32,7 +32,7 @@ func _create() -> void:
 # from objects/obj_bobomb_hold/Destroy_0.gml
 func _destroy() -> void:
 	super._destroy()
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(sonido_antibomb)
 
 
@@ -50,14 +50,14 @@ func _step() -> void:
 # from objects/obj_bobomb_hold/Alarm_1.gml
 func _alarm_1() -> void:
 	if GM.instance_exists(A.obj_player_warp):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			image_speed = 0.5
 		else:
 			image_speed = 0.1
 		alarm[2] = 240.0
 		alarm[1] = 300.0
 	else:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_stop_sound(sonido_antibomb)
 		GM.instance_create((x - 8.0), y, A.obj_explosion)
 		instance_destroy()
@@ -66,7 +66,7 @@ func _alarm_1() -> void:
 # from objects/obj_bobomb_hold/Alarm_2.gml
 func _alarm_2() -> void:
 	image_speed = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_index = 13.0
 	else:
 		image_index = 0.0
@@ -117,7 +117,7 @@ func _user_1() -> void:
 		for inst in GM.with_list(o):
 			inst.event_user(1)
 		GM.other = _o
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_play_sound(A.snd_NSMBU_stomp, 0.0, false)
 		else:
 			GM.audio_play_sound(A.snd_stomp, 0.0, false)

@@ -10,15 +10,15 @@ var homing: float = 0.0
 # from objects/obj_bulletbull_red/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bulletbill_red
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bulletbill_red
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bulletbill_red
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bulletbill_red_right
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.15
 	else:
 		image_speed = 0.0
@@ -56,7 +56,7 @@ func _step() -> void:
 			direction = lastdir
 	elif homing == 2.0:
 		direction = lastdir
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		anim += 0.3
 	if Scr.outside_view(self) > 0.5 and y < GM.room_height and depth != 10.0:
 		instance_destroy()
@@ -125,6 +125,6 @@ func _user_1() -> void:
 
 # from objects/obj_bulletbull_red/Draw_0.gml
 func _gm_draw() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.draw_sprite_ext(A.spr_NSMBU_bullet_smoke, anim, x, y, 1.0, 1.0, direction, GM.c_white, 1.0)
 	GM.draw_sprite_ext(sprite_index, -1.0, GM.gm_round(x), GM.gm_round(y), 1.0, 1.0, direction, GM.c_white, 1.0)

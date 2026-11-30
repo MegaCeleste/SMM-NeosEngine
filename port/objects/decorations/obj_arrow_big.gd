@@ -8,9 +8,9 @@ var anim: float = 0.0  # PORT: 原版 Create 里没赋值，Step 里第一次走
 
 # from objects/obj_arrow_big/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 0.0 or GM.room == A.rm_title:
+	if G.apariencia == Scr.SMB or GM.room == A.rm_title:
 		sprite_index = A.spr_SMB_arrow_big
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		sprite_index = A.spr_SMB3_arrow_big
 	jugador = A.spr_SMB3_mario_small_walk
 	can_anim = 0.0

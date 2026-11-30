@@ -39,7 +39,7 @@ func _alarm_0() -> void:
 		pos = 192.0
 	else:
 		pos = 176.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		posyy = 124.0
 	else:
 		posyy = 100.0

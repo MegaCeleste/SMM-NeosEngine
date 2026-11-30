@@ -11,16 +11,16 @@ var conveyor = null
 # from objects/obj_SMB2_mushroom/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB2_mushroom
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			instance_destroy()
-		2.0:
+		Scr.SMW:
 			instance_destroy()
-		3.0:
+		Scr.NSMBU:
 			instance_destroy()
-		4.0:
+		Scr.SMB2:
 			instance_destroy()
 	swimming = 0.0
 	t_mario = ""
@@ -122,7 +122,7 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 	if other.vspeed < 0.0 and other.y < (other.ystart - 2.0) and bbox_bottom < (other.yprevious + 5.0) and wings == 0.0:
 		if collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) != null:
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_smoke)):
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_smoke_flag
 			instance_destroy()
 		else:
@@ -145,8 +145,8 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 func _collision_obj_mario(other: GMObject) -> void:
 	if GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
 		return
-	if G.powerup != 0.0 and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solidphy, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null):
-		if other.holding == 2.0 and G.apariencia == 2.0:
+	if G.powerup != Scr.cs_small and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solidphy, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null):
+		if other.holding == 2.0 and G.apariencia == Scr.SMW:
 			other.isduck = 1.0
 			other.isduckhold = 1.0
 		else:
@@ -156,13 +156,13 @@ func _collision_obj_mario(other: GMObject) -> void:
 	for inst in GM.with_list(GM.instance_create(x, y, A.obj_score)):
 		inst.event_user(3)
 	GM.other = _o
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		for inst in GM.with_list(GM.instance_create((x + 8.0), y, A.obj_smoke)):
 			inst.sprite_index = A.spr_NSMBU_effect_powerup
 			inst.image_speed = 0.25
 			inst.depth = -10.0
 	if G.powerup != Scr.scr_sprite_get_constant(self, sprite_index):
-		if G.powerup == 0.0:
+		if G.powerup == Scr.cs_small:
 			if GM.instance_exists(A.obj_mario):
 				for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_mario_transform2)):
 					inst.c_powerup = 1.0

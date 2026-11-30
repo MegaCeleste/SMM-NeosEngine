@@ -4,7 +4,7 @@ extends "res://objects/enemies/obj_enemy_dead_castle.gd"
 # from objects/obj_bowser_dead_castle/Step_0.gml
 func _step() -> void:
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle" and modo_lava == 0.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			alarm[2] = 1.0
 		modo_lava = 1.0
 	if not GM.instance_exists(A.obj_deadmario):
@@ -23,15 +23,15 @@ func _step() -> void:
 # from objects/obj_bowser_dead_castle/Alarm_0.gml
 func _alarm_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bowse_fire
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bowser_dead
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bowser_walk
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bowser_dead
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 1.0
 		GM.audio_stop_sound(A.snd_NSMBU_bowser_castle1)
 		GM.audio_play_sound(A.snd_NSMBU_bowser_castle1, 0.0, false)
@@ -43,16 +43,16 @@ func _alarm_0() -> void:
 func _alarm_1() -> void:
 	gravity = 0.2
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			GM.audio_stop_sound(A.snd_SMB_bowser_dead)
 			GM.audio_play_sound(A.snd_SMB_bowser_dead, 0.0, false)
-		1.0:
+		Scr.SMB3:
 			GM.audio_stop_sound(A.snd_SMB3_bowser_dead)
 			GM.audio_play_sound(A.snd_SMB3_bowser_dead, 0.0, false)
-		2.0:
+		Scr.SMW:
 			GM.audio_stop_sound(A.snd_bowser_dead)
 			GM.audio_play_sound(A.snd_bowser_dead, 0.0, false)
-		3.0:
+		Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_NSMBU_bowser_castle2)
 			GM.audio_play_sound(A.snd_NSMBU_bowser_castle2, 0.0, false)
 			GM.audio_stop_sound(A.snd_NSMBU_bowser_dead)

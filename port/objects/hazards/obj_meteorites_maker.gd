@@ -14,7 +14,7 @@ func _destroy() -> void:
 
 # from objects/obj_meteorites_maker/Alarm_0.gml
 func _alarm_0() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_erupcion, 0.0, false)
 	Scr.init_shake(self, 2.0)
 	alarm[1] = 100.0
@@ -23,7 +23,7 @@ func _alarm_0() -> void:
 # from objects/obj_meteorites_maker/Alarm_1.gml
 func _alarm_1() -> void:
 	# / @description Generate rain
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_volcanic_rocks, 0.0, false)
 	GM.instance_create(Scr.__view_get(self, Scr.e__VW.XView, 0.0) + GM.random(Scr.__view_get(self, Scr.e__VW.WView, 0.0) + 54.0), Scr.__view_get(self, Scr.e__VW.YView, 0.0) - 16.0, A.obj_meteorites)  # 960)
 	alarm[2] = 30.0
@@ -31,7 +31,7 @@ func _alarm_1() -> void:
 
 # from objects/obj_meteorites_maker/Alarm_2.gml
 func _alarm_2() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_volcanic_rocks, 0.0, false)
 	GM.instance_create(Scr.__view_get(self, Scr.e__VW.XView, 0.0) + GM.random(Scr.__view_get(self, Scr.e__VW.WView, 0.0) + 54.0), Scr.__view_get(self, Scr.e__VW.YView, 0.0) - 16.0, A.obj_meteorites)  # 960)
 	alarm[3] = 38.0
@@ -39,7 +39,7 @@ func _alarm_2() -> void:
 
 # from objects/obj_meteorites_maker/Alarm_3.gml
 func _alarm_3() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_volcanic_rocks, 0.0, false)
 	GM.instance_create(Scr.__view_get(self, Scr.e__VW.XView, 0.0) + GM.random(Scr.__view_get(self, Scr.e__VW.WView, 0.0) + 108.0), Scr.__view_get(self, Scr.e__VW.YView, 0.0) - 16.0, A.obj_meteorites)  # 960)
 	alarm[4] = 45.0
@@ -47,7 +47,7 @@ func _alarm_3() -> void:
 
 # from objects/obj_meteorites_maker/Alarm_4.gml
 func _alarm_4() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_volcanic_rocks, 0.0, false)
 	GM.instance_create(Scr.__view_get(self, Scr.e__VW.XView, 0.0) + GM.random(Scr.__view_get(self, Scr.e__VW.WView, 0.0) + 54.0), Scr.__view_get(self, Scr.e__VW.YView, 0.0) - 16.0, A.obj_meteorites)  # 960)
 	alarm[5] = 49.0
@@ -55,7 +55,7 @@ func _alarm_4() -> void:
 
 # from objects/obj_meteorites_maker/Alarm_5.gml
 func _alarm_5() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_volcanic_rocks, 0.0, false)
 	GM.instance_create(Scr.__view_get(self, Scr.e__VW.XView, 0.0) + GM.random(Scr.__view_get(self, Scr.e__VW.WView, 0.0) + 54.0), Scr.__view_get(self, Scr.e__VW.YView, 0.0) - 16.0, A.obj_meteorites_big)  # 960)
 	alarm[6] = 54.0
@@ -63,7 +63,7 @@ func _alarm_5() -> void:
 
 # from objects/obj_meteorites_maker/Alarm_6.gml
 func _alarm_6() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_volcanic_rocks, 0.0, false)
 	GM.instance_create(Scr.__view_get(self, Scr.e__VW.XView, 0.0) + GM.random(Scr.__view_get(self, Scr.e__VW.WView, 0.0) + 54.0), Scr.__view_get(self, Scr.e__VW.YView, 0.0) - 16.0, A.obj_meteorites)  # 960)
 	alarm[7] = 58.0
@@ -71,7 +71,7 @@ func _alarm_6() -> void:
 
 # from objects/obj_meteorites_maker/Alarm_7.gml
 func _alarm_7() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_volcanic_rocks, 0.0, false)
 	GM.instance_create(Scr.__view_get(self, Scr.e__VW.XView, 0.0) + GM.random(Scr.__view_get(self, Scr.e__VW.WView, 0.0) + 54.0), Scr.__view_get(self, Scr.e__VW.YView, 0.0) - 16.0, A.obj_meteorites)  # 960)
 	alarm[8] = 62.0
@@ -79,7 +79,7 @@ func _alarm_7() -> void:
 
 # from objects/obj_meteorites_maker/Alarm_8.gml
 func _alarm_8() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_volcanic_rocks, 0.0, false)
 	GM.instance_create(Scr.__view_get(self, Scr.e__VW.XView, 0.0) + GM.random(Scr.__view_get(self, Scr.e__VW.WView, 0.0) + 108.0), Scr.__view_get(self, Scr.e__VW.YView, 0.0) - 16.0, A.obj_meteorites)  # 960)
 	alarm[9] = 66.0
@@ -87,7 +87,7 @@ func _alarm_8() -> void:
 
 # from objects/obj_meteorites_maker/Alarm_9.gml
 func _alarm_9() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_volcanic_rocks, 0.0, false)
 	GM.instance_create(Scr.__view_get(self, Scr.e__VW.XView, 0.0) + GM.random(Scr.__view_get(self, Scr.e__VW.WView, 0.0) + 54.0), Scr.__view_get(self, Scr.e__VW.YView, 0.0) - 16.0, A.obj_meteorites)  # 960)
 	alarm[10] = 70.0
@@ -95,7 +95,7 @@ func _alarm_9() -> void:
 
 # from objects/obj_meteorites_maker/Alarm_10.gml
 func _alarm_10() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_volcanic_rocks, 0.0, false)
 	GM.instance_create(Scr.__view_get(self, Scr.e__VW.XView, 0.0) + GM.random(Scr.__view_get(self, Scr.e__VW.WView, 0.0) + 54.0), Scr.__view_get(self, Scr.e__VW.YView, 0.0) - 16.0, A.obj_meteorites_big)  # 960)
 	alarm[0] = 500.0

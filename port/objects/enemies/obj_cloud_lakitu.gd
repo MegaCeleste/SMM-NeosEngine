@@ -10,13 +10,13 @@ var v_duck_small = null
 # from objects/obj_cloud_lakitu/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_cloud_latiku
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_cloud_latiku
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_cloud_latiku
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_cloud_latiku
 	timer = 0.0
 	image_speed = 0.125
@@ -37,7 +37,7 @@ func _destroy() -> void:
 # from objects/obj_cloud_lakitu/Step_0.gml
 func _step() -> void:
 	if inmario == 1.0:
-		if G.powerup == -82.0 or GM.instance_exists(A.obj_frozenmario):
+		if G.powerup == Scr.cs_pballoon or GM.instance_exists(A.obj_frozenmario):
 			inmario = 2.0
 			hspeed = 0.0
 			alarm[2] = 40.0
@@ -101,7 +101,7 @@ func _step() -> void:
 					vspeed += 0.1
 				if absf(vspeed) < 0.1:
 					vspeed = 0.0
-			if GM.keyboard_check_pressed(G.saltar) or (GM.keyboard_check_pressed(G.saltar_spin) and G.apariencia < 2.0):
+			if GM.keyboard_check_pressed(G.saltar) or (GM.keyboard_check_pressed(G.saltar_spin) and G.apariencia < Scr.SMW):
 				inmario = 2.0
 				hspeed = 0.0
 				ystart = y
@@ -118,7 +118,7 @@ func _step() -> void:
 					inst.state = 2.0
 					inst.inclown = 0.0
 				GM.other = _o
-			elif GM.keyboard_check_pressed(G.saltar_spin) and G.apariencia > 1.0:
+			elif GM.keyboard_check_pressed(G.saltar_spin) and G.apariencia > Scr.SMB3:
 				inmario = 2.0
 				hspeed = 0.0
 				ystart = y
@@ -168,13 +168,13 @@ func _step_end() -> void:
 					v_duck_small = (i_mario.y + 12.0)
 				3.0:
 					v_duck_small = (i_mario.y + 12.0)
-			if GM.keyboard_check(G.abajo) and (not GM.keyboard_check(G.arriba)) and G.apariencia == 2.0:
+			if GM.keyboard_check(G.abajo) and (not GM.keyboard_check(G.arriba)) and G.apariencia == Scr.SMW:
 				if i_mario.holding == 2.0:
 					var _spr: int = int(Scr.scr_marioduckhold(self))
 					for inst in GM.with_list(A.obj_mario):  # obj_mario.sprite_index = …（§3.3 第 16 条：写全部实例）
 						inst.sprite_index = _spr
 					if GM.instance_exists(A.obj_helmet):
-						if G.powerup == 0.0:
+						if G.powerup == Scr.cs_small:
 							for inst in GM.with_list(A.obj_helmet):
 								inst.y = (v_duck_small - 2.0)
 						else:
@@ -185,7 +185,7 @@ func _step_end() -> void:
 					for inst in GM.with_list(A.obj_mario):  # obj_mario.sprite_index = …（§3.3 第 16 条：写全部实例）
 						inst.sprite_index = _spr
 					if GM.instance_exists(A.obj_helmet):
-						if G.powerup == 0.0:
+						if G.powerup == Scr.cs_small:
 							for inst in GM.with_list(A.obj_helmet):
 								inst.y = v_duck_small
 						else:
@@ -215,7 +215,7 @@ func _alarm_2() -> void:
 # from objects/obj_cloud_lakitu/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
 	if inmario == 0.0 and other.inclown == 0.0 and ((not GM.instance_exists(A.obj_kuribo_drybones)) or (GM.instance_exists(A.obj_kuribo_drybones) and GM.instance_find(A.obj_kuribo_drybones, 0).gran_golpe == 0.0)):
-		if other.bbox_bottom < ((bbox_top - vspeed) + 5.0) and other.vspeed > 0.0 and other.state == 2.0 and G.powerup != -82.0:
+		if other.bbox_bottom < ((bbox_top - vspeed) + 5.0) and other.vspeed > 0.0 and other.state == 2.0 and G.powerup != Scr.cs_pballoon:
 			other.inclown = 1.0
 			inmario = 1.0
 			vspeed = 1.0

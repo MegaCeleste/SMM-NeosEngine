@@ -32,22 +32,22 @@ func _create() -> void:
 	inmario = 0.0
 	v_duck_small = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_clown = A.spr_SMB_clown
 			s_clown_eyes = A.spr_SMB_clown_eyes
 			s_clown_evil = A.spr_SMB_clown_evil
 			s_clown_damage = A.spr_SMB_clown_damage
-		1.0:
+		Scr.SMB3:
 			s_clown = A.spr_SMB3_clown
 			s_clown_eyes = A.spr_SMB3_clown_eyes
 			s_clown_evil = A.spr_SMB3_clown_evil
 			s_clown_damage = A.spr_SMB3_clown_damage
-		2.0:
+		Scr.SMW:
 			s_clown = A.spr_clown
 			s_clown_eyes = A.spr_clown_eyes
 			s_clown_evil = A.spr_clown_evil
 			s_clown_damage = A.spr_clown_damage
-		3.0:
+		Scr.NSMBU:
 			s_clown = A.spr_NSMBU_clown
 			s_clown_eyes = A.spr_NSMBU_clown_eyes
 			s_clown_evil = A.spr_NSMBU_clown_evil
@@ -79,7 +79,7 @@ func _destroy() -> void:
 # from objects/obj_clown/Step_0.gml
 func _step() -> void:
 	if inmario == 1.0:
-		if G.powerup == -82.0 or GM.instance_exists(A.obj_frozenmario):
+		if G.powerup == Scr.cs_pballoon or GM.instance_exists(A.obj_frozenmario):
 			inmario = 2.0
 			hspeed = 0.0
 			alarm[1] = 40.0
@@ -138,7 +138,7 @@ func _step() -> void:
 				vspeed += 0.05
 				if vspeed > 1.0:
 					vspeed = 1.0
-			if GM.keyboard_check_pressed(G.saltar) or (GM.keyboard_check_pressed(G.saltar_spin) and G.apariencia != 2.0):
+			if GM.keyboard_check_pressed(G.saltar) or (GM.keyboard_check_pressed(G.saltar_spin) and G.apariencia != Scr.SMW):
 				inmario = 2.0
 				hspeed = 0.0
 				alarm[1] = 40.0
@@ -156,7 +156,7 @@ func _step() -> void:
 					inst.inclown = 0.0
 					inst.gp_limit = 8.0
 				GM.other = _o
-			elif GM.keyboard_check_pressed(G.saltar_spin) and (G.apariencia == 2.0 or G.apariencia == 3.0):
+			elif GM.keyboard_check_pressed(G.saltar_spin) and (G.apariencia == Scr.SMW or G.apariencia == Scr.NSMBU):
 				inmario = 2.0
 				hspeed = 0.0
 				alarm[1] = 40.0
@@ -177,7 +177,7 @@ func _step() -> void:
 					inst.stompstyle = 1.0
 					inst.inclown = 0.0
 				GM.other = _o
-			if G.powerup == -85.0 and (not GM.instance_exists(A.obj_link_bomb)) and object_index != A.obj_clown_fire and GM.keyboard_check(G.lanzar_agarrar):
+			if G.powerup == Scr.cs_link and (not GM.instance_exists(A.obj_link_bomb)) and object_index != A.obj_clown_fire and GM.keyboard_check(G.lanzar_agarrar):
 				if GM.keyboard_check_pressed(G.abajo):
 					GM.audio_play_sound(A.snd_SMB_link_throw, 0.0, false)
 					sprite_index = s_clown_link
@@ -280,13 +280,13 @@ func _step_end() -> void:
 	if inmario == 1.0:
 		if GM.instance_exists(A.obj_mario):
 			v_duck_small = (GM.instance_find(A.obj_mario, 0).y + 12.0)
-			if GM.keyboard_check(G.abajo) and (not GM.keyboard_check(G.arriba)) and G.apariencia == 2.0:
+			if GM.keyboard_check(G.abajo) and (not GM.keyboard_check(G.arriba)) and G.apariencia == Scr.SMW:
 				if GM.instance_find(A.obj_mario, 0).get("holding") == 2.0:
 					var _spr: Variant = Scr.scr_marioduckhold(self)  # PORT: 原版 obj_mario.sprite_index = scr_marioduckhold()，脚本在 clown 上下文里调用一次，再赋给全部 obj_mario
 					for inst in GM.with_list(A.obj_mario):
 						inst.sprite_index = _spr
 					if GM.instance_exists(A.obj_helmet):
-						if G.powerup == 0.0:
+						if G.powerup == Scr.cs_small:
 							for inst in GM.with_list(A.obj_helmet):
 								inst.y = (v_duck_small - 2.0)
 						else:
@@ -297,7 +297,7 @@ func _step_end() -> void:
 					for inst in GM.with_list(A.obj_mario):
 						inst.sprite_index = _spr
 					if GM.instance_exists(A.obj_helmet):
-						if G.powerup == 0.0:
+						if G.powerup == Scr.cs_small:
 							for inst in GM.with_list(A.obj_helmet):
 								inst.y = v_duck_small
 						else:
@@ -410,10 +410,15 @@ func _collision_obj_mario(other: GMObject) -> void:
 			alarm[2] = 30.0
 		other.hspeed = GM.lengthdir_x(1.0, GM.point_direction(x, y, other.x, other.y))
 	elif (inmario == 0.0 and (not GM.instance_exists(A.obj_kuribo_drybones))) or (inmario == 0.0 and GM.instance_exists(A.obj_kuribo_drybones) and GM.instance_find(A.obj_kuribo_drybones, 0).get("gran_golpe") == 0.0):
-		if other.bbox_bottom < ((bbox_top - vspeed) + 5.0) and other.vspeed > 0.0 and o.state == 2.0 and G.powerup != -82.0:
+		if (
+			other.bbox_bottom < ((bbox_top - vspeed) + 5.0)
+			and other.vspeed > 0.0
+			and o.state == 2.0
+			and G.powerup != Scr.cs_pballoon
+		):
 			o.inclown = 1.0
 			inmario = 1.0
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				GM.audio_play_sound(A.snd_add_wings, 0.0, false)
 				GM.audio_play_sound(A.snd_NSMBU_clown_fly, 1.0, true)
 			else:
@@ -555,7 +560,7 @@ func _user_4() -> void:
 		if vspeed > 0.0:
 			if (collision_rectangle((bbox_left + 1.0), ((bbox_top + vspeed) - 1.0), (bbox_right - 1.0), (bbox_top - 1.0), A.obj_solid, true, false) == null) and (collision_rectangle((bbox_left + 1.0), ((bbox_top + vspeed) - 1.0), (bbox_right - 1.0), (bbox_top - 1.0), A.obj_physicssolid, true, false) == null) and (collision_rectangle((bbox_left + 1.0), ((bbox_top + vspeed) - 1.0), (bbox_right - 1.0), (bbox_top - 1.0), A.obj_bullebill_base, true, false) == null) and (collision_rectangle((bbox_left + 1.0), ((bbox_top + vspeed) - 1.0), (bbox_right - 1.0), (bbox_top - 1.0), A.obj_onewaygate_bottom, true, false) == null):
 				vspeed = -0.5
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					GM.audio_stop_sound(A.spr_NSMBU_clown_bounce)
 					GM.audio_play_sound(A.spr_NSMBU_clown_bounce, 0.0, false)
 			else:
@@ -591,7 +596,7 @@ func _user_4() -> void:
 					GM.other = _o
 				vspeed = 0.0
 		else:
-			if G.powerup == 0.0:
+			if G.powerup == Scr.cs_small:
 				col_bbox = 10.0
 			else:
 				col_bbox = 16.0

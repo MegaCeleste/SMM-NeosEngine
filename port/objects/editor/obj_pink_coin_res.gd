@@ -10,11 +10,11 @@ func _create() -> void:
 # from objects/obj_pink_coin_res/Step_2.gml
 func _step_end() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_pink_coin
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_pink_coin
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_pink_coin
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_pink_coin

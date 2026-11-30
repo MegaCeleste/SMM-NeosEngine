@@ -113,21 +113,21 @@ static func _step_for(me: GMObject) -> void:
 		_me.direct = -1.0
 	if GM.instance_exists(A.obj_lava_water) and (_me.y + 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and _me.object_index != A.obj_grinder and _me.object_index != A.obj_thwomp and _me.object_index != A.obj_podoboo and _me.object_index != A.obj_cheepcheep and _me.object_index != A.obj_boo and _me.object_index != A.obj_bobomb and _me.object_index != A.obj_bobomb_ready and _me.object_index != A.obj_pokey:
 		if G.bg_level == "castle":
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				GM.instance_create(_me.x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 			for inst in GM.with_list(GM.instance_create(_me.x, _me.y, A.obj_enemyparent_lava)):
 				inst.sprite_index = _me.sprite_index
 				inst.set("direct", _me.direct)
 			_me.instance_destroy()
 		elif G.bg_level == "forest" and G.modo_noche == 1.0:
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				GM.instance_create(_me.x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 			for inst in GM.with_list(GM.instance_create(_me.x, _me.y, A.obj_enemyparent_lava)):
 				inst.sprite_index = _me.sprite_index
 				inst.set("direct", _me.direct)
 			_me.instance_destroy()
 		elif G.bg_level == "mountain" and G.modo_noche == 1.0:
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				GM.instance_create(_me.x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 			for inst in GM.with_list(GM.instance_create(_me.x, _me.y, A.obj_enemyparent_lava)):
 				inst.sprite_index = _me.sprite_index
@@ -185,7 +185,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 		else:
 			altura = 5.0
 			v_speed = vspeed
-		if G.apariencia == 3.0 and other.bbox_bottom < ((bbox_top - vspeed) + 14.0) and (stomp == 0.0 or stomp == 3.0) and (o.groundpount == 2.0 or o.helice_fly == 4.0):
+		if G.apariencia == Scr.NSMBU and other.bbox_bottom < ((bbox_top - vspeed) + 14.0) and (stomp == 0.0 or stomp == 3.0) and (o.groundpount == 2.0 or o.helice_fly == 4.0):
 			Scr.scr_musicalscale(self, other, self, 1.0)
 			GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)
 			_user_0()
@@ -200,7 +200,12 @@ func _collision_obj_mario(other: GMObject) -> void:
 				Scr.scr_musicalscale(self, other, self, 1.0)
 			GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)
 			_user_0()
-		elif other.bbox_bottom < ((bbox_top - vspeed) + altura) and hardness < 99.0 and stomp != 1.0 and G.powerup == -77.0:
+		elif (
+			other.bbox_bottom < ((bbox_top - vspeed) + altura)
+			and hardness < 99.0
+			and stomp != 1.0
+			and G.powerup == Scr.cs_mega
+		):
 			if object_index == A.obj_shell_held and sprite_index == A.spr_SMB_shell_empty_spiny:
 				GM.other = self
 				for inst in GM.with_list(other):
@@ -257,7 +262,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 						if GM.variable_instance_exists(object_index, "key") and key == 1.0:
 							for inst in GM.with_list(GM.instance_create((x - 8.0), (y - 8.0), A.obj_key_appear)):
 								inst.vspeed = -4.0
-						if G.apariencia == 3.0:
+						if G.apariencia == Scr.NSMBU:
 							Scr.scr_NSMBU_spinstomp(self, other, self, 1.0)
 						GM.other = self
 						for inst in GM.with_list(other):
@@ -324,7 +329,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 						inst.event_user(1)
 					GM.other = _o
 					if stomp == 0.0 or stomp == 3.0:
-						if G.apariencia == 3.0:
+						if G.apariencia == Scr.NSMBU:
 							if GM.keyboard_check(G.saltar) or GM.keyboard_check(G.saltar_spin):
 								Scr.scr_NSMBU_musicalscale_rebote(self, other, self, 1.0)
 							else:
@@ -332,7 +337,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 						elif GM.instance_exists(A.obj_mario):
 							Scr.scr_musicalscale(self, other, self, 1.0)
 					for inst in GM.with_list(GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)):
-						if G.apariencia == 3.0:
+						if G.apariencia == Scr.NSMBU:
 							inst.sprite_index = A.spr_NSMBU_effect_stomp
 					if G.yoshi == 2.0:
 						_user_0()

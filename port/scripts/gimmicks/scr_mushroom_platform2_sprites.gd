@@ -3,7 +3,7 @@ extends RefCounted
 
 # from scripts/scr_mushroom_platform2_sprites/scr_mushroom_platform2_sprites.gml
 static func scr_mushroom_platform2_sprites(me: GMObject):
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		var _switch_value1 = G.bg_level
 		var _switch_case2: int = -1
 		if _switch_case2 < 0 and GM.veq(_switch_value1, "snow"):
@@ -50,7 +50,7 @@ static func scr_mushroom_platform2_sprites(me: GMObject):
 			if _switch_case2 >= 0 and _switch_case2 <= 8:
 				return A.spr_SMB_mp2
 			break
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if G.modo_noche == 1.0:
 			var _switch_value3 = G.bg_level
 			var _switch_case4: int = -1
@@ -131,7 +131,7 @@ static func scr_mushroom_platform2_sprites(me: GMObject):
 				if _switch_case6 >= 0 and _switch_case6 <= 8:
 					return A.spr_SMB3_mp2
 				break
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		var _switch_value7 = G.bg_level
 		var _switch_case8: int = -1
 		if _switch_case8 < 0 and GM.veq(_switch_value7, "snow"):
@@ -166,7 +166,7 @@ static func scr_mushroom_platform2_sprites(me: GMObject):
 			if _switch_case8 >= 0 and _switch_case8 <= 5:
 				return A.spr_mp2
 			break
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		var _switch_value9 = G.bg_level
 		var _switch_case10: int = -1
 		if _switch_case10 < 0 and GM.veq(_switch_value9, "snow"):
@@ -201,7 +201,7 @@ static func scr_mushroom_platform2_sprites(me: GMObject):
 			if _switch_case10 >= 0 and _switch_case10 <= 5:
 				return A.spr_mp1
 			break
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		if G.modo_noche == 1.0:
 			match G.bg_level:
 				"snow":

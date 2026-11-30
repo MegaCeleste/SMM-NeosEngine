@@ -11,13 +11,13 @@ var mebelow = null
 # from objects/obj_rocangrejo/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_rocangrejo_idle
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_rocangrejo_idle
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_rocangrejo_idle
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_rocangrejo_idle
 	hardness = 0.0
 	stomp = 0.0
@@ -35,7 +35,7 @@ func _create() -> void:
 	jumping = 0.0
 	modo_lava = 0.0
 	claw = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.15
@@ -47,7 +47,7 @@ func _create() -> void:
 # from objects/obj_rocangrejo/Step_0.gml
 func _step() -> void:
 	if trow == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			if image_index >= 20.0 and image_index < 20.5:
 				alarm[2] = 1.0
 		elif image_index >= 2.1 and image_index < 2.25:
@@ -71,21 +71,21 @@ func _step() -> void:
 	_user_3()
 	_user_4()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
 			inst.set("direct", self.direct)
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
 			inst.set("direct", self.direct)
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "mountain" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -96,16 +96,16 @@ func _step() -> void:
 # from objects/obj_rocangrejo/Alarm_0.gml
 func _alarm_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_rocangrejo_jump
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_rocangrejo_jump
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_rocangrejo_jump
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_rocangrejo_jump
 	image_index = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.0
@@ -124,13 +124,13 @@ func _alarm_0() -> void:
 func _alarm_1() -> void:
 	if vspeed == 0.0 or claw == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_rocangrejo_throw
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_rocangrejo_throw
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_rocangrejo_throw
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_rocangrejo_throw
 		image_index = 0.0
 		trow = 1.0
@@ -140,7 +140,7 @@ func _alarm_1() -> void:
 
 # from objects/obj_rocangrejo/Alarm_2.gml
 func _alarm_2() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_rocangrejo_throw)
 		GM.audio_play_sound(A.snd_rocangrejo_throw, 0.0, false)
 		for inst in GM.with_list(GM.instance_create((x + (8.0 * direct)), (y - 12.0), A.obj_rorock)):
@@ -197,16 +197,16 @@ func _user_1() -> void:
 # from objects/obj_rocangrejo/Other_12.gml
 func _user_2() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_rocangrejo_idle
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_rocangrejo_idle
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_rocangrejo_idle
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_rocangrejo_idle
 	image_index = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.15

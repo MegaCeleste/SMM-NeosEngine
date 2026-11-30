@@ -9,13 +9,13 @@ func _create() -> void:
 	image_speed = 0.0
 	image_index = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			sprite_wings = A.spr_wings_items
-		3.0:
+		Scr.NSMBU:
 			sprite_wings = A.spr_NSMBU_wings_items
 	timer = 0.0
 	sequence = 0.0
@@ -70,8 +70,8 @@ func _alarm_10() -> void:
 func _collision_obj_mario(other: GMObject) -> void:
 	if GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
 		return
-	if G.powerup != 0.0 and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_pinchos, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_muncher, true, false) != null):
-		if other.holding == 2.0 and G.apariencia == 2.0:
+	if G.powerup != Scr.cs_small and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_pinchos, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_muncher, true, false) != null):
+		if other.holding == 2.0 and G.apariencia == Scr.SMW:
 			other.isduck = 1.0
 			other.isduckhold = 1.0
 		else:

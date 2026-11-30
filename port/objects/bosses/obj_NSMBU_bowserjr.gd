@@ -370,7 +370,7 @@ func _user_4() -> void:
 				if GM.instance_exists(A.obj_mario):
 					if GM.instance_find(A.obj_mario, 0).state < 2.0:
 						for inst in GM.with_list(A.obj_mario):
-							if G.apariencia == 3.0:
+							if G.apariencia == Scr.NSMBU:
 								GM.audio_play_sound(A.snd_NSMBU_stun, 0.0, false)
 							else:
 								if not GM.instance_exists(A.obj_shake_mario):

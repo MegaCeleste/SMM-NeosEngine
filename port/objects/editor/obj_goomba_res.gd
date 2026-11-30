@@ -18,7 +18,7 @@ func _create() -> void:
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0:
 		image_index = G.apariencia
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			w_sprite = A.spr_wings_editor
 			wings_x = 17.0
 			wings_y = 25.0

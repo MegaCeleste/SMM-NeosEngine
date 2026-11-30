@@ -24,13 +24,13 @@ func _create() -> void:
 	else:
 		sud_imagen = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imagen = A.spr_SMB_spike_ball
-		1.0:
+		Scr.SMB3:
 			imagen = A.spr_SMB3_spike_ball
-		2.0:
+		Scr.SMW:
 			imagen = A.spr_spike_ball
-		3.0:
+		Scr.NSMBU:
 			imagen = A.spr_NSMBU_spike_ball
 	image_speed = 0.0
 	s_part = A.spr_spike_ball_part
@@ -76,9 +76,9 @@ func _step() -> void:
 						hspeed = 1.0
 				elif hspeed > 1.2:
 					hspeed = 1.2
-		if (ready_v == 1.0 and G.apariencia > 1.0) or (ready_v == 1.0 and fisica == 1.0):
+		if (ready_v == 1.0 and G.apariencia > Scr.SMB3) or (ready_v == 1.0 and fisica == 1.0):
 			super._step()
-		elif ready_v == 1.0 and G.apariencia < 2.0:
+		elif ready_v == 1.0 and G.apariencia < Scr.SMW:
 			_user_3()
 		if paracaidas == 0.0:
 			if spike_alone == 0.0:
@@ -119,11 +119,11 @@ func _step() -> void:
 				hspeed = -1.2
 		if modo_lava == 0.0 and GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 0.0:
 			modo_lava = 2.0
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_agua)
 		elif (modo_lava == 0.0 and GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle") or (modo_lava == 0.0 and GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0):
 			modo_lava = 1.0
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				if G.bg_level == "castle":
 					GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 				else:
@@ -159,7 +159,7 @@ func _alarm_0() -> void:
 # from objects/obj_spike_ball/Alarm_10.gml
 func _alarm_10() -> void:
 	if spike_alone == 0.0:
-		if G.apariencia == 2.0:
+		if G.apariencia == Scr.SMW:
 			if G.bg_level == "underwater" or (G.bg_level == "sky" and G.modo_noche == 1.0) or (G.bg_level == "airship" and G.modo_noche == 1.0):
 				vspeed = -1.0
 			else:
@@ -240,19 +240,19 @@ func _user_0() -> void:
 	GM.audio_stop_sound(Scr.scr_snd_kick(self))
 	GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if sud_imagen == 1.0:
 				s_part = A.spr_SMB3_spike_ball_part_night
 			else:
 				s_part = A.spr_SMB3_spike_ball_part
-		1.0:
+		Scr.SMB3:
 			if sud_imagen == 1.0:
 				s_part = A.spr_SMB3_spike_ball_part_night
 			else:
 				s_part = A.spr_SMB3_spike_ball_part
-		2.0:
+		Scr.SMW:
 			s_part = A.spr_spike_ball_part
-		3.0:
+		Scr.NSMBU:
 			s_part = A.spr_NSMBU_spike_ball_part
 	i = 0.0
 	while i < 6.0:
@@ -320,7 +320,7 @@ func _user_3() -> void:
 			for inst in GM.with_list(rock_left):
 				inst.alarm[0] = 1.0
 		if hspeed < 0.0 and block_right != null and block_right.ready_v == 0.0:
-			if block_right.object_index == A.obj_flipblock and G.apariencia == 1.0:
+			if block_right.object_index == A.obj_flipblock and G.apariencia == Scr.SMB3:
 				for inst in GM.with_list(block_right):
 					inst.alarm[2] = 1.0
 			elif block_right.object_index == A.obj_onoffblock:
@@ -340,7 +340,7 @@ func _user_3() -> void:
 					inst.event_user(0)
 				GM.other = _o
 		elif hspeed > 0.0 and block_left != null and block_left.ready_v == 0.0:
-			if block_left.object_index == A.obj_flipblock and G.apariencia == 1.0:
+			if block_left.object_index == A.obj_flipblock and G.apariencia == Scr.SMB3:
 				for inst in GM.with_list(block_left):
 					inst.alarm[2] = 1.0
 			elif block_left.object_index == A.obj_onoffblock:

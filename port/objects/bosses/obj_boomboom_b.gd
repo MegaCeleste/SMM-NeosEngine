@@ -5,17 +5,17 @@ extends "res://objects/bosses/obj_boomboom.gd"
 # from objects/obj_boomboom_b/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_boomboom = A.spr_SMB_boomboom_b
 			s_boomboom2 = A.spr_SMB_boomboom2_b
 			s_boomboom3 = A.spr_SMB_boomboom3_b
 			s_boomboom_dead = A.spr_SMB_boomboom_dead_b
-		1.0:
+		Scr.SMB3:
 			s_boomboom = A.spr_SMB3_boomboom_b
 			s_boomboom2 = A.spr_SMB3_boomboom2_b
 			s_boomboom3 = A.spr_SMB3_boomboom3_b
 			s_boomboom_dead = A.spr_SMB3_boomboom_dead_b
-		2.0:
+		Scr.SMW:
 			s_boomboom = A.spr_boomboom_b
 			s_boomboom2 = A.spr_boomboom2_b
 			s_boomboom3 = A.spr_boomboom3_b
@@ -54,7 +54,7 @@ func _step_end() -> void:
 				hspeed = (maxf(0.0, (absf(hspeed) - 0.30)) * GM.gm_sign(hspeed))
 				if absf(hspeed) < 0.30:
 					hspeed = 0.0
-	if G.apariencia == 2.0 and hspeed != 0.0 and vspeed == 0.0:
+	if G.apariencia == Scr.SMW and hspeed != 0.0 and vspeed == 0.0:
 		match increment:
 			1.0:
 				steps_sound = 14.0
@@ -190,11 +190,11 @@ func _user_1() -> void:
 		else:
 			# Set hurt sprite
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					sprite_index = s_boomboom_dead
-				1.0:
+				Scr.SMB3:
 					sprite_index = s_boomboom_dead
-				2.0:
+				Scr.SMW:
 					sprite_index = A.spr_boomboom_hurt_b
 			# Get 1000 / 2000 points
 			if hitpoints == 3.0:

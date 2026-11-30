@@ -44,16 +44,16 @@ var i = null  # Draw_0 用的是实例变量 i（Create/Step 里的 i 是局部�
 func _create() -> void:
 	var i: int
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_claw = A.spr_SMB_claw
 			s_claw_chain = A.spr_SMB_claw_chain
-		1.0:
+		Scr.SMB3:
 			s_claw = A.spr_SMB3_claw
 			s_claw_chain = A.spr_SMB3_claw_chain
-		2.0:
+		Scr.SMW:
 			s_claw = A.spr_claw
 			s_claw_chain = A.spr_claw_chain
-		3.0:
+		Scr.NSMBU:
 			s_claw = A.spr_NSMBU_claw
 			s_claw_chain = A.spr_NSMBU_claw_chain
 	base_x = x
@@ -294,7 +294,7 @@ func _step_end() -> void:
 	var solidbullet
 	var seg: int = int(segmenten)  # PORT: 数组下标用的 int 版 segmenten
 	if hold == 2.0:
-		if G.powerup == -82.0:
+		if G.powerup == Scr.cs_pballoon:
 			for inst in GM.with_list(A.obj_mario):
 				inst.inclown = 0.0
 			hold = 0.0
@@ -311,8 +311,8 @@ func _step_end() -> void:
 				inst.isuphold = 0.0
 			for inst in GM.with_list(A.obj_mario):
 				inst.x = x
-			if G.apariencia == 3.0:
-				if G.powerup == 0.0:
+			if G.apariencia == Scr.NSMBU:
+				if G.powerup == Scr.cs_small:
 					for inst in GM.with_list(A.obj_mario):
 						inst.y = (y - 6.0)
 				else:
@@ -339,20 +339,20 @@ func _step_end() -> void:
 				# ORIG-BUG: 原版 abs(sped_claw > 2.8)，括号放错，等于 sped_claw > 2.8（向左快速时不算），照搬
 				if absf(1.0 if sped_claw > 2.8 else 0.0) > 0.5:
 					if G.bg_level == "sky" and G.modo_noche == 1.0:
-						if G.powerup == -78.0:
+						if G.powerup == Scr.cs_hen:
 							for inst in GM.with_list(A.obj_mario):
 								inst.vspeed = -4.0
 						else:
 							for inst in GM.with_list(A.obj_mario):
 								inst.vspeed = -3.5
-					elif G.powerup == -78.0:
+					elif G.powerup == Scr.cs_hen:
 						for inst in GM.with_list(A.obj_mario):
 							inst.vspeed = -5.0
 					else:
 						for inst in GM.with_list(A.obj_mario):
 							inst.vspeed = -4.6
 				elif G.bg_level == "sky" and G.modo_noche == 1.0:
-					if G.powerup == -78.0:
+					if G.powerup == Scr.cs_hen:
 						if GM.gm_round((sped_claw / 2.0)) == 0.0:
 							for inst in GM.with_list(A.obj_mario):
 								inst.vspeed = -3.65
@@ -365,7 +365,7 @@ func _step_end() -> void:
 					else:
 						for inst in GM.with_list(A.obj_mario):
 							inst.vspeed = -3.15
-				elif G.powerup == -78.0:
+				elif G.powerup == Scr.cs_hen:
 					if GM.gm_round((sped_claw / 2.0)) == 0.0:
 						for inst in GM.with_list(A.obj_mario):
 							inst.vspeed = -4.65
@@ -387,7 +387,7 @@ func _step_end() -> void:
 					inst.state = 2.0
 					inst.inclown = 0.0
 					inst.gp_limit = 8.0
-			if GM.keyboard_check_pressed(G.saltar_spin) and (not GM.keyboard_check_pressed(G.saltar)) and G.apariencia > 1.0 and obj_mario_inst.holding == 0.0 and G.yoshi == 0.0:
+			if GM.keyboard_check_pressed(G.saltar_spin) and (not GM.keyboard_check_pressed(G.saltar)) and G.apariencia > Scr.SMB3 and obj_mario_inst.holding == 0.0 and G.yoshi == 0.0:
 				_user_1()
 				ready_v = 1.0
 				alarm[0] = 40.0
@@ -603,12 +603,12 @@ func _collision_obj_holdparent(other: GMObject) -> void:
 func _collision_obj_mario(other: GMObject) -> void:
 	var o = other
 	var spd: float
-	if hold == 0.0 and (ready_v == 0.0 or ready_v == 3.0) and o.inclown == 0.0 and G.powerup != -82.0 and (not place_meeting(x, y, A.obj_solid)) and (not place_meeting(x, y, A.obj_physicssolid)) and (not place_meeting(x, y, A.obj_bullebill_base)) and (not place_meeting(x, y, A.obj_bumper)):
+	if hold == 0.0 and (ready_v == 0.0 or ready_v == 3.0) and o.inclown == 0.0 and G.powerup != Scr.cs_pballoon and (not place_meeting(x, y, A.obj_solid)) and (not place_meeting(x, y, A.obj_physicssolid)) and (not place_meeting(x, y, A.obj_bullebill_base)) and (not place_meeting(x, y, A.obj_bumper)):
 		_user_0()
 		hold = 2.0
 		o.inclown = 2.0
-		if G.apariencia == 3.0:
-			if G.powerup == 0.0:
+		if G.apariencia == Scr.NSMBU:
+			if G.powerup == Scr.cs_small:
 				posyy = 6.0
 			else:
 				posyy = 2.0
@@ -777,7 +777,7 @@ func _collision_obj_shell_held(other: GMObject) -> void:
 			hold_obj.sprite_index = other.sprite_index
 			hold_obj.koopainside = o.koopainside
 			hold_obj.flip = o.flip
-			if G.apariencia == 2.0:
+			if G.apariencia == Scr.SMW:
 				if o.koopainside != 0.0:
 					hold_obj.koopainside = o.koopainside
 					hold_obj.alarm[3] = 540.0
@@ -844,7 +844,7 @@ func _collision_obj_spike_ball(other: GMObject) -> void:
 		enemy = 1.0
 		if other.get("paracaidas") == 1.0:
 			other.set("paracaidas", 0.0)
-		if G.apariencia < 2.0:
+		if G.apariencia < Scr.SMW:
 			other.set("fisica", 1.0)
 		posx = 0.0
 		posy = 9.0
@@ -946,16 +946,16 @@ func _collision_obj_yoshi_runaway(other: GMObject) -> void:
 # from objects/obj_claw/Other_10.gml
 func _user_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			GM.audio_stop_sound(A.snd_SMB_clawin)
 			GM.audio_play_sound(A.snd_SMB_clawin, 0.0, false)
-		1.0:
+		Scr.SMB3:
 			GM.audio_stop_sound(A.snd_SMB3_clawin)
 			GM.audio_play_sound(A.snd_SMB3_clawin, 0.0, false)
-		2.0:
+		Scr.SMW:
 			GM.audio_stop_sound(A.snd_clawin)
 			GM.audio_play_sound(A.snd_clawin, 0.0, false)
-		3.0:
+		Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_NSMBU_clawin)
 			GM.audio_play_sound(A.snd_NSMBU_clawin, 0.0, false)
 
@@ -963,16 +963,16 @@ func _user_0() -> void:
 # from objects/obj_claw/Other_11.gml
 func _user_1() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			GM.audio_stop_sound(A.snd_SMB_clawout)
 			GM.audio_play_sound(A.snd_SMB_clawout, 0.0, false)
-		1.0:
+		Scr.SMB3:
 			GM.audio_stop_sound(A.snd_SMB3_clawout)
 			GM.audio_play_sound(A.snd_SMB3_clawout, 0.0, false)
-		2.0:
+		Scr.SMW:
 			GM.audio_stop_sound(A.snd_clawout)
 			GM.audio_play_sound(A.snd_clawout, 0.0, false)
-		3.0:
+		Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_NSMBU_clawout)
 			GM.audio_play_sound(A.snd_NSMBU_clawout, 0.0, false)
 

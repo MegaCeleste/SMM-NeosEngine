@@ -23,21 +23,21 @@ func _create() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB_muncher_night
 			else:
 				sprite_index = A.spr_SMB_muncher
 			image_speed = 0.1
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB3_muncher_night
 			else:
 				sprite_index = A.spr_SMB3_muncher
 			image_speed = 0.1
-		2.0:
+		Scr.SMW:
 			image_speed = 0.1
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_muncher
 			image_speed = 0.3
 	wings = 0.0
@@ -142,7 +142,7 @@ func _alarm_9() -> void:
 
 # from objects/obj_muncher/Collision_obj_shield_left.gml
 func _collision_obj_shield_left(other: GMObject) -> void:
-	if GM.instance_exists(A.obj_mario) and G.powerup == -85.0:
+	if GM.instance_exists(A.obj_mario) and G.powerup == Scr.cs_link:
 		if GM.instance_find(A.obj_mario, 0).hspeed < -1.0:
 			GM.audio_stop_sound(A.snd_SMB_link_guardbullet)
 			GM.audio_play_sound(A.snd_SMB_link_guardbullet, 0.0, false)
@@ -157,7 +157,7 @@ func _collision_obj_shield_left(other: GMObject) -> void:
 
 # from objects/obj_muncher/Collision_obj_shield_right.gml
 func _collision_obj_shield_right(other: GMObject) -> void:
-	if GM.instance_exists(A.obj_mario) and G.powerup == -85.0:
+	if GM.instance_exists(A.obj_mario) and G.powerup == Scr.cs_link:
 		if GM.instance_find(A.obj_mario, 0).hspeed > 1.0:
 			GM.audio_stop_sound(A.snd_SMB_link_guardbullet)
 			GM.audio_play_sound(A.snd_SMB_link_guardbullet, 0.0, false)
@@ -181,19 +181,19 @@ func _user_0() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				imdead.image_index = 1.0
 			else:
 				imdead.image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				imdead.image_index = 3.0
 			else:
 				imdead.image_index = 2.0
-		2.0:
+		Scr.SMW:
 			imdead.image_index = 4.0
-		3.0:
+		Scr.NSMBU:
 			imdead.image_index = 5.0
 	if dead_h == 0.0:
 		if GM.other.hspeed == 0.0:

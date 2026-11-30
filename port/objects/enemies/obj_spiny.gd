@@ -14,16 +14,16 @@ var imheld = null
 # from objects/obj_spiny/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_spiny
 			sprite_wings = A.spr_SMB_wings
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_spiny
 			sprite_wings = A.spr_SMB3_wings
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_spiny
 			sprite_wings = A.spr_wings
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_spiny
 			sprite_wings = A.spr_NSMBU_wings_enemigos
 	hardness = 0.0
@@ -42,7 +42,7 @@ func _create() -> void:
 	paracaidas = 0.0
 	spiny = 0.0
 	dead_h = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.125
@@ -66,7 +66,7 @@ func _step() -> void:
 		instance_destroy()
 	if inup == 0.0:
 		if wings == 1.0:
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				wings_anim += 0.5
 			else:
 				wings_anim += 0.12
@@ -109,11 +109,11 @@ func _step() -> void:
 		elif hspeed < 0.0:
 			direct = -1.0
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			for inst in GM.with_list(GM.instance_create(x, (y - 8.0), A.obj_smoke)):
-				if G.apariencia == 1.0:
+				if G.apariencia == Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_splash_lava
-				elif G.apariencia == 2.0:
+				elif G.apariencia == Scr.SMW:
 					inst.sprite_index = A.spr_splash_lava
 				inst.depth = -10.0
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
@@ -133,9 +133,9 @@ func _step() -> void:
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) > GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "forest" and G.modo_noche == 1.0:
 		for inst in GM.with_list(GM.instance_create(x, (y - 8.0), A.obj_smoke)):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_splash_lava_purple
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				inst.sprite_index = A.spr_splash_lava_purple
 			inst.depth = -10.0
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
@@ -158,13 +158,13 @@ func _step() -> void:
 # from objects/obj_spiny/Alarm_0.gml
 func _alarm_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_spiny_ball
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_spiny_ball
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_spiny_ball
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_spiny_ball
 	image_speed = 0.08
 	if spiny == 0.0:
@@ -214,7 +214,7 @@ func _alarm_2() -> void:
 
 # from objects/obj_spiny/Alarm_3.gml
 func _alarm_3() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_spiny_wings
 		image_speed = 0.3
 	else:
@@ -228,7 +228,7 @@ func _alarm_3() -> void:
 func _alarm_10() -> void:
 	super._alarm_10()
 	if wings == 1.0 and inup == 0.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_spiny_wings
 			image_index = 0.9
 		else:
@@ -243,13 +243,13 @@ func _user_0() -> void:
 	imdead = GM.instance_create(x, (y + 8.0), A.obj_enemy_dead)
 	imdead.girar = 1.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_shell_spiny_deads
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_shell_spiny_deads
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_shell_spiny_deads
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_NSMBU_shell_spiny_deads
 	if dead_h == 0.0:
 		if GM.other.hspeed == 0.0:
@@ -273,13 +273,13 @@ func _user_0() -> void:
 func _user_5() -> void:
 	imheld = GM.instance_create(x, (y - 2.0), A.obj_shell)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imheld.sprite_index = A.spr_SMB_spiny_dead
-		1.0:
+		Scr.SMB3:
 			imheld.sprite_index = A.spr_SMB3_spiny_dead
-		2.0:
+		Scr.SMW:
 			imheld.sprite_index = A.spr_spiny_dead
-		3.0:
+		Scr.NSMBU:
 			imheld.sprite_index = A.spr_NSMBU_spiny_dead
 	imheld.koopainside = -1.0
 	imheld.flip = 1.0
@@ -302,13 +302,13 @@ func _user_5() -> void:
 func _user_9() -> void:
 	imheld = GM.instance_create(x, y, A.obj_shell)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imheld.sprite_index = A.spr_SMB_spiny_dead
-		1.0:
+		Scr.SMB3:
 			imheld.sprite_index = A.spr_SMB3_spiny_dead
-		2.0:
+		Scr.SMW:
 			imheld.sprite_index = A.spr_spiny_dead
-		3.0:
+		Scr.NSMBU:
 			imheld.sprite_index = A.spr_NSMBU_spiny_dead
 	imheld.koopainside = -1.0
 	imheld.flip = 1.0

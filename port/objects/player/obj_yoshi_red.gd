@@ -21,7 +21,7 @@ func _user_0() -> void:
 	var mario = GM.instance_find(A.obj_mario, 0)
 	if mario.isduck == 1.0:
 		locked = 2.0
-		if G.powerup != 2.0:
+		if G.powerup != Scr.cs_fire:
 			if GM.instance_number(A.obj_yoshifire_one) < 1:
 				mouthholder = A.obj_yoshifire
 				mouthsprite = A.spr_podoboo
@@ -48,7 +48,7 @@ func _user_0() -> void:
 			anim = 0.0
 	else:
 		locked = 1.0
-		if G.powerup != 2.0:
+		if G.powerup != Scr.cs_fire:
 			if GM.instance_number(A.obj_yoshifire_one) < 1:
 				mouthholder = A.obj_yoshifire
 				mouthsprite = A.spr_podoboo

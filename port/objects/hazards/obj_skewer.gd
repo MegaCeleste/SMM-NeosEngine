@@ -17,19 +17,19 @@ func _create() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				index = 1.0
 			else:
 				index = 0.0
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				index = 3.0
 			else:
 				index = 2.0
-		2.0:
+		Scr.SMW:
 			index = 4.0
-		3.0:
+		Scr.NSMBU:
 			index = 5.0
 	posx = 0.0
 	posy = 0.0

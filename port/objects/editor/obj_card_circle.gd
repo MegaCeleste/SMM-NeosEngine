@@ -22,15 +22,15 @@ var id_card_11 = null
 # from objects/obj_card_circle/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_cards_SMB
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_cards_SMB3
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_cards_SMW
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_cards_NSMBU
-		4.0:
+		Scr.SMB2:
 			sprite_index = A.spr_cards_SMB2
 	image_speed = 0.0
 	image_index = 0.0

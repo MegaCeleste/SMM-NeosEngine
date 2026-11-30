@@ -14,9 +14,9 @@ func _create() -> void:
 # from objects/obj_icecoin_res/Step_2.gml
 func _step_end() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_ice_coin
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"snow":
 					sprite_index = A.spr_SMB3_ice_coin_ice if G.modo_noche == 1.0 else A.spr_SMB3_ice_coin
@@ -24,9 +24,9 @@ func _step_end() -> void:
 					sprite_index = A.spr_SMB3_ice_coin_night
 				_:
 					sprite_index = A.spr_SMB3_ice_coin_night if G.modo_noche == 1.0 else A.spr_SMB3_ice_coin
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_ice_coin
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_ice_coin
 
 

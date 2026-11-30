@@ -37,19 +37,19 @@ func _step_end() -> void:
 		else:
 			dark = 0.0
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				if dark == 1.0:
 					sprite_index = A.spr_SMB_cannon_night
 				else:
 					sprite_index = A.spr_SMB_cannon
-			1.0:
+			Scr.SMB3:
 				if dark == 1.0:
 					sprite_index = A.spr_SMB3_cannon_night
 				else:
 					sprite_index = A.spr_SMB3_cannon
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_cannon
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_cannon
 		image_index = direct
 		if drag == 1.0 or (mouse_up == 0.0 and ready_v == 1.0):

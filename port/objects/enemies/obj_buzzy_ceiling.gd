@@ -13,7 +13,7 @@ var ready_v: float = 0.0  # PORT: 原名 ready，和 Node.ready 撞名
 
 # from objects/obj_buzzy_ceiling/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.25
 	else:
 		image_speed = 0.2

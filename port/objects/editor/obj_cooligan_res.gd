@@ -9,16 +9,16 @@ func _create() -> void:
 	# Set sprites
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_cooligan_idle
-			1.0:
+			Scr.SMB3:
 				if G.modo_noche == 0.0:
 					sprite_index = A.spr_SMB3_cooligan_idle
 				else:
 					sprite_index = A.spr_SMB3_cooligan_idle_n
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_cooligan_idle
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_cooligan_res
 	grid_selected = A.spr_grid_selected_32x16
 	direct = -1.0
@@ -30,16 +30,16 @@ func _step_end() -> void:
 	# Set sprites
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_cooligan_idle
-			1.0:
+			Scr.SMB3:
 				if (G.modo_noche == 0.0) and (G.bg_level != "underground") and (G.bg_level != "ghost"):
 					sprite_index = A.spr_SMB3_cooligan_idle
 				else:
 					sprite_index = A.spr_SMB3_cooligan_idle_n
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_cooligan_idle
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_cooligan_res
 
 
@@ -51,7 +51,7 @@ func _gm_draw() -> void:
 		GM.draw_sprite_ext(grid_selected, drop_lock, x, y, 1.0, 1.0, 0.0, GM.c_white, 1.0)
 	elif mouse_up == 1.0 and G.cursor == 0.0:
 		GM.draw_sprite_ext(grid_selected, 0.0, x, y, 1.0, 1.0, 0.0, GM.c_white, 1.0)
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		GM.draw_sprite_ext(sprite_index, image_index, x_draw, y_draw, s_scalex * direct, s_scaley, rotacion, GM.c_white, m_alpha)
 	else:
 		Scr.draw_sprite_custom_origin(self, sprite_index, image_index, x_draw, y_draw, 18.0, -5.0, s_scalex * direct, s_scaley, rotacion, GM.c_white, m_alpha)

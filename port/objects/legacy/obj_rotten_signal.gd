@@ -5,9 +5,9 @@ var fade: float = 0.0
 
 # from objects/obj_rotten_signal/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		sprite_index = A.spr_SMB_rotten_signal
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		sprite_index = A.spr_SMB3_rotten_signal
 	fade = 0.0
 	vspeed = -1.0

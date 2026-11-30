@@ -10,7 +10,7 @@ var scale: float = 1.0
 # from objects/obj_bouncycloud/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			match G.bg_level:
 				"snow":
 					sprite = A.spr_SMB_bouncycloud_snow
@@ -28,7 +28,7 @@ func _create() -> void:
 					else:
 						sprite = A.spr_SMB_bouncycloud
 			sound = A.snd_SMB3_spring
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"snow":
 					sprite = A.spr_SMB3_bouncycloud_snow
@@ -46,13 +46,13 @@ func _create() -> void:
 					else:
 						sprite = A.spr_SMB3_bouncycloud
 			sound = A.snd_SMB3_spring
-		2.0:
+		Scr.SMW:
 			if G.bg_level == "underwater":
 				sprite = A.spr_bouncycloud_water
 			else:
 				sprite = A.spr_bouncycloud
 			sound = A.snd_spring
-		3.0:
+		Scr.NSMBU:
 			sprite = A.spr_NSMBU_bouncycloud_idle
 			sound = A.snd_NSMBU_bouncycloud
 	image_speed = 0.0
@@ -64,7 +64,7 @@ func _create() -> void:
 
 # from objects/obj_bouncycloud/Step_0.gml
 func _step() -> void:
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		if ready_v == 1.0:
 			index = 1.0
 			scale += 0.04
@@ -85,7 +85,7 @@ func _step() -> void:
 	if collision_rectangle(bbox_left, (bbox_top - 3.0), bbox_right, bbox_top, A.obj_mario, false, false) != null and mario.bbox_bottom < bbox_top and mario.vspeed >= 0.0:
 		ready_v = 1.0
 		scale = 1.0
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			sprite = A.spr_NSMBU_bouncycloud_b
 			index = 0.0
 		var _o: GMObject = GM.other

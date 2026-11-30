@@ -5,12 +5,12 @@ extends RefCounted
 # from scripts/scr_swim/scr_swim.gml
 static func scr_swim(me: GMObject) -> Variant:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			return A.snd_step_enemy
-		1.0:
+		Scr.SMB3:
 			return A.snd_step_enemy
-		2.0:
+		Scr.SMW:
 			return A.snd_swim
-		3.0:
+		Scr.NSMBU:
 			return A.snd_NSMBU_swim
 	return null  # GML 走到结尾返回 undefined

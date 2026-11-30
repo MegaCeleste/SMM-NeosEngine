@@ -17,17 +17,17 @@ var imdead = null
 # from objects/obj_boomboom/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_boomboom = A.spr_SMB_boomboom
 			s_boomboom2 = A.spr_SMB_boomboom2
 			s_boomboom3 = A.spr_SMB_boomboom3
 			s_boomboom_dead = A.spr_SMB_boomboom_dead
-		1.0:
+		Scr.SMB3:
 			s_boomboom = A.spr_SMB3_boomboom
 			s_boomboom2 = A.spr_SMB3_boomboom2
 			s_boomboom3 = A.spr_SMB3_boomboom3
 			s_boomboom_dead = A.spr_SMB3_boomboom_dead
-		2.0:
+		Scr.SMW:
 			s_boomboom = A.spr_boomboom
 			s_boomboom2 = A.spr_boomboom2
 			s_boomboom3 = A.spr_boomboom3
@@ -66,7 +66,7 @@ func _step_end() -> void:
 				hspeed = (maxf(0.0, (absf(hspeed) - 0.15)) * GM.gm_sign(hspeed))
 				if absf(hspeed) < 0.15:
 					hspeed = 0.0
-	if G.apariencia == 2.0 and hspeed != 0.0 and vspeed == 0.0:
+	if G.apariencia == Scr.SMW and hspeed != 0.0 and vspeed == 0.0:
 		match increment:
 			1.0:
 				steps_sound = 14.0
@@ -209,7 +209,7 @@ func _user_0() -> void:
 	imdead = GM.instance_create(x, y, A.obj_enemy_dead)
 	imdead.direct = direct
 	imdead.sprite_index = s_boomboom_dead
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		imdead.image_speed = 0.5
 	else:
 		imdead.image_speed = 0.15
@@ -248,11 +248,11 @@ func _user_1() -> void:
 		else:
 			# Set hurt sprite
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					sprite_index = s_boomboom_dead
-				1.0:
+				Scr.SMB3:
 					sprite_index = s_boomboom_dead
-				2.0:
+				Scr.SMW:
 					sprite_index = A.spr_boomboom_hurt
 			# Get 1000 / 2000 points
 			if hitpoints == 3.0:
@@ -305,7 +305,7 @@ func _user_7() -> void:
 # from objects/obj_boomboom/Draw_0.gml
 func _gm_draw() -> void:
 	var direccion: float = 0.0
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		direccion = 1.0
 	else:
 		direccion = direct

@@ -6,9 +6,9 @@ extends "res://objects/blocks/obj_solid.gd"
 func _create() -> void:
 	image_speed = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"underground":
 					image_index = 2.0
@@ -32,7 +32,7 @@ func _create() -> void:
 						image_index = 2.0
 					else:
 						image_index = 1.0
-		2.0:
+		Scr.SMW:
 			image_index = 5.0
-		3.0:
+		Scr.NSMBU:
 			image_index = 6.0

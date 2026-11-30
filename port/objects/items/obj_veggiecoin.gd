@@ -7,7 +7,7 @@ var sprite_wings: float = 0.0
 # from objects/obj_veggiecoin/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_SMB_coin_dark
@@ -21,7 +21,7 @@ func _create() -> void:
 					else:
 						sprite_index = A.spr_SMB_coin
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_SMB3_coin_dark
@@ -35,10 +35,10 @@ func _create() -> void:
 					else:
 						sprite_index = A.spr_SMB3_coin
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_coin
 			sprite_wings = A.spr_wings_items
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_coin
 			sprite_wings = A.spr_wings_items
 	G.coins += 1.0
@@ -58,6 +58,6 @@ func _step() -> void:
 			inst.event_user(0)
 			inst.visible = false
 		GM.other = _o
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (ystart - 20.0), A.obj_sparkles_coin)
 		instance_destroy()

@@ -9,13 +9,13 @@ var disappear_meta: float = 0.0
 # from objects/obj_magic/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_magic
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_magic
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_magic
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_magic
 	int_v = 0.0
 	anim_magic = 0.0
@@ -47,7 +47,7 @@ func _step() -> void:
 		depth = -7.0
 	if not GM.instance_exists(A.obj_deadmario):
 		image_angle -= (5.0 * GM.gm_sign(hspeed))
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		anim_magic += 0.15
 	flip = collision_rectangle((bbox_left - 2.0), (bbox_top - 2.0), (bbox_right + 2.0), (bbox_bottom + 2.0), A.obj_flipblock, false, false)
 	itemblock = collision_rectangle((bbox_left - 2.0), (bbox_top - 2.0), (bbox_right + 2.0), (bbox_bottom + 2.0), A.obj_block, false, false)
@@ -342,7 +342,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 
 # from objects/obj_magic/Other_10.gml
 func _user_0() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_NSMBU_magic_destroy)
 		GM.audio_play_sound(A.snd_NSMBU_magic_destroy, 0.0, false)
 	for inst in GM.with_list(GM.instance_create((x - 8.0), (y - 8.0), A.obj_smoke)):
@@ -374,6 +374,6 @@ func _user_4() -> void:
 
 # from objects/obj_magic/Draw_0.gml
 func _gm_draw() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.draw_sprite(A.spr_NSMBU_magic_effect, anim_magic, x, y)
 	GM.draw_sprite_ext(sprite_index, -1.0, x, y, 1.0, 1.0, image_angle, GM.c_white, 1.0)

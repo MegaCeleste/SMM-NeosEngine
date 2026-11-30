@@ -14,7 +14,7 @@ func _create() -> void:
 # from objects/obj_rock_res/Step_2.gml
 func _step_end() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_block_rock
 			match G.bg_level:
 				"snow":
@@ -36,7 +36,7 @@ func _step_end() -> void:
 					image_index = 1.0
 				_:
 					image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_block_rock
 			match G.bg_level:
 				"snow":
@@ -57,12 +57,12 @@ func _step_end() -> void:
 					image_index = 1.0
 				_:
 					image_index = 0.0
-		2.0:
+		Scr.SMW:
 			if G.bg_level == "ghost" or G.bg_level == "airship":
 				sprite_index = A.spr_madera
 			else:
 				sprite_index = A.spr_block_rock
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_block_rock
 			match G.bg_level:
 				"ghost":

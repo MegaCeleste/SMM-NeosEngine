@@ -14,33 +14,33 @@ func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		if G.bg_level == "snow":
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					image_index = 6.0
-				1.0:
+				Scr.SMB3:
 					image_index = 7.0
-				2.0:
+				Scr.SMW:
 					image_index = 8.0
-				3.0:
+				Scr.NSMBU:
 					image_index = 9.0
 		elif G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					image_index = 1.0
-				1.0:
+				Scr.SMB3:
 					image_index = 3.0
-				2.0:
+				Scr.SMW:
 					image_index = 4.0
-				3.0:
+				Scr.NSMBU:
 					image_index = 5.0
 		else:
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					image_index = 0.0
-				1.0:
+				Scr.SMB3:
 					image_index = 2.0
-				2.0:
+				Scr.SMW:
 					image_index = 4.0
-				3.0:
+				Scr.NSMBU:
 					image_index = 5.0
 
 

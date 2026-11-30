@@ -1,5 +1,7 @@
 extends GMObject
 
+const ViewGeometry = preload("res://gameplay/view_geometry.gd")
+
 var can_move: float = 0.0
 var velocidad: float = 0.0
 var move_velocity: float = 0.0
@@ -112,37 +114,37 @@ func _step_begin() -> void:
 		GM.instance_activate_object(A.obj_parent_save)
 		GM.instance_activate_object(A.obj_parent_sound_o)
 	if zoom == 0.0:
-		if x < (Scr.__view_get(self, (int(0) << int(0)), 0.0) + (Scr.__view_get(self, (int(2) << int(0)), 0.0) / 2.0)):
-			x = (Scr.__view_get(self, (int(0) << int(0)), 0.0) + (Scr.__view_get(self, (int(2) << int(0)), 0.0) / 2.0))
+		if x < (ViewGeometry.x(0) + (ViewGeometry.width(0) / 2.0)):
+			x = (ViewGeometry.x(0) + (ViewGeometry.width(0) / 2.0))
 			if hspeed < 0.0:
 				hspeed = 0.0
-		elif x > ((Scr.__view_get(self, (int(0) << int(0)), 0.0) + Scr.__view_get(self, (int(2) << int(0)), 0.0)) - (Scr.__view_get(self, (int(2) << int(0)), 0.0) / 2.0)):
-			x = ((Scr.__view_get(self, (int(0) << int(0)), 0.0) + Scr.__view_get(self, (int(2) << int(0)), 0.0)) - (Scr.__view_get(self, (int(2) << int(0)), 0.0) / 2.0))
+		elif x > ((ViewGeometry.x(0) + ViewGeometry.width(0)) - (ViewGeometry.width(0) / 2.0)):
+			x = ((ViewGeometry.x(0) + ViewGeometry.width(0)) - (ViewGeometry.width(0) / 2.0))
 			if hspeed > 0.0:
 				hspeed = 0.0
-		if y < (Scr.__view_get(self, (int(1) << int(0)), 0.0) + (Scr.__view_get(self, (int(3) << int(0)), 0.0) / 2.0)):
-			y = (Scr.__view_get(self, (int(1) << int(0)), 0.0) + (Scr.__view_get(self, (int(3) << int(0)), 0.0) / 2.0))
+		if y < (ViewGeometry.y(0) + (ViewGeometry.height(0) / 2.0)):
+			y = (ViewGeometry.y(0) + (ViewGeometry.height(0) / 2.0))
 			if vspeed < 0.0:
 				vspeed = 0.0
-		elif y > ((Scr.__view_get(self, (int(1) << int(0)), 0.0) + Scr.__view_get(self, (int(3) << int(0)), 0.0)) - (Scr.__view_get(self, (int(3) << int(0)), 0.0) / 2.0)):
-			y = ((Scr.__view_get(self, (int(1) << int(0)), 0.0) + Scr.__view_get(self, (int(3) << int(0)), 0.0)) - (Scr.__view_get(self, (int(3) << int(0)), 0.0) / 2.0))
+		elif y > ((ViewGeometry.y(0) + ViewGeometry.height(0)) - (ViewGeometry.height(0) / 2.0)):
+			y = ((ViewGeometry.y(0) + ViewGeometry.height(0)) - (ViewGeometry.height(0) / 2.0))
 			if vspeed > 0.0:
 				vspeed = 0.0
 	elif zoom == 2.0:
-		if x < (Scr.__view_get(self, (int(0) << int(0)), 0.0) + 80.0):
-			x = (Scr.__view_get(self, (int(0) << int(0)), 0.0) + 80.0)
+		if x < (ViewGeometry.x(0) + 80.0):
+			x = (ViewGeometry.x(0) + 80.0)
 			if hspeed < 0.0:
 				hspeed = 0.0
-		elif x > ((Scr.__view_get(self, (int(0) << int(0)), 0.0) + Scr.__view_get(self, (int(2) << int(0)), 0.0)) - 80.0):
-			x = ((Scr.__view_get(self, (int(0) << int(0)), 0.0) + Scr.__view_get(self, (int(2) << int(0)), 0.0)) - 80.0)
+		elif x > ((ViewGeometry.x(0) + ViewGeometry.width(0)) - 80.0):
+			x = ((ViewGeometry.x(0) + ViewGeometry.width(0)) - 80.0)
 			if hspeed > 0.0:
 				hspeed = 0.0
-		if y < (Scr.__view_get(self, (int(1) << int(0)), 0.0) + 48.0):
-			y = (Scr.__view_get(self, (int(1) << int(0)), 0.0) + 48.0)
+		if y < (ViewGeometry.y(0) + 48.0):
+			y = (ViewGeometry.y(0) + 48.0)
 			if vspeed < 0.0:
 				vspeed = 0.0
-		elif y > ((Scr.__view_get(self, (int(1) << int(0)), 0.0) + Scr.__view_get(self, (int(3) << int(0)), 0.0)) - 48.0):
-			y = ((Scr.__view_get(self, (int(1) << int(0)), 0.0) + Scr.__view_get(self, (int(3) << int(0)), 0.0)) - 48.0)
+		elif y > ((ViewGeometry.y(0) + ViewGeometry.height(0)) - 48.0):
+			y = ((ViewGeometry.y(0) + ViewGeometry.height(0)) - 48.0)
 			if vspeed > 0.0:
 				vspeed = 0.0
 	if expand_open != 0.0:
@@ -150,30 +152,30 @@ func _step_begin() -> void:
 		vspeed = 0.0
 	match zoom:
 		1.0:
-			R = (Scr.__view_get(self, (int(14) << int(0)), 0.0) / Scr.__view_get(self, (int(13) << int(0)), 0.0))
-			if Scr.__view_get(self, (int(2) << int(0)), 0.0) >= 704.0:
-				Scr.__view_set(self, (int(2) << int(0)), 0.0, (Scr.__view_get(self, (int(2) << int(0)), 0.0) + 8.0))
-				Scr.__view_set(self, (int(3) << int(0)), 0.0, (Scr.__view_get(self, (int(3) << int(0)), 0.0) + (8.0 * R)))
+			R = (ViewGeometry.port_height(0) / ViewGeometry.port_width(0))
+			if ViewGeometry.width(0) >= 704.0:
+				ViewGeometry.set_width(0, (ViewGeometry.width(0) + 8.0))
+				ViewGeometry.set_height(0, (ViewGeometry.height(0) + (8.0 * R)))
 			else:
-				Scr.__view_set(self, (int(2) << int(0)), 0.0, (Scr.__view_get(self, (int(2) << int(0)), 0.0) + 16.0))
-				Scr.__view_set(self, (int(3) << int(0)), 0.0, (Scr.__view_get(self, (int(3) << int(0)), 0.0) + (16.0 * R)))
-			if Scr.__view_get(self, (int(2) << int(0)), 0.0) >= 768.0:
-				Scr.__view_set(self, (int(2) << int(0)), 0.0, 768.0)
-				Scr.__view_set(self, (int(3) << int(0)), 0.0, 432.0)
+				ViewGeometry.set_width(0, (ViewGeometry.width(0) + 16.0))
+				ViewGeometry.set_height(0, (ViewGeometry.height(0) + (16.0 * R)))
+			if ViewGeometry.width(0) >= 768.0:
+				ViewGeometry.set_width(0, 768.0)
+				ViewGeometry.set_height(0, 432.0)
 				zoom = 2.0
 				if not GM.instance_exists(A.obj_zoomclose):
-					GM.instance_create(((Scr.__view_get(self, (int(0) << int(0)), 0.0) + Scr.__view_get(self, (int(2) << int(0)), 0.0)) - 40.0), (Scr.__view_get(self, (int(1) << int(0)), 0.0) + 8.0), A.obj_zoomclose)
+					GM.instance_create(((ViewGeometry.x(0) + ViewGeometry.width(0)) - 40.0), (ViewGeometry.y(0) + 8.0), A.obj_zoomclose)
 		3.0:
-			R = (Scr.__view_get(self, (int(14) << int(0)), 0.0) / Scr.__view_get(self, (int(13) << int(0)), 0.0))
-			if Scr.__view_get(self, (int(2) << int(0)), 0.0) <= 256.0:
-				Scr.__view_set(self, (int(2) << int(0)), 0.0, (Scr.__view_get(self, (int(2) << int(0)), 0.0) - 8.0))
-				Scr.__view_set(self, (int(3) << int(0)), 0.0, (Scr.__view_get(self, (int(3) << int(0)), 0.0) - (8.0 * R)))
+			R = (ViewGeometry.port_height(0) / ViewGeometry.port_width(0))
+			if ViewGeometry.width(0) <= 256.0:
+				ViewGeometry.set_width(0, (ViewGeometry.width(0) - 8.0))
+				ViewGeometry.set_height(0, (ViewGeometry.height(0) - (8.0 * R)))
 			else:
-				Scr.__view_set(self, (int(2) << int(0)), 0.0, (Scr.__view_get(self, (int(2) << int(0)), 0.0) - 16.0))
-				Scr.__view_set(self, (int(3) << int(0)), 0.0, (Scr.__view_get(self, (int(3) << int(0)), 0.0) - (16.0 * R)))
-			if Scr.__view_get(self, (int(2) << int(0)), 0.0) <= 384.0:
-				Scr.__view_set(self, (int(2) << int(0)), 0.0, 384.0)
-				Scr.__view_set(self, (int(3) << int(0)), 0.0, 216.0)
+				ViewGeometry.set_width(0, (ViewGeometry.width(0) - 16.0))
+				ViewGeometry.set_height(0, (ViewGeometry.height(0) - (16.0 * R)))
+			if ViewGeometry.width(0) <= 384.0:
+				ViewGeometry.set_width(0, 384.0)
+				ViewGeometry.set_height(0, 216.0)
 				zoom = 0.0
 				G.play_lock = 0.0
 				var _with_target4 = A.obj_cursor
@@ -349,7 +351,7 @@ func _alarm_1() -> void:
 					inst.sprite_m_yoshi = GM.instance_find(A.obj_kuriboshoe, 0).m_sprite
 					inst.index_m_yoshi = GM.instance_find(A.obj_kuriboshoe, 0).m_subimagen
 					inst.x_m_yoshi = GM.instance_find(A.obj_kuriboshoe, 0).x
-					if G.powerup == -77.0:
+					if G.powerup == Scr.cs_mega:
 						inst.y_m_yoshi = ((GM.instance_find(A.obj_kuriboshoe, 0).y - 32.0) - GM.instance_find(A.obj_kuriboshoe, 0).offset)
 					else:
 						inst.y_m_yoshi = ((GM.instance_find(A.obj_kuriboshoe, 0).y - 16.0) - GM.instance_find(A.obj_kuriboshoe, 0).offset)
@@ -376,7 +378,7 @@ func _alarm_1() -> void:
 					inst.sprite_m_yoshi = GM.instance_find(A.obj_kuribo_drybones, 0).m_sprite
 					inst.index_m_yoshi = GM.instance_find(A.obj_kuribo_drybones, 0).m_subimagen
 					inst.x_m_yoshi = GM.instance_find(A.obj_kuribo_drybones, 0).x
-					if G.powerup == -77.0:
+					if G.powerup == Scr.cs_mega:
 						inst.y_m_yoshi = ((GM.instance_find(A.obj_kuribo_drybones, 0).y - 32.0) - GM.instance_find(A.obj_kuribo_drybones, 0).offset)
 					else:
 						inst.y_m_yoshi = ((GM.instance_find(A.obj_kuribo_drybones, 0).y - 16.0) - GM.instance_find(A.obj_kuribo_drybones, 0).offset)
@@ -450,7 +452,7 @@ func _alarm_1() -> void:
 						inst.index_capa = GM.instance_find(A.obj_cap_mario, 0).image_index
 						inst.direct_capa = GM.instance_find(A.obj_cap_mario, 0).direct
 				GM.other = _other40
-		if G.powerup == -82.0:
+		if G.powerup == Scr.cs_pballoon:
 			alarm[1] = 30.0
 		else:
 			alarm[1] = 10.0
@@ -943,7 +945,7 @@ func _user_2() -> void:
 		GM.other = self
 		for inst in GM.with_list(_with_target141):
 			inst.image_speed = 0.0
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				inst.alarm[2] = 7.0
 				inst.alarm[10] = 2.0
 		GM.other = _other140
@@ -1030,9 +1032,9 @@ func _user_2() -> void:
 		var _other160: GMObject = GM.other
 		GM.other = self
 		for inst in GM.with_list(_with_target161):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				inst.image_speed = 0.125
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				inst.sprite_index = A.spr_jumppiranha_falll
 				inst.image_speed = 0.55
 				inst.alarm[0] = 180.0
@@ -1119,7 +1121,7 @@ func _user_2() -> void:
 			inst.image_speed = 0.15
 		GM.other = _other180
 	if GM.instance_exists(A.obj_flipblock):
-		if G.apariencia == 1.0:
+		if G.apariencia == Scr.SMB3:
 			var _with_target183 = A.obj_flipblock
 			var _other182: GMObject = GM.other
 			GM.other = self
@@ -1213,7 +1215,7 @@ func _user_2() -> void:
 			inst.image_speed = 0.09
 		GM.other = _other206
 	if GM.instance_exists(A.obj_checkpoint):
-		if G.apariencia == 2.0:
+		if G.apariencia == Scr.SMW:
 			var _with_target209 = A.obj_checkpoint
 			var _other208: GMObject = GM.other
 			GM.other = self

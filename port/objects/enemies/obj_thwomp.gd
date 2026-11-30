@@ -16,19 +16,19 @@ var sprite_l: int = 0  ## sprite 编号
 # from objects/obj_thwomp/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_thwomp
 			s_thwomp = A.spr_SMB_thwomp
 			s_thwomp_h = A.spr_SMB_thwomp_h
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_thwomp
 			s_thwomp = A.spr_SMB3_thwomp
 			s_thwomp_h = A.spr_SMB3_thwomp_h
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_thwomp
 			s_thwomp = A.spr_thwomp
 			s_thwomp_h = A.spr_thwomp_h
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_thwomp
 			s_thwomp = A.spr_NSMBU_thwomp
 			s_thwomp_h = A.spr_NSMBU_thwomp_h
@@ -64,7 +64,7 @@ func _step() -> void:
 		swimming = 1.0
 	else:
 		swimming = 0.0
-	if collision_rectangle(bbox_left, (bbox_top + 2.0), bbox_right, (bbox_bottom - 1.0), A.obj_lava_water, false, false) != null and G.apariencia != 0.0:
+	if collision_rectangle(bbox_left, (bbox_top + 2.0), bbox_right, (bbox_bottom - 1.0), A.obj_lava_water, false, false) != null and G.apariencia != Scr.SMB:
 		if salpi == 0.0:
 			salpicadura = 1.0
 			salpi = 1.0
@@ -90,7 +90,7 @@ func _step() -> void:
 					groundpount_cont = 4.0
 					ready_v = 2.0
 					vspeed = 0.0
-					if G.apariencia == 3.0:
+					if G.apariencia == Scr.NSMBU:
 						for inst in GM.with_list(GM.instance_create(x, bbox_bottom, A.obj_smoke)):
 							inst.sprite_index = A.spr_NSMBU_smoke_thwomp
 							inst.depth = -3.0
@@ -291,35 +291,35 @@ func _alarm_1() -> void:
 				match G.bg_level:
 					"castle":
 						match G.apariencia:
-							1.0:
+							Scr.SMB3:
 								sprite_l = A.spr_SMB3_megasplash_lava
-							3.0:
+							Scr.NSMBU:
 								sprite_l = A.spr_NSMBU_splash_lava
 							_:
 								sprite_l = A.spr_megasplash_lava
 					"mountain":
 						if G.modo_noche == 1.0:
 							match G.apariencia:
-								1.0:
+								Scr.SMB3:
 									sprite_l = A.spr_SMB3_megasplash_lava
-								3.0:
+								Scr.NSMBU:
 									sprite_l = A.spr_NSMBU_splash_lava
 								_:
 									sprite_l = A.spr_megasplash_lava
 					_:
 						if G.modo_noche == 1.0:
 							match G.apariencia:
-								1.0:
+								Scr.SMB3:
 									sprite_l = A.spr_SMB3_megasplash_lava_purple
-								3.0:
+								Scr.NSMBU:
 									sprite_l = A.spr_NSMBU_splash_posion
 								_:
 									sprite_l = A.spr_megasplash_lava_purple
 						else:
 							match G.apariencia:
-								1.0:
+								Scr.SMB3:
 									sprite_l = A.spr_SMB3_megasplash_water
-								3.0:
+								Scr.NSMBU:
 									sprite_l = A.spr_NSMBU_splash_agua
 								_:
 									sprite_l = A.spr_megasplash_water
@@ -340,13 +340,13 @@ func _alarm_1() -> void:
 func _alarm_10() -> void:
 	if direct_t != 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_thwomp_h
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_thwomp_h
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_thwomp_h
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_thwomp_h
 
 

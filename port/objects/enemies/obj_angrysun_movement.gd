@@ -54,7 +54,7 @@ func _alarm_3() -> void:
 	ready_v = 2.0
 	alarm[4] = 200.0
 	motion_set(270.0, 3.0)
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if G.modo_noche == 0.0:
 			GM.audio_play_sound(A.snd_NSMBU_angrysun, 0.0, false)
 		else:

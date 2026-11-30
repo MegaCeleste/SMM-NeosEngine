@@ -5,7 +5,7 @@ extends "res://objects/editor/obj_parent_resource_block.gd"
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_musicblock
 				match G.bg_level:
 					"snow":
@@ -16,13 +16,13 @@ func _step_end() -> void:
 						image_index = 1.0
 					_:
 						image_index = 1.0 if G.modo_noche == 1.0 else 0.0
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_musicblock
 				image_index = 0.0
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_musicblock
 				image_index = 0.0
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_musicblock
 				image_index = 0.0
 

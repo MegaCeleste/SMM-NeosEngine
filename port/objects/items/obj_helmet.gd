@@ -42,15 +42,15 @@ func _step() -> void:
 # from objects/obj_helmet/Step_2.gml
 func _step_end() -> void:
 	if GM.instance_exists(A.obj_mario):
-		if G.powerup != -82.0:
+		if G.powerup != Scr.cs_pballoon:
 			if G.jugador == 0.0:
 				_user_8()
 			elif G.jugador == 1.0:
 				_user_9()
 			elif G.jugador > 1.0:
 				_user_10()
-			if G.apariencia == 0.0 and GM.instance_find(A.obj_mario, 0).state == 3.0:
-				if G.powerup == -77.0:
+			if G.apariencia == Scr.SMB and GM.instance_find(A.obj_mario, 0).state == 3.0:
+				if G.powerup == Scr.cs_mega:
 					x = (GM.instance_find(A.obj_mario, 0).x - (12.0 * direct))
 				else:
 					x = (GM.instance_find(A.obj_mario, 0).x - (6.0 * direct))
@@ -87,7 +87,7 @@ func _step_end() -> void:
 			_user_13()
 			# ORIG-BUG: fallow 只会被 Other_22 设成 obj_doormario/obj_doormario_exit/obj_player_warp/obj_player_goal_parent，永远不等于 obj_player_goal_smb1，这个分支走不到
 			if fallow == A.obj_player_goal_smb1 and GM.instance_find(fallow, 0).sprite_index == Scr.scr_marioclimb(self):
-				if G.powerup == -77.0:
+				if G.powerup == Scr.cs_mega:
 					x = (GM.instance_find(fallow, 0).x - (12.0 * GM.instance_find(fallow, 0).direct))
 				else:
 					x = (GM.instance_find(fallow, 0).x - (6.0 * GM.instance_find(fallow, 0).direct))
@@ -109,7 +109,7 @@ func _step_end() -> void:
 				_user_7()
 			else:
 				rotacion = 0.0
-			if G.powerup == -82.0:
+			if G.powerup == Scr.cs_pballoon:
 				sprite_index = A.spr_helmet_pballoon
 				image_index = 0.0
 			else:
@@ -477,7 +477,7 @@ func _user_5() -> void:
 	imdead.sprite_index = sprite_index
 	imdead.image_index = image_index
 	imdead.direct = direct
-	if G.apariencia != 2.0 and (sprite_index == A.spr_SMB_helmet_small or sprite_index == A.spr_SMB_helmet_big or sprite_index == A.spr_SMB3_helmet_small or sprite_index == A.spr_SMB3_helmet_big):
+	if G.apariencia != Scr.SMW and (sprite_index == A.spr_SMB_helmet_small or sprite_index == A.spr_SMB_helmet_big or sprite_index == A.spr_SMB3_helmet_small or sprite_index == A.spr_SMB3_helmet_big):
 		if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
 			imdead.image_index = 1.0
 		else:
@@ -496,15 +496,15 @@ func _user_5() -> void:
 
 # from objects/obj_helmet/Other_16.gml
 func _user_6() -> void:
-	if G.powerup == -82.0:
+	if G.powerup == Scr.cs_pballoon:
 		sprite_index = A.spr_helmet_pballoon
 		image_speed = 0.0
 		image_index = 0.0
 		return
-	if G.apariencia == 0.0:
-		if G.powerup == 0.0 or G.powerup == -78.0 or G.powerup == -85.0:
+	if G.apariencia == Scr.SMB:
+		if G.powerup == Scr.cs_small or G.powerup == Scr.cs_hen or G.powerup == Scr.cs_link:
 			sprite_index = A.spr_SMB_helmet_small
-		elif G.powerup == -77.0:
+		elif G.powerup == Scr.cs_mega:
 			sprite_index = A.spr_SMB_helmet_mega
 		else:
 			sprite_index = A.spr_SMB_helmet_big
@@ -512,16 +512,16 @@ func _user_6() -> void:
 			image_index = 1.0
 		else:
 			image_index = 0.0
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).sprite_index == Scr.scr_marioclimb(self):
 			if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					sprite_index = A.spr_SMB3_helmet_small_climb
 					image_index = 1.0
 				else:
 					sprite_index = A.spr_SMB3_helmet_round_night
 					image_index = 2.0
-			elif G.powerup == 0.0:
+			elif G.powerup == Scr.cs_small:
 				sprite_index = A.spr_SMB3_helmet_small_climb
 				image_index = 0.0
 			else:
@@ -533,7 +533,7 @@ func _user_6() -> void:
 			else:
 				sprite_index = A.spr_SMB3_helmet_round
 			image_index = GM.instance_find(A.obj_spinner, 0).image_index
-		elif G.powerup == 0.0:
+		elif G.powerup == Scr.cs_small:
 			sprite_index = A.spr_SMB3_helmet_small
 			image_index = 0.0
 		else:
@@ -544,7 +544,7 @@ func _user_6() -> void:
 				image_index = 1.0
 			else:
 				image_index = 0.0
-	if G.apariencia == 2.0:
+	if G.apariencia == Scr.SMW:
 		if GM.instance_exists(A.obj_yoshi2):
 			sprite_index = A.spr_helmet_yoshi
 		elif GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).sprite_index == Scr.scr_marioclimb(self):
@@ -635,15 +635,15 @@ func _user_7() -> void:
 func _user_8() -> void:
 	var off  # 局部变量提升（GML 的 var 是函数作用域）
 	if GM.instance_exists(A.obj_mario):
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			if GM.instance_exists(A.obj_kuriboshoe):
 				off = GM.instance_find(A.obj_kuriboshoe, 0).offset
-				if G.powerup == 0.0 or G.powerup == -85.0:
+				if G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 12.0
 					else:
 						pos_y = (9.0 - off)
-				elif G.powerup == -77.0:
+				elif G.powerup == Scr.cs_mega:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = -8.0
 					else:
@@ -654,7 +654,7 @@ func _user_8() -> void:
 					pos_y = (7.0 - off)
 			elif GM.instance_exists(A.obj_kuribo_drybones):
 				off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
-				if G.powerup == 0.0 or G.powerup == -85.0:
+				if G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 12.0
 					else:
@@ -663,17 +663,17 @@ func _user_8() -> void:
 					pos_y = 10.0
 				else:
 					pos_y = (7.0 - off)
-			elif G.powerup == 0.0 or G.powerup == -85.0:
+			elif G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 19.0
 				else:
 					pos_y = 16.0
-			elif G.powerup == -78.0:
+			elif G.powerup == Scr.cs_hen:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 13.0
 				else:
 					pos_y = 0.0
-			elif G.powerup == -77.0:
+			elif G.powerup == Scr.cs_mega:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 8.0
 				else:
@@ -682,10 +682,10 @@ func _user_8() -> void:
 				pos_y = 11.0
 			else:
 				pos_y = 2.0
-		elif G.apariencia == 1.0:
+		elif G.apariencia == Scr.SMB3:
 			if GM.instance_exists(A.obj_kuriboshoe):
 				off = GM.instance_find(A.obj_kuriboshoe, 0).offset
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 12.0
 					else:
@@ -696,7 +696,7 @@ func _user_8() -> void:
 					pos_y = (8.0 - off)
 			elif GM.instance_exists(A.obj_kuribo_drybones):
 				off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 11.0
 					else:
@@ -705,7 +705,7 @@ func _user_8() -> void:
 					pos_y = 10.0
 				else:
 					pos_y = (5.0 - off)
-			elif G.powerup == 0.0:
+			elif G.powerup == Scr.cs_small:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 20.0
 				else:
@@ -714,13 +714,13 @@ func _user_8() -> void:
 				pos_y = 17.0
 			else:
 				pos_y = 8.0
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			if GM.instance_exists(A.obj_kuribo_drybones):
 				if GM.instance_find(A.obj_mario, 0).state == 0.0:
 					off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
 				else:
 					off = (GM.instance_find(A.obj_kuribo_drybones, 0).offset - 2.0)
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 11.0
 					else:
@@ -732,20 +732,20 @@ func _user_8() -> void:
 			elif GM.instance_exists(A.obj_yoshi2):
 				if GM.instance_find(A.obj_yoshi2, 0).licking > 0.5:  # PORT: GML 真值判断
 					if GM.instance_find(A.obj_yoshi2, 0).jumping == 0.0:
-						if G.powerup == 0.0:
+						if G.powerup == Scr.cs_small:
 							pos_y = 8.0
 						else:
 							pos_y = 3.0
 					elif GM.instance_find(A.obj_yoshi2, 0).locked == 2.0:
-						if G.powerup == 0.0:
+						if G.powerup == Scr.cs_small:
 							pos_y = 9.0
 						else:
 							pos_y = 3.0
-					elif G.powerup == 0.0:
+					elif G.powerup == Scr.cs_small:
 						pos_y = 4.0
 					else:
 						pos_y = -1.0
-				elif G.powerup == 0.0:
+				elif G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 13.0
 					else:
@@ -754,7 +754,7 @@ func _user_8() -> void:
 					pos_y = 10.0
 				else:
 					pos_y = -1.0
-			elif G.powerup == 0.0:
+			elif G.powerup == Scr.cs_small:
 				if (GM.instance_find(A.obj_mario, 0).isup == 1.0 or GM.instance_find(A.obj_mario, 0).isuphold == 1.0) and GM.instance_find(A.obj_mario, 0).state == 0.0:
 					pos_y = 16.0
 				elif GM.instance_find(A.obj_mario, 0).isduckhold == 1.0:
@@ -777,15 +777,15 @@ func _user_8() -> void:
 func _user_9() -> void:
 	var off  # 局部变量提升（GML 的 var 是函数作用域）
 	if GM.instance_exists(A.obj_mario):
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			if GM.instance_exists(A.obj_kuriboshoe):
 				off = GM.instance_find(A.obj_kuriboshoe, 0).offset
-				if G.powerup == 0.0 or G.powerup == -85.0:
+				if G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 12.0
 					else:
 						pos_y = (9.0 - off)
-				elif G.powerup == -77.0:
+				elif G.powerup == Scr.cs_mega:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = -8.0
 					else:
@@ -796,7 +796,7 @@ func _user_9() -> void:
 					pos_y = (7.0 - off)
 			elif GM.instance_exists(A.obj_kuribo_drybones):
 				off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
-				if G.powerup == 0.0 or G.powerup == -85.0:
+				if G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 12.0
 					else:
@@ -805,17 +805,17 @@ func _user_9() -> void:
 					pos_y = 10.0
 				else:
 					pos_y = (7.0 - off)
-			elif G.powerup == 0.0 or G.powerup == -85.0:
+			elif G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 19.0
 				else:
 					pos_y = 16.0
-			elif G.powerup == -78.0:
+			elif G.powerup == Scr.cs_hen:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 13.0
 				else:
 					pos_y = 0.0
-			elif G.powerup == -77.0:
+			elif G.powerup == Scr.cs_mega:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 8.0
 				else:
@@ -824,10 +824,10 @@ func _user_9() -> void:
 				pos_y = 11.0
 			else:
 				pos_y = 2.0
-		elif G.apariencia == 1.0:
+		elif G.apariencia == Scr.SMB3:
 			if GM.instance_exists(A.obj_kuriboshoe):
 				off = GM.instance_find(A.obj_kuriboshoe, 0).offset
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 12.0
 					else:
@@ -838,7 +838,7 @@ func _user_9() -> void:
 					pos_y = (8.0 - off)
 			elif GM.instance_exists(A.obj_kuribo_drybones):
 				off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 11.0
 					else:
@@ -847,7 +847,7 @@ func _user_9() -> void:
 					pos_y = 10.0
 				else:
 					pos_y = (5.0 - off)
-			elif G.powerup == 0.0:
+			elif G.powerup == Scr.cs_small:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 20.0
 				else:
@@ -856,13 +856,13 @@ func _user_9() -> void:
 				pos_y = 17.0
 			else:
 				pos_y = 8.0
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			if GM.instance_exists(A.obj_kuribo_drybones):
 				if GM.instance_find(A.obj_mario, 0).state == 0.0:
 					off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
 				else:
 					off = (GM.instance_find(A.obj_kuribo_drybones, 0).offset - 2.0)
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 11.0
 					else:
@@ -874,20 +874,20 @@ func _user_9() -> void:
 			elif GM.instance_exists(A.obj_yoshi2):
 				if GM.instance_find(A.obj_yoshi2, 0).licking > 0.5:  # PORT: GML 真值判断
 					if GM.instance_find(A.obj_yoshi2, 0).jumping == 0.0:
-						if G.powerup == 0.0:
+						if G.powerup == Scr.cs_small:
 							pos_y = 8.0
 						else:
 							pos_y = 3.0
 					elif GM.instance_find(A.obj_yoshi2, 0).locked == 2.0:
-						if G.powerup == 0.0:
+						if G.powerup == Scr.cs_small:
 							pos_y = 9.0
 						else:
 							pos_y = 3.0
-					elif G.powerup == 0.0:
+					elif G.powerup == Scr.cs_small:
 						pos_y = 4.0
 					else:
 						pos_y = -1.0
-				elif G.powerup == 0.0:
+				elif G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 13.0
 					else:
@@ -896,7 +896,7 @@ func _user_9() -> void:
 					pos_y = 10.0
 				else:
 					pos_y = -1.0
-			elif G.powerup == 0.0:
+			elif G.powerup == Scr.cs_small:
 				if (GM.instance_find(A.obj_mario, 0).isup == 1.0 or GM.instance_find(A.obj_mario, 0).isuphold == 1.0) and GM.instance_find(A.obj_mario, 0).state == 0.0:
 					pos_y = 15.0
 				elif GM.instance_find(A.obj_mario, 0).isduckhold == 1.0:
@@ -919,15 +919,15 @@ func _user_9() -> void:
 func _user_10() -> void:
 	var off  # 局部变量提升（GML 的 var 是函数作用域）
 	if GM.instance_exists(A.obj_mario):
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			if GM.instance_exists(A.obj_kuriboshoe):
 				off = GM.instance_find(A.obj_kuriboshoe, 0).offset
-				if G.powerup == 0.0 or G.powerup == -85.0:
+				if G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 13.0
 					else:
 						pos_y = (11.0 - off)
-				elif G.powerup == -77.0:
+				elif G.powerup == Scr.cs_mega:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = -7.0
 					else:
@@ -938,7 +938,7 @@ func _user_10() -> void:
 					pos_y = (9.0 - off)
 			elif GM.instance_exists(A.obj_kuribo_drybones):
 				off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
-				if G.powerup == 0.0 or G.powerup == -85.0:
+				if G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 13.0
 					else:
@@ -947,17 +947,17 @@ func _user_10() -> void:
 					pos_y = 11.0
 				else:
 					pos_y = (9.0 - off)
-			elif G.powerup == 0.0 or G.powerup == -85.0:
+			elif G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 20.0
 				else:
 					pos_y = 18.0
-			elif G.powerup == -78.0:
+			elif G.powerup == Scr.cs_hen:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 14.0
 				else:
 					pos_y = 2.0
-			elif G.powerup == -77.0:
+			elif G.powerup == Scr.cs_mega:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 8.0
 				else:
@@ -966,10 +966,10 @@ func _user_10() -> void:
 				pos_y = 14.0
 			else:
 				pos_y = 6.0
-		elif G.apariencia == 1.0:
+		elif G.apariencia == Scr.SMB3:
 			if GM.instance_exists(A.obj_kuriboshoe):
 				off = GM.instance_find(A.obj_kuriboshoe, 0).offset
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 12.0
 					else:
@@ -980,7 +980,7 @@ func _user_10() -> void:
 					pos_y = (8.0 - off)
 			elif GM.instance_exists(A.obj_kuribo_drybones):
 				off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 11.0
 					else:
@@ -989,7 +989,7 @@ func _user_10() -> void:
 					pos_y = 10.0
 				else:
 					pos_y = (5.0 - off)
-			elif G.powerup == 0.0:
+			elif G.powerup == Scr.cs_small:
 				if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 					pos_y = 21.0
 				else:
@@ -998,13 +998,13 @@ func _user_10() -> void:
 				pos_y = 17.0
 			else:
 				pos_y = 9.0
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			if GM.instance_exists(A.obj_kuribo_drybones):
 				if GM.instance_find(A.obj_mario, 0).state == 0.0:
 					off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
 				else:
 					off = (GM.instance_find(A.obj_kuribo_drybones, 0).offset - 2.0)
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 11.0
 					else:
@@ -1016,20 +1016,20 @@ func _user_10() -> void:
 			elif GM.instance_exists(A.obj_yoshi2):
 				if GM.instance_find(A.obj_yoshi2, 0).licking > 0.5:  # PORT: GML 真值判断
 					if GM.instance_find(A.obj_yoshi2, 0).jumping == 0.0:
-						if G.powerup == 0.0:
+						if G.powerup == Scr.cs_small:
 							pos_y = 8.0
 						else:
 							pos_y = 3.0
 					elif GM.instance_find(A.obj_yoshi2, 0).locked == 2.0:
-						if G.powerup == 0.0:
+						if G.powerup == Scr.cs_small:
 							pos_y = 9.0
 						else:
 							pos_y = 3.0
-					elif G.powerup == 0.0:
+					elif G.powerup == Scr.cs_small:
 						pos_y = 4.0
 					else:
 						pos_y = -1.0
-				elif G.powerup == 0.0:
+				elif G.powerup == Scr.cs_small:
 					if GM.instance_find(A.obj_mario, 0).isduck == 1.0:
 						pos_y = 13.0
 					else:
@@ -1038,7 +1038,7 @@ func _user_10() -> void:
 					pos_y = 10.0
 				else:
 					pos_y = -1.0
-			elif G.powerup == 0.0:
+			elif G.powerup == Scr.cs_small:
 				if (GM.instance_find(A.obj_mario, 0).isup == 1.0 or GM.instance_find(A.obj_mario, 0).isuphold == 1.0) and GM.instance_find(A.obj_mario, 0).state == 0.0:
 					pos_y = 17.0
 				elif GM.instance_find(A.obj_mario, 0).isduckhold == 1.0:
@@ -1076,62 +1076,62 @@ func _user_13() -> void:
 		# ORIG-BUG: fallow 永远不等于 obj_player_goal_smw（见 Other_22），这一句走不到
 		if fallow == A.obj_player_goal_smw and GM.instance_find(fallow, 0).pose == 1.0:
 			visible = false
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			if GM.instance_exists(A.obj_kuriboshoe):
 				off = GM.instance_find(A.obj_kuriboshoe, 0).offset
-				if G.powerup == 0.0 or G.powerup == -85.0:
+				if G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 					pos_y = (9.0 - off)
-				elif G.powerup == -77.0:
+				elif G.powerup == Scr.cs_mega:
 					pos_y = (-14.0 - off)
 				else:
 					pos_y = (7.0 - off)
 			elif GM.instance_exists(A.obj_kuribo_drybones):
 				off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
-				if G.powerup == 0.0 or G.powerup == -85.0:
+				if G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 					pos_y = (10.0 - off)
 				else:
 					pos_y = (7.0 - off)
-			elif G.powerup == 0.0 or G.powerup == -85.0:
+			elif G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 				pos_y = 16.0
-			elif G.powerup == -78.0:
+			elif G.powerup == Scr.cs_hen:
 				pos_y = 0.0
-			elif G.powerup == -77.0:
+			elif G.powerup == Scr.cs_mega:
 				pos_y = 0.0
 			else:
 				pos_y = 2.0
-		elif G.apariencia == 1.0:
+		elif G.apariencia == Scr.SMB3:
 			if GM.instance_exists(A.obj_kuriboshoe):
 				off = GM.instance_find(A.obj_kuriboshoe, 0).offset
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					pos_y = (9.0 - off)
 				else:
 					pos_y = (8.0 - off)
 			elif GM.instance_exists(A.obj_kuribo_drybones):
 				off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					pos_y = (9.0 - off)
 				else:
 					pos_y = (5.0 - off)
-			elif G.powerup == 0.0:
+			elif G.powerup == Scr.cs_small:
 				pos_y = 17.0
 			else:
 				pos_y = 8.0
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			if GM.instance_exists(A.obj_kuribo_drybones):
 				if GM.instance_find(fallow, 0).hspeed == 0.0:
 					off = GM.instance_find(A.obj_kuribo_drybones, 0).offset
 				else:
 					off = (GM.instance_find(A.obj_kuribo_drybones, 0).offset - 2.0)
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					pos_y = (9.0 - off)
 				else:
 					pos_y = (7.0 - off)
 			elif GM.instance_exists(A.obj_yoshi2):
-				if G.powerup == 0.0:
+				if G.powerup == Scr.cs_small:
 					pos_y = 3.0
 				else:
 					pos_y = -1.0
-			elif G.powerup == 0.0:
+			elif G.powerup == Scr.cs_small:
 				if GM.instance_find(fallow, 0).sprite_index == Scr.scr_marioduck(self):
 					pos_y = 21.0
 				else:
@@ -1146,8 +1146,8 @@ func _user_13() -> void:
 func _gm_draw() -> void:
 	var mpos  # 局部变量提升（GML 的 var 是函数作用域）
 	if GM.instance_exists(A.obj_mario):
-		if G.apariencia == 0.0 and GM.instance_find(A.obj_mario, 0).sprite_index == Scr.scr_marioclimb(self):
-			if G.powerup == -77.0:
+		if G.apariencia == Scr.SMB and GM.instance_find(A.obj_mario, 0).sprite_index == Scr.scr_marioclimb(self):
+			if G.powerup == Scr.cs_mega:
 				mpos = 12.0
 			else:
 				mpos = 6.0
@@ -1158,8 +1158,8 @@ func _gm_draw() -> void:
 			GM.draw_sprite_ext(sprite_index, image_index, GM.instance_find(A.obj_mario, 0).x, ((GM.instance_find(A.obj_mario, 0).y + pos_y) + 1.0), direct, 1.0, rotacion, GM.c_white, image_alpha)
 		if GM.instance_exists(A.obj_invincibility) and G.effect_star == 1.0:
 			GM.shader_set(A.sha_blendreplace)
-			if G.apariencia == 0.0 and GM.instance_find(A.obj_mario, 0).sprite_index == Scr.scr_marioclimb(self):
-				if G.powerup == -77.0:
+			if G.apariencia == Scr.SMB and GM.instance_find(A.obj_mario, 0).sprite_index == Scr.scr_marioclimb(self):
+				if G.powerup == Scr.cs_mega:
 					mpos = 12.0
 				else:
 					mpos = 6.0
@@ -1171,7 +1171,7 @@ func _gm_draw() -> void:
 			GM.shader_reset()
 	elif fallow != A.obj_lighting and GM.instance_exists(fallow):
 		if fallow == A.obj_player_goal_parent and GM.instance_find(fallow, 0).sprite_index == Scr.scr_marioclimb(self):
-			if G.powerup == -77.0:
+			if G.powerup == Scr.cs_mega:
 				mpos = 6.0
 			else:
 				mpos = 3.0

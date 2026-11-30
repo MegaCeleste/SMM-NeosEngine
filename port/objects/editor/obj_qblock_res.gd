@@ -11,7 +11,7 @@ func _create() -> void:
 # from objects/obj_qblock_res/Step_2.gml
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).get("editor") == 1.0:
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			if G.bg_level == "snow" and G.modo_noche == 1.0:
 				sprite_index = A.spr_SMB_block_ice
 			elif G.bg_level == "snow":
@@ -24,7 +24,7 @@ func _step_end() -> void:
 				sprite_index = A.spr_SMB_block_night
 			else:
 				sprite_index = A.spr_SMB_block
-		elif G.apariencia == 1.0:
+		elif G.apariencia == Scr.SMB3:
 			if G.bg_level == "snow" and G.modo_noche == 1.0:
 				sprite_index = A.spr_SMB3_blocks_ice
 			elif G.bg_level == "castle":
@@ -37,11 +37,11 @@ func _step_end() -> void:
 				sprite_index = A.spr_SMB3_block
 			if sprout == -50.0:
 				sprout = 2.0
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			sprite_index = A.spr_qblock
 			if sprout == -50.0:
 				sprout = 2.0
-		elif G.apariencia == 3.0:
+		elif G.apariencia == Scr.NSMBU:
 			if G.bg_level == "castle":
 				sprite_index = A.spr_NSMBU_qblock_dark
 			elif (G.bg_level == "mountain") and (G.modo_noche == 1.0):

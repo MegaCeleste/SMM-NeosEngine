@@ -37,12 +37,12 @@ func _create() -> void:
 	mytopid = A.obj_lighting
 	inmune = 0.0
 	spd = 2.5
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.25
 	else:
 		image_speed = 0.2
 	alarm[10] = 4.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		alarm[11] = 2.0
 
 
@@ -102,7 +102,7 @@ func _step() -> void:
 		alarm[0] = 2.0
 		GM.instance_create(x, y, A.obj_blockbumper)
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (i_lava_water.y - 12.0) and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (i_lava_water.y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -111,7 +111,7 @@ func _step() -> void:
 			inst.set("direct", 1.0)
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (i_lava_water.y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (i_lava_water.y - 26.0), A.obj_splash_posion)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -120,7 +120,7 @@ func _step() -> void:
 			inst.set("direct", 1.0)
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (i_lava_water.y - 12.0) and G.bg_level == "mountain" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (i_lava_water.y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -203,13 +203,13 @@ func _collision_obj_enemyparent(other: GMObject) -> void:
 	if hspeed != 0.0 and GM.instance_exists(self) and o.hardness < 99.0:
 		if GM.instance_exists(A.obj_mario):
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					Scr.scr_musicalscale_SMB3(self, i_mario, other, 1.0)
-				1.0:
+				Scr.SMB3:
 					Scr.scr_musicalscale_SMB3(self, i_mario, other, 1.0)
-				2.0:
+				Scr.SMW:
 					Scr.scr_musicalscale(self, i_mario, other, 1.0)
-				3.0:
+				Scr.NSMBU:
 					Scr.scr_musicalscale_kick(self, i_mario, other, 1.0)
 		var _o: GMObject = GM.other
 		GM.other = self
@@ -238,13 +238,13 @@ func _collision_obj_enemyparent(other: GMObject) -> void:
 func _collision_obj_mario(other: GMObject) -> void:
 	var o = other  # 自定义变量经不带类型的局部变量访问
 	var i_mario = GM.instance_find(A.obj_mario, 0)
-	if bbox_bottom < ((other.bbox_top - other.vspeed) + 5.0) and vspeed > 0.0 and G.apariencia != 3.0 and o.helmet == 0.0 and (sprite_index == A.spr_shell_buzzy_empty or sprite_index == A.spr_SMB3_shell_empty or sprite_index == A.spr_SMB3_shell_empty_night or sprite_index == A.spr_SMB_shell_empty or sprite_index == A.spr_SMB_shell_empty_night):
+	if bbox_bottom < ((other.bbox_top - other.vspeed) + 5.0) and vspeed > 0.0 and G.apariencia != Scr.NSMBU and o.helmet == 0.0 and (sprite_index == A.spr_shell_buzzy_empty or sprite_index == A.spr_SMB3_shell_empty or sprite_index == A.spr_SMB3_shell_empty_night or sprite_index == A.spr_SMB_shell_empty or sprite_index == A.spr_SMB_shell_empty_night):
 		GM.audio_play_sound(A.snd_helmet_add, 0.0, false)
 		for inst in GM.with_list(A.obj_mario):
 			inst.helmet = 1.0
 		GM.instance_create(i_mario.x, (i_mario.y + 15.0), A.obj_helmet)
 		instance_destroy()
-	elif bbox_bottom < ((other.bbox_top - other.vspeed) + 5.0) and vspeed > 0.0 and G.apariencia != 3.0 and o.helmet == 0.0 and (sprite_index == A.spr_SMB_shell_empty_spiny or sprite_index == A.spr_SMB3_shell_spiny_empty or sprite_index == A.spr_shell_spiny_empty):
+	elif bbox_bottom < ((other.bbox_top - other.vspeed) + 5.0) and vspeed > 0.0 and G.apariencia != Scr.NSMBU and o.helmet == 0.0 and (sprite_index == A.spr_SMB_shell_empty_spiny or sprite_index == A.spr_SMB3_shell_spiny_empty or sprite_index == A.spr_shell_spiny_empty):
 		GM.audio_play_sound(A.snd_helmet_spiny_add, 0.0, false)
 		for inst in GM.with_list(A.obj_mario):
 			inst.helmet = 1.0
@@ -399,7 +399,7 @@ func _user_1() -> void:
 				inst.sprite_index = self.sprite_index
 				inst.flip = self.flip
 				inst.inwall = 1.0
-				if G.apariencia == 2.0:
+				if G.apariencia == Scr.SMW:
 					if self.koopainside < 0.0:
 						inst.koopainside = self.koopainside
 						inst.alarm[3] = 540.0
@@ -560,7 +560,7 @@ func _user_5() -> void:
 	elif (GM.other.bbox_left + (GM.other.bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
 		imheld.hspeed = -0.5
 	if sprite_index != A.spr_shell_buzzy_empty and sprite_index != A.spr_SMB3_shell_empty and sprite_index != A.spr_SMB3_shell_empty_night and sprite_index != A.spr_SMB_shell_empty and sprite_index != A.spr_SMB_shell_empty_night:
-		if G.apariencia == 2.0:
+		if G.apariencia == Scr.SMW:
 			if koopainside != 0.0:
 				imheld.koopainside = koopainside
 				imheld.alarm[3] = 540.0

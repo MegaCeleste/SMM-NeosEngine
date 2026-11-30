@@ -13,7 +13,7 @@ var imdead = null
 
 # from objects/obj_yoshi_abandon/Create_0.gml
 func _create() -> void:
-	if G.apariencia != 2.0:
+	if G.apariencia != Scr.SMW:
 		instance_destroy()
 		return
 	awake = 0.0
@@ -26,7 +26,7 @@ func _create() -> void:
 	swimming = 0.0
 	modo_lava = 0.0
 	wings = 0.0
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		alarm[0] = 60.0
 		alarm[1] = 76.0
 		alarm[2] = 2.0
@@ -71,25 +71,25 @@ func _step() -> void:
 		hspeed = 0.0
 	if GM.instance_exists(A.obj_lava_water) and y > GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "castle" and modo_lava == 0.0:
 		for inst in GM.with_list(GM.instance_create(x, (y - 16.0), A.obj_smoke)):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_splash_lava
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				inst.sprite_index = A.spr_splash_lava
 			inst.depth = -10.0
 		modo_lava = 1.0
 	if GM.instance_exists(A.obj_lava_water) and y > GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "forest" and G.modo_noche == 1.0:
 		for inst in GM.with_list(GM.instance_create(x, (y - 16.0), A.obj_smoke)):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_splash_lava_purple
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				inst.sprite_index = A.spr_splash_lava_purple
 			inst.depth = -10.0
 		modo_lava = 1.0
 	if GM.instance_exists(A.obj_lava_water) and y > GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "mountain" and G.modo_noche == 1.0:
 		for inst in GM.with_list(GM.instance_create(x, (y - 16.0), A.obj_smoke)):
-			if G.apariencia == 1.0:
+			if G.apariencia == Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_splash_lava
-			elif G.apariencia == 2.0:
+			elif G.apariencia == Scr.SMW:
 				inst.sprite_index = A.spr_splash_lava
 			inst.depth = -10.0
 		modo_lava = 1.0
@@ -122,7 +122,7 @@ func _alarm_2() -> void:
 func _collision_obj_mario(other: GMObject) -> void:
 	var yosh: int
 	var o = other
-	if o.state == 2.0 and o.holding == 0.0 and o.vspeed > 0.0 and o.visible == true and G.powerup != -82.0 and o.bbox_bottom < ((bbox_top - vspeed) + 5.0):
+	if o.state == 2.0 and o.holding == 0.0 and o.vspeed > 0.0 and o.visible == true and G.powerup != Scr.cs_pballoon and o.bbox_bottom < ((bbox_top - vspeed) + 5.0):
 		for inst in GM.with_list(A.obj_mario):
 			inst.x = self.x
 			inst.y = (self.y - 16.0)

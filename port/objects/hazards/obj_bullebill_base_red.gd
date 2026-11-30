@@ -10,13 +10,13 @@ func _create() -> void:
 	sprite_anim = A.spr_NSMBU_bullet_red_anim
 	anim_shoot = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bulletbill_base_red
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bullebill_base_red
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bullebill_base_red
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bullebill_base_red
 	wings = 0.0
 	w_wings = 0.0
@@ -51,7 +51,7 @@ func _step() -> void:
 	var coli_blue: GMObject
 	var coli_flip: GMObject
 	super._step()
-	if G.apariencia == 3.0 and anim_shoot > 0.0:
+	if G.apariencia == Scr.NSMBU and anim_shoot > 0.0:
 		if anim_shoot >= 12.5:
 			anim_shoot = 0.0
 		else:
@@ -81,14 +81,14 @@ func _step() -> void:
 	if (coli_red != null and coli_red.image_index == 1.0 and GM.instance_find(A.obj_levelmanager, 0).editor == 0.0 and x > GM.camera_get_view_x(GM.view_get_camera(0)) and x < (GM.camera_get_view_x(GM.view_get_camera(0)) + 384.0) and y > GM.camera_get_view_y(GM.view_get_camera(0)) and y < (GM.camera_get_view_x(GM.view_get_camera(0)) + 216.0)) or (coli_blue != null and coli_blue.image_index == 1.0 and GM.instance_find(A.obj_levelmanager, 0).editor == 0.0 and x > GM.camera_get_view_x(GM.view_get_camera(0)) and x < (GM.camera_get_view_x(GM.view_get_camera(0)) + 384.0)):
 		_user_0()
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and ((G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach") and modo_lava == 0.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_agua)
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle" and modo_lava == 0.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 		modo_lava = 1.0
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "forest" and G.modo_noche == 1.0 and modo_lava == 0.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 		modo_lava = 1.0
 
@@ -106,19 +106,19 @@ func _alarm_0() -> void:
 			alarm[0] = 15.0
 		else:
 			match G.apariencia:
-				2.0:
+				Scr.SMW:
 					GM.audio_play_sound(A.snd_explode_red, 0.0, false)
-				3.0:
+				Scr.NSMBU:
 					GM.audio_play_sound(A.snd_NSMBU_bullet, 0.0, false)
 				_:
 					GM.audio_play_sound(A.snd_SMB3_explode_red, 0.0, false)
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_smoke)):
 				inst.depth = -10.0
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_bullet_explotion
 					inst.image_speed = 0.5
 					inst.depth = 11.0
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				anim_shoot = 1.0
 			_user_1()
 	elif mybullet2 != null:
@@ -129,20 +129,20 @@ func _alarm_0() -> void:
 			alarm[0] = 15.0
 		else:
 			match G.apariencia:
-				2.0:
+				Scr.SMW:
 					GM.audio_play_sound(A.snd_explode, 0.0, false)
-				3.0:
+				Scr.NSMBU:
 					GM.audio_play_sound(A.snd_NSMBU_bullet, 0.0, false)
 				_:
 					GM.audio_play_sound(A.snd_SMB3_explode, 0.0, false)
 			for inst in GM.with_list(GM.instance_create((x + 16.0), y, A.obj_smoke)):
 				inst.depth = -10.0
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_bullet_explotion
 					inst.image_speed = 0.5
 					inst.depth = 11.0
 				inst.direct = -1.0
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				anim_shoot = 1.0
 			_user_2()
 	else:
@@ -160,16 +160,16 @@ func _user_0() -> void:
 	imdead = GM.instance_create((x + 8.0), (y + 16.0), A.obj_enemy_dead)
 	imdead.girar = 1.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_bulletbill_base_deads
 			imdead.image_index = 2.0
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_bulletbill_base_deads
 			imdead.image_index = 2.0
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_bulletbill_base_deads
 			imdead.image_index = 1.0
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_NSMBU_bulletbill_base_deads
 			imdead.image_index = 1.0
 	# ORIG-BUG: other.bbox_left + (bbox_right / 2) 中 bbox_right 是自身的而不是 other 的，other/self 混用，照搬
@@ -196,7 +196,7 @@ func _user_1() -> void:
 		mybullet = GM.instance_create(x, (y + 8.0), A.obj_bulletbull_red)
 		for inst in GM.with_list(mybullet):
 			inst.hspeed = (-(1.0 - (0.5 * inst.swimming)))
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_bulletbill_red_left
 			else:
 				inst.image_index = 1.0
@@ -244,7 +244,7 @@ func _user_2() -> void:
 		mybullet2 = GM.instance_create((x + 16.0), (y + 8.0), A.obj_bulletbull_red)
 		for inst in GM.with_list(mybullet2):
 			inst.hspeed = (1.0 - (0.5 * inst.swimming))
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_bulletbill_red_right
 			else:
 				inst.image_index = 0.0
@@ -293,5 +293,5 @@ func _gm_draw() -> void:
 			index = 2.0
 		GM.draw_sprite(sprite, index, x, (y + (v * 16.0)))
 		v += 1.0
-	if G.apariencia == 3.0 and anim_shoot > 0.0:
+	if G.apariencia == Scr.NSMBU and anim_shoot > 0.0:
 		GM.draw_sprite(sprite_anim, anim_shoot, x, y)

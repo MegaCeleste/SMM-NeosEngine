@@ -14,7 +14,7 @@ var mysolid = null
 
 # from objects/obj_flagpole/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_flagpole
 		image_speed = 0.0
 		if G.bg_level == "ground":
@@ -58,16 +58,16 @@ func _create() -> void:
 	GM.aset(count_end, 0, A.snd_countend)
 	GM.aset(count_end, 3, A.snd_NSMBU_countend)
 	if not GM.instance_exists(A.obj_SMB_flag):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			flag = GM.instance_create((x - 12.0), (y + 9.0), A.obj_SMB_flag)
 		else:
 			flag = GM.instance_create((x - 12.0), (y + 16.0), A.obj_SMB_flag)
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		mysolid = GM.instance_create(GM.instance_find(A.obj_ground3, 0).x + 4.0, (GM.instance_find(A.obj_ground3, 0).y - 16.0), A.obj_solid)
 	else:
 		mysolid = GM.instance_create(GM.instance_find(A.obj_ground3, 0).x, (GM.instance_find(A.obj_ground3, 0).y - 16.0), A.obj_solid)
 	for inst in GM.with_list(mysolid):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			inst.sprite_index = A.spr_NSMBU_flag_base
 			inst.image_index = 0.0
 		else:
@@ -96,11 +96,11 @@ func _destroy() -> void:
 # from objects/obj_flagpole/Step_2.gml
 func _step_end() -> void:
 	if G.condiciones == 0.0 or (G.condiciones == 1.0 and G.condiciones_clear == 1.0):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_flagpole
 		else:
 			sprite_index = A.spr_SMB_flagpole
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_flagpole_disabled
 	else:
 		sprite_index = A.spr_SMB_flagpole_disabled

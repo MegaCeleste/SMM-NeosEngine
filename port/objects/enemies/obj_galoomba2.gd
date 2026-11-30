@@ -6,13 +6,13 @@ var big: float = 0.0
 # from objects/obj_galoomba2/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_goomba2
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_goomba2
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_galoomba2
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_goombrat
 	search_mario = 0.0
 	hardness = 0.0
@@ -33,7 +33,7 @@ func _create() -> void:
 	apilar = 0.0
 	cambio_gombaya = 0.0
 	startTime = GM.current_time
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.15
@@ -80,7 +80,7 @@ func _user_0() -> void:
 # from objects/obj_galoomba2/Other_11.gml
 func _user_1() -> void:
 	if wings == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			for inst in GM.with_list(GM.instance_create((x + (9.0 * direct)), (y + 8.0), A.obj_wings_dead)):
 				inst.set("direct", self.direct)
 		else:
@@ -94,22 +94,22 @@ func _user_1() -> void:
 		wings = 0.0
 	else:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_stomped)):
 					inst.sprite_index = A.spr_SMB_goomba2_stomped
-			1.0:
+			Scr.SMB3:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_stomped)):
 					inst.sprite_index = A.spr_SMB3_goomba2_stomped
-			2.0:
+			Scr.SMW:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_galoomba_hold2)):
 					inst.set("key", self.key)
 					inst.set("direct", self.direct)
 				key = 0.0
-			3.0:
+			Scr.NSMBU:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_stomped)):
 					inst.sprite_index = A.spr_NSMBU_goombrat_stomped
 					inst.set("direct", self.direct)
-		if key == 1.0 and G.apariencia != 2.0:
+		if key == 1.0 and G.apariencia != Scr.SMW:
 			for inst in GM.with_list(GM.instance_create((x - 8.0), (y - 8.0), A.obj_key_appear)):
 				inst.vspeed = -4.0
 			key = 0.0
@@ -119,9 +119,9 @@ func _user_1() -> void:
 # from objects/obj_galoomba2/Other_15.gml
 func _user_5() -> void:
 	var imheld
-	if G.apariencia < 2.0 or G.apariencia == 3.0:
+	if G.apariencia < Scr.SMW or G.apariencia == Scr.NSMBU:
 		_user_0()
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		imheld = GM.instance_create(x, (y - 2.0), A.obj_galoomba_hold2)
 		if (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solidphy, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) == null):
 			if swimming == 1.0:

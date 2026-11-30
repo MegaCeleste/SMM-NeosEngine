@@ -4,7 +4,7 @@ extends RefCounted
 
 # from scripts/scr_mariojumphold/scr_mariojumphold.gml
 static func scr_mariojumphold(me: GMObject) -> Variant:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		match G.jugador:
 			0.0:
 				return A.spr_SMB2_mario_big_jumphold
@@ -14,7 +14,7 @@ static func scr_mariojumphold(me: GMObject) -> Variant:
 				return A.spr_SMB2_toad_big_jumphold
 			3.0:
 				return A.spr_SMB2_toadette_big_jumphold
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		match G.jugador:
 			0.0:
 				return A.spr_SMB3_mario_raccoon_hold_jump

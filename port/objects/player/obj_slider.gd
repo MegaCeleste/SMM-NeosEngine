@@ -52,9 +52,9 @@ func _step() -> void:
 		return
 	if type == 0.0:
 		sprite_index = Scr.scr_marioslide(self)
-		if G.powerup == 0.0:
+		if G.powerup == Scr.cs_small:
 			mask_index = A.spr_smallmask
-		elif G.powerup == -85.0:
+		elif G.powerup == Scr.cs_link:
 			mask_index = A.spr_smallmask
 		else:
 			mask_index = A.spr_bigmask

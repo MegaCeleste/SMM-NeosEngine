@@ -12,7 +12,7 @@ var i = null  # 只在 Alarm_1 里赋值（for 循环变量，是实例变量）
 
 # from objects/obj_egg/Create_0.gml
 func _create() -> void:
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		hardness = 0.0
 		stomp = 0.0
 		edible = 1.0
@@ -23,7 +23,7 @@ func _create() -> void:
 		hardness = 100.0
 		stomp = -1.0
 		edible = 2.0
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_egg
 			image_speed = 0.0
 			alarm[10] = 2.0
@@ -51,7 +51,7 @@ func _create() -> void:
 
 # from objects/obj_egg/Step_0.gml
 func _step() -> void:
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		if gravity == 0.0 and jumping == 0.0:
 			hspeed = (maxf(0.0, (absf(hspeed) - 0.2)) * GM.gm_sign(hspeed))
 			if absf(hspeed) < 0.2:
@@ -59,7 +59,7 @@ func _step() -> void:
 		hardness = 0.0
 		stomp = 0.0
 		edible = 1.0
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			if object_index == A.obj_egg_red:
 				sprite_index = A.spr_SMB_goomba_shoe_red
 			else:
@@ -104,7 +104,7 @@ func _step() -> void:
 		hardness = 100.0
 		stomp = -1.0
 		edible = 2.0
-		if G.apariencia != 3.0:
+		if G.apariencia != Scr.NSMBU:
 			if object_index == A.obj_egg_red:
 				sprite_index = A.spr_egg_red
 			elif object_index == A.obj_egg_blue:
@@ -118,7 +118,7 @@ func _step() -> void:
 				ready_v = 1.0
 				alarm[0] = 30.0
 		if wings == 1.0 and paracaidas == 0.0:
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				wings_anim += 0.5
 			else:
 				wings_anim += 0.12
@@ -159,7 +159,7 @@ func _step() -> void:
 
 # from objects/obj_egg/Alarm_0.gml
 func _alarm_0() -> void:
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		jumping = 1.0
 		hspeed = -1.0
 		if swimming == 0.0:
@@ -168,7 +168,7 @@ func _alarm_0() -> void:
 			vspeed = -2.2
 	else:
 		GM.audio_play_sound(A.snd_hatch, 0.0, false)
-		if G.apariencia == 2.0:
+		if G.apariencia == Scr.SMW:
 			image_index = 1.0
 		depth = -2.0
 		alarm[1] = 16.0
@@ -177,21 +177,21 @@ func _alarm_0() -> void:
 # from objects/obj_egg/Alarm_1.gml
 func _alarm_1() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			jumping = 1.0
 			hspeed = 1.0
 			if swimming == 0.0:
 				vspeed = -4.4
 			else:
 				vspeed = -2.2
-		1.0:
+		Scr.SMB3:
 			jumping = 1.0
 			hspeed = 1.0
 			if swimming == 0.0:
 				vspeed = -4.4
 			else:
 				vspeed = -2.2
-		2.0:
+		Scr.SMW:
 			i = 0.0
 			while i < 4.0:
 				for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_shard)):
@@ -203,7 +203,7 @@ func _alarm_1() -> void:
 				i += 1.0
 			visible = false
 			alarm[2] = 2.0
-		3.0:
+		Scr.NSMBU:
 			i = 0.0
 			while i < 4.0:
 				for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_shard)):
@@ -213,7 +213,7 @@ func _alarm_1() -> void:
 					inst.image_index = self.i
 					inst.alarm[0] = 25.0
 				i += 1.0
-			if G.apariencia == 2.0:  # ORIG-BUG: 在 case 3 里判断 apariencia == 2，恒为假，照搬
+			if G.apariencia == Scr.SMW:  # ORIG-BUG: 在 case 3 里判断 apariencia == 2，恒为假，照搬
 				alarm[2] = 2.0
 			else:
 				instance_destroy()
@@ -222,11 +222,11 @@ func _alarm_1() -> void:
 # from objects/obj_egg/Alarm_2.gml
 func _alarm_2() -> void:
 	var v  # 局部变量提升（GML 的 var 是函数作用域）
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		anim += 1.0
 		alarm[2] = 7.0
 	else:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			v = 0.0
 		else:
 			v = 16.0
@@ -237,7 +237,7 @@ func _alarm_2() -> void:
 
 # from objects/obj_egg/Alarm_10.gml
 func _alarm_10() -> void:
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		if paracaidas == 1.0:
 			hspeed = -0.6
 		elif gravity == 0.0:
@@ -251,13 +251,13 @@ func _alarm_10() -> void:
 		vspeed = -0.5
 	elif paracaidas == 1.0:
 		hspeed = -0.6
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 
 
 # from objects/obj_egg/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	if G.apariencia > 1.0:
+	if G.apariencia > Scr.SMB3:
 		if bbox_bottom < ((other.bbox_top - other.vspeed) + 5.0) and vspeed >= 0.0 and (wings == 1.0 or paracaidas == 1.0):
 			if wings == 1.0:
 				for inst in GM.with_list(GM.instance_create((x + 17.0), (y + 8.0), A.obj_wings_dead)):
@@ -286,7 +286,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 
 # from objects/obj_egg/Other_7.gml
 func _animation_end() -> void:
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		if ready_v == 1.0:
 			ready_v = 0.0
 			image_speed = 0.0
@@ -299,7 +299,7 @@ func _animation_end() -> void:
 
 # from objects/obj_egg/Other_10.gml
 func _user_0() -> void:
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_getshoe)):
 			inst.dir = self.direct
 			if self.object_index == A.obj_egg_red:
@@ -328,21 +328,21 @@ func _user_0() -> void:
 
 # from objects/obj_egg/Other_11.gml
 func _user_1() -> void:
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_getshoe)):
 			inst.dir = self.direct
 			if self.object_index == A.obj_egg_red:
 				inst.bota = 2.0
 				match G.apariencia:
-					0.0:
+					Scr.SMB:
 						inst.sprite_index = A.spr_SMB_kuriboshoe2
-					1.0:
+					Scr.SMB3:
 						inst.sprite_index = A.spr_kuriboshoe2
 			else:
 				match G.apariencia:
-					0.0:
+					Scr.SMB:
 						inst.sprite_index = A.spr_SMB_kuriboshoe
-					1.0:
+					Scr.SMB3:
 						inst.sprite_index = A.spr_kuriboshoe
 		_user_7()
 
@@ -374,7 +374,7 @@ func _user_7() -> void:
 # from objects/obj_egg/Draw_0.gml
 func _gm_draw() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if object_index == A.obj_egg_red:
 				GM.draw_sprite_ext(A.spr_SMB_kuriboshoe2, anim, GM.gm_round(x), (GM.gm_round(y) + 1.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 			else:
@@ -383,7 +383,7 @@ func _gm_draw() -> void:
 				GM.draw_sprite_ext(sprite_index, -1.0, x, (GM.gm_round(y) - 15.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 			if paracaidas == 1.0:
 				GM.draw_sprite_ext(A.spr_paracaidas, G.apariencia, x, y, 1.0, 1.0, image_angle, GM.c_white, 1.0)
-		1.0:
+		Scr.SMB3:
 			if object_index == A.obj_egg_red:
 				GM.draw_sprite_ext(A.spr_kuriboshoe2, anim, GM.gm_round(x), (GM.gm_round(y) + 1.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 			else:
@@ -392,13 +392,13 @@ func _gm_draw() -> void:
 				GM.draw_sprite_ext(sprite_index, -1.0, x, (GM.gm_round(y) - 15.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 			if paracaidas == 1.0:
 				GM.draw_sprite_ext(A.spr_paracaidas, G.apariencia, x, y, 1.0, 1.0, image_angle, GM.c_white, 1.0)
-		2.0:
+		Scr.SMW:
 			GM.draw_sprite_ext(sprite_index, -1.0, GM.gm_round(x), (GM.gm_round(y) + 1.0), 1.0, 1.0, 0.0, GM.c_white, 1.0)
 			if wings == 1.0:
 				GM.draw_sprite(A.spr_wings_items, wings_anim, x, y)
 			if paracaidas == 1.0:
 				GM.draw_sprite_ext(A.spr_paracaidas, G.apariencia, (x + 8.0), y, 1.0, 1.0, image_angle, GM.c_white, 1.0)
-		3.0:
+		Scr.NSMBU:
 			GM.draw_sprite_ext(sprite_index, -1.0, GM.gm_round(x), (GM.gm_round(y) + 1.0), 1.0, 1.0, 0.0, GM.c_white, 1.0)
 			if wings == 1.0:
 				GM.draw_sprite(A.spr_NSMBU_wings_items, wings_anim, x, y)

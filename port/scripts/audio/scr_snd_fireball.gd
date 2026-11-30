@@ -6,15 +6,15 @@ extends RefCounted
 # from scripts/scr_snd_fireball/scr_snd_fireball.gml
 static func scr_snd_fireball(me: GMObject) -> Variant:
 	match G.apariencia:
-		0.0:
-			if G.powerup == -50.0:
+		Scr.SMB:
+			if G.powerup == Scr.cs_superball:
 				return A.snd_SMB_superball
 			else:
 				return A.snd_SMB_fireball
-		1.0:
+		Scr.SMB3:
 			return A.snd_SMB3_fireball
-		2.0:
+		Scr.SMW:
 			return A.snd_fireball
-		3.0:
+		Scr.NSMBU:
 			return A.snd_NSMBU_fireball
 	return null  # GML 走到结尾返回 undefined

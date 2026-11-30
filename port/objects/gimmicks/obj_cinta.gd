@@ -14,7 +14,7 @@ var h: float = 0.0
 # from objects/obj_cinta/Create_0.gml
 func _create() -> void:
 	sprite = 0
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		if G.bg_level == "castle":
 			sprite1 = A.spr_SMB_cinta_left_dark
 			sprite2 = A.spr_SMB_cinta_middle_dark
@@ -27,7 +27,7 @@ func _create() -> void:
 			sprite1 = A.spr_SMB_cinta_left
 			sprite2 = A.spr_SMB_cinta_middle
 			sprite3 = A.spr_SMB_cinta_right
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if G.bg_level == "castle":
 			sprite1 = A.spr_SMB3_cinta_left_dark
 			sprite2 = A.spr_SMB3_cinta_middle_dark
@@ -40,7 +40,7 @@ func _create() -> void:
 			sprite1 = A.spr_SMB3_cinta_left
 			sprite2 = A.spr_SMB3_cinta_middle
 			sprite3 = A.spr_SMB3_cinta_right
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		sprite1 = A.spr_cinta_left
 		sprite2 = A.spr_cinta_middle
 		sprite3 = A.spr_cinta_right

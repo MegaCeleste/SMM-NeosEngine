@@ -9,7 +9,7 @@ static func scr_create_bg_anim(me: GMObject) -> Variant:
 		for inst in GM.with_list(A.obj_bganimator):
 			inst.instance_destroy()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if G.modo_noche == 1.0:
 				if G.bg_level == "snow":
 					for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_bganimator)):
@@ -27,7 +27,7 @@ static func scr_create_bg_anim(me: GMObject) -> Variant:
 					for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_bganimator)):
 						GM.aset(inst.anibg, 0, A.bg_SMB_night_1)
 						GM.aset(inst.anibg, 1, A.bg_SMB_night_2)
-		1.0:
+		Scr.SMB3:
 			if G.modo_noche == 1.0:
 				if G.bg_level == "snow":
 					for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_bganimator)):
@@ -47,7 +47,7 @@ static func scr_create_bg_anim(me: GMObject) -> Variant:
 					for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_bganimator)):
 						GM.aset(inst.anibg, 0, A.bg_SMB3_night_1)
 						GM.aset(inst.anibg, 1, A.bg_SMB3_night_2)
-		2.0:
+		Scr.SMW:
 			if G.modo_noche == 0.0:
 				if G.bg_level == "underground":
 					for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_bganimator)):

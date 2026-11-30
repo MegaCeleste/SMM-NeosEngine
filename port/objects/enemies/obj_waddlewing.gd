@@ -22,25 +22,25 @@ var fly_anim: float = 0.0
 # from objects/obj_waddlewing/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			waddlewing_jump = A.spr_SMB_waddlewing_jump
 			waddlewing_fly = A.spr_SMB_waddlewing_fly
 			waddlewing_wall = A.spr_SMB_waddlewing_wall
 			waddlewing = A.spr_SMB_waddlewing
 			sprite_index = A.spr_SMB_waddlewing
-		1.0:
+		Scr.SMB3:
 			waddlewing_jump = A.spr_SMB3_waddlewing_jump
 			waddlewing_fly = A.spr_SMB3_waddlewing_fly
 			waddlewing = A.spr_SMB3_waddlewing
 			waddlewing_wall = A.spr_SMB3_waddlewing_wall
 			sprite_index = A.spr_SMB3_waddlewing
-		2.0:
+		Scr.SMW:
 			waddlewing_jump = A.spr_waddlewing_jump
 			waddlewing_fly = A.spr_waddlewing_fly
 			waddlewing = A.spr_waddlewing
 			waddlewing_wall = A.spr_waddlewing_wall
 			sprite_index = A.spr_waddlewing
-		3.0:
+		Scr.NSMBU:
 			waddlewing_jump = A.spr_NSMBU_waddlewing_jump
 			waddlewing_fly = A.spr_NSMBU_waddlewing_fly
 			waddlewing = A.spr_NSMBU_waddlewing
@@ -70,7 +70,7 @@ func _create() -> void:
 	walljump = 0.0
 	walljump_ex = 0.0
 	fly_anim = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.9
 	else:
 		image_speed = 0.15
@@ -94,7 +94,7 @@ func _step() -> void:
 
 # from objects/obj_waddlewing/Step_2.gml
 func _step_end() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if sprite_index == waddlewing_wall and image_index >= 10.0:
 			image_speed = 0.0
 			image_index = 10.0
@@ -107,9 +107,9 @@ func _step_end() -> void:
 		if doublejump == 1.0:
 			sprite_index = waddlewing_jump
 		elif doublejump == 2.0:
-			if (G.apariencia == 3.0 and GM.eq(image_index, 13.0)) or (fly_anim == 1.0):
+			if (G.apariencia == Scr.NSMBU and GM.eq(image_index, 13.0)) or (fly_anim == 1.0):
 				sprite_index = waddlewing_fly
-			elif G.apariencia != 3.0:
+			elif G.apariencia != Scr.NSMBU:
 				sprite_index = waddlewing_fly
 		else:
 			sprite_index = waddlewing
@@ -155,7 +155,7 @@ func _user_0() -> void:
 	imdead = GM.instance_create(x, (y + 8.0), A.obj_enemy_dead)
 	imdead.girar = 1.0
 	imdead.direct = direct
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		imdead.sprite_index = A.spr_waddlewing_deads
 		imdead.image_index = G.apariencia
 	else:
@@ -312,11 +312,11 @@ func _user_6() -> void:
 # from objects/obj_waddlewing/Other_17.gml
 func _user_7() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_waddlewing
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_waddlewing
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_waddlewing
 
 
@@ -354,13 +354,13 @@ func _gm_draw() -> void:
 	GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), y, direct, image_yscale, image_angle, GM.c_white, 1.0)
 	if wings == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				GM.draw_sprite_ext(A.spr_SMB_wings_16x16, anim, GM.gm_round(x), y, direct, 1.0, image_angle, GM.c_white, 1.0)
-			1.0:
+			Scr.SMB3:
 				GM.draw_sprite_ext(A.spr_SMB3_wings2, anim, GM.gm_round(x), y, direct, 1.0, image_angle, GM.c_white, 1.0)
-			2.0:
+			Scr.SMW:
 				GM.draw_sprite_ext(A.spr_wings2, anim, GM.gm_round(x), y, direct, 1.0, image_angle, GM.c_white, 1.0)
-			3.0:
+			Scr.NSMBU:
 				GM.draw_sprite_ext(A.spr_NSMBU_wings_enemigos, anim, (x - (9.0 * direct)), (y - 25.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 	#
 	# draw_text(x,y,string(gravity))

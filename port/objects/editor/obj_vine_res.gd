@@ -32,13 +32,13 @@ func _create() -> void:
 # from objects/obj_vine_res/Step_2.gml
 func _step_end() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_vine_green
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_vine_green
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_vine_green
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_vine_green
 	if poder_girar == 1.0:
 		anim += 0.06

@@ -23,13 +23,13 @@ var ready_v: float = 0.0  # PORT（第 7 批）：obj_helmet 写入（原名 rea
 # from objects/obj_snow_ball_held/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imagen = A.spr_SMB_spike_ball
-		1.0:
+		Scr.SMB3:
 			imagen = A.spr_SMB3_spike_ball
-		2.0:
+		Scr.SMW:
 			imagen = A.spr_spike_ball
-		3.0:
+		Scr.NSMBU:
 			imagen = A.spr_NSMBU_spike_ball
 	koopainside = 0.0
 	can_dead = 0.0
@@ -70,7 +70,7 @@ func _step() -> void:
 		if hspeed >= -1.5:
 			hspeed = -1.5
 	_user_3()
-	if G.apariencia > 1.0 or fisica == 1.0:
+	if G.apariencia > Scr.SMB3 or fisica == 1.0:
 		_user_4()
 
 
@@ -101,7 +101,7 @@ func _collision_obj_enemyparent(other: GMObject) -> void:
 func _collision_obj_mario(other: GMObject) -> void:
 	if inmune == 0.0:
 		if other.bbox_bottom < ((bbox_top - vspeed) + 5.0) and other.stompstyle == 0.0 and G.yoshi == 0.0:
-			if G.apariencia != 4.0:
+			if G.apariencia != Scr.SMB2:
 				var _o: GMObject = GM.other
 				GM.other = self
 				for inst in GM.with_list(other):
@@ -147,9 +147,9 @@ func _user_0() -> void:
 		pos = (y - 16.0)
 	for inst in GM.with_list(GM.instance_create(x, pos, A.obj_smoke)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_snow_ball_effect
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_snow_ball_effect
 			_:
 				inst.sprite_index = A.spr_SMB3_snow_ball_effect

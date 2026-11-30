@@ -5,19 +5,19 @@ extends GMObject
 # from objects/obj_block_pow_active/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_pow_explode
 			GM.audio_stop_sound(A.snd_SMB3_pow)
 			GM.audio_play_sound(A.snd_SMB3_pow, 0.0, false)
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_pow_explode
 			GM.audio_stop_sound(A.snd_SMB3_pow)
 			GM.audio_play_sound(A.snd_SMB3_pow, 0.0, false)
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_pow_explode
 			GM.audio_stop_sound(A.snd_pow)
 			GM.audio_play_sound(A.snd_pow, 0.0, false)
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_pow_explode
 			GM.audio_stop_sound(A.snd_NSMBU_pow)
 			GM.audio_play_sound(A.snd_NSMBU_pow, 0.0, false)

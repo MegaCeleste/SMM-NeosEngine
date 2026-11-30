@@ -56,7 +56,7 @@ func _alarm_10() -> void:
 func _collision_obj_mario(other: GMObject) -> void:
 	if GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
 		return
-	if G.powerup == 0.0 and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solidphy, true, false) != null):
+	if G.powerup == Scr.cs_small and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solidphy, true, false) != null):
 		other.isduck = 1.0
 	var _o: GMObject = GM.other
 	GM.other = self
@@ -64,7 +64,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 		inst.event_user(3)
 	GM.other = _o
 	if G.powerup != Scr.scr_sprite_get_constant(self, sprite_index):
-		if G.powerup == 0.0:
+		if G.powerup == Scr.cs_small:
 			if GM.instance_exists(A.obj_mario):
 				for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_mario_transform2)):
 					inst.c_powerup = 1.0

@@ -140,11 +140,11 @@ func _step_end() -> void:
 	var val_2  # 局部变量提升（GML 的 var 是函数作用域）
 	if temp_ready == 1.0 and GM.instance_exists(A.obj_mario) and (not GM.instance_exists(A.obj_mario_transform2)):
 		G.ms += (1000.0 / GM.room_speed)
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		banim += 0.2
 	else:
 		banim += 0.15
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		banim2 += 0.2
 	else:
 		banim2 += 0.1
@@ -390,9 +390,9 @@ func _step_end() -> void:
 					if not GM.veq(G.bonus_obj, A.obj_lighting) and (not GM.instance_exists(G.bonus_obj)) and G.ef_repeat == 0.0 and (not GM.instance_exists(A.obj_player_goal_parent)) and (not GM.instance_exists(A.obj_deadmario)):
 						GM.audio_stop_sound(levelmusic)
 						match G.powerup:
-							-50.0:
+							Scr.cs_superball:
 								levelmusic = A.snd_music_mario_land
-							-85.0:
+							Scr.cs_link:
 								levelmusic = Scr.scr_music_link(self)
 							_:
 								levelmusic = levelmusic_temp
@@ -406,16 +406,16 @@ func _step_end() -> void:
 						levelmusic_temp = levelmusic_original
 					GM.audio_stop_sound(levelmusic)
 					match G.apariencia:
-						0.0:
-							if G.powerup == -85.0:
+						Scr.SMB:
+							if G.powerup == Scr.cs_link:
 								levelmusic = A.snd_SMB_bonus_link
 							else:
 								levelmusic = A.snd_SMB_bonus
-						1.0:
+						Scr.SMB3:
 							levelmusic = A.snd_SMB3_bonus
-						2.0:
+						Scr.SMW:
 							levelmusic = A.snd_SMW_bonus
-						3.0:
+						Scr.NSMBU:
 							levelmusic = A.snd_NSMBU_bonus
 					if (not GM.audio_is_playing(Scr.scr_snd_starman(self))) and (not GM.audio_is_playing(Scr.scr_snd_switchsong(self))):
 						GM.audio_play_sound(levelmusic, 1.0, true)
@@ -427,9 +427,9 @@ func _step_end() -> void:
 					if not GM.veq(G.bowser_obj, A.obj_lighting) and (not GM.instance_exists(G.bowser_obj)) and G.ef_repeat == 0.0 and (not GM.instance_exists(A.obj_player_goal_parent)) and (not GM.instance_exists(A.obj_deadmario)):
 						GM.audio_stop_sound(levelmusic)
 						match G.powerup:
-							-50.0:
+							Scr.cs_superball:
 								levelmusic = A.snd_music_mario_land
-							-85.0:
+							Scr.cs_link:
 								levelmusic = Scr.scr_music_link(self)
 							_:
 								levelmusic = levelmusic_temp
@@ -443,16 +443,16 @@ func _step_end() -> void:
 						levelmusic_temp = levelmusic_original
 					GM.audio_stop_sound(levelmusic)
 					match G.apariencia:
-						0.0:
-							if G.powerup == -85.0:
+						Scr.SMB:
+							if G.powerup == Scr.cs_link:
 								levelmusic = A.snd_SMB_boss_link
 							else:
 								levelmusic = A.snd_SMB_boss
-						1.0:
+						Scr.SMB3:
 							levelmusic = A.snd_SMB3_boss
-						2.0:
+						Scr.SMW:
 							levelmusic = A.snd_SMW_boss
-						3.0:
+						Scr.NSMBU:
 							levelmusic = A.snd_NSMBU_boss
 					if (not GM.audio_is_playing(Scr.scr_snd_starman(self))) and (not GM.audio_is_playing(Scr.scr_snd_switchsong(self))):
 						GM.audio_play_sound(levelmusic, 1.0, true)
@@ -597,7 +597,29 @@ func _alarm_6() -> void:
 # from objects/obj_levelmanager/Alarm_7.gml
 func _alarm_7() -> void:
 	if GM.instance_exists(A.obj_mario):
-		if (absf(GM.instance_find(A.obj_mario, 0).hspeed) > (2.1 + absf((1 * GM.instance_number(A.obj_invincibility)))) and GM.instance_find(A.obj_mario, 0).get("state") == 1.0 and G.apariencia != 3.0) or (absf(GM.instance_find(A.obj_mario, 0).hspeed) > (1.5 + absf((1 * GM.instance_number(A.obj_invincibility)))) and GM.instance_find(A.obj_mario, 0).get("state") == 1.0 and G.apariencia == 3.0) or (GM.instance_find(A.obj_mario, 0).get("stompstyle") == 1.0 and GM.instance_find(A.obj_mario, 0).get("canfly") == 1.0 and absf(GM.instance_find(A.obj_mario, 0).hspeed) > (2.1 + absf((1 * GM.instance_number(A.obj_invincibility))))) or (G.apariencia == 3.0 and absf(GM.instance_find(A.obj_mario, 0).hspeed) > (1.8 + absf((1 * GM.instance_number(A.obj_invincibility)))) and GM.instance_find(A.obj_mario, 0).get("state") == 2.0):
+		var player: GMObject = GM.instance_find(A.obj_mario, 0)
+		if (
+			(
+				absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
+				and player.get("state") == 1.0
+				and G.apariencia != Scr.NSMBU
+			)
+			or (
+				absf(player.hspeed) > (1.5 + absf(1 * GM.instance_number(A.obj_invincibility)))
+				and player.get("state") == 1.0
+				and G.apariencia == Scr.NSMBU
+			)
+			or (
+				player.get("stompstyle") == 1.0
+				and player.get("canfly") == 1.0
+				and absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
+			)
+			or (
+				G.apariencia == Scr.NSMBU
+				and absf(player.hspeed) > (1.8 + absf(1 * GM.instance_number(A.obj_invincibility)))
+				and player.get("state") == 2.0
+			)
+		):
 			if pmeter < 6.0:
 				pmeter += 1.0
 		elif pmeter > 0.0 and slowdown == 2.0:
@@ -608,29 +630,75 @@ func _alarm_7() -> void:
 	elif pmeter > 0.0:
 		pmeter -= 1.0
 	if pmeter == 6.0:
-		if G.apariencia == 1.0 and GM.instance_exists(A.obj_mario):
+		if G.apariencia == Scr.SMB3 and GM.instance_exists(A.obj_mario):
 			GM.audio_play_sound(A.snd_pmeter, 1.0, true)
 		alarm[8] = 300.0
 		alarm[9] = 7.0
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		alarm[7] = 6.0
 	else:
 		alarm[7] = 8.0
 
-
 # from objects/obj_levelmanager/Alarm_8.gml
 func _alarm_8() -> void:
 	if pmeter > 5.0:
-		if (GM.instance_exists(A.obj_mario) and absf(GM.instance_find(A.obj_mario, 0).hspeed) > (2.1 + absf((1 * GM.instance_number(A.obj_invincibility)))) and GM.instance_find(A.obj_mario, 0).get("state") < 2.0 and G.apariencia != 3.0) or (GM.instance_exists(A.obj_mario) and absf(GM.instance_find(A.obj_mario, 0).hspeed) > (1.5 + absf((1 * GM.instance_number(A.obj_invincibility)))) and GM.instance_find(A.obj_mario, 0).get("state") < 2.0 and G.apariencia == 3.0) or (GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).get("stompstyle") == 1.0 and GM.instance_find(A.obj_mario, 0).get("canfly") == 1.0 and absf(GM.instance_find(A.obj_mario, 0).hspeed) > (2.1 + absf((1 * GM.instance_number(A.obj_invincibility))))) or (GM.instance_exists(A.obj_mario) and G.apariencia == 3.0 and absf(GM.instance_find(A.obj_mario, 0).hspeed) > (1.8 + absf((1 * GM.instance_number(A.obj_invincibility)))) and GM.instance_find(A.obj_mario, 0).get("state") == 2.0):
+		var player: GMObject = GM.instance_find(A.obj_mario, 0)
+		if (
+			(
+				GM.instance_exists(A.obj_mario)
+				and absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
+				and player.get("state") < 2.0
+				and G.apariencia != Scr.NSMBU
+			)
+			or (
+				GM.instance_exists(A.obj_mario)
+				and absf(player.hspeed) > (1.5 + absf(1 * GM.instance_number(A.obj_invincibility)))
+				and player.get("state") < 2.0
+				and G.apariencia == Scr.NSMBU
+			)
+			or (
+				GM.instance_exists(A.obj_mario)
+				and player.get("stompstyle") == 1.0
+				and player.get("canfly") == 1.0
+				and absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
+			)
+			or (
+				GM.instance_exists(A.obj_mario)
+				and G.apariencia == Scr.NSMBU
+				and absf(player.hspeed) > (1.8 + absf(1 * GM.instance_number(A.obj_invincibility)))
+				and player.get("state") == 2.0
+			)
+		):
 			alarm[8] = 100.0
 		else:
 			pmeter = 5.0
 			alarm[7] = 15.0
 
-
 # from objects/obj_levelmanager/Alarm_9.gml
 func _alarm_9() -> void:
-	if (GM.instance_exists(A.obj_mario) and absf(GM.instance_find(A.obj_mario, 0).hspeed) <= (2.1 + absf((1 * GM.instance_number(A.obj_invincibility)))) and GM.instance_find(A.obj_mario, 0).get("skidnow") == 0.0 and GM.instance_find(A.obj_mario, 0).get("state") < 2.0 and G.apariencia != 3.0) or (GM.instance_exists(A.obj_mario) and absf(GM.instance_find(A.obj_mario, 0).hspeed) <= (1.5 + absf((1 * GM.instance_number(A.obj_invincibility)))) and GM.instance_find(A.obj_mario, 0).get("skidnow") == 0.0 and GM.instance_find(A.obj_mario, 0).get("state") < 2.0 and G.apariencia == 3.0) or (GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).get("stompstyle") == 1.0 and GM.instance_find(A.obj_mario, 0).get("canfly") == 1.0 and absf(GM.instance_find(A.obj_mario, 0).hspeed) <= (2.1 + absf((1 * GM.instance_number(A.obj_invincibility))))):
+	var player: GMObject = GM.instance_find(A.obj_mario, 0)
+	if (
+		(
+			GM.instance_exists(A.obj_mario)
+			and absf(player.hspeed) <= (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
+			and player.get("skidnow") == 0.0
+			and player.get("state") < 2.0
+			and G.apariencia != Scr.NSMBU
+		)
+		or (
+			GM.instance_exists(A.obj_mario)
+			and absf(player.hspeed) <= (1.5 + absf(1 * GM.instance_number(A.obj_invincibility)))
+			and player.get("skidnow") == 0.0
+			and player.get("state") < 2.0
+			and G.apariencia == Scr.NSMBU
+		)
+		or (
+			GM.instance_exists(A.obj_mario)
+			and player.get("stompstyle") == 1.0
+			and player.get("canfly") == 1.0
+			and absf(player.hspeed) <= (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
+		)
+	):
 		GM.audio_stop_sound(A.snd_pmeter)
 		pmeter = 5.0
 		alarm[7] = 15.0
@@ -640,7 +708,6 @@ func _alarm_9() -> void:
 		else:
 			pmeter = 6.0
 		alarm[9] = 7.0
-
 
 # from objects/obj_levelmanager/Alarm_10.gml
 func _alarm_10() -> void:
@@ -771,7 +838,7 @@ func _room_end() -> void:
 	GM.audio_stop_sound(Scr.scr_music_link(self))
 	G.timer = 0.0
 	if GM.room == A.rm_editor:
-		G.powerup = 0.0
+		G.powerup = Scr.cs_small
 	G.condiciones = 0.0
 	G.condiciones_type = 0.0
 	G.condiciones_object = 0.0
@@ -951,7 +1018,7 @@ func _user_8() -> void:
 					vspeed = 3.0
 				else:
 					vspeed += 0.05
-	if (GM.variable_instance_exists(GM.instance_find(follow, 0), "state") and GM.instance_find(follow, 0).get("state") == 3.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "fly_cap") and GM.instance_find(follow, 0).get("fly_cap") > 0.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "modo_vuelo") and GM.instance_find(follow, 0).get("modo_vuelo") == 1.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "disablegrav") and GM.instance_find(follow, 0).get("disablegrav") > 0.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "isswim") and GM.instance_find(follow, 0).get("isswim") == 1.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "helice_fly") and GM.instance_find(follow, 0).get("helice_fly") == 1.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "inclown") and GM.instance_find(follow, 0).get("inclown") == 1.0) or GM.instance_find(follow, 0).object_index == A.obj_doormario or G.powerup == -82.0:
+	if (GM.variable_instance_exists(GM.instance_find(follow, 0), "state") and GM.instance_find(follow, 0).get("state") == 3.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "fly_cap") and GM.instance_find(follow, 0).get("fly_cap") > 0.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "modo_vuelo") and GM.instance_find(follow, 0).get("modo_vuelo") == 1.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "disablegrav") and GM.instance_find(follow, 0).get("disablegrav") > 0.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "isswim") and GM.instance_find(follow, 0).get("isswim") == 1.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "helice_fly") and GM.instance_find(follow, 0).get("helice_fly") == 1.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "inclown") and GM.instance_find(follow, 0).get("inclown") == 1.0) or GM.instance_find(follow, 0).object_index == A.obj_doormario or G.powerup == Scr.cs_pballoon:
 		real_time = 1.0
 		view_move = 0.0
 	elif GM.instance_find(follow, 0).y >= ((Scr.__view_get(self, 1, 0.0) + (Scr.__view_get(self, 3, 0.0) / 2.0)) + 8.0) and GM.instance_find(follow, 0).y < ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) + 8.0) and GM.instance_find(follow, 0).vspeed > 0.0:
@@ -977,26 +1044,26 @@ func _user_8() -> void:
 func _user_9() -> void:
 	s_pink_coins = Scr.scr_pink_coins(self)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			GM.draw_set_font(G.wdigits_SMB)
-		1.0:
+		Scr.SMB3:
 			GM.draw_set_font(G.wdigits_SMB3)
-		2.0:
+		Scr.SMW:
 			GM.draw_set_font(G.wdigits)
-		4.0:
+		Scr.SMB2:
 			GM.draw_set_font(G.wdigits_SMB2)
 	GM.draw_set_colour(GM.c_white)
 	GM.draw_set_alpha(1.0)
 	if G.dsm == 0.0:
 		GM.draw_sprite_ext(A.spr_coinhud, G.apariencia, (GM.camera_get_view_x(GM.view_get_camera(0)) + 15.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 11.0), 1.0, 1.0, 0.0, GM.c_white, 1.0)
 		GM.draw_text((GM.camera_get_view_x(GM.view_get_camera(0)) + 32.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 11.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, G.coins, 2.0)))
-		if G.apariencia == 1.0:
+		if G.apariencia == Scr.SMB3:
 			GM.draw_sprite(A.spr_pmeter, pmeter, (GM.camera_get_view_x(GM.view_get_camera(0)) + 15.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 26.0))
 	else:
 		GM.draw_text((GM.camera_get_view_x(GM.view_get_camera(0)) + 36.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 11.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, G.lives, 2.0)))
 		GM.draw_sprite_ext(Scr.scr_cont_lives(self), G.liveleves, (GM.camera_get_view_x(GM.view_get_camera(0)) + 53.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 4.0), 1.0, 1.0, 0.0, GM.c_white, 1.0)
 		GM.draw_text((GM.camera_get_view_x(GM.view_get_camera(0)) + 36.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 25.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, G.coins, 2.0)))
-		if G.apariencia == 1.0:
+		if G.apariencia == Scr.SMB3:
 			GM.draw_sprite(A.spr_pmeter, pmeter, (GM.camera_get_view_x(GM.view_get_camera(0)) + 15.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 40.0))
 	if G.condiciones == 1.0 and editor == 0.0:
 		if G.dsm == 0.0:
@@ -1042,7 +1109,7 @@ func _user_10() -> void:
 
 # from objects/obj_levelmanager/Other_21.gml
 func _user_11() -> void:
-	if G.apariencia == 3.0 and G.bg_level == "ground" and G.modo_noche == 0.0:
+	if G.apariencia == Scr.NSMBU and G.bg_level == "ground" and G.modo_noche == 0.0:
 		if editor == 0.0:
 			spd += 0.1
 		else:
@@ -1054,19 +1121,11 @@ func _user_11() -> void:
 		Scr.__background_set(self, Scr.e__BG.X, 4.0, lerpf(0.0, GM.camera_get_view_x(GM.view_camera[0]), 0.6))
 		Scr.__background_set(self, Scr.e__BG.X, 5.0, lerpf(0.0, GM.camera_get_view_x(GM.view_camera[0]), 0.5))
 		Scr.__background_set(self, Scr.e__BG.X, 7.0, lerpf(0.0, GM.camera_get_view_x(GM.view_camera[0]), 0.4))
-	elif G.apariencia == 3.0 and G.modo_noche == 0.0 and editor == 0.0 and (G.bg_level == "sky"):
+	elif G.apariencia == Scr.NSMBU and G.modo_noche == 0.0 and editor == 0.0 and (G.bg_level == "sky"):
 		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-	elif G.apariencia == 3.0 and G.modo_noche == 1.0 and editor == 0.0 and (G.bg_level == "airship"):
+	elif G.apariencia == Scr.NSMBU and G.modo_noche == 1.0 and editor == 0.0 and (G.bg_level == "airship"):
 		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-	elif G.apariencia == 3.0 and G.modo_noche == 0.0 and (G.bg_level == "forest"):
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == 3.0 and G.modo_noche == 0.0 and (editor == 1.0 and (G.bg_level == "sky")):
+	elif G.apariencia == Scr.NSMBU and G.modo_noche == 0.0 and (G.bg_level == "forest"):
 		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
 		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
 		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
@@ -1074,7 +1133,7 @@ func _user_11() -> void:
 		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
 		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
 		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == 3.0 and G.modo_noche == 1.0 and (editor == 1.0 and (G.bg_level == "airship")):
+	elif G.apariencia == Scr.NSMBU and G.modo_noche == 0.0 and (editor == 1.0 and (G.bg_level == "sky")):
 		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
 		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
 		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
@@ -1082,7 +1141,15 @@ func _user_11() -> void:
 		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
 		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
 		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == 3.0 and G.bg_level == "snow":
+	elif G.apariencia == Scr.NSMBU and G.modo_noche == 1.0 and (editor == 1.0 and (G.bg_level == "airship")):
+		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
+		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
+		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
+		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
+		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
+		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
+		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
+	elif G.apariencia == Scr.NSMBU and G.bg_level == "snow":
 		if G.modo_noche == 0.0:
 			if editor == 0.0:
 				spd += 0.1
@@ -1100,13 +1167,13 @@ func _user_11() -> void:
 			Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
 			Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
 			Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.3))
-	elif G.apariencia == 3.0 and G.bg_level == "desert" and G.modo_noche == 0.0:
+	elif G.apariencia == Scr.NSMBU and G.bg_level == "desert" and G.modo_noche == 0.0:
 		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 1.0))
 		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
 		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
 		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
 		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-	elif G.apariencia == 3.0 and G.bg_level == "beach" and G.modo_noche == 0.0:
+	elif G.apariencia == Scr.NSMBU and G.bg_level == "beach" and G.modo_noche == 0.0:
 		if editor == 0.0:
 			spd += 0.1
 		else:
@@ -1117,7 +1184,7 @@ func _user_11() -> void:
 		Scr.__background_set(self, Scr.e__BG.X, 3.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7) - (spd * 3.0)))
 		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
 		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-	elif G.apariencia == 3.0 and G.bg_level == "sky" and G.modo_noche == 0.0:
+	elif G.apariencia == Scr.NSMBU and G.bg_level == "sky" and G.modo_noche == 0.0:
 		if editor == 0.0:
 			spd += 0.1
 		else:
@@ -1129,7 +1196,7 @@ func _user_11() -> void:
 		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
 		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
 		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == 3.0 and G.bg_level == "airship" and G.modo_noche == 0.0:
+	elif G.apariencia == Scr.NSMBU and G.bg_level == "airship" and G.modo_noche == 0.0:
 		if editor == 0.0:
 			spd += 0.1
 		else:
@@ -1141,7 +1208,7 @@ func _user_11() -> void:
 		Scr.__background_set(self, Scr.e__BG.X, 4.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6) - spd))
 		Scr.__background_set(self, Scr.e__BG.X, 5.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5) - (spd * 2.0)))
 		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == 3.0 and G.bg_level == "airship" and G.modo_noche == 1.0:
+	elif G.apariencia == Scr.NSMBU and G.bg_level == "airship" and G.modo_noche == 1.0:
 		if editor == 0.0:
 			spd += 0.1
 		else:
@@ -1153,7 +1220,7 @@ func _user_11() -> void:
 		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
 		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
 		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == 3.0 and G.bg_level == "mountain" and G.modo_noche == 0.0:
+	elif G.apariencia == Scr.NSMBU and G.bg_level == "mountain" and G.modo_noche == 0.0:
 		if editor == 0.0:
 			spd += 0.1
 		else:
@@ -1161,22 +1228,22 @@ func _user_11() -> void:
 		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
 		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
 		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7 - spd)))
+		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7 - spd))
 		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
 		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-	elif G.apariencia == 3.0 and G.bg_level == "mountain" and G.modo_noche == 1.0:
+	elif G.apariencia == Scr.NSMBU and G.bg_level == "mountain" and G.modo_noche == 1.0:
 		if editor == 0.0:
 			spd += 0.1
 		else:
 			spd = 0.0
 		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9)))
+		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
 		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
 		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
 		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
 		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
 		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == 3.0 and G.bg_level == "fall" and G.modo_noche == 0.0:
+	elif G.apariencia == Scr.NSMBU and G.bg_level == "fall" and G.modo_noche == 0.0:
 		if editor == 0.0:
 			spd += 0.1
 		else:
@@ -1185,11 +1252,11 @@ func _user_11() -> void:
 		Scr.__background_set(self, Scr.e__BG.X, 1.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9) - spd))
 		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
 		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-	elif G.apariencia == 3.0 and G.bg_level != "sky" and G.bg_level != "airship" and G.bg_level != "mountain" and G.bg_level != "fall" and G.bg_level != "ground" and G.bg_level != "snow" and G.bg_level != "desert" and G.bg_level != "beach":
+	elif G.apariencia == Scr.NSMBU and G.bg_level != "sky" and G.bg_level != "airship" and G.bg_level != "mountain" and G.bg_level != "fall" and G.bg_level != "ground" and G.bg_level != "snow" and G.bg_level != "desert" and G.bg_level != "beach":
 		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
 		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
 		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-	elif G.apariencia == 2.0 and G.bg_level != "sky" and G.bg_level != "airship":
+	elif G.apariencia == Scr.SMW and G.bg_level != "sky" and G.bg_level != "airship":
 		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
 		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
 		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
@@ -1198,7 +1265,7 @@ func _user_11() -> void:
 # from objects/obj_levelmanager/Draw_0.gml
 func _gm_draw() -> void:
 	if editor == 0.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			_user_10()
 		else:
 			_user_9()

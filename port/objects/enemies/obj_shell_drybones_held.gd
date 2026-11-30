@@ -9,13 +9,13 @@ var imdead3 = null
 func _user_0() -> void:
 	GM.audio_play_sound(Scr.scr_snd_break(self), 0.0, false)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_dry = A.spr_SMB_shell_drybones_deads
-		1.0:
+		Scr.SMB3:
 			s_dry = A.spr_SMB3_shell_drybones_deads
-		2.0:
+		Scr.SMW:
 			s_dry = A.spr_shell_drybones_deads2
-		3.0:
+		Scr.NSMBU:
 			s_dry = A.spr_NSMBU_shell_drybones_deads
 	imdead = GM.instance_create(x, y, A.obj_enemy_dead)
 	imdead.girar = 1.0
@@ -73,7 +73,7 @@ func _user_3() -> void:
 		var block_right = collision_rectangle(((bbox_left - 3.0) + hspeed), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_blockparent, true, false)
 		var block_left = collision_rectangle(bbox_right, (bbox_top + 4.0), ((bbox_right + 1.0) + hspeed), (bbox_bottom - 4.0), A.obj_blockparent, true, false)
 		if hspeed < 0.0 and block_right != null and block_right.ready_v == 0.0:
-			if block_right.object_index == A.obj_flipblock and G.apariencia == 1.0:
+			if block_right.object_index == A.obj_flipblock and G.apariencia == Scr.SMB3:
 				for inst in GM.with_list(block_right):
 					inst.alarm[2] = 1.0
 			elif block_right.object_index == A.obj_onoffblock:
@@ -95,7 +95,7 @@ func _user_3() -> void:
 					inst.event_user(0)
 				GM.other = _o4
 		elif hspeed > 0.0 and block_left != null and block_left.ready_v == 0.0:
-			if block_left.object_index == A.obj_flipblock and G.apariencia == 1.0:
+			if block_left.object_index == A.obj_flipblock and G.apariencia == Scr.SMB3:
 				for inst in GM.with_list(block_left):
 					inst.alarm[2] = 1.0
 			elif block_left.object_index == A.obj_onoffblock:

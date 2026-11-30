@@ -10,21 +10,21 @@ func _create() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB_muncher_night_b
 			else:
 				sprite_index = A.spr_SMB_muncher_b
 			image_speed = 0.1
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB3_muncher_night_b
 			else:
 				sprite_index = A.spr_SMB3_muncher_b
 			image_speed = 0.1
-		2.0:
+		Scr.SMW:
 			image_speed = 0.1
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_muncher_b
 			image_speed = 0.3
 	wings = 0.0
@@ -57,19 +57,19 @@ func _user_0() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				imdead.image_index = 1.0
 			else:
 				imdead.image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				imdead.image_index = 3.0
 			else:
 				imdead.image_index = 2.0
-		2.0:
+		Scr.SMW:
 			imdead.image_index = 4.0
-		3.0:
+		Scr.NSMBU:
 			imdead.image_index = 5.0
 	if dead_h == 0.0:
 		if GM.other.hspeed == 0.0:

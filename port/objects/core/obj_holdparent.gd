@@ -67,10 +67,10 @@ func _step() -> void:
 		if GM.instance_exists(A.obj_mario) and ((col_mario_left != null and i_mario.direct == 1.0) or (col_mario_right != null and i_mario.direct == -1.0)) and object_index != A.obj_shell and object_index != A.obj_shell_empty and object_index != A.obj_spiny_empty and i_mario.bbox_bottom > (bbox_top + 5.0) and i_mario.bbox_top < (bbox_bottom - 4.0) and Scr.scr_canhold(self) > 0.5 and sprite_height <= 30.0 and (object_index != A.obj_spring or (object_index == A.obj_spring and ready_v == 0.0 and ready2 == 0.0)) and inmune == 0.0:
 			for inst in GM.with_list(A.obj_mario):
 				inst.holding = 2.0
-			if G.apariencia == 2.0 and i_mario.isduck == 1.0:
+			if G.apariencia == Scr.SMW and i_mario.isduck == 1.0:
 				for inst in GM.with_list(A.obj_mario):
 					inst.isduckhold = 1.0
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				GM.audio_play_sound(GM.choose(A.snd_NSMBU_hold1, A.snd_NSMBU_hold2), 0.0, false)
 				for inst in GM.with_list(GM.other):  # UNSURE: Step 事件里的 other.id，原版意图疑为 obj_mario；按字面取 GM.other
 					inst.triple_jump = 0.0
@@ -90,7 +90,7 @@ func _step() -> void:
 					inst.y = ((y + (image_index * 4.0)) - 32.0)
 			else:
 				for inst in GM.with_list(A.obj_mario):
-					inst.y = ceilf((bbox_top - (31.0 - vspeed)))
+					inst.y = ceilf(bbox_top - (31.0 - vspeed))
 		if GM.instance_exists(A.obj_mario):
 			if inwall == 0.0:
 				super._step()
@@ -133,14 +133,14 @@ func _step() -> void:
 		else:
 			super._step()
 		if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (i_lava_water.y - 12.0) and G.bg_level == "castle" and object_index != A.obj_bobomb_hold and modo_lava == 0.0:
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				if object_index == A.obj_shell:
 					GM.instance_create(x, (i_lava_water.y - 26.0), A.obj_splash_lava)
 				else:
 					GM.instance_create((x + 8.0), (i_lava_water.y - 26.0), A.obj_splash_lava)
 			modo_lava = 1.0
 		elif GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (i_lava_water.y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0 and object_index != A.obj_bobomb_hold and modo_lava == 0.0:
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				if object_index == A.obj_shell:
 					GM.instance_create(x, (i_lava_water.y - 26.0), A.obj_splash_posion)
 				else:
@@ -164,7 +164,7 @@ func _step_end() -> void:
 		swimming = 0.0
 		vspeed = 0.0
 		if GM.instance_exists(A.obj_mario):
-			if i_mario.helice_fly == 4.0 or i_mario.stuntime > 0.0 or (G.powerup == -82.0 and (not GM.instance_exists(A.obj_mario_transform2))):
+			if i_mario.helice_fly == 4.0 or i_mario.stuntime > 0.0 or (G.powerup == Scr.cs_pballoon and (not GM.instance_exists(A.obj_mario_transform2))):
 				for inst in GM.with_list(A.obj_mario):
 					inst.holding = 0.0
 				y -= 1.0
@@ -193,7 +193,7 @@ func _step_end() -> void:
 					alarm[0] = 1.0
 				x = ((i_mario.x - 8.0) + spin_x)
 			else:
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					depth = -10.0
 					x = ((i_mario.x - 8.0) + (10.0 * i_mario.direct))
 				elif i_mario.turning == 1.0:
@@ -204,21 +204,21 @@ func _step_end() -> void:
 					x = ((i_mario.x - 8.0) + (11.0 * i_mario.direct))
 				shake = 0.0
 				alarm[0] = -1.0
-				if GM.keyboard_check(G.abajo) and i_mario.vspeed == 0.0 and i_mario.gravity == 0.0 and G.apariencia == 2.0:
+				if GM.keyboard_check(G.abajo) and i_mario.vspeed == 0.0 and i_mario.gravity == 0.0 and G.apariencia == Scr.SMW:
 					y = (i_mario.y + 16.0)
 			if (i_mario.y + 4.0) < (GM.camera_get_view_y(GM.view_get_camera(0)) - 20.0):
 				y = (GM.camera_get_view_y(GM.view_get_camera(0)) - 20.0)
-			elif G.powerup == 0.0:
-				if G.apariencia == 3.0:
+			elif G.powerup == Scr.cs_small:
+				if G.apariencia == Scr.NSMBU:
 					y = (i_mario.y + 12.0)
 				else:
 					y = (i_mario.y + 15.0)
-			elif G.apariencia == 3.0:
+			elif G.apariencia == Scr.NSMBU:
 				y = (i_mario.y + 4.0)
 			else:
 				y = (i_mario.y + 12.0)
 			if GM.keyboard_check(G.lanzar_agarrar):
-				if GM.keyboard_check(G.abajo) and i_mario.state < 2.0 and i_mario.stompstyle == 0.0 and G.apariencia != 3.0 and i_mario.helmet == 0.0 and (object_index == A.obj_spiny_empty or object_index == A.obj_shell_empty):
+				if GM.keyboard_check(G.abajo) and i_mario.state < 2.0 and i_mario.stompstyle == 0.0 and G.apariencia != Scr.NSMBU and i_mario.helmet == 0.0 and (object_index == A.obj_spiny_empty or object_index == A.obj_shell_empty):
 					for inst in GM.with_list(A.obj_mario):
 						inst.holding = 0.0
 				else:
@@ -239,16 +239,16 @@ func _step_end() -> void:
 			for inst in GM.with_list(A.obj_player_warp):
 				inst.set("myitem", sprite_index)
 			G.warp_item = sprite_index
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				x = ((i_player_warp.x - 8.0) + (10.0 * i_player_warp.get("direct")))
 			else:
 				x = ((i_player_warp.x - 8.0) + (11.0 * i_player_warp.get("direct")))
-			if G.powerup == 0.0:
-				if G.apariencia == 3.0:
+			if G.powerup == Scr.cs_small:
+				if G.apariencia == Scr.NSMBU:
 					y = (i_player_warp.y + 12.0)
 				else:
 					y = (i_player_warp.y + 15.0)
-			elif G.apariencia == 3.0:
+			elif G.apariencia == Scr.NSMBU:
 				y = (i_player_warp.y + 4.0)
 			else:
 				y = (i_player_warp.y + 12.0)
@@ -258,16 +258,16 @@ func _step_end() -> void:
 		elif GM.instance_exists(A.obj_doormario):
 			for inst in GM.with_list(A.obj_doormario):
 				inst.set("myitem", sprite_index)
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				x = ((i_doormario.x - 8.0) + (10.0 * i_doormario.get("direct")))
 			else:
 				x = ((i_doormario.x - 8.0) + (11.0 * i_doormario.get("direct")))
-			if G.powerup == 0.0:
-				if G.apariencia == 3.0:
+			if G.powerup == Scr.cs_small:
+				if G.apariencia == Scr.NSMBU:
 					y = (i_doormario.y + 12.0)
 				else:
 					y = (i_doormario.y + 15.0)
-			elif G.apariencia == 3.0:
+			elif G.apariencia == Scr.NSMBU:
 				y = (i_doormario.y + 4.0)
 			else:
 				y = (i_doormario.y + 12.0)
@@ -277,16 +277,16 @@ func _step_end() -> void:
 		elif GM.instance_exists(A.obj_doormario_exit):
 			for inst in GM.with_list(A.obj_doormario_exit):
 				inst.set("myitem", sprite_index)
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				x = ((i_doormario_exit.x - 8.0) + (10.0 * i_doormario_exit.get("direct")))
 			else:
 				x = ((i_doormario_exit.x - 8.0) + (11.0 * i_doormario_exit.get("direct")))
-			if G.powerup == 0.0:
-				if G.apariencia == 3.0:
+			if G.powerup == Scr.cs_small:
+				if G.apariencia == Scr.NSMBU:
 					y = (i_doormario_exit.y + 12.0)
 				else:
 					y = (i_doormario_exit.y + 15.0)
-			elif G.apariencia == 3.0:
+			elif G.apariencia == Scr.NSMBU:
 				y = (i_doormario_exit.y + 4.0)
 			else:
 				y = (i_doormario_exit.y + 12.0)
@@ -525,7 +525,7 @@ func _user_2() -> void:
 		alarm[3] = 15.0
 		for inst in GM.with_list(A.obj_mario):
 			inst.isduckhold = 0.0
-	elif GM.keyboard_check(G.arriba) and G.apariencia == 2.0:
+	elif GM.keyboard_check(G.arriba) and G.apariencia == Scr.SMW:
 		GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 		var _o: GMObject = GM.other
 		GM.other = self
@@ -540,7 +540,7 @@ func _user_2() -> void:
 			hspeed = 0.0
 		else:
 			hspeed = (i_mario.direct / 2.0)
-		vspeed = (-((6.125 - (3.5 * swimming))))
+		vspeed = (-(6.125 - (3.5 * swimming)))
 		if collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_solid, false, false) != null or collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_bullebill_base, false, false) != null or collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_muncher, false, false) != null:
 			inwall = 1.0
 		inmune = 1.0
@@ -548,7 +548,7 @@ func _user_2() -> void:
 		for inst in GM.with_list(A.obj_mario):
 			inst.isduckhold = 0.0
 	else:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_play_sound(GM.choose(A.snd_NSMBU_throw1, A.snd_NSMBU_throw2, A.snd_NSMBU_throw1), 0.0, false)
 		else:
 			GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
@@ -567,7 +567,7 @@ func _user_2() -> void:
 		y += 1.0
 		bouncy = 1.0
 		if (collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_solid, false, false) == null) and (collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_bullebill_base, false, false) == null) and (collision_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, A.obj_physicssolid, false, false) == null):
-			vspeed = (-((1.5 - swimming)))
+			vspeed = (-(1.5 - swimming))
 			hspeed = (((2.0 - swimming) + absf(i_mario.hspeed)) * GM.gm_sign(i_mario.direct))
 		else:
 			inwall = 1.0
@@ -701,7 +701,7 @@ func _user_4() -> void:
 
 # from objects/obj_holdparent/Other_15.gml
 func _user_5() -> void:
-	vspeed = (-((3.0 - (1.5 * swimming))))
+	vspeed = (-(3.0 - (1.5 * swimming)))
 	if GM.other.hspeed == 0.0:
 		if ((GM.other.bbox_left + GM.other.bbox_right) / 2.0) < ((bbox_left + bbox_right) / 2.0):
 			hspeed = 0.6

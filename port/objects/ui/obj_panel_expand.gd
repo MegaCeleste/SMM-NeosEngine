@@ -92,7 +92,7 @@ func _create() -> void:
 			img_pendiente1 = 205.0
 			img_pinchos = 106.0
 			img_block = 64.0
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				img_rock = 19.0
 			else:
 				img_rock = 21.0
@@ -112,7 +112,7 @@ func _create() -> void:
 				img_pendiente1 = 202.0
 			img_pinchos = 106.0
 			img_block = 66.0
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				img_rock = 19.0
 			else:
 				img_rock = 21.0

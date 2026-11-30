@@ -143,33 +143,33 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_parent_sounds):
 			inst.visible = false
 			inst.event_user(3)
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		if GM.instance_exists(A.obj_ground3):
 			if (G.bg_level == "castle") and (not GM.instance_exists(A.obj_axe_smw)):
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 16.0), (GM.instance_find(A.obj_ground3, 0).y - 16.0), A.obj_axe_smw)
 			elif G.bg_level != "castle":
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 4.0), (GM.instance_find(A.obj_ground3, 0).y - 176.0), A.obj_flagpole)
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 80.0), (GM.instance_find(A.obj_ground3, 0).y - 48.0), A.obj_SMB_castle)
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if GM.instance_exists(A.obj_ground3):
 			if (G.bg_level == "castle") and (not GM.instance_exists(A.obj_axe_smw)):
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 16.0), (GM.instance_find(A.obj_ground3, 0).y - 16.0), A.obj_axe_smw)
 			elif (G.bg_level != "castle") and (not GM.instance_exists(A.obj_goalcard)):
 				GM.instance_create(GM.instance_find(A.obj_ground3, 0).x, (GM.instance_find(A.obj_ground3, 0).y - 64.0), A.obj_goalcard)
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		if GM.instance_exists(A.obj_ground3):
 			if (G.bg_level == "castle") and (not GM.instance_exists(A.obj_axe_smw)):
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 16.0), (GM.instance_find(A.obj_ground3, 0).y - 16.0), A.obj_axe_smw)
 			elif G.bg_level != "castle":
 				GM.instance_create(GM.instance_find(A.obj_ground3, 0).x, (GM.instance_find(A.obj_ground3, 0).y - 137.0), A.obj_goalgate)
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		if GM.instance_exists(A.obj_ground3):
 			if (G.bg_level == "castle") and (not GM.instance_exists(A.obj_axe_smw)):
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 16.0), (GM.instance_find(A.obj_ground3, 0).y - 16.0), A.obj_axe_smw)
 			elif G.bg_level != "castle":
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 8.0), (GM.instance_find(A.obj_ground3, 0).y - 170.0), A.obj_flagpole)
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 80.0), (GM.instance_find(A.obj_ground3, 0).y - 48.0), A.obj_SMB_castle)
-	elif G.apariencia == 4.0:
+	elif G.apariencia == Scr.SMB2:
 		if GM.instance_exists(A.obj_ground3):
 			if (G.bg_level == "castle") and (not GM.instance_exists(A.obj_axe_smw)):
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 16.0), (GM.instance_find(A.obj_ground3, 0).y - 16.0), A.obj_axe_smw)
@@ -429,7 +429,7 @@ static func scr_edit_to_play(me: GMObject):
 	if GM.instance_exists(A.obj_ninji_res):
 		for inst in GM.with_list(A.obj_ninji_res):
 			inst.visible = false
-			if G.apariencia != 3.0:
+			if G.apariencia != Scr.NSMBU:
 				GM.instance_create(inst.x, inst.y, A.obj_ninji)
 			else:
 				GM.instance_create(inst.x + 5.0, inst.y + 7.0, A.obj_NSMBU_ninji)
@@ -605,7 +605,7 @@ static func scr_edit_to_play(me: GMObject):
 	if GM.instance_exists(A.obj_boomboom_res):
 		for inst in GM.with_list(A.obj_boomboom_res):
 			inst.visible = false
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_NSMBU_boomboom)):
 					inst2.key = inst.key
 			else:
@@ -614,7 +614,7 @@ static func scr_edit_to_play(me: GMObject):
 	if GM.instance_exists(A.obj_boomboom_b_res):
 		for inst in GM.with_list(A.obj_boomboom_b_res):
 			inst.visible = false
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_NSMBU_boomboom_b)):
 					inst2.key = inst.key
 			else:
@@ -624,22 +624,22 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_bowser_res):
 			inst.visible = false
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					for inst2 in GM.with_list(GM.instance_create((inst.x + 16.0), (inst.y + 16.0), A.obj_SMB_bowser)):
 						inst2.key = inst.key
-				1.0:
+				Scr.SMB3:
 					for inst2 in GM.with_list(GM.instance_create((inst.x + 16.0), (inst.y + 16.0), A.obj_SMB3_bowser)):
 						inst2.key = inst.key
-				2.0:
+				Scr.SMW:
 					for inst2 in GM.with_list(GM.instance_create((inst.x + 16.0), (inst.y + 16.0), A.obj_SMW_bowser)):
 						inst2.key = inst.key
-				3.0:
+				Scr.NSMBU:
 					for inst2 in GM.with_list(GM.instance_create((inst.x + 16.0), (inst.y + 16.0), A.obj_NSMBU_bowser)):
 						inst2.key = inst.key
 	if GM.instance_exists(A.obj_bowserjr_res):
 		for inst in GM.with_list(A.obj_bowserjr_res):
 			inst.visible = false
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_NSMBU_bowserjr)):
 					inst2.key = inst.key
 					inst2.wings = inst.wings
@@ -656,7 +656,7 @@ static func scr_edit_to_play(me: GMObject):
 				inst2.wings = inst.wings
 				inst2.inup = inst.inup
 				if inst.wings == 1.0:
-					if G.apariencia == 3.0:
+					if G.apariencia == Scr.NSMBU:
 						inst2.image_index = 1.0
 					else:
 						inst2.sprite_index = A.spr_spiny_wings
@@ -731,7 +731,7 @@ static func scr_edit_to_play(me: GMObject):
 	if GM.instance_exists(A.obj_charginchuck_res):
 		for inst in GM.with_list(A.obj_charginchuck_res):
 			inst.visible = false
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_NSMBU_charginchuck)):
 					inst2.wings = inst.wings
 					inst2.paracaidas = inst.paracaidas
@@ -769,7 +769,7 @@ static func scr_edit_to_play(me: GMObject):
 					inst2.wings = inst.wings
 			else:
 				for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), (inst.y + 8.0), A.obj_boo)):
-					if G.apariencia == 3.0:
+					if G.apariencia == Scr.NSMBU:
 						inst2.sprite_index = A.spr_NSMBU_boo_stretch
 					else:
 						inst2.sprite_index = A.spr_boo_stretch
@@ -778,11 +778,11 @@ static func scr_edit_to_play(me: GMObject):
 	if GM.instance_exists(A.obj_egg_res):
 		for inst in GM.with_list(A.obj_egg_res):
 			inst.visible = false
-			if G.apariencia < 2.0:
+			if G.apariencia < Scr.SMW:
 				h = 8.0
 			else:
 				h = 0.0
-			if G.apariencia < 3.0:
+			if G.apariencia < Scr.NSMBU:
 				if inst.wings == 0.0:
 					for inst2 in GM.with_list(GM.instance_create((inst.x + h), inst.y, A.obj_egg)):
 						inst2.wings = inst.wings
@@ -794,11 +794,11 @@ static func scr_edit_to_play(me: GMObject):
 	if GM.instance_exists(A.obj_egg_red_res):
 		for inst in GM.with_list(A.obj_egg_red_res):
 			inst.visible = false
-			if G.apariencia == 2.0:
+			if G.apariencia == Scr.SMW:
 				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_egg_red)):
 					inst2.wings = inst.wings
 					inst2.paracaidas = inst.paracaidas
-			elif G.apariencia != 3.0:
+			elif G.apariencia != Scr.NSMBU:
 				for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_egg_red)):
 					inst2.wings = inst.wings
 					inst2.paracaidas = inst.paracaidas
@@ -986,22 +986,22 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_hen_mushroom_res):
 			inst.visible = false
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_hen_mushroom)):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
 						inst2.progresivo = inst.progresivo
-				1.0:
+				Scr.SMB3:
 					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_hammersuit)):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
 						inst2.progresivo = inst.progresivo
-				2.0:
+				Scr.SMW:
 					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_pballon)):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
 						inst2.progresivo = inst.progresivo
-				3.0:
+				Scr.NSMBU:
 					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_penguin_suit)):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
@@ -1016,7 +1016,7 @@ static func scr_edit_to_play(me: GMObject):
 	if GM.instance_exists(A.obj_superflower_res):
 		for inst in GM.with_list(A.obj_superflower_res):
 			inst.visible = false
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_fireflower)):
 					inst2.wings = inst.wings
 					inst2.paracaidas = inst.paracaidas
@@ -1030,22 +1030,22 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_frogsuit_res):
 			inst.visible = false
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_link)):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
 						inst2.progresivo = inst.progresivo
-				1.0:
+				Scr.SMB3:
 					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_frogsuit)):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
 						inst2.progresivo = inst.progresivo
-				2.0:
+				Scr.SMW:
 					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_pballon)):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
 						inst2.progresivo = inst.progresivo
-				3.0:
+				Scr.NSMBU:
 					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_superarcon)):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
@@ -1054,12 +1054,12 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_cap_res):
 			inst.visible = false
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_megamushroom)):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
 						inst2.progresivo = inst.progresivo
-				3.0:
+				Scr.NSMBU:
 					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_propellershroom)):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
@@ -1149,7 +1149,7 @@ static func scr_edit_to_play(me: GMObject):
 			elif inst.sprout == -1.0:
 				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_block_multicoin)):
 					match G.apariencia:
-						0.0:
+						Scr.SMB:
 							inst2.sprite_index = A.spr_SMB_qblock
 							inst2.image_speed = 0.0
 							match G.bg_level:
@@ -1166,7 +1166,7 @@ static func scr_edit_to_play(me: GMObject):
 									inst2.image_index = 1.0
 								_:
 									inst2.image_index = 0.0
-						1.0:
+						Scr.SMB3:
 							# switch global.bg_level：原版 case "mountain" 的 else 分支没有 break，会落入 default；两条路径结果相同，已合并
 							match G.bg_level:
 								"castle":
@@ -1186,10 +1186,10 @@ static func scr_edit_to_play(me: GMObject):
 									else:
 										inst2.sprite_index = A.spr_SMB3_qblock
 							inst2.image_speed = 0.15
-						2.0:
+						Scr.SMW:
 							inst2.image_speed = 0.0
 							inst2.sprite_index = A.spr_flipblock
-						3.0:
+						Scr.NSMBU:
 							# switch global.bg_level（case/default 内的 break 都只是跳出 switch）
 							match G.bg_level:
 								"castle":
@@ -1213,7 +1213,7 @@ static func scr_edit_to_play(me: GMObject):
 			else:
 				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_block)):
 					match G.apariencia:
-						0.0:
+						Scr.SMB:
 							inst2.sprite_index = A.spr_SMB_qblock
 							inst2.image_speed = 0.0
 							match G.bg_level:
@@ -1230,7 +1230,7 @@ static func scr_edit_to_play(me: GMObject):
 									inst2.image_index = 1.0
 								_:
 									inst2.image_index = 0.0
-						1.0:
+						Scr.SMB3:
 							# switch global.bg_level：原版 case "mountain" 的 else 分支没有 break，会落入 default；两条路径结果相同，已合并
 							match G.bg_level:
 								"castle":
@@ -1250,10 +1250,10 @@ static func scr_edit_to_play(me: GMObject):
 									else:
 										inst2.sprite_index = A.spr_SMB3_qblock
 							inst2.image_speed = 0.15
-						2.0:
+						Scr.SMW:
 							inst2.image_speed = 0.0
 							inst2.sprite_index = A.spr_flipblock
-						3.0:
+						Scr.NSMBU:
 							# switch global.bg_level（case/default 内的 break 都只是跳出 switch）
 							match G.bg_level:
 								"castle":

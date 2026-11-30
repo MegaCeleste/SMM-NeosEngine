@@ -15,15 +15,15 @@ var anim: float = 0.0
 func _create() -> void:
 	var vuelo
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_cheepcheep
 			sprite_wings = A.spr_SMB_wings
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_cheepcheep
 			sprite_wings = A.spr_SMB3_wings
-		2.0:
+		Scr.SMW:
 			sprite_wings = A.spr_wings
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_cheepcheep
 			sprite_wings = A.spr_NSMBU_wings_enemigos
 	hardness = 0.0
@@ -44,7 +44,7 @@ func _create() -> void:
 	lava = 0.0
 	anim = 0.0
 	swimming = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.125
@@ -136,7 +136,7 @@ func _step() -> void:
 				else:
 					hspeed += 0.015
 	if lava == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			anim += 0.5
 		else:
 			anim += 0.15
@@ -178,9 +178,9 @@ func _alarm_0() -> void:
 func _alarm_1() -> void:
 	for inst in GM.with_list(GM.instance_create(((x - 4.0) + GM.random(GM.gm_round(16.0))), ((y - 4.0) + GM.random(GM.gm_round(16.0))), A.obj_smoke)):
 		match G.apariencia:
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_fire_rest
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_fire_rest
 			_:
 				inst.sprite_index = A.spr_SMB3_fire_rest
@@ -271,22 +271,22 @@ func _user_14() -> void:
 func _gm_draw() -> void:
 	if lava == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				if G.bg_level == "forest":
 					GM.draw_sprite(A.spr_SMB_purple_cheepcheep, anim, x, y)
 				else:
 					GM.draw_sprite(A.spr_SMB3_fire_cheepcheep, anim, x, y)
-			1.0:
+			Scr.SMB3:
 				if G.bg_level == "forest":
 					GM.draw_sprite(A.spr_SMB3_purple_cheepcheep, anim, x, y)
 				else:
 					GM.draw_sprite(A.spr_SMB3_fire_cheepcheep, anim, x, y)
-			2.0:
+			Scr.SMW:
 				if G.bg_level == "forest":
 					GM.draw_sprite(A.spr_purple_cheepcheep, anim, x, y)
 				else:
 					GM.draw_sprite(A.spr_fire_cheepcheep, anim, x, y)
-			3.0:
+			Scr.NSMBU:
 				if G.bg_level == "forest":
 					GM.draw_sprite(A.spr_NSMBU_pocion_cheepcheep, anim, x, y)
 				else:

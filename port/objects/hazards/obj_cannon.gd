@@ -19,17 +19,17 @@ func _create() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB_cannon_night
 			else:
 				sprite_index = A.spr_SMB_cannon
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB3_cannon_night
 			else:
 				sprite_index = A.spr_SMB3_cannon
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_cannon
 	direct = 0.0
 	u = 0.0
@@ -47,7 +47,7 @@ func _create() -> void:
 
 # from objects/obj_cannon/Step_0.gml
 func _step() -> void:
-	if G.apariencia == 3.0 and anim_shoot > 0.0:
+	if G.apariencia == Scr.NSMBU and anim_shoot > 0.0:
 		if anim_shoot >= 12.5:
 			anim_shoot = 0.0
 		else:
@@ -77,9 +77,9 @@ func _alarm_0() -> void:
 		return
 	GM.audio_stop_sound(Scr.scr_snd_explode(self))
 	GM.audio_play_sound(Scr.scr_snd_explode(self), 0.0, false)
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		anim_shoot = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		# ORIG-BUG: 生成位置的 y 偏移用的是内置 direction（speed 为 0 时恒为 0）而不是 direct，x 偏移用的是 direct。照搬
 		for inst in GM.with_list(GM.instance_create(((x + 8.0) + GM.lengthdir_x(8.0, direct)), ((y + 8.0) + GM.lengthdir_y(8.0, direction)), A.obj_smoke)):
 			inst.sprite_index = A.spr_NSMBU_cannon_smoke
@@ -106,13 +106,13 @@ func _user_0() -> void:
 	imdead.girar = 1.0
 	imdead.image_speed = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_cannon_deads
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_cannon_deads
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_cannon_deads
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_cannon_deads
 	if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
 		imdead.image_index = 1.0
@@ -280,7 +280,7 @@ func _user_14() -> void:
 
 # from objects/obj_cannon/Draw_0.gml
 func _gm_draw() -> void:
-	if G.apariencia == 3.0 and anim_shoot > 0.0:
+	if G.apariencia == Scr.NSMBU and anim_shoot > 0.0:
 		GM.draw_sprite_ext(sprite_anim, anim_shoot, (x + 7.0), (y + 7.0), 1.0, 1.0, direct, GM.c_white, 1.0)
 	else:
 		GM.draw_sprite_ext(sprite_index, (direct / 45.0), x, y, 1.0, 1.0, 0.0, GM.c_white, 1.0)

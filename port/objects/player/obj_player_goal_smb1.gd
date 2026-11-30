@@ -43,11 +43,11 @@ func _create() -> void:
 # from objects/obj_player_goal_smb1/Step_0.gml
 func _step() -> void:
 	match G.powerup:
-		0.0:
+		Scr.cs_small:
 			mask_index = A.spr_smallmask
-		-85.0:
+		Scr.cs_link:
 			mask_index = A.spr_smallmask
-		-77.0:
+		Scr.cs_mega:
 			mask_index = A.spr_megamask
 		_:
 			mask_index = A.spr_bigmask
@@ -147,7 +147,7 @@ func _alarm_5() -> void:
 
 # from objects/obj_player_goal_smb1/Alarm_11.gml
 func _alarm_11() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_flag_decender, 0.0, false)
 	else:
 		GM.audio_play_sound(A.snd_SMB_flag_decender, 0.0, false)
@@ -157,9 +157,9 @@ func _alarm_11() -> void:
 # from objects/obj_player_goal_smb1/Collision_obj_flagpole.gml
 func _collision_obj_flagpole(other: GMObject) -> void:
 	if (ready_v == 0.0 and ready4 == 0.0 and GM.instance_exists(A.obj_SMB_flag) and GM.instance_find(A.obj_SMB_flag, 0).ready_v == 1.0 and y > (other.y + 128.0) and in_solid == 0.0) or (ready_v == 0.0 and ready4 == 0.0 and in_solid == 1.0):
-		if G.powerup == -85.0:
+		if G.powerup == Scr.cs_link:
 			GM.audio_play_sound(A.snd_SMB_clear_link, 0.0, false)
-		elif G.powerup == -50.0:
+		elif G.powerup == Scr.cs_superball:
 			GM.audio_play_sound(A.snd_SMB_clear_superball, 0.0, false)
 		else:
 			GM.audio_play_sound(A.bgm_sm1clear, 0.0, false)
@@ -224,11 +224,11 @@ func _user_4() -> void:
 
 # from objects/obj_player_goal_smb1/Other_23.gml
 func _user_13() -> void:
-	if G.powerup == 0.0:
+	if G.powerup == Scr.cs_small:
 		mask_index = A.spr_smallmask
-	elif G.powerup == -77.0:
+	elif G.powerup == Scr.cs_mega:
 		mask_index = A.spr_megamask
-	elif G.powerup == -85.0:
+	elif G.powerup == Scr.cs_link:
 		mask_index = A.spr_smallmask
 	else:
 		mask_index = A.spr_bigmask

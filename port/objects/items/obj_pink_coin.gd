@@ -10,15 +10,15 @@ func _create() -> void:
 		if (G.pink_coin1_x == x and G.pink_coin1_y == y) or (G.pink_coin2_x == x and G.pink_coin2_y == y) or (G.pink_coin3_x == x and G.pink_coin3_y == y) or (G.pink_coin4_x == x and G.pink_coin4_y == y) or (G.pink_coin5_x == x and G.pink_coin5_y == y) or (G.pink_coin6_x == x and G.pink_coin6_y == y) or (G.pink_coin7_x == x and G.pink_coin7_y == y) or (G.pink_coin8_x == x and G.pink_coin8_y == y) or (G.pink_coin9_x == x and G.pink_coin9_y == y) or (G.pink_coin10_x == x and G.pink_coin10_y == y):
 			instance_destroy()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_pink_coin
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_pink_coin
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_pink_coin
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_pink_coin
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.3
 	else:
 		image_speed = 0.15
@@ -114,7 +114,7 @@ func _user_0() -> void:
 			inst.sprite_index = A.spr_pink_coin_get
 	else:
 		lock = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 1.0
 	else:
 		image_speed = 0.4

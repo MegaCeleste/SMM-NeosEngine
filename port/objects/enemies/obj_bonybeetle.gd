@@ -15,24 +15,24 @@ var imdead3 = null
 # from objects/obj_bonybeetle/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bonybeetle
 			s_bonybeetle = A.spr_SMB_bonybeetle
 			s_bonybeetle_shell = A.spr_SMB_bonybeetle_shell
 			sprite_wings = A.spr_SMB_wings
 			para_y = 2.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bonybeetle
 			s_bonybeetle = A.spr_SMB3_bonybeetle
 			s_bonybeetle_shell = A.spr_SMB3_bonybeetle_shell
 			sprite_wings = A.spr_SMB3_wings
 			para_y = 0.0
-		2.0:
+		Scr.SMW:
 			s_bonybeetle = A.spr_bonybeetle
 			s_bonybeetle_shell = A.spr_bonybeetle_shell
 			sprite_wings = A.spr_wings
 			para_y = 0.0
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bonybeetle
 			s_bonybeetle = A.spr_NSMBU_bonybeetle
 			s_bonybeetle_shell = A.spr_SMB_bonybeetle_shell
@@ -53,7 +53,7 @@ func _create() -> void:
 	direct = -1.0
 	spiny = 0.0
 	alarm[10] = 2.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.125
@@ -120,7 +120,7 @@ func _step() -> void:
 
 # from objects/obj_bonybeetle/Step_2.gml
 func _step_end() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		match sprite_index:
 			A.spr_NSMBU_bonybeetle_start:
 				if image_index >= 29.5:
@@ -166,7 +166,7 @@ func _step_end() -> void:
 # from objects/obj_bonybeetle/Alarm_0.gml
 func _alarm_0() -> void:
 	hspeed = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_bonybeetle_start
 		image_speed = 0.5
 		image_index = 0.0
@@ -203,13 +203,13 @@ func _user_0() -> void:
 	GM.audio_stop_sound(Scr.scr_snd_break(self))
 	GM.audio_play_sound(Scr.scr_snd_break(self), 0.0, false)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_dry = A.spr_SMB_bonybeetle_deads
-		1.0:
+		Scr.SMB3:
 			s_dry = A.spr_SMB3_bonybeetle_deads
-		2.0:
+		Scr.SMW:
 			s_dry = A.spr_bonybeetle_deads
-		3.0:
+		Scr.NSMBU:
 			s_dry = A.spr_NSMBU_bonybeetle_deads
 	imdead = GM.instance_create(x, y, A.obj_enemy_dead)
 	imdead.girar = 1.0

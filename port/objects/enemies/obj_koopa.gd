@@ -15,21 +15,21 @@ var imheld = null
 # from objects/obj_koopa/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_koopa
 			sprite_wings = A.spr_SMB_wings
 			para_y = 2.0
 			image_speed = 0.1
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_koopa
 			sprite_wings = A.spr_SMB3_wings
 			para_y = 0.0
 			image_speed = 0.1
-		2.0:
+		Scr.SMW:
 			sprite_wings = A.spr_wings
 			para_y = 0.0
 			image_speed = 0.1
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_koopa
 			sprite_wings = A.spr_NSMBU_wings_enemigos
 			para_y = 0.0
@@ -92,7 +92,7 @@ func _step() -> void:
 	elif hspeed < 0.0:
 		direct = -1.0
 	if wings == 1.0 and GM.instance_exists(A.obj_mario):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			wings_anim += 0.5
 		else:
 			wings_anim += 0.12
@@ -129,14 +129,14 @@ func _step() -> void:
 	else:
 		image_angle = 0.0
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
 			inst.set("direct", self.direct)
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -157,7 +157,7 @@ func _alarm_10() -> void:
 					hspeed = (0.5 * direct)
 			else:
 				alarm[10] = 2.0
-			if G.apariencia == 3.0 and paracaidas == 1.0:
+			if G.apariencia == Scr.NSMBU and paracaidas == 1.0:
 				sprite_index = A.spr_NSMBU_koopa_fly
 
 
@@ -166,13 +166,13 @@ func _user_0() -> void:
 	imdead = GM.instance_create(x, (y + 8.0), A.obj_enemy_dead)
 	imdead.girar = 1.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_shell_deads
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_koopa_deads
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_shell_deads
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_NSMBU_shell_deads
 	var lm = GM.instance_find(A.obj_levelmanager, 0)
 	if key == 1.0 and lm.editor == 0.0:
@@ -205,19 +205,19 @@ func _user_1() -> void:
 			inst.event_user(1)
 		GM.other = _o
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_shell)):
 					inst.sprite_index = A.spr_SMB_shell
 					inst.key = self.key
 					inst.alarm[3] = 540.0
 					inst.alarm[4] = 640.0
-			1.0:
+			Scr.SMB3:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_shell)):
 					inst.sprite_index = A.spr_SMB3_shell
 					inst.key = self.key
 					inst.alarm[3] = 540.0
 					inst.alarm[4] = 640.0
-			2.0:
+			Scr.SMW:
 				GM.instance_create(x, y, A.obj_shell)
 				var mario = GM.instance_find(A.obj_mario, 0)
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_beachkoopa)):
@@ -231,7 +231,7 @@ func _user_1() -> void:
 					inst.alarm[11] = 30.0
 					inst.set("ready_v", 0.0)
 					inst.set("key", self.key)
-			3.0:
+			Scr.NSMBU:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_shell)):
 					inst.sprite_index = A.spr_NSMBU_shell
 					inst.set("direct", self.direct)
@@ -251,15 +251,15 @@ func _user_1() -> void:
 func _user_5() -> void:
 	imheld = GM.instance_create(x, (y - 2.0), A.obj_shell)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imheld.sprite_index = A.spr_SMB_shell
-		1.0:
+		Scr.SMB3:
 			imheld.sprite_index = A.spr_SMB3_shell
-		2.0:
+		Scr.SMW:
 			imheld.sprite_index = A.spr_shell_inside
 			imheld.koopainside = 1.0
 			imheld.alarm[5] = 120.0
-		3.0:
+		Scr.NSMBU:
 			imheld.sprite_index = A.spr_NSMBU_shell
 	imheld.flip = 1.0
 	imheld.key = key
@@ -279,7 +279,7 @@ func _user_5() -> void:
 
 # from objects/obj_koopa/Other_17.gml
 func _user_7() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if object_index == A.obj_koopa_b:
 			sprite_index = A.spr_NSMBU_koopa_b
 		else:

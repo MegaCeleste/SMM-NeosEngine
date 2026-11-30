@@ -50,7 +50,7 @@ func _create() -> void:
 	GM.aset(color, 0, GM.make_colour_rgb(255.0, 255.0, 72.0))
 	GM.aset(color, 1, GM.make_colour_rgb(254.0, 138.0, 139.0))
 	GM.aset(color, 2, GM.make_colour_rgb(102.0, 245.0, 157.0))
-	if G.powerup == 0.0:
+	if G.powerup == Scr.cs_small:
 		my_y = 15.0
 	else:
 		my_y = 12.0
@@ -66,7 +66,7 @@ func _step() -> void:
 	var altura: float = 0.0
 	var mario2: int = 0
 	if destruir == 1.0:
-		if G.powerup == 0.0:
+		if G.powerup == Scr.cs_small:
 			altura = 17.0
 		else:
 			altura = 27.0
@@ -76,22 +76,22 @@ func _step() -> void:
 			x += ((pos_center - x) * 0.4)
 	if salir == 1.0:
 		if (vspeed > 0.0 and y > (ystart + 20.0) and direction == 270.0) or (vspeed > 0.0 and direction == 270.0 and collision_rectangle((x - 8.0), (y + 32.0), (x + 8.0), (y + 34.0), A.obj_solidtop, false, false) != null and y > (ystart + 16.0)) or (vspeed < 0.0 and y < (ystart - 32.0) and direction == 90.0) or (hspeed < 0.0 and x < (xstart - 24.0) and direction == 180.0) or (hspeed > 0.0 and x > (xstart + 24.0) and direction == 0.0):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				mario2 = A.obj_marioU
 			else:
 				mario2 = A.obj_mario
 			for inst in GM.with_list(GM.instance_create(x, y, mario2)):
 				if self.direction == 180.0:
 					inst.direct = -1.0
-				if G.powerup != 0.0 and (self.direction == 90.0 or self.direction == 270.0) and inst.collision_rectangle((self.x - 8.0), self.y, (self.x + 8.0), (self.y + 8.0), A.obj_solid, false, false) != null:
-					if inst.holding == 2.0 and G.apariencia == 2.0:
+				if G.powerup != Scr.cs_small and (self.direction == 90.0 or self.direction == 270.0) and inst.collision_rectangle((self.x - 8.0), self.y, (self.x + 8.0), (self.y + 8.0), A.obj_solid, false, false) != null:
+					if inst.holding == 2.0 and G.apariencia == Scr.SMW:
 						inst.isduckhold = 1.0
 					inst.isduck = 1.0
 				inst.holding = self.holding
 				inst.helmet = self.helmet
 				G.warp_item = -4.0
 				inst.walljump = 2.0
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					inst.alarm[11] = 10.0
 			instance_destroy()
 	if canmove == 1.0:
@@ -108,7 +108,7 @@ func _step() -> void:
 # from objects/obj_player_warp/Step_2.gml
 func _step_end() -> void:
 	var sprite
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if direction == 90.0 or direction == 270.0:
 			if holding == 0.0:
 				sprite_index = Scr.scr_NSMBU_ground_idle(self)
@@ -232,7 +232,7 @@ func _user_0() -> void:
 func _user_1() -> void:
 	# / @description Star effects
 	if G.effect_star == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			if cp_cont == 0.0:
 				flashAlpha -= 0.05
 				if flashAlpha < 0.6:
@@ -270,8 +270,8 @@ func _gm_draw() -> void:
 	var iindex
 	var pos
 	match G.apariencia:
-		0.0:
-			if G.powerup == -77.0:
+		Scr.SMB:
+			if G.powerup == Scr.cs_mega:
 				drybones_shell = A.spr_SMB_kuribo_drybones_mega
 				bota_roja = A.spr_SMB_kuriboshoe2_big
 				bota_verde = A.spr_kuriboshoe_big
@@ -279,11 +279,11 @@ func _gm_draw() -> void:
 				drybones_shell = A.spr_SMB_kuribo_drybones
 				bota_roja = A.spr_SMB_kuriboshoe2
 				bota_verde = A.spr_SMB_kuriboshoe
-		1.0:
+		Scr.SMB3:
 			drybones_shell = A.spr_SMB3_kuribo_drybones
 			bota_roja = A.spr_kuriboshoe2
 			bota_verde = A.spr_kuriboshoe
-		3.0:
+		Scr.NSMBU:
 			drybones_shell = A.spr_NSMBU_kuribo_drybones
 			bota_roja = A.spr_kuriboshoe2
 			bota_verde = A.spr_SMB_kuriboshoe
@@ -312,7 +312,7 @@ func _gm_draw() -> void:
 				GM.draw_sprite_ext(A.spr_cap_stay_yoshi, 0.0, (x - (4.0 * direct)), (y - 9.0), direct, 1.0, 0.0, GM.c_white, image_alpha)
 		elif G.yoshi == 2.0:
 			if GM.instance_exists(A.obj_kuribo_drybones):
-				if G.powerup == -77.0:
+				if G.powerup == Scr.cs_mega:
 					GM.draw_sprite_ext(Scr.scr_mario_drybones(self), 0.0, GM.gm_round(x), (y - 16.0), direct, 1.0, 0.0, GM.c_white, image_alpha)
 				else:
 					GM.draw_sprite_ext(Scr.scr_mario_drybones(self), 0.0, GM.gm_round(x), y, direct, 1.0, 0.0, GM.c_white, image_alpha)
@@ -320,22 +320,22 @@ func _gm_draw() -> void:
 				if GM.instance_exists(A.obj_cap_mario):
 					GM.draw_sprite_ext(A.spr_cap_stay_yoshi, 0.0, x, (y - 2.0), direct, 1.0, 0.0, GM.c_white, image_alpha)
 			elif GM.instance_exists(A.obj_kuriboshoe2):
-				if G.powerup == -77.0:
+				if G.powerup == Scr.cs_mega:
 					GM.draw_sprite_ext(Scr.scr_mario_shoe(self), 0.0, GM.gm_round(x), (y - 16.0), direct, 1.0, 0.0, GM.c_white, image_alpha)
 				else:
 					GM.draw_sprite_ext(Scr.scr_mario_shoe(self), 0.0, GM.gm_round(x), y, direct, 1.0, 0.0, GM.c_white, image_alpha)
 				GM.draw_sprite_ext(bota_roja, 0.0, GM.gm_round(x), (y + 17.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 			elif GM.instance_exists(A.obj_kuriboshoe):
-				if G.powerup == -77.0:
+				if G.powerup == Scr.cs_mega:
 					GM.draw_sprite_ext(Scr.scr_mario_shoe(self), 0.0, GM.gm_round(x), (y - 16.0), direct, 1.0, 0.0, GM.c_white, image_alpha)
 				else:
 					GM.draw_sprite_ext(Scr.scr_mario_shoe(self), 0.0, GM.gm_round(x), y, direct, 1.0, 0.0, GM.c_white, image_alpha)
 				GM.draw_sprite_ext(bota_verde, 0.0, GM.gm_round(x), (y + 16.0), direct, 1.0, 0.0, GM.c_white, 1.0)
 	else:
-		if G.powerup == 3.0:
+		if G.powerup == Scr.cs_hero:
 			GM.draw_sprite_ext(A.spr_cap_stay_start, 0.0, GM.gm_round(x), y, direct, 1.0, 0.0, GM.c_white, image_alpha)
 		if holding == 2.0:
-			if G.powerup == -85.0:
+			if G.powerup == Scr.cs_link:
 				if direction == 90.0 or direction == 270.0:
 					pos = 1.0
 				else:

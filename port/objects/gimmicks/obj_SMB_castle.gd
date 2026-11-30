@@ -6,7 +6,7 @@ var active: float = 0.0
 
 # from objects/obj_SMB_castle/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_castle
 		if G.bg_level == "ground":
 			image_index = 0.0
@@ -61,7 +61,7 @@ func _step() -> void:
 		if _g.y == (y + 16.0) and _g.x > (x + 37.0) and _g.x < (x + 40.0) and _g.vspeed == 0.0:
 			for inst in GM.with_list(A.obj_SMB_castle_front):
 				inst.depth = -10.0
-			if active == 0.0 and G.apariencia != 3.0:
+			if active == 0.0 and G.apariencia != Scr.NSMBU:
 				alarm[0] = 90.0
 				active = 1.0
 

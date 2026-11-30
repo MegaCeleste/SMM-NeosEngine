@@ -9,17 +9,17 @@ var tercero = null
 # from objects/obj_lava_lift/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_lava_lift
 			image_speed = 0.0
 			image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_lava_lift
 			image_speed = 0.15
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_lava_lift
 			image_speed = 0.15
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_lava_lift_overworld
 			image_speed = 0.0
 	ready_v = 0.0
@@ -69,13 +69,13 @@ func _outside_room() -> void:
 # from objects/obj_lava_lift/Other_11.gml
 func _user_1() -> void:
 	hspeed = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.2
 	alarm[0] = 285.0
 	alarm[2] = 225.0
 	if GM.instance_exists(primero):
 		for inst in GM.with_list(primero):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				inst.image_speed = 0.2
 			inst.hspeed = 1.0
 			inst.ready_v = 1.0
@@ -83,7 +83,7 @@ func _user_1() -> void:
 			inst.alarm[2] = 237.0
 	if GM.instance_exists(segundo):
 		for inst in GM.with_list(segundo):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				inst.image_speed = 0.2
 			inst.hspeed = 1.0
 			inst.ready_v = 1.0
@@ -91,7 +91,7 @@ func _user_1() -> void:
 			inst.alarm[2] = 249.0
 	if GM.instance_exists(tercero):
 		for inst in GM.with_list(tercero):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				inst.image_speed = 0.2
 			inst.hspeed = 1.0
 			inst.ready_v = 1.0

@@ -12,30 +12,30 @@ func _create() -> void:
 	xmin = 0.0
 	if G.modo_noche == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_happymoon
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_happymoon
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_happymoon
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_happymoon
 	elif G.modo_noche == 0.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_angrysun
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_angrysun
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_angrysun
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_angrysun_idle
 	if G.modo_noche == 1.0:
 		happy = 1.0
 		hardness = 100.0
 		stomp = -1.0
 		edible = 2.0
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			image_speed = 0.5
 		else:
 			image_speed = 0.1
@@ -44,9 +44,9 @@ func _create() -> void:
 		hardness = 99.0
 		stomp = 2.0
 		edible = 2.0
-		if G.apariencia == 2.0:
+		if G.apariencia == Scr.SMW:
 			image_speed = 0.15
-		elif G.apariencia == 3.0:
+		elif G.apariencia == Scr.NSMBU:
 			image_speed = 0.5
 		else:
 			image_speed = 0.1
@@ -80,7 +80,7 @@ func _step() -> void:
 		x = (GM.camera_get_view_x(GM.view_get_camera(0)) + 64.0)
 		y = (GM.camera_get_view_y(GM.view_get_camera(0)) + 48.0)
 		if GM.instance_exists(A.obj_mario):
-			if G.apariencia == 2.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.SMW and G.modo_noche == 0.0:
 				sprite_index = A.spr_angrysun_atack
 			ready_v = 2.0
 			alarm[0] = 1.0

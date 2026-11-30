@@ -116,7 +116,7 @@ func _step() -> void:
 				cp_cont = 0.0
 		blend_star = color[int(cp)]
 	if drag == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			if G.bg_level == "underwater":
 				un = 1.0
 			else:
@@ -127,30 +127,30 @@ func _step() -> void:
 			sprite = Scr.scr_mariowalk(self)
 			index += 0.25
 	else:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			if G.bg_level == "underwater":
 				sprite = A.spr_NSMBU_mario_editor_water
 			else:
 				sprite = A.spr_NSMBU_mario_editor
 			match G.powerup:
-				0.0:
+				Scr.cs_small:
 					index = 0.0
-				1.0:
+				Scr.cs_big:
 					index = 1.0
-				2.0:
+				Scr.cs_fire:
 					index = 2.0
-				-30.0:
+				Scr.cs_helice:
 					index = 3.0
-				-43.0:
+				Scr.cs_arcon:
 					index = 4.0
-				-38.0:
+				Scr.cs_penguin:
 					index = 5.0
 		else:
 			sprite = Scr.scr_marioidle(self)
 			index = 0.0
 		x_draw = x
 		y_draw = y
-	if G.powerup == 0.0 or G.powerup == -85.0:
+	if G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 		mask_index = A.spr_grid_selected_16x16
 	else:
 		mask_index = A.spr_grid_selected_16x32
@@ -293,9 +293,9 @@ func _user_2() -> void:
 func _gm_draw() -> void:
 	if drag == 1.0 or (mouse_up == 1.0 and G.cursor == 0.0):
 		GM.draw_sprite_ext(mask_index, 0.0, x, y, 1.0, 1.0, 0.0, GM.c_white, 1.0)
-	if G.powerup == 3.0:
+	if G.powerup == Scr.cs_hero:
 		GM.draw_sprite_ext(A.spr_cap_stay_start, 0.0, ((x_draw + 8.0) + GM.gm_round(hspeed)), ((y_draw - 15.0) + GM.gm_round(vspeed)), direct, 1.0, 0.0, GM.c_white, image_alpha)
-	if G.apariencia == 3.0 and drag == 0.0:
+	if G.apariencia == Scr.NSMBU and drag == 0.0:
 		if direct == 1.0:
 			GM.draw_sprite_ext(sprite, index, (x_draw + GM.gm_round(hspeed)), ((y_draw + 1.0) + GM.gm_round(vspeed)), direct, 1.0, 0.0, GM.c_white, image_alpha)
 		else:
@@ -304,7 +304,7 @@ func _gm_draw() -> void:
 		GM.draw_sprite_ext(sprite, index, ((x_draw + 8.0) + GM.gm_round(hspeed)), ((y_draw - 15.0) + GM.gm_round(vspeed)), direct, 1.0, 0.0, GM.c_white, image_alpha)
 	if G.star_flash == 1.0 and G.effect_star == 1.0:
 		GM.shader_set(A.sha_blendreplace)
-		if G.apariencia == 3.0 and drag == 0.0:
+		if G.apariencia == Scr.NSMBU and drag == 0.0:
 			if direct == 1.0:
 				GM.draw_sprite_ext(sprite, index, (x_draw + GM.gm_round(hspeed)), ((y_draw + 1.0) + GM.gm_round(vspeed)), direct, 1.0, 0.0, blend_star, flashAlpha)
 			else:

@@ -9,22 +9,22 @@ func _create() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB_chainchomp_night_b
 			else:
 				sprite_index = A.spr_SMB_chainchomp_b
 			s_chain = A.spr_SMB_chain_b
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				sprite_index = A.spr_SMB3_chainchomp_night_b
 			else:
 				sprite_index = A.spr_SMB3_chainchomp_b
 			s_chain = A.spr_SMB3_chain_b
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_chainchomp_b
 			s_chain = A.spr_chain_b
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_chainchomp_b
 			s_chain = A.spr_NSMBU_chain_b
 	hardness = 0.0
@@ -40,7 +40,7 @@ func _create() -> void:
 	apilar = 0.0
 	sound = 0.0
 	alarm[10] = 2.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.3
 	else:
 		image_speed = 0.15

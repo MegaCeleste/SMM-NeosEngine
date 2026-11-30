@@ -6,16 +6,16 @@ var big: float = 0.0
 # from objects/obj_galoomba2_b/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_goomba2_b
 			goomba_stomped = A.snd_goomba_stomped
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_goomba2_b
 			goomba_stomped = A.snd_goomba_stomped
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_galoomba2_b
 			goomba_stomped = A.snd_goomba_stomped
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_goombrat_b
 			goomba_stomped = A.snd_goomba_stomped
 	search_mario = 0.0
@@ -37,7 +37,7 @@ func _create() -> void:
 	apilar = 0.0
 	cambio_gombaya = 0.0
 	startTime = GM.current_time
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.15
@@ -84,7 +84,7 @@ func _user_0() -> void:
 # from objects/obj_galoomba2_b/Other_11.gml
 func _user_1() -> void:
 	if wings == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			for inst in GM.with_list(GM.instance_create((x + (9.0 * direct)), (y + 8.0), A.obj_wings_dead)):
 				inst.set("direct", self.direct)
 		else:
@@ -97,19 +97,19 @@ func _user_1() -> void:
 		alarm[10] = 2.0
 		wings = 0.0
 	else:
-		if G.apariencia == 2.0:
+		if G.apariencia == Scr.SMW:
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_galoomba_hold2_b)):
 				inst.set("key", self.key)
 				inst.set("direct", self.direct)
 			key = 0.0
-			if key == 1.0 and G.apariencia != 2.0:
+			if key == 1.0 and G.apariencia != Scr.SMW:
 				for inst in GM.with_list(GM.instance_create((x - 8.0), (y - 8.0), A.obj_key_appear)):
 					inst.vspeed = -4.0
 				key = 0.0
 			instance_destroy()
-		elif G.apariencia != 2.0:
+		elif G.apariencia != Scr.SMW:
 			for inst in GM.with_list(GM.instance_create_depth(x - 32.0, y - 32.0, -2.0, A.obj_smoke_goomba)):
-				if G.apariencia != 3.0:
+				if G.apariencia != Scr.NSMBU:
 					inst.direct = inst.direct * 2.0
 					inst.image_xscale = 2.0
 					inst.image_yscale = 2.0
@@ -131,9 +131,9 @@ func _user_1() -> void:
 # from objects/obj_galoomba2_b/Other_15.gml
 func _user_5() -> void:
 	var imheld
-	if G.apariencia < 2.0 or G.apariencia == 3.0:
+	if G.apariencia < Scr.SMW or G.apariencia == Scr.NSMBU:
 		_user_0()
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		# PORT（用户定，2026-11-12）：原版建的是小号 obj_galoomba_hold2，大 Galoomba 被顶翻后变小；改成大号，与 Other_11（踩）一致
 		imheld = GM.instance_create(x, (y - 2.0), A.obj_galoomba_hold2_b)
 		if (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solidphy, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) == null):

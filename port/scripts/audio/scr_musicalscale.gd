@@ -4,7 +4,7 @@ extends RefCounted
 # from scripts/scr_musicalscale/scr_musicalscale.gml
 static func scr_musicalscale(me: GMObject, argument0 = null, argument1 = null, argument2 = null):
 	var scoreobject = GM.instance_create(GM.gm_round((((argument1.bbox_left + argument1.bbox_right) / 2.0) - 8.0)), GM.gm_round(argument1.y), A.obj_score)
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		match argument0.hitpoint:  # hitpoint 为 float（各 object 里都是数值）
 			0.0:
 				if argument2 > 0.5:
@@ -71,7 +71,7 @@ static func scr_musicalscale(me: GMObject, argument0 = null, argument1 = null, a
 					for inst in GM.with_list(scoreobject):
 						inst.event_user(7)
 					GM.other = _o8
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if argument0.hitpoint < 7.0:
 			if argument1.object_index == A.obj_bobomb or argument1.object_index == A.obj_bobomb_ready:
 				GM.audio_play_sound(A.snd_SMB3_kick, 0.0, false)
@@ -129,7 +129,7 @@ static func scr_musicalscale(me: GMObject, argument0 = null, argument1 = null, a
 					for inst in GM.with_list(scoreobject):
 						inst.event_user(7)
 					GM.other = _o16
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		match argument0.hitpoint:  # hitpoint 为 float（各 object 里都是数值）
 			0.0:
 				if argument2 > 0.5:
@@ -196,7 +196,7 @@ static func scr_musicalscale(me: GMObject, argument0 = null, argument1 = null, a
 					for inst in GM.with_list(scoreobject):
 						inst.event_user(7)
 					GM.other = _o24
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		match argument0.hitpoint:  # hitpoint 为 float（各 object 里都是数值）
 			0.0:
 				if argument2 > 0.5:

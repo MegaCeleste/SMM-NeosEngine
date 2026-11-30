@@ -4,26 +4,26 @@ extends RefCounted
 
 # from scripts/scr_jump/scr_jump.gml
 static func scr_jump(me: GMObject) -> Variant:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		match G.powerup:
-			1.0:
+			Scr.cs_big:
 				return A.snd_SMB_bigjump
-			2.0:
+			Scr.cs_fire:
 				return A.snd_SMB_bigjump
-			-50.0:
+			Scr.cs_superball:
 				return A.snd_SMB_jump_superflower
-			-77.0:
+			Scr.cs_mega:
 				return A.snd_SMB_jump_supermushroom
-			-78.0:
+			Scr.cs_hen:
 				return A.snd_SMB_hen_jump
-			-85.0:
+			Scr.cs_link:
 				return A.snd_SMB_link_jump
 			_:
 				return A.snd_SMB_smalljump
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		return A.snd_SMB3_jump
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		return A.snd_jump
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		return A.snd_NSMBU_jump
 	return null  # GML 走到结尾返回 undefined

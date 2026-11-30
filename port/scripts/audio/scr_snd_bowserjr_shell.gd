@@ -6,12 +6,12 @@ extends RefCounted
 # from scripts/scr_snd_bowserjr_shell/scr_snd_bowserjr_shell.gml
 static func scr_snd_bowserjr_shell(me: GMObject) -> Variant:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			return A.snd_bowserjr_shell
-		1.0:
+		Scr.SMB3:
 			return A.snd_bowserjr_shell
-		2.0:
+		Scr.SMW:
 			return A.snd_bowserjr_shell
-		3.0:
+		Scr.NSMBU:
 			return A.snd_NSMBU_bowserjr_shell
 	return null

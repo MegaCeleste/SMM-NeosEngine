@@ -35,22 +35,22 @@ func _create() -> void:
 # from objects/obj_pokey_res/Step_2.gml
 func _step_end() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if G.bg_level == "snow":
 				sprite_index = A.spr_SMB_pokey_snow_res
 			else:
 				sprite_index = A.spr_SMB_pokey_res
-		1.0:
+		Scr.SMB3:
 			if G.bg_level == "snow":
 				sprite_index = A.spr_SMB3_pokey_snow_res
 			else:
 				sprite_index = A.spr_SMB3_pokey_res
-		2.0:
+		Scr.SMW:
 			if G.bg_level == "snow":
 				sprite_index = A.spr_pokey_snow_res
 			else:
 				sprite_index = A.spr_pokey_res
-		3.0:
+		Scr.NSMBU:
 			if G.bg_level == "snow":
 				sprite_index = A.spr_NSMBU_pokey_snow_res
 			else:

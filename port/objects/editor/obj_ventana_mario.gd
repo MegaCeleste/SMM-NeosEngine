@@ -7,7 +7,7 @@ var anim: float = 0.0
 
 # from objects/obj_ventana_mario/Create_0.gml
 func _create() -> void:
-	if G.apariencia != 2.0:
+	if G.apariencia != Scr.SMW:
 		sprite_index = A.spr_windows_mario
 	GM.audio_play_sound(A.snd_open_windows, 0.0, false)
 	if GM.instance_exists(A.obj_card_item):

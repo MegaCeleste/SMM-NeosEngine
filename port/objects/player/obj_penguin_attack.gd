@@ -23,7 +23,7 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 	GM.other = self
 	for inst in GM.with_list(other):
 		if inst.ready_v == 0.0:
-			if inst.object_index == A.obj_flipblock and G.apariencia != 2.0:
+			if inst.object_index == A.obj_flipblock and G.apariencia != Scr.SMW:
 				GM.audio_play_sound(A.snd_bump, 0.0, false)
 				inst.alarm[2] = 1.0
 			elif inst.object_index == A.obj_noteblock:

@@ -60,7 +60,7 @@ func _create() -> void:
 		if GM.instance_exists(A.obj_helmet):
 			for inst in GM.with_list(A.obj_helmet):
 				inst.visible = false
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			if mario.skidnow == 1.0:
 				m_sprite = Scr.scr_NSMBU_skid(self)
 			elif mario.state == 1.0:
@@ -169,7 +169,7 @@ func _destroy() -> void:
 		if GM.instance_exists(A.obj_cap_mario):
 			for inst in GM.with_list(A.obj_cap_mario):
 				inst.instance_destroy()
-	if G.powerup == -82.0 and GM.instance_exists(A.obj_mario_pballon):
+	if G.powerup == Scr.cs_pballoon and GM.instance_exists(A.obj_mario_pballon):
 		for inst in GM.with_list(A.obj_mario_pballon):
 			inst.visible = true
 	if GM.instance_exists(A.obj_autoscroll):

@@ -12,13 +12,13 @@ var anim: float = 0.0
 # from objects/obj_button_wings/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_sprite = A.spr_window_button_SMB
-		1.0:
+		Scr.SMB3:
 			s_sprite = A.spr_window_button_SMB3
-		2.0:
+		Scr.SMW:
 			s_sprite = A.spr_window_button_SMW
-		3.0:
+		Scr.NSMBU:
 			s_sprite = A.spr_window_button_NSMBU
 	image_speed = 0.0
 	s_index = 0.0

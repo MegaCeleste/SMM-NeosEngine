@@ -8,16 +8,16 @@ var wings_anim: float = 0.0
 # from objects/obj_mechakoopa/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_mechakoopa_green_walk
 			s_dry = A.spr_SMB_mechakoopa_green_deads
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_mechakoopa_green_walk
 			s_dry = A.spr_SMB3_mechakoopa_green_deads
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_mechakoopa_green_walk
 			s_dry = A.spr_mechakoopa_green_deads
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_mechakoopa_green_walk
 			s_dry = A.spr_NSMBU_mechakoopa_green_deads
 	hardness = 6.0
@@ -32,7 +32,7 @@ func _create() -> void:
 	swimming = 0.0
 	modo_lava = 0.0
 	direct = -1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.125

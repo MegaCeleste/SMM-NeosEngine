@@ -14,13 +14,13 @@ func _create() -> void:
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_hen_mushroom
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_hammersuit_res
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_pballon_res
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_penguin_suit_res
 		image_index = progresivo
 

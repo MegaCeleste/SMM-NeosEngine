@@ -117,7 +117,7 @@ func _step() -> void:
 			b_bajar = 0.0
 		else:
 			if not GM.instance_exists(A.obj_deadmario):
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					image_speed = 0.3
 					anim_lava += 0.3
 				else:
@@ -206,7 +206,7 @@ func _alarm_0() -> void:
 # from objects/obj_lava_water/Other_10.gml
 func _user_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			match G.bg_level:
 				"forest":
 					if G.modo_noche == 1.0:
@@ -219,7 +219,7 @@ func _user_0() -> void:
 					sprite_index = A.spr_SMB_water_b
 				"mountain":
 					sprite_index = A.spr_SMB_lava
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"forest":
 					if G.modo_noche == 1.0:
@@ -232,7 +232,7 @@ func _user_0() -> void:
 					sprite_index = A.spr_SMB3_water_b
 				"mountain":
 					sprite_index = A.spr_SMB3_lava
-		2.0:
+		Scr.SMW:
 			match G.bg_level:
 				"forest":
 					if G.modo_noche == 1.0:
@@ -245,7 +245,7 @@ func _user_0() -> void:
 					sprite_index = A.spr_water_b
 				"mountain":
 					sprite_index = A.spr_lava
-		3.0:
+		Scr.NSMBU:
 			match G.bg_level:
 				"forest":
 					if G.modo_noche == 1.0:
@@ -258,7 +258,7 @@ func _user_0() -> void:
 					sprite_index = A.spr_NSMBU_water
 				"mountain":
 					sprite_index = A.spr_NSMBU_lava
-		4.0:
+		Scr.SMB2:
 			match G.bg_level:
 				"forest":
 					# ORIG-BUG: spr_SMB2_lava_purple / spr_SMB2_water / spr_SMB2_lava 在工程里不存在（读未定义变量，GMS 里会直接报错）；apariencia==4 时这三处不赋值
@@ -279,7 +279,7 @@ func _gm_draw() -> void:
 		pos = GM.camera_get_view_y(GM.view_get_camera(0))
 	else:
 		pos = (y + 4.0)
-	if G.apariencia == 3.0 and G.bg_level == "forest" and G.modo_noche == 1.0:
+	if G.apariencia == Scr.NSMBU and G.bg_level == "forest" and G.modo_noche == 1.0:
 		num_tile_ancho_d = 21.0
 		num_tile_alto_d = 48.0
 		num_ancho_d = ceilf((GM.room_width / num_tile_ancho_d))
@@ -295,11 +295,11 @@ func _gm_draw() -> void:
 	else:
 		GM.draw_sprite_ext(img_sprite, G.apariencia, GM.camera_get_view_x(GM.view_get_camera(0)), pos, ((GM.camera_get_view_width(GM.view_get_camera(0)) + 16.0) / 16.0), ((GM.camera_get_view_height(GM.view_get_camera(0)) + 16.0) / 16.0), 0.0, GM.c_white, image_alpha)
 	if (G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach":
-		if G.apariencia > 1.0:
+		if G.apariencia > Scr.SMB3:
 			num_tile_ancho = 32.0
 		else:
 			num_tile_ancho = 16.0
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		num_tile_ancho = 64.0
 	else:
 		num_tile_ancho = 16.0

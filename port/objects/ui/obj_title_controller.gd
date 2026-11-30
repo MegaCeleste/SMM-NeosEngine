@@ -26,7 +26,7 @@ func _create() -> void:
 
 # from objects/obj_title_controller/Step_2.gml
 func _step_end() -> void:
-	if (G.bg_level == "forest" and (G.apariencia == 3.0 or G.apariencia == 0.0)) or G.bg_level == "castle" or G.bg_level == "underground" or G.bg_level == "ghost" or G.modo_noche == 1.0:
+	if (G.bg_level == "forest" and (G.apariencia == Scr.NSMBU or G.apariencia == Scr.SMB)) or G.bg_level == "castle" or G.bg_level == "underground" or G.bg_level == "ghost" or G.modo_noche == 1.0:
 		sprite = A.spr_letters_white
 		dark = 1.0
 	else:

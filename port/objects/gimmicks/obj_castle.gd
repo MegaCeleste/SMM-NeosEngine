@@ -5,13 +5,13 @@ extends GMObject
 # from objects/obj_castle/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_castle_dooropen
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_castle_dooropen
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_castle_opendoor
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_castle_dooropen
 	image_speed = 0.0
 	image_index = 0.0
@@ -32,7 +32,7 @@ func _step() -> void:
 		if _g.y == (y + 16.0) and _g.x > (x + 37.0) and _g.x < (x + 40.0) and _g.vspeed == 0.0:
 			for inst in GM.with_list(A.obj_castle_front):
 				inst.depth = -10.0
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				for inst in GM.with_list(A.obj_player_goal_smw_castle):
 					inst.h = 0.0
 			else:

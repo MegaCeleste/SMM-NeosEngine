@@ -7,7 +7,7 @@ var active: float = 0.0
 # from objects/obj_coin10/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_SMB_coin_10_dark
@@ -20,7 +20,7 @@ func _create() -> void:
 						sprite_index = A.spr_SMB_coin_10_night
 					else:
 						sprite_index = A.spr_SMB_coin_10
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_SMB3_coin_10_dark
@@ -33,9 +33,9 @@ func _create() -> void:
 						sprite_index = A.spr_SMB3_coin_10_night
 					else:
 						sprite_index = A.spr_SMB3_coin_10
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_coin_10
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_coin_10
 	active = 0.0
 	image_speed = 0.15
@@ -88,7 +88,7 @@ func _user_0() -> void:
 			inst.event_user(0)
 			inst.visible = false
 		GM.other = _o
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create((x + 8.0), y, A.obj_sparkles_coin)
 		image_speed = 0.5
 		alarm[0] = 30.0
@@ -97,10 +97,10 @@ func _user_0() -> void:
 # from objects/obj_coin10/Other_11.gml
 func _user_1() -> void:
 	match G.apariencia:
-		2.0:
+		Scr.SMW:
 			GM.audio_stop_sound(A.snd_coin10)
 			GM.audio_play_sound(A.snd_coin10, 0.0, false)
-		3.0:
+		Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_NSMBU_coin10)
 			GM.audio_play_sound(A.snd_NSMBU_coin10, 0.0, false)
 		_:

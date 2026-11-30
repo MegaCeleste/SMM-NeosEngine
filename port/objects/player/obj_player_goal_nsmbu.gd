@@ -114,7 +114,7 @@ func _create() -> void:
 
 # from objects/obj_player_goal_nsmbu/Step_0.gml
 func _step() -> void:
-	if G.powerup == 0.0:
+	if G.powerup == Scr.cs_small:
 		mask_index = A.spr_smallmask
 	else:
 		mask_index = A.spr_bigmask
@@ -277,7 +277,7 @@ func _user_3() -> void:
 
 # from objects/obj_player_goal_nsmbu/Other_23.gml
 func _user_13() -> void:
-	if G.powerup == 0.0:
+	if G.powerup == Scr.cs_small:
 		mask_index = A.spr_smallmask
 	else:
 		mask_index = A.spr_bigmask

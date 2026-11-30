@@ -5,7 +5,7 @@ extends GMObject
 # from objects/obj_SMB_castle_front/Create_0.gml
 func _create() -> void:
 	image_speed = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_castle_front
 		if G.bg_level == "ground":
 			image_index = 0.0

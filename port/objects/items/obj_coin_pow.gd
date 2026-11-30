@@ -9,7 +9,7 @@ var type: float = 0.0
 # from objects/obj_coin_pow/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_SMB_coin_dark
@@ -22,7 +22,7 @@ func _create() -> void:
 						sprite_index = A.spr_SMB_coin_night
 					else:
 						sprite_index = A.spr_SMB_coin
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_SMB3_coin_dark
@@ -35,9 +35,9 @@ func _create() -> void:
 						sprite_index = A.spr_SMB3_coin_night
 					else:
 						sprite_index = A.spr_SMB3_coin
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_coin
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_coin
 	modo_lava = 0.0
 	swimming = 0.0
@@ -51,11 +51,11 @@ func _create() -> void:
 func _step() -> void:
 	super._step()
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			for inst in GM.with_list(GM.instance_create(x, (y - 8.0), A.obj_smoke)):
-				if G.apariencia == 1.0:
+				if G.apariencia == Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_splash_lava
-				elif G.apariencia == 2.0:
+				elif G.apariencia == Scr.SMW:
 					inst.sprite_index = A.spr_splash_lava
 				inst.depth = -12.0
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
@@ -64,11 +64,11 @@ func _step() -> void:
 			inst.image_speed = 0.15
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "mountain" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			for inst in GM.with_list(GM.instance_create(x, (y - 8.0), A.obj_smoke)):
-				if G.apariencia == 1.0:
+				if G.apariencia == Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_splash_lava
-				elif G.apariencia == 2.0:
+				elif G.apariencia == Scr.SMW:
 					inst.sprite_index = A.spr_splash_lava
 				inst.depth = -12.0
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
@@ -77,11 +77,11 @@ func _step() -> void:
 			inst.image_speed = 0.15
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			for inst in GM.with_list(GM.instance_create((x + 8.0), (y - 8.0), A.obj_smoke)):
-				if G.apariencia == 1.0:
+				if G.apariencia == Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_splash_lava_purple
-				elif G.apariencia == 2.0:
+				elif G.apariencia == Scr.SMW:
 					inst.sprite_index = A.spr_splash_lava_purple
 				inst.depth = -12.0
 		for inst in GM.with_list(GM.instance_create((x + 8.0), y, A.obj_enemyparent_lava)):
@@ -118,15 +118,15 @@ func _collision_obj_mario(other: GMObject) -> void:
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_score)):
 			inst.event_user(12)
 		GM.other = _o
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, y, A.obj_sparkles_coin)
 		instance_destroy()
 	else:
 		match G.apariencia:
-			2.0:
+			Scr.SMW:
 				GM.audio_stop_sound(A.snd_coin10)
 				GM.audio_play_sound(A.snd_coin10, 0.0, false)
-			3.0:
+			Scr.NSMBU:
 				GM.audio_stop_sound(A.snd_NSMBU_coin10)
 				GM.audio_play_sound(A.snd_NSMBU_coin10, 0.0, false)
 			_:
@@ -144,7 +144,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_score)):
 			inst.event_user(12)
 		GM.other = _o
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, y, A.obj_sparkles_coin)
 		instance_destroy()
 

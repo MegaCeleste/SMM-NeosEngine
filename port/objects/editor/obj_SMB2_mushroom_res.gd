@@ -13,15 +13,15 @@ func _create() -> void:
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB2_mushroom
-			1.0:
+			Scr.SMB3:
 				G.smb2mush = 0.0
 				instance_change(A.obj_mushroom_res, false)
-			2.0:
+			Scr.SMW:
 				G.smb2mush = 0.0
 				instance_change(A.obj_mushroom_res, false)
-			3.0:
+			Scr.NSMBU:
 				G.smb2mush = 0.0
 				instance_change(A.obj_mushroom_res, false)
 

@@ -39,13 +39,13 @@ func _destroy() -> void:
 # from objects/obj_door_switch_exit_res/Step_2.gml
 func _step_end() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_door_switch
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_door_switch
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_door_switch
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_door_switch
 
 

@@ -10,15 +10,15 @@ var imdead = null
 # from objects/obj_key_appear/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_key
 			sparkles = A.spr_SMB3_sparkles_keys
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_key
 			sparkles = A.spr_SMB3_sparkles_keys
-		2.0:
+		Scr.SMW:
 			sparkles = A.spr_sparkles_keys
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_key
 			sparkles = A.spr_sparkles_keys
 	vspeed = -3.0
@@ -61,11 +61,11 @@ func _alarm_0() -> void:
 # from objects/obj_key_appear/Alarm_1.gml
 func _alarm_1() -> void:
 	for inst in GM.with_list(GM.instance_create(((x - 3.0) + GM.random(GM.gm_round(22.0))), ((y - 3.0) + GM.random(GM.gm_round(22.0))), A.obj_smoke)):
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			inst.sprite_index = A.spr_SMB3_boltspark
-		elif G.apariencia == 1.0:
+		elif G.apariencia == Scr.SMB3:
 			inst.sprite_index = A.spr_SMB3_boltspark
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			inst.sprite_index = A.spr_boltspark2
 		else:
 			inst.sprite_index = A.spr_SMB3_boltspark
@@ -99,13 +99,13 @@ func _user_0() -> void:
 	imdead.girar = 1.0
 	imdead.direct = 1.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_key_deads
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_key_deads
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_key_deads
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_NSMBU_key_deads
 	if GM.other.hspeed == 0.0:
 		if (GM.other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
@@ -123,7 +123,7 @@ func _user_0() -> void:
 func _user_1() -> void:
 	if G.keys < GM.instance_number(A.obj_door_lock):
 		if GM.instance_exists(A.obj_mario):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				GM.audio_play_sound(A.snd_NSMBU_getkey, 0.0, false)
 			else:
 				GM.audio_play_sound(A.snd_SMB3_getkey, 0.0, false)

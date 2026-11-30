@@ -4,24 +4,24 @@ extends "res://objects/enemies/obj_bonybeetle.gd"
 # from objects/obj_bonybeetle_b/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bonybeetle_b
 			s_bonybeetle = A.spr_SMB_bonybeetle_b
 			s_bonybeetle_shell = A.spr_SMB_bonybeetle_shell_b
 			sprite_wings = A.spr_SMB_wings_b
 			para_y = 2.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bonybeetle_b
 			s_bonybeetle = A.spr_SMB3_bonybeetle_b
 			s_bonybeetle_shell = A.spr_SMB3_bonybeetle_shell_b
 			sprite_wings = A.spr_SMB3_wings_b
 			para_y = 0.0
-		2.0:
+		Scr.SMW:
 			s_bonybeetle = A.spr_bonybeetle_b
 			s_bonybeetle_shell = A.spr_bonybeetle_shell_b
 			sprite_wings = A.spr_wings_b
 			para_y = 0.0
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bonybeetle_b
 			s_bonybeetle = A.spr_NSMBU_bonybeetle_b
 			s_bonybeetle_shell = A.spr_SMB_bonybeetle_shell_b
@@ -42,7 +42,7 @@ func _create() -> void:
 	direct = -1.0
 	spiny = 0.0
 	alarm[10] = 2.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.125
@@ -51,7 +51,7 @@ func _create() -> void:
 
 # from objects/obj_bonybeetle_b/Step_2.gml
 func _step_end() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		match sprite_index:
 			A.spr_NSMBU_bonybeetle_b_start:
 				if image_index >= 29.5:
@@ -97,7 +97,7 @@ func _step_end() -> void:
 # from objects/obj_bonybeetle_b/Alarm_0.gml
 func _alarm_0() -> void:
 	hspeed = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_bonybeetle_b_start
 		image_speed = 0.5
 		image_index = 0.0
@@ -110,13 +110,13 @@ func _user_0() -> void:
 	GM.audio_stop_sound(Scr.scr_snd_break(self))
 	GM.audio_play_sound(Scr.scr_snd_break(self), 0.0, false)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_dry = A.spr_SMB_bonybeetle_deads
-		1.0:
+		Scr.SMB3:
 			s_dry = A.spr_SMB3_bonybeetle_deads
-		2.0:
+		Scr.SMW:
 			s_dry = A.spr_bonybeetle_deads
-		3.0:
+		Scr.NSMBU:
 			s_dry = A.spr_NSMBU_bonybeetle_b_deads
 	imdead = GM.instance_create(x, y, A.obj_enemy_dead)
 	imdead.girar = 1.0
@@ -125,7 +125,7 @@ func _user_0() -> void:
 	imdead.image_index = 0.0
 	imdead.direct = direct
 	imdead.gravity = 0.16
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		imdead.scale = 2.0
 	imdead2 = GM.instance_create(x, y, A.obj_enemy_dead)
 	imdead2.girar = 1.0
@@ -134,7 +134,7 @@ func _user_0() -> void:
 	imdead2.image_index = 1.0
 	imdead2.direct = direct
 	imdead2.gravity = 0.16
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		imdead2.scale = 2.0
 	imdead3 = GM.instance_create(x, y, A.obj_enemy_dead)
 	imdead3.girar = 1.0
@@ -143,7 +143,7 @@ func _user_0() -> void:
 	imdead3.image_index = 2.0
 	imdead3.direct = direct
 	imdead3.gravity = 0.16
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		imdead3.scale = 2.0
 	if (GM.other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
 		imdead.hspeed = -1.0

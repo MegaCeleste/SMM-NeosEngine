@@ -14,7 +14,7 @@ var index: float = 0.0
 # from objects/obj_noteblock/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_noteblock
 			image_speed = 0.0
 			sprite_wings = A.spr_SMB_wings_16x16
@@ -36,7 +36,7 @@ func _create() -> void:
 						image_index = 1.0
 					else:
 						image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"snow":
 					if G.modo_noche == 1.0:
@@ -57,12 +57,12 @@ func _create() -> void:
 			image_speed = 0.15
 			sprite_wings = A.spr_SMB3_wings2
 			sound_block = A.snd_SMB3_spring
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_noteblock
 			image_speed = 0.15
 			sprite_wings = A.spr_wings_items
 			sound_block = A.snd_spring
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_noteblock
 			image_speed = 0.25
 			sprite_wings = A.spr_NSMBU_wings_items
@@ -144,8 +144,8 @@ func _alarm_1() -> void:
 			inst.helice_fly = 0.0
 			if GM.keyboard_check(int(G.saltar)):
 				inst.jumpnow = 1.0
-			elif GM.keyboard_check(int(G.saltar_spin)) and inst.holding == 0.0 and G.apariencia > 1.0:
-				if G.apariencia == 3.0:
+			elif GM.keyboard_check(int(G.saltar_spin)) and inst.holding == 0.0 and G.apariencia > Scr.SMB3:
+				if G.apariencia == Scr.NSMBU:
 					GM.audio_stop_sound(A.snd_NSMBU_spinjump)
 					GM.audio_play_sound(A.snd_NSMBU_spinjump, 0.0, false)
 				else:
@@ -239,7 +239,7 @@ func _user_4() -> void:
 				spd = 0.5
 			if objeto.object_index == A.obj_clown or objeto.object_index == A.obj_clown_fire:
 				spd = (spd / 10.0)
-			elif objeto.object_index == A.obj_jumppiranha and G.apariencia == 2.0:
+			elif objeto.object_index == A.obj_jumppiranha and G.apariencia == Scr.SMW:
 				spd = (spd / 3.5)
 			objeto.vspeed = 0.0
 			if G.bg_level == "underwater" or ((G.bg_level == "sky" or G.bg_level == "airship") and G.modo_noche == 1.0) or (GM.instance_exists(A.obj_lava_water) and objeto.y > (GM.instance_find(A.obj_lava_water, 0).y + 16.0) and G.bg_level == "forest" and G.modo_noche == 0.0):

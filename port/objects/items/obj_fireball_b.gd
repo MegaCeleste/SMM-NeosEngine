@@ -5,11 +5,11 @@ extends "res://objects/items/obj_fireball.gd"
 # from objects/obj_fireball_b/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_firegold_ball
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_firegold_ball
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_firegold_ball
 	swimming = 0.0
 	GM.audio_play_sound(Scr.scr_snd_fireball(self), 0.0, false)

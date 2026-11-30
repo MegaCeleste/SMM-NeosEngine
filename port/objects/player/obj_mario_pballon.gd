@@ -52,9 +52,9 @@ func _destroy() -> void:
 	GM.audio_stop_sound(A.snd_pballon_c)
 	ready_v = 0.0
 	if GM.instance_exists(A.obj_mario):
-		if G.powerup != 0.0 and (collision_rectangle(i_mario.bbox_left, (i_mario.bbox_top - 16.0), i_mario.bbox_right, i_mario.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(i_mario.bbox_left, (i_mario.bbox_top - 16.0), i_mario.bbox_right, i_mario.bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(i_mario.bbox_left, (i_mario.bbox_top - 16.0), i_mario.bbox_right, i_mario.bbox_top, A.obj_solidphy, true, false) != null or collision_rectangle(i_mario.bbox_left, (i_mario.bbox_top - 16.0), i_mario.bbox_right, i_mario.bbox_top, A.obj_bullebill_base, true, false) != null):
+		if G.powerup != Scr.cs_small and (collision_rectangle(i_mario.bbox_left, (i_mario.bbox_top - 16.0), i_mario.bbox_right, i_mario.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(i_mario.bbox_left, (i_mario.bbox_top - 16.0), i_mario.bbox_right, i_mario.bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(i_mario.bbox_left, (i_mario.bbox_top - 16.0), i_mario.bbox_right, i_mario.bbox_top, A.obj_solidphy, true, false) != null or collision_rectangle(i_mario.bbox_left, (i_mario.bbox_top - 16.0), i_mario.bbox_right, i_mario.bbox_top, A.obj_bullebill_base, true, false) != null):
 			for inst in GM.with_list(A.obj_mario):
-				if inst.holding == 2.0 and G.apariencia == 2.0:
+				if inst.holding == 2.0 and G.apariencia == Scr.SMW:
 					inst.isduck = 1.0
 					inst.isduckhold = 1.0
 				else:
@@ -76,7 +76,7 @@ func _step() -> void:
 		for inst in GM.with_list(A.obj_mario):
 			inst.event_user(0)
 		GM.other = _o
-	if GM.instance_exists(A.obj_mario) and G.powerup == -82.0:
+	if GM.instance_exists(A.obj_mario) and G.powerup == Scr.cs_pballoon:
 		for inst in GM.with_list(A.obj_mario):
 			inst.visible = false
 		for inst in GM.with_list(A.obj_mario):

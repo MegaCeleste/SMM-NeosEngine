@@ -15,13 +15,13 @@ var h: float = 0.0
 func _create() -> void:
 	sprite = A.spr_platform_blue
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_wings = A.spr_SMB_wings
-		1.0:
+		Scr.SMB3:
 			sprite_wings = A.spr_SMB3_wings
-		2.0:
+		Scr.SMW:
 			sprite_wings = A.spr_wings
-		3.0:
+		Scr.NSMBU:
 			sprite_wings = A.spr_NSMBU_wings
 	index = 0.0
 	size_x = 4.0
@@ -37,7 +37,7 @@ func _create() -> void:
 func _step() -> void:
 	if wings == 1.0:
 		if not GM.instance_exists(A.obj_deadmario):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				anim += 0.5
 			else:
 				anim += 0.15

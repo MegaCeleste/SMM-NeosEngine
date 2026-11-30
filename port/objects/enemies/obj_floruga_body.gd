@@ -9,13 +9,13 @@ var prevsegment = null  # 由 obj_floruga 写入
 # from objects/obj_floruga_body/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_floruga_body
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_floruga_body
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_floruga_body
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_floruga_body
 	hardness = 1.0
 	stomp = 5.0
@@ -29,7 +29,7 @@ func _create() -> void:
 	innave = 0.0
 	swimming = 0.0
 	apilar = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.3
 	else:
 		image_speed = 0.125

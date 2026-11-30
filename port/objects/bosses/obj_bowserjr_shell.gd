@@ -13,13 +13,13 @@ var sprite: int = 0
 # from objects/obj_bowserjr_shell/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bowserjr_shell
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bowserjr_shell
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bowserjr_shell
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bowserjr_shell
 	hardness = 99.0
 	stomp = 2.0
@@ -41,11 +41,11 @@ func _create() -> void:
 	inwall = 0.0
 	xx = 1.0
 	sprite = A.spr_NSMBU_bowserjr_shell
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.6
 	else:
 		image_speed = 0.3
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		alarm[11] = 2.0
 	alarm[10] = 30.0
 	alarm[0] = 420.0
@@ -69,7 +69,7 @@ func _step() -> void:
 		_user_4()
 		_user_6()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -79,7 +79,7 @@ func _step() -> void:
 				inst.vspeed = -4.0
 		instance_destroy()
 	elif GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -124,7 +124,7 @@ func _alarm_0() -> void:
 # from objects/obj_bowserjr_shell/Alarm_1.gml
 func _alarm_1() -> void:
 	if GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).x > (x - 184.0) and GM.instance_find(A.obj_mario, 0).x < (x + 184.0):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_play_sound(A.snd_NSMBU_bowserjr_outside, 0.0, false)
 			sprite_index = A.spr_NSMBU_bowserjr_shell_outside
 			image_index = 0.0
@@ -167,13 +167,13 @@ func _collision_obj_enemyparent(other: GMObject) -> void:
 	if hspeed != 0.0 and GM.instance_exists(self) and o.hardness < 99.0:
 		if GM.instance_exists(A.obj_mario):
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					Scr.scr_musicalscale_SMB3(self, GM.instance_find(A.obj_mario, 0), other, 1.0)
-				1.0:
+				Scr.SMB3:
 					Scr.scr_musicalscale_SMB3(self, GM.instance_find(A.obj_mario, 0), other, 1.0)
-				2.0:
+				Scr.SMW:
 					Scr.scr_musicalscale(self, GM.instance_find(A.obj_mario, 0), other, 1.0)
-				3.0:
+				Scr.NSMBU:
 					Scr.scr_musicalscale_kick(self, GM.instance_find(A.obj_mario, 0), other, 1.0)
 		var _other_1: GMObject = GM.other
 		GM.other = self
@@ -209,7 +209,7 @@ func _user_0() -> void:
 	imdead = GM.instance_create(x, (y + 8.0), A.obj_enemy_dead)
 	imdead.direct = direct
 	imdead.dead_boss = 1.0
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		imdead.girar = 1.0
 		imdead.image_speed = 0.15
 	else:
@@ -222,13 +222,13 @@ func _user_0() -> void:
 		for inst in GM.with_list(GM.instance_create((x - (9.0 * direct)), (y + 9.0), A.obj_wings_dead)):
 			inst.direct = 1.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_bowserjr_dead
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_bowserjr_dead
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_bowserjr_dead
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_NSMBU_bowserjr_dead
 	if dead_h == 0.0:
 		if GM.other.hspeed == 0.0:

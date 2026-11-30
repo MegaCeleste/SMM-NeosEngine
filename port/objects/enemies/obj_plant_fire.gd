@@ -14,22 +14,22 @@ var wings_anim: float = 0.0
 # from objects/obj_plant_fire/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_pplant_fire_down
 			s_down = A.spr_SMB_pplant_fire_down
 			s_up = A.spr_SMB_pplant_fire_up
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_pplant_fire_down
 			s_down = A.spr_SMB3_pplant_fire_down
 			s_up = A.spr_SMB3_pplant_fire_up
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_pplant_fire_down
 			s_down = A.spr_pplant_fire_down
 			s_up = A.spr_pplant_fire_up
 			sprite_wings = A.spr_wings2
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_pplant_fire_down
 			s_down = A.spr_NSMBU_pplant_fire_down
 			s_up = A.spr_NSMBU_pplant_fire_up
@@ -52,7 +52,7 @@ func _create() -> void:
 	apilar = 0.0
 	alarm[10] = 2.0
 	alarm[2] = 120.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.25
 	else:
 		image_speed = 0.1
@@ -70,7 +70,7 @@ func _destroy() -> void:
 
 # from objects/obj_plant_fire/Step_2.gml
 func _step_end() -> void:
-	if G.apariencia == 3.0 and shoot == 1.0 and anim_shoot == 0.0:
+	if G.apariencia == Scr.NSMBU and shoot == 1.0 and anim_shoot == 0.0:
 		if image_index >= 5.0:
 			alarm[3] = 1.0
 			anim_shoot = 1.0
@@ -88,7 +88,7 @@ func _step_end() -> void:
 	else:
 		direct = 1.0
 	if wings == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			wings_anim += 0.5
 		else:
 			wings_anim += 0.12
@@ -98,7 +98,7 @@ func _step_end() -> void:
 # from objects/obj_plant_fire/Alarm_2.gml
 func _alarm_2() -> void:
 	shoot = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if sprite_index == s_up:
 			sprite_index = A.spr_NSMBU_pplant_up_shoot
 		else:
@@ -116,7 +116,7 @@ func _alarm_3() -> void:
 	var shoot
 	GM.audio_stop_sound(A.snd_podoboo)
 	GM.audio_play_sound(A.snd_podoboo, 0.0, false)
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		image_index = 0.0
 	if sprite_index == s_up or sprite_index == A.spr_NSMBU_pplant_up_shoot:
 		posy_fire = (y - 11.0)
@@ -128,14 +128,14 @@ func _alarm_3() -> void:
 		shoot.vspeed = (-(0.5 - (0.25 * swimming)))
 	elif sprite_index == s_down or sprite_index == A.spr_NSMBU_pplant_down_shoot:
 		shoot.vspeed = (0.5 - (0.25 * swimming))
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		alarm[4] = 40.0
 
 
 # from objects/obj_plant_fire/Alarm_4.gml
 func _alarm_4() -> void:
 	shoot = 0.0
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		image_speed = 0.1
 	else:
 		image_speed = 0.25

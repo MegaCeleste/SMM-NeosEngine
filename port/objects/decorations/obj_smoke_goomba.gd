@@ -5,9 +5,9 @@ var direct: float = 0.0
 
 # from objects/obj_smoke_goomba/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_smoke_b
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		image_speed = 0.3
 	else:
 		image_speed = 0.9

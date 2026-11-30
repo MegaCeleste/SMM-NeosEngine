@@ -4,15 +4,15 @@ extends "res://objects/enemies/obj_crumblebones.gd"
 # from objects/obj_crumblebony_b/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bonybeetle_crumble_b
 			image_speed = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bonybeetle_crumble_b
 			image_speed = 0.0
-		2.0:
+		Scr.SMW:
 			image_speed = 0.0
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bonybeetle_b_desarmar
 			image_index = 5.0
 			image_speed = 0.5
@@ -25,7 +25,7 @@ func _create() -> void:
 	apilar = 0.0
 	direct = 1.0
 	shake = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_NSMBU_drybones_desarmar)
 		GM.audio_play_sound(A.snd_NSMBU_drybones_desarmar, 0.0, false)
 		alarm[1] = 240.0
@@ -46,7 +46,7 @@ func _step_end() -> void:
 
 # from objects/obj_crumblebony_b/Alarm_1.gml
 func _alarm_1() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_NSMBU_drybones_armar)
 		GM.audio_play_sound(A.snd_NSMBU_drybones_armar, 0.0, false)
 		sprite_index = A.spr_NSMBU_bonybeetle_b_desarmar
@@ -80,13 +80,13 @@ func _user_0() -> void:
 	GM.audio_stop_sound(Scr.scr_snd_break(self))
 	GM.audio_play_sound(Scr.scr_snd_break(self), 0.0, false)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_dry = A.spr_SMB_bonybeetle_deads
-		1.0:
+		Scr.SMB3:
 			s_dry = A.spr_SMB3_bonybeetle_deads
-		2.0:
+		Scr.SMW:
 			s_dry = A.spr_bonybeetle_deads
-		3.0:
+		Scr.NSMBU:
 			s_dry = A.spr_SMB_bonybeetle_deads
 	imdead = GM.instance_create(x, y, A.obj_enemy_dead)
 	imdead.girar = 1.0

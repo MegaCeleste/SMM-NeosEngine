@@ -18,7 +18,7 @@ var player = null
 # from objects/obj_skewertrunk/Create_0.gml
 func _create() -> void:
 	var dark  # 局部变量提升（GML 的 var 是函数作用域）
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_skewertrunk
 		skewer_down = A.spr_NSMBU_skewer_down
 		skewer_up = A.spr_NSMBU_skewer_up
@@ -35,17 +35,17 @@ func _create() -> void:
 	else:
 		dark = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if dark == 1.0:
 				image_index = 1.0
 			else:
 				image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			if dark == 1.0:
 				image_index = 3.0
 			else:
 				image_index = 2.0
-		2.0:
+		Scr.SMW:
 			image_index = 4.0
 	image_speed = 0.0
 	parent_y = (y - 32.0)
@@ -178,7 +178,7 @@ func _alarm_0() -> void:
 			vspeed = 1.0
 		4.0:
 			hspeed = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		vuelta = 1.0
 		image_speed = 0.5
 		GM.audio_stop_sound(A.snd_skewer1)
@@ -189,7 +189,7 @@ func _alarm_0() -> void:
 # from objects/obj_skewertrunk/Alarm_1.gml
 func _alarm_1() -> void:
 	ready_v = 3.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		vuelta = 2.0
 		image_speed = 0.6
 		GM.audio_stop_sound(A.snd_skewer2)
@@ -207,7 +207,7 @@ func _alarm_2() -> void:
 			vspeed = 1.0
 		4.0:
 			hspeed = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_skewer2)
 		GM.audio_stop_sound(A.snd_skewer4)
 		GM.audio_play_sound(A.snd_skewer4, 1.0, true)
@@ -284,7 +284,7 @@ func _user_1() -> void:
 		if vspeed > 0.0:
 			vspeed = 0.0
 			_user_5()
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				for inst in GM.with_list(GM.instance_create(x, bbox_bottom, A.obj_smoke)):
 					inst.sprite_index = A.spr_NSMBU_smoke_thwomp
 					inst.depth = -3.0
@@ -302,7 +302,7 @@ func _user_1() -> void:
 			alarm[2] = 60.0
 			ready_v = 4.0
 	elif y > (GM.room_height + 16.0) and y >= ystart:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_skewer2)
 			GM.audio_stop_sound(A.snd_skewer3)
 			GM.audio_play_sound(A.snd_skewer3, 0.0, false)
@@ -310,7 +310,7 @@ func _user_1() -> void:
 		alarm[2] = 60.0
 		ready_v = 4.0
 	elif y >= (ystart + 128.0):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_skewer2)
 			GM.audio_stop_sound(A.snd_skewer3)
 			GM.audio_play_sound(A.snd_skewer3, 0.0, false)
@@ -346,7 +346,7 @@ func _user_2() -> void:
 	if x > xstart and ((solidtop != null and solidtop.object_index != A.obj_flipblock) or (solidtop != null and solidtop.object_index != A.obj_flipblock and brick != null) or collision_rectangle((bbox_right + 1.0), bbox_top, (bbox_right + 1.0), bbox_bottom, A.obj_physicssolid, false, false) != null or collision_rectangle((bbox_right + 1.0), bbox_top, (bbox_right + 1.0), bbox_bottom, A.obj_bullebill_base, false, false) != null or collision_rectangle((bbox_right + 1.0), bbox_top, (bbox_right + 1.0), bbox_bottom, A.obj_onewaygate_left, false, false) != null):
 		hspeed = 0.0
 		_user_5()
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			for inst in GM.with_list(GM.instance_create((x + 16.0), y, A.obj_smoke)):
 				inst.sprite_index = A.spr_NSMBU_smoke_thwomp
 				inst.depth = -3.0
@@ -365,7 +365,7 @@ func _user_2() -> void:
 		alarm[2] = 60.0
 		ready_v = 4.0
 	elif (x < (GM.camera_get_view_x(GM.view_get_camera(0))) + 16.0) and x <= xstart:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_skewer2)
 			GM.audio_stop_sound(A.snd_skewer3)
 			GM.audio_play_sound(A.snd_skewer3, 0.0, false)
@@ -373,7 +373,7 @@ func _user_2() -> void:
 		alarm[2] = 60.0
 		ready_v = 4.0
 	elif x >= (xstart + 128.0):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_skewer2)
 			GM.audio_stop_sound(A.snd_skewer3)
 			GM.audio_play_sound(A.snd_skewer3, 0.0, false)
@@ -411,7 +411,7 @@ func _user_3() -> void:
 		if vspeed < 0.0:
 			vspeed = 0.0
 			_user_5()
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				for inst in GM.with_list(GM.instance_create(x, bbox_top, A.obj_smoke)):
 					inst.sprite_index = A.spr_NSMBU_smoke_thwomp
 					inst.depth = -3.0
@@ -429,7 +429,7 @@ func _user_3() -> void:
 			alarm[2] = 60.0
 			ready_v = 4.0
 	elif y < -16.0 and y <= ystart:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_skewer2)
 			GM.audio_stop_sound(A.snd_skewer3)
 			GM.audio_play_sound(A.snd_skewer3, 0.0, false)
@@ -437,7 +437,7 @@ func _user_3() -> void:
 		alarm[2] = 60.0
 		ready_v = 4.0
 	elif y <= (ystart - 128.0):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_skewer2)
 			GM.audio_stop_sound(A.snd_skewer3)
 			GM.audio_play_sound(A.snd_skewer3, 0.0, false)
@@ -473,7 +473,7 @@ func _user_4() -> void:
 	if x < xstart and ((solidtop != null and solidtop.object_index != A.obj_flipblock) or (solidtop != null and solidtop.object_index != A.obj_flipblock and brick != null) or collision_rectangle((bbox_left - 1.0), bbox_top, (bbox_left - 1.0), bbox_bottom, A.obj_physicssolid, false, false) != null or collision_rectangle((bbox_left - 1.0), bbox_top, (bbox_left - 1.0), bbox_bottom, A.obj_bullebill_base, false, false) != null or collision_rectangle((bbox_left - 1.0), bbox_top, (bbox_left - 1.0), bbox_bottom, A.obj_onewaygate_left, false, false) != null):
 		hspeed = 0.0
 		_user_5()
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			for inst in GM.with_list(GM.instance_create((x - 16.0), y, A.obj_smoke)):
 				inst.sprite_index = A.spr_NSMBU_smoke_thwomp
 				inst.depth = -3.0
@@ -492,7 +492,7 @@ func _user_4() -> void:
 		alarm[2] = 60.0
 		ready_v = 4.0
 	elif x < (GM.camera_get_view_x(GM.view_get_camera(0)) - 16.0) and x <= xstart:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_skewer2)
 			GM.audio_stop_sound(A.snd_skewer3)
 			GM.audio_play_sound(A.snd_skewer3, 0.0, false)
@@ -500,7 +500,7 @@ func _user_4() -> void:
 		alarm[2] = 60.0
 		ready_v = 4.0
 	elif x <= (xstart - 128.0) or (x < (GM.camera_get_view_x(GM.view_get_camera(0)) - 16.0) and x <= xstart):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_skewer2)
 			GM.audio_stop_sound(A.snd_skewer3)
 			GM.audio_play_sound(A.snd_skewer3, 0.0, false)
@@ -516,7 +516,7 @@ func _user_4() -> void:
 
 # from objects/obj_skewertrunk/Other_15.gml
 func _user_5() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_skewer2)
 		GM.audio_stop_sound(A.snd_skewer3)
 		GM.audio_play_sound(A.snd_skewer3, 0.0, false)
@@ -529,7 +529,7 @@ func _user_5() -> void:
 
 # from objects/obj_skewertrunk/Other_16.gml
 func _user_6() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_skewer4)
 		GM.audio_stop_sound(A.snd_skewer5)
 		GM.audio_play_sound(A.snd_skewer5, 0.0, false)

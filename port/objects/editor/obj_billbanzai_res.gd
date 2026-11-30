@@ -24,23 +24,23 @@ func _step_begin() -> void:
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_banzaibill
 				image_speed = 0.0
 				if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
 					image_index = 1.0
 				else:
 					image_index = 0.0
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_banzaibill
 				image_speed = 0.0
 				if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
 					image_index = 1.0
 				else:
 					image_index = 0.0
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_banzaibill
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_banzaibill
 				image_speed = 0.0
 				match G.bg_level:

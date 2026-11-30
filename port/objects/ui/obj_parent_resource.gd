@@ -160,7 +160,7 @@ func _step_begin() -> void:
 # from objects/obj_parent_resource/Alarm_0.gml
 func _alarm_0() -> void:
 	if drag == 1.0:
-		if (object_index == A.obj_egg_res or object_index == A.obj_egg_red_res) and G.apariencia < 2.0:
+		if (object_index == A.obj_egg_res or object_index == A.obj_egg_red_res) and G.apariencia < Scr.SMW:
 			image_speed = 0.0
 			image_index = 0.0
 		if (place_meeting(GM.instance_find(A.obj_creation_preview, 0).x, GM.instance_find(A.obj_creation_preview, 0).y, A.obj_parent_resource) and (not place_meeting(GM.instance_find(A.obj_creation_preview, 0).x, GM.instance_find(A.obj_creation_preview, 0).y, self)) and unlocked == 0.0) or place_meeting(x, y, A.obj_arrow_lock):
@@ -198,7 +198,7 @@ func _alarm_0() -> void:
 		G.editor_lock = 1.0
 		alarm[0] = 1.0
 	else:
-		if (object_index == A.obj_egg_res or object_index == A.obj_egg_red_res) and G.apariencia < 2.0:
+		if (object_index == A.obj_egg_res or object_index == A.obj_egg_red_res) and G.apariencia < Scr.SMW:
 			image_speed = 0.25
 		else:
 			image_speed = 0.0
@@ -242,7 +242,7 @@ func _collision_obj_key_res(other: GMObject) -> void:
 			GM.other = self
 			for inst in GM.with_list(_with_target9):
 				inst.image_speed = 0.21
-				if G.apariencia < 2.0:
+				if G.apariencia < Scr.SMW:
 					inst.sprite_index = A.spr_SMB3_sparkles_keys
 				else:
 					inst.sprite_index = A.spr_sparkles_keys

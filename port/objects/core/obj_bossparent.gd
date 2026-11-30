@@ -244,7 +244,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 	if stomp != -1.0 or o.invincible == -1.0:
 		if other.bbox_bottom < ((bbox_top - vspeed) + 5.0):
 			if stomp != 3.0 and stomp != 5.0 and (o.stompstyle == 1.0 or G.yoshi > 0.0):
-				if G.apariencia < 2.0:
+				if G.apariencia < Scr.SMW:
 					GM.audio_play_sound(A.snd_step_enemy, 0.0, false)
 				else:
 					GM.audio_play_sound(A.snd_stomp, 0.0, false)
@@ -255,14 +255,14 @@ func _collision_obj_mario(other: GMObject) -> void:
 				GM.other = _o
 				if hitpoints != 1.0:
 					for inst in GM.with_list(GM.instance_create(other.x, (other.bbox_bottom - 8.0), A.obj_smoke)):
-						if G.apariencia == 3.0:
+						if G.apariencia == Scr.NSMBU:
 							inst.sprite_index = A.spr_NSMBU_effect_stomp
 						else:
 							inst.sprite_index = A.spr_spinthump
 						inst.depth = -3.0
 				_user_1()
 			elif stomp == 0.0 or stomp == 4.0 or stomp == 5.0:
-				if G.apariencia < 2.0:
+				if G.apariencia < Scr.SMW:
 					GM.audio_play_sound(A.snd_step_enemy, 0.0, false)
 				else:
 					GM.audio_play_sound(A.snd_stomp, 0.0, false)
@@ -277,7 +277,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 				GM.other = _o
 				if hitpoints != 1.0:
 					for inst in GM.with_list(GM.instance_create(other.x, (other.bbox_bottom - 8.0), A.obj_smoke)):
-						if G.apariencia == 3.0:
+						if G.apariencia == Scr.NSMBU:
 							inst.sprite_index = A.spr_NSMBU_effect_stomp
 						else:
 							inst.sprite_index = A.spr_spinthump
@@ -447,15 +447,15 @@ func _user_6() -> void:
 # from objects/obj_bossparent/Other_25.gml
 func _user_15() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			GM.audio_stop_sound(A.snd_SMB3_thwomp_original)
 			GM.audio_play_sound(A.snd_SMB3_thwomp_original, 0.0, false)
-		1.0:
+		Scr.SMB3:
 			GM.audio_stop_sound(A.snd_SMB3_thwomp_original)
 			GM.audio_play_sound(A.snd_SMB3_thwomp_original, 0.0, false)
-		2.0:
+		Scr.SMW:
 			GM.audio_stop_sound(A.snd_tread_boss)
 			GM.audio_play_sound(A.snd_tread_boss, 0.0, false)
-		3.0:
+		Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_NSMBU_bowser_impact)
 			GM.audio_play_sound(A.snd_NSMBU_bowser_impact, 0.0, false)

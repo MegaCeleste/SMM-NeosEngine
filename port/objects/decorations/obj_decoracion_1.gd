@@ -5,36 +5,36 @@ extends "res://objects/decorations/obj_decoracion_parent.gd"
 # from objects/obj_decoracion_1/Step_2.gml
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
-		if G.bg_level == "beach" and G.apariencia == 3.0:
+		if G.bg_level == "beach" and G.apariencia == Scr.NSMBU:
 			if G.modo_noche == 1.0:
 				sprite_index = A.spr_NSMBU_decoracion_beach_night
 			else:
 				sprite_index = A.spr_NSMBU_decoracion_beach
 			image_index = 0.0
-		elif G.bg_level == "mountain" and G.apariencia == 3.0 and G.modo_noche == 0.0:
+		elif G.bg_level == "mountain" and G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 			sprite_index = A.spr_NSMBU_decoracion_mountain_1
 			image_index = 0.0
-		elif G.bg_level == "mountain" and G.apariencia == 3.0 and G.modo_noche == 1.0:
+		elif G.bg_level == "mountain" and G.apariencia == Scr.NSMBU and G.modo_noche == 1.0:
 			sprite_index = A.spr_NSMBU_decoracion_1_night
 			image_index = 12.0
 		else:
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					if G.modo_noche == 1.0:
 						sprite_index = A.spr_SMB_decoracion_1_night
 					else:
 						sprite_index = A.spr_SMB_decoracion_1
-				1.0:
+				Scr.SMB3:
 					if G.modo_noche == 1.0:
 						sprite_index = A.spr_SMB3_decoracion_1_night
 					else:
 						sprite_index = A.spr_SMB3_decoracion_1
-				2.0:
+				Scr.SMW:
 					if G.modo_noche == 1.0:
 						sprite_index = A.spr_decoracion_1_night
 					else:
 						sprite_index = A.spr_decoracion_1
-				3.0:
+				Scr.NSMBU:
 					# PORT: 原版 night 分支里的 break 与 else 之后的 break 等价，直接写成 if/else
 					if G.modo_noche == 1.0:
 						sprite_index = A.spr_NSMBU_decoracion_1_night

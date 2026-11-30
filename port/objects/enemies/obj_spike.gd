@@ -20,27 +20,27 @@ var i: float = 0.0
 # from objects/obj_spike/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_spike
 			s_spike = A.spr_SMB_spike
 			s_spike_throw = A.spr_SMB_spike_throw
 			s_spike_throw2 = A.spr_SMB_spike_throw_night
 			s_spike_throw3 = A.spr_SMB_spike_throw_snow
 			sprite_wings = A.spr_SMB_wings
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_spike
 			s_spike = A.spr_SMB3_spike
 			s_spike_throw = A.spr_SMB3_spike_throw
 			s_spike_throw2 = A.spr_SMB3_spike_throw_night
 			s_spike_throw3 = A.spr_SMB3_spike_throw_snow
 			sprite_wings = A.spr_SMB3_wings
-		2.0:
+		Scr.SMW:
 			s_spike = A.spr_spike
 			s_spike_throw = A.spr_spike_throw
 			s_spike_throw2 = A.spr_spike_throw
 			s_spike_throw3 = A.spr_spike_throw_snow
 			sprite_wings = A.spr_wings
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_spike
 			s_spike = A.spr_NSMBU_spike
 			s_spike_throw = A.spr_NSMBU_spike_throw
@@ -60,7 +60,7 @@ func _create() -> void:
 	swimming = 0.0
 	ready_v = 0.0
 	apilar = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.15
@@ -92,7 +92,7 @@ func _destroy() -> void:
 func _step() -> void:
 	if wings == 0.0 or paracaidas == 1.0:
 		super._step()
-	if G.apariencia > 1.0:
+	if G.apariencia > Scr.SMB3:
 		if (not GM.instance_exists(A.obj_mario)) or GM.instance_find(A.obj_mario, 0).x < x:
 			direct = -1.0
 		else:
@@ -120,7 +120,7 @@ func _step() -> void:
 			if hspeed >= -0.5:
 				hspeed = -0.5
 	if wings == 1.0 and paracaidas == 0.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			wings_anim += 0.5
 		else:
 			wings_anim += 0.12
@@ -175,11 +175,11 @@ func _step() -> void:
 			ball.y = (y - 16.0)
 		else:
 			sprite_index = s_spike
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				image_speed = 0.5
 			else:
 				image_speed = 0.15
-			if G.apariencia < 2.0:
+			if G.apariencia < Scr.SMW:
 				if cont_ball >= 1.0:
 					cont_ball = 0.0
 					if wings == 0.0:
@@ -198,10 +198,10 @@ func _step_end() -> void:
 	var index
 	var index2
 	match G.apariencia:
-		2.0:
+		Scr.SMW:
 			index = 8.1
 			index2 = 8.4
-		3.0:
+		Scr.NSMBU:
 			index = 8.0
 			index2 = 8.5
 		_:
@@ -210,7 +210,7 @@ func _step_end() -> void:
 	if sprite_index == s_spike_throw or sprite_index == s_spike_throw2 or sprite_index == s_spike_throw3:
 		if image_index >= index and image_index < index2:
 			alarm[1] = 1.0
-		elif G.apariencia == 3.0 and image_index >= 24.0 and image_index <= 24.5:
+		elif G.apariencia == Scr.NSMBU and image_index >= 24.0 and image_index <= 24.5:
 			alarm[2] = 1.0
 
 
@@ -236,9 +236,9 @@ func _alarm_0() -> void:
 		else:
 			sprite_index = s_spike_throw
 		match G.apariencia:
-			2.0:
+			Scr.SMW:
 				image_speed = 0.3
-			3.0:
+			Scr.NSMBU:
 				image_speed = 0.5
 			_:
 				image_speed = 0.2
@@ -262,7 +262,7 @@ func _alarm_2() -> void:
 			if G.bg_level == "snow":
 				for inst in GM.with_list(GM.instance_create(x, (y - 16.0), A.obj_snow_ball_held)):
 					inst.hspeed = (1.2 * GM.gm_sign(self.direct))
-					if G.apariencia > 1.0:
+					if G.apariencia > Scr.SMB3:
 						inst.vspeed = -2.5
 					inst.alarm[0] = 20.0
 				for inst in GM.with_list(ball):
@@ -274,7 +274,7 @@ func _alarm_2() -> void:
 					inst.ready_v = 1.0
 					inst.alarm[0] = 20.0
 			ball = A.obj_lighting
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		if cont_ball >= 1.0:
 			cont_ball = 0.0
 			if wings == 0.0:
@@ -289,7 +289,7 @@ func _alarm_2() -> void:
 
 # from objects/obj_spike/Alarm_10.gml
 func _alarm_10() -> void:
-	if wings == 0.0 and G.apariencia < 2.0:
+	if wings == 0.0 and G.apariencia < Scr.SMW:
 		hspeed = ((0.5 - (0.2 * swimming)) * direct)
 	elif wings == 1.0 and paracaidas == 0.0:
 		vspeed = 0.5
@@ -306,7 +306,7 @@ func _animation_end() -> void:
 	if sprite_index == s_spike_throw or sprite_index == s_spike_throw2 or sprite_index == s_spike_throw3:
 		sprite_index = s_spike
 		image_index = 0.0
-		if G.apariencia != 3.0:
+		if G.apariencia != Scr.NSMBU:
 			image_speed = 0.15
 			alarm[2] = 1.0
 		else:
@@ -357,19 +357,19 @@ func _user_7() -> void:
 	else:
 		sud_imagen = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if sud_imagen == 1.0:
 				s_part = A.spr_SMB3_spike_ball_part_night
 			else:
 				s_part = A.spr_SMB3_spike_ball_part
-		1.0:
+		Scr.SMB3:
 			if sud_imagen == 1.0:
 				s_part = A.spr_SMB3_spike_ball_part_night
 			else:
 				s_part = A.spr_SMB3_spike_ball_part
-		2.0:
+		Scr.SMW:
 			s_part = A.spr_spike_ball_part
-		3.0:
+		Scr.NSMBU:
 			s_part = A.spr_NSMBU_spike_ball_part
 	i = 0.0
 	while i < 6.0:
@@ -401,7 +401,7 @@ func _gm_draw() -> void:
 	if paracaidas == 1.0:
 		GM.draw_sprite_ext(A.spr_paracaidas, G.apariencia, (x - (3.0 * direct)), y, 1.0, 1.0, image_angle, GM.c_white, 1.0)
 	if wings == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			ypos = 22.0
 		else:
 			ypos = 20.0

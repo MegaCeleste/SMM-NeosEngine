@@ -13,7 +13,7 @@ func _create() -> void:
 	canpick = 1.0
 	dir = 1.0
 	bota = 1.0
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		if bota == 2.0:
 			sprite_index = A.spr_SMB_kuriboshoe2
 		else:
@@ -28,7 +28,7 @@ func _create() -> void:
 func _step() -> void:
 	super._step()
 	if bota == 2.0:
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			sprite_index = A.spr_SMB_kuriboshoe2
 		else:
 			sprite_index = A.spr_kuriboshoe2

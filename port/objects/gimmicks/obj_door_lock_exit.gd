@@ -18,19 +18,19 @@ var time_blow: float = 0.0  # PORT: 原版 Create 里没赋值，只在 Step 里
 # from objects/obj_door_lock_exit/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_doorlock_anim = A.spr_SMB_doorlock_anim
 			s_doorlock_unlock = A.spr_SMB_doorlock_unlock
 			s_doorlock_unlock_close = A.spr_SMB_doorlock_unlock_close
-		1.0:
+		Scr.SMB3:
 			s_doorlock_anim = A.spr_SMB3_doorlock_anim
 			s_doorlock_unlock = A.spr_SMB3_doorlock_unlock
 			s_doorlock_unlock_close = A.spr_SMB3_doorlock_unlock_close
-		2.0:
+		Scr.SMW:
 			s_doorlock_anim = A.spr_doorlock_anim
 			s_doorlock_unlock = A.spr_doorlock_unlock
 			s_doorlock_unlock_close = A.spr_doorlock_unlock_close
-		3.0:
+		Scr.NSMBU:
 			s_doorlock_anim = A.spr_NSMBU_doorlock_anim
 			s_doorlock_unlock = A.spr_NSMBU_doorlock_unlock
 			s_doorlock_unlock_close = A.spr_NSMBU_doorlock_unlock_close
@@ -74,7 +74,7 @@ func _step() -> void:
 		rotacion = rot_angle
 	if GM.keyboard_check_pressed(G.arriba) and G.keys == 0.0 and lock == 1.0 and get_v == 0.0 and place_meeting(x, y, A.obj_mario) and GM.instance_find(A.obj_mario, 0).state < 2.0 and GM.instance_find(A.obj_mario, 0).inclown == 0.0 and visible == true and y > (GM.instance_find(A.obj_mario, 0).y + 10.0) and y < (GM.instance_find(A.obj_mario, 0).y + 17.0) and GM.instance_find(A.obj_mario, 0).x >= x and GM.instance_find(A.obj_mario, 0).x <= (x + 16.0):
 		rot = 1.0
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			if not GM.audio_is_playing(A.snd_NSMBU_doorlock):
 				GM.audio_play_sound(A.snd_NSMBU_doorlock, 0.0, false)
 		elif not GM.audio_is_playing(A.snd_oneway):
@@ -96,7 +96,7 @@ func _step() -> void:
 				for inst in GM.with_list(A.obj_key_fallow):
 					inst.followers -= 1.0
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_smoke)):
-			if G.apariencia != 2.0:
+			if G.apariencia != Scr.SMW:
 				inst.sprite_index = A.spr_SMB3_sparkles_door
 			else:
 				inst.sprite_index = A.spr_sparkles_door
@@ -104,30 +104,30 @@ func _step() -> void:
 			inst.depth = (self.depth - 1.0)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_smoke)):
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					inst.sprite_index = A.spr_SMB_doorlock_anim_key
-				1.0:
+				Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_doorlock_anim_key
-				2.0:
+				Scr.SMW:
 					inst.sprite_index = A.spr_doorlock_anim_key
-				3.0:
+				Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_doorlock_anim_key
 			inst.image_speed = 0.3
 			inst.depth = -10.0
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				GM.audio_play_sound(A.snd_SMB3_doorlock_open, 0.0, false)
-			1.0:
+			Scr.SMB3:
 				GM.audio_play_sound(A.snd_SMB3_doorlock_open, 0.0, false)
-			2.0:
+			Scr.SMW:
 				GM.audio_play_sound(A.snd_doorlock_open, 0.0, false)
-			3.0:
+			Scr.NSMBU:
 				GM.audio_play_sound(A.snd_NSMBU_doorlock_open, 0.0, false)
 		image_index = 0.0
 		image_speed = 0.3
 		for inst in GM.with_list(returndoor):
 			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_smoke)):
-				if G.apariencia != 2.0:
+				if G.apariencia != Scr.SMW:
 					inst2.sprite_index = A.spr_SMB3_sparkles_door
 				else:
 					inst2.sprite_index = A.spr_sparkles_door

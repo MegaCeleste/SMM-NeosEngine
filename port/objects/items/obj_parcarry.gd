@@ -209,7 +209,7 @@ func _step_end() -> void:
 		if GM.instance_exists(A.obj_mario):
 			if ready_v == 0.0:
 				if cloud == 0.0:
-					if ((G.powerup == 0.0) and (y <= ((i_mario.y - altura) + 20.0))) or ((G.powerup != 0.0) and (y <= ((i_mario.y - altura) + 16.0))):
+					if ((G.powerup == Scr.cs_small) and (y <= ((i_mario.y - altura) + 20.0))) or ((G.powerup != Scr.cs_small) and (y <= ((i_mario.y - altura) + 16.0))):
 						y = i_mario.y
 						ready_v = 1.0
 					else:
@@ -238,20 +238,20 @@ func _step_end() -> void:
 				x = i_mario.x
 				if G.jugador == 1.0:
 					if i_mario.isduck == 1.0:
-						if G.powerup == 0.0:
+						if G.powerup == Scr.cs_small:
 							y = ((i_mario.y - altura) + 18.0)
 						else:
 							y = ((i_mario.y - altura) + 14.0)
-					elif G.powerup == 0.0:
+					elif G.powerup == Scr.cs_small:
 						y = ((i_mario.y - altura) + 14.0)
 					else:
 						y = ((i_mario.y - altura) + 6.0)
 				elif i_mario.isduck == 1.0:
-					if G.powerup == 0.0:
+					if G.powerup == Scr.cs_small:
 						y = ((i_mario.y - altura) + 20.0)
 					else:
 						y = ((i_mario.y - altura) + 16.0)
-				elif G.powerup == 0.0:
+				elif G.powerup == Scr.cs_small:
 					y = ((i_mario.y - altura) + 16.0)
 				else:
 					y = ((i_mario.y - altura) + 8.0)

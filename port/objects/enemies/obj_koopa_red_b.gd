@@ -4,21 +4,21 @@ extends "res://objects/enemies/obj_koopa_red.gd"
 # from objects/obj_koopa_red_b/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_koopa_red_b
 			sprite_wings = A.spr_SMB_wings_b
 			para_y = -13.0
 			image_speed = 0.1
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_koopa_red_b
 			sprite_wings = A.spr_SMB3_wings_b
 			para_y = -18.0
 			image_speed = 0.1
-		2.0:
+		Scr.SMW:
 			para_y = -18.0
 			image_speed = 0.15
 			sprite_wings = A.spr_wings_b
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_koopa_red_b
 			image_speed = 0.5
 			para_y = -18.0
@@ -71,7 +71,7 @@ func _alarm_10() -> void:
 			direct = -1.0
 		else:
 			direct = 1.0
-	if G.apariencia == 3.0 and (wings == 1.0 or paracaidas == 1.0):
+	if G.apariencia == Scr.NSMBU and (wings == 1.0 or paracaidas == 1.0):
 		sprite_index = A.spr_NSMBU_koopa_red_b_fly
 
 
@@ -80,13 +80,13 @@ func _user_0() -> void:
 	imdead = GM.instance_create(x, y, A.obj_enemy_dead)
 	imdead.girar = 1.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_shell_red_b
-		1.0:
+		Scr.SMB3:
 			imdead.sprite_index = A.spr_SMB3_shell_red_b
-		2.0:
+		Scr.SMW:
 			imdead.sprite_index = A.spr_shell_red_b
-		3.0:
+		Scr.NSMBU:
 			imdead.sprite_index = A.spr_NSMBU_shell_red_b
 	var lm = GM.instance_find(A.obj_levelmanager, 0)
 	if key == 1.0 and lm.editor == 0.0:
@@ -119,19 +119,19 @@ func _user_1() -> void:
 			inst.event_user(1)
 		GM.other = _o
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_shell)):
 					inst.sprite_index = A.spr_SMB_shell_red_b
 					inst.key = self.key
 					inst.alarm[3] = 540.0
 					inst.alarm[4] = 640.0
-			1.0:
+			Scr.SMB3:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_shell)):
 					inst.sprite_index = A.spr_SMB3_shell_red_b
 					inst.key = self.key
 					inst.alarm[3] = 540.0
 					inst.alarm[4] = 640.0
-			2.0:
+			Scr.SMW:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_shell)):
 					inst.sprite_index = A.spr_shell_red_b
 				var mario = GM.instance_find(A.obj_mario, 0)
@@ -147,7 +147,7 @@ func _user_1() -> void:
 					# PORT: ready 与 Node 的信号同名，移植版变量名为 ready_v
 					inst.set("ready_v", 0.0)
 					inst.set("key", self.key)
-			3.0:
+			Scr.NSMBU:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_shell)):
 					inst.sprite_index = A.spr_NSMBU_shell_red_b
 					inst.direct = self.direct
@@ -159,7 +159,7 @@ func _user_1() -> void:
 		for inst in GM.with_list(GM.instance_create((x + (9.0 * direct)), (y + 9.0), A.obj_wings_dead_b)):
 			inst.direct = self.direct
 		wings = 0.0
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_koopa_red_b
 		alarm[10] = 2.0
 
@@ -168,15 +168,15 @@ func _user_1() -> void:
 func _user_5() -> void:
 	imheld = GM.instance_create(x, (y - 4.0), A.obj_shell)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imheld.sprite_index = A.spr_SMB_shell_red_b
-		1.0:
+		Scr.SMB3:
 			imheld.sprite_index = A.spr_SMB3_shell_red_b
-		2.0:
+		Scr.SMW:
 			# ORIG-BUG: 原版此分支不设 koopainside（红/绿普通版会设），照搬
 			imheld.sprite_index = A.spr_shell_red_inside_b
 			imheld.alarm[5] = 120.0
-		3.0:
+		Scr.NSMBU:
 			imheld.sprite_index = A.spr_NSMBU_shell_red_b
 	imheld.flip = 1.0
 	imheld.key = key

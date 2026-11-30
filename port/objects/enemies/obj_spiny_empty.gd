@@ -6,13 +6,13 @@ extends "res://objects/enemies/obj_shell_empty.gd"
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_shell_empty_spiny
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_shell_spiny_empty
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_shell_spiny_empty
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_shell_spiny_empty
 			direct = -1.0
 
@@ -20,7 +20,7 @@ func _create() -> void:
 # from objects/obj_spiny_empty/Other_11.gml
 func _user_1() -> void:
 	var i_mario = GM.instance_find(A.obj_mario, 0)
-	if i_mario.stompstyle == 1.0 and G.apariencia > 1.0:
+	if i_mario.stompstyle == 1.0 and G.apariencia > Scr.SMB3:
 		var _o: GMObject = GM.other
 		GM.other = self
 		for inst in GM.with_list(_o):

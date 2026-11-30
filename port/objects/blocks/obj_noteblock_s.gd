@@ -7,9 +7,9 @@ func _create() -> void:
 	image_speed = 0.0
 	image_index = G.apariencia
 	match G.apariencia:
-		2.0:
+		Scr.SMW:
 			sound_block = A.snd_spring
-		3.0:
+		Scr.NSMBU:
 			sound_block = A.snd_NSMBU_noteblock
 		_:
 			sound_block = A.snd_SMB3_spring
@@ -81,15 +81,15 @@ func _alarm_1() -> void:
 			inst.helice_fly = 0.0
 			if GM.keyboard_check(int(G.saltar)):
 				inst.jumpnow = 1.0
-			elif GM.keyboard_check(int(G.saltar_spin)) and inst.holding == 0.0 and G.apariencia > 1.0:
-				if G.apariencia == 3.0:
+			elif GM.keyboard_check(int(G.saltar_spin)) and inst.holding == 0.0 and G.apariencia > Scr.SMB3:
+				if G.apariencia == Scr.NSMBU:
 					GM.audio_play_sound(A.snd_NSMBU_spinjump, 0.0, false)
 				else:
 					GM.audio_play_sound(A.snd_spin, 0.0, false)
 				inst.stompstyle = 1.0
 			else:
 				inst.jumpnow = 2.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_smoke)):
 			inst.sprite_index = A.spr_NSMBU_smoke_foo
 	else:

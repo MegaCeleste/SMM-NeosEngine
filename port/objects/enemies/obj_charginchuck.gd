@@ -17,7 +17,7 @@ var xx: float = 0.0
 # from objects/obj_charginchuck/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_charginchuck = A.spr_SMB_charginchuck
 			s_charginchuck_walk = A.spr_SMB_charginchuck_walk
 			s_charginchuck_jump = A.spr_SMB_charginchuck_jump
@@ -25,7 +25,7 @@ func _create() -> void:
 			s_charginchuck_damage_recover = A.spr_NSMBU_charginchuck_wakeup
 			sprite_index = A.spr_SMB_charginchuck
 			sprite_wings = A.spr_SMB_wings
-		1.0:
+		Scr.SMB3:
 			s_charginchuck = A.spr_SMB3_charginchuck
 			s_charginchuck_walk = A.spr_SMB3_charginchuck_walk
 			s_charginchuck_jump = A.spr_SMB3_charginchuck_jump
@@ -33,7 +33,7 @@ func _create() -> void:
 			s_charginchuck_damage_recover = A.spr_NSMBU_charginchuck_wakeup
 			sprite_index = A.spr_SMB3_charginchuck
 			sprite_wings = A.spr_SMB3_wings
-		2.0:
+		Scr.SMW:
 			s_charginchuck = A.spr_charginchuck
 			s_charginchuck_walk = A.spr_charginchuck_walk
 			s_charginchuck_jump = A.spr_charginchuck_jump
@@ -41,7 +41,7 @@ func _create() -> void:
 			s_charginchuck_damage_recover = A.spr_NSMBU_charginchuck_wakeup
 			sprite_index = A.spr_charginchuck
 			sprite_wings = A.spr_wings
-		3.0:
+		Scr.NSMBU:
 			s_charginchuck = A.spr_NSMBU_charginchuck
 			s_charginchuck_walk = A.spr_NSMBU_charginchuck_walk
 			s_charginchuck_jump = A.spr_NSMBU_charginchuck_jump
@@ -63,7 +63,7 @@ func _create() -> void:
 	apilar = 0.0
 	dead_h = 0.0
 	innave = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.3
 	else:
 		image_speed = 0.15
@@ -162,21 +162,21 @@ func _step() -> void:
 						if gravity == 0.0:
 							sprite_index = s_charginchuck_walk
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
 			inst.direct = self.direct
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
 			inst.direct = self.direct
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "mountain" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -187,7 +187,7 @@ func _step() -> void:
 # from objects/obj_charginchuck/Alarm_0.gml
 func _alarm_0() -> void:
 	alarm[0] = 7.0
-	if lookout == 1.0 and gravity == 0.0 and G.apariencia > 1.0:
+	if lookout == 1.0 and gravity == 0.0 and G.apariencia > Scr.SMB3:
 		if sprite_index == s_charginchuck_walk:
 			GM.audio_stop_sound(Scr.scr_snd_bump(self))
 			GM.audio_play_sound(Scr.scr_snd_bump(self), 0.0, false)
@@ -232,7 +232,7 @@ func _alarm_10() -> void:
 
 # from objects/obj_charginchuck/Other_7.gml
 func _animation_end() -> void:
-	if (sprite_index == s_charginchuck_damage) and (G.apariencia != 3.0):
+	if (sprite_index == s_charginchuck_damage) and (G.apariencia != Scr.NSMBU):
 		sprite_index = s_charginchuck
 		image_speed = 0.0
 		alarm[10] = 60.0
@@ -266,7 +266,7 @@ func _user_0() -> void:
 func _user_1() -> void:
 	GM.audio_stop_sound(Scr.scr_snd_stomp(self))
 	GM.audio_play_sound(Scr.scr_snd_stomp(self), 0.0, false)
-	if G.apariencia == 2.0:
+	if G.apariencia == Scr.SMW:
 		GM.audio_stop_sound(A.snd_tread_boss)
 		GM.audio_play_sound(A.snd_tread_boss, 0.0, false)
 	if wings == 1.0:

@@ -14,25 +14,25 @@ func _create() -> void:
 func _step_end() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_megamushroom_res
 				grid_selected = A.spr_grid_selected_32x32_2
 				w_sprite = A.spr_SMB_wings_32x32
 				para_x = -8.0
 				para_y = 32.0
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_leaf_res
 				grid_selected = A.spr_grid_selected_16x16
 				w_sprite = A.spr_wings_editor_16x16
 				para_x = 0.0
 				para_y = 16.0
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_cap_res
 				grid_selected = A.spr_grid_selected_16x16
 				w_sprite = A.spr_wings_editor_16x16
 				para_x = 0.0
 				para_y = 16.0
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_champicoptero_res
 				grid_selected = A.spr_grid_selected_16x16
 				w_sprite = A.spr_wings_editor_16x16
@@ -79,7 +79,7 @@ func _user_4() -> void:
 		GM.audio_play_sound(A.snd_remove_wings, 0.0, false)
 		for inst in GM.with_list(GM.instance_create((x + 17.0), (y + 8.0), A.obj_wings_dead)):
 			inst.direct = -1.0
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			for inst in GM.with_list(GM.instance_create((x - 19.0), (y + 8.0), A.obj_wings_dead)):
 				inst.sprite_index = A.spr_wings_dead2
 				inst.direct = -1.0

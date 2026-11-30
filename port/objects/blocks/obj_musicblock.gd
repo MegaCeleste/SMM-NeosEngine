@@ -5,7 +5,7 @@ extends "res://objects/blocks/obj_noteblock.gd"
 # from objects/obj_musicblock/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_musicblock
 			image_speed = 0.0
 			sprite_wings = A.spr_SMB_wings_16x16
@@ -26,15 +26,15 @@ func _create() -> void:
 						image_index = 1.0
 					else:
 						image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_musicblock
 			image_speed = 0.15
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_musicblock
 			image_speed = 0.15
 			sprite_wings = A.spr_wings_items
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_musicblock
 			image_speed = 0.25
 			sprite_wings = A.spr_NSMBU_wings_items
@@ -113,8 +113,8 @@ func _alarm_1() -> void:
 			inst.helice_fly = 0.0
 			if GM.keyboard_check(int(G.saltar)):
 				inst.jumpnow = 1.0
-			elif GM.keyboard_check(int(G.saltar_spin)) and inst.holding == 0.0 and G.apariencia > 1.0:
-				if G.apariencia == 3.0:
+			elif GM.keyboard_check(int(G.saltar_spin)) and inst.holding == 0.0 and G.apariencia > Scr.SMB3:
+				if G.apariencia == Scr.NSMBU:
 					GM.audio_play_sound(A.snd_NSMBU_spinjump, 0.0, false)
 				else:
 					GM.audio_play_sound(A.snd_spin, 0.0, false)

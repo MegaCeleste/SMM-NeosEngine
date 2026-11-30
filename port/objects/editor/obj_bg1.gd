@@ -76,7 +76,7 @@ func _user_0() -> void:
 	Scr.__background_set(self, (int(7) << int(0)), 3.0, 0x000001)
 	match bg_s:
 		"ground":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_overworld_0)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_overworld_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_overworld_2)
@@ -110,7 +110,7 @@ func _user_0() -> void:
 			s_block_hidden = 8.0
 			s_puente = 96.0
 		"castle":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_castle_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_castle_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_castle_3)
@@ -135,7 +135,7 @@ func _user_0() -> void:
 			s_block_hidden = 4.0
 			s_puente = 96.0
 		"ghost":
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_ghost_house_1)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_ghost_house_2)
@@ -152,7 +152,7 @@ func _user_0() -> void:
 			s_block_hidden = 8.0
 			s_puente = 96.0
 		"airship":
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_airship_0)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_airship_1)
@@ -188,7 +188,7 @@ func _user_0() -> void:
 			s_block_hidden = 7.0
 			s_puente = 96.0
 		"forest":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_forest_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_forest_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_forest_3)
@@ -212,7 +212,7 @@ func _user_0() -> void:
 			s_block_hidden = 6.0
 			s_puente = 94.0
 		"sky":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_sky_0)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_sky_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_sky_2)
@@ -236,7 +236,7 @@ func _user_0() -> void:
 			s_block_hidden = 7.0
 			s_puente = 94.0
 		"desert":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_desert_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_desert_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_desert_3)
@@ -256,7 +256,7 @@ func _user_0() -> void:
 			s_block_hidden = 5.0
 			s_puente = 94.0
 		"snow":
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_snow_0)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_snow_1)
@@ -286,7 +286,7 @@ func _user_0() -> void:
 			s_block_hidden = 7.0
 			s_puente = 95.0
 		"fall":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_autumn_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_autumn_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_autumn_3)
@@ -304,7 +304,7 @@ func _user_0() -> void:
 			s_block_hidden = 7.0
 			s_puente = 94.0
 		"beach":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_beach_0)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_beach_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_beach_2)
@@ -326,7 +326,7 @@ func _user_0() -> void:
 			s_block_hidden = 7.0
 			s_puente = 94.0
 		"mountain":
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_mountain_0)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_mountain_1)
@@ -410,7 +410,7 @@ func _user_1() -> void:
 			else:
 				img_ground = 79.0
 				img_pendiente1 = 202.0
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				img_rock = 19.0
 		"ghost":
 			img_ground = 78.0
@@ -585,13 +585,13 @@ func _mouse_4() -> void:
 					inst.instance_destroy()
 			for inst in GM.with_list(GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), (GM.room_height - 4.0), A.obj_lava_water)):
 				match G.apariencia:
-					0.0:
+					Scr.SMB:
 						inst.sprite_index = A.spr_SMB_lava
-					1.0:
+					Scr.SMB3:
 						inst.sprite_index = A.spr_SMB3_lava
-					2.0:
+					Scr.SMW:
 						inst.sprite_index = A.spr_lava
-					3.0:
+					Scr.NSMBU:
 						inst.sprite_index = A.spr_NSMBU_lava
 		elif bg_s == "forest" and G.modo_noche == 1.0:
 			if GM.instance_exists(A.obj_lava_water):
@@ -599,13 +599,13 @@ func _mouse_4() -> void:
 					inst.instance_destroy()
 			for inst in GM.with_list(GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), (GM.room_height - 4.0), A.obj_lava_water)):
 				match G.apariencia:
-					0.0:
+					Scr.SMB:
 						inst.sprite_index = A.spr_SMB_lava_purple
-					1.0:
+					Scr.SMB3:
 						inst.sprite_index = A.spr_SMB3_lava_purple
-					2.0:
+					Scr.SMW:
 						inst.sprite_index = A.spr_lava_purple
-					3.0:
+					Scr.NSMBU:
 						inst.sprite_index = A.spr_NSMBU_lava
 		elif (bg_s == "forest" and G.modo_noche == 0.0) or bg_s == "beach":
 			if GM.instance_exists(A.obj_lava_water):
@@ -613,16 +613,16 @@ func _mouse_4() -> void:
 					inst.instance_destroy()
 			for inst in GM.with_list(GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), (GM.room_height - 4.0), A.obj_lava_water)):
 				match G.apariencia:
-					0.0:
+					Scr.SMB:
 						inst.sprite_index = A.spr_SMB_water
-					1.0:
+					Scr.SMB3:
 						if self.bg_s == "beach":
 							inst.sprite_index = A.spr_SMB3_water_b
 						else:
 							inst.sprite_index = A.spr_SMB3_water
-					2.0:
+					Scr.SMW:
 						inst.sprite_index = A.spr_water
-					3.0:
+					Scr.NSMBU:
 						inst.sprite_index = A.spr_NSMBU_water
 		elif bg_s == "mountain" and G.modo_noche == 1.0:
 			if GM.instance_exists(A.obj_lava_water):
@@ -630,13 +630,13 @@ func _mouse_4() -> void:
 					inst.instance_destroy()
 			for inst in GM.with_list(GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), (GM.room_height - 4.0), A.obj_lava_water)):
 				match G.apariencia:
-					0.0:
+					Scr.SMB:
 						inst.sprite_index = A.spr_SMB_lava
-					1.0:
+					Scr.SMB3:
 						inst.sprite_index = A.spr_SMB3_lava
-					2.0:
+					Scr.SMW:
 						inst.sprite_index = A.spr_lava
-					3.0:
+					Scr.NSMBU:
 						inst.sprite_index = A.spr_NSMBU_lava
 		elif GM.instance_exists(A.obj_lava_water):
 			for inst in GM.with_list(A.obj_lava_water):

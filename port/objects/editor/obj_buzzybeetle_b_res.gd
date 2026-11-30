@@ -21,19 +21,19 @@ func _step_end() -> void:
 		else:
 			dark = 0.0
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				if dark == 1.0:
 					image_index = 1.0
 				else:
 					image_index = 0.0
-			1.0:
+			Scr.SMB3:
 				if dark == 1.0:
 					image_index = 3.0
 				else:
 					image_index = 2.0
-			2.0:
+			Scr.SMW:
 				image_index = 4.0
-			3.0:
+			Scr.NSMBU:
 				image_index = 5.0
 	if (place_meeting(x, (y - 16.0), A.obj_ground) or place_meeting(x, (y - 16.0), A.obj_parent_resource_block)) and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_ground, false, false) == null) and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_parent_resource_block, false, false) == null) and wings == 0.0 and paracaidas == 0.0:
 		inup = 1.0

@@ -6,16 +6,16 @@ var humo: float = 0.0
 # from objects/obj_meteorites_big/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_meteorite_big
 			humo = A.spr_smoke_pballoon
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_meteorite_big
 			humo = A.spr_smoke_pballoon
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_meteorite_big
 			humo = A.spr_smoke_pballoon
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_meteorite_big
 			humo = A.spr_NSMBU_smoke_meteorite_big
 	alarm[0] = 20.0
@@ -30,7 +30,7 @@ func _step() -> void:
 # from objects/obj_meteorites_big/Alarm_0.gml
 func _alarm_0() -> void:
 	for inst in GM.with_list(GM.instance_create((x), (y - 16.0), A.obj_smoke)):
-		if G.apariencia != 3.0:
+		if G.apariencia != Scr.NSMBU:
 			inst.direct = 2.0
 			inst.image_yscale = 2.0
 		inst.sprite_index = int(humo)
@@ -72,15 +72,15 @@ func _user_0() -> void:
 # from objects/obj_meteorites_big/Other_11.gml
 # 注：原版此事件末尾没有 instance_destroy()（Other_12 才有），照搬
 func _user_1() -> void:
-	if G.apariencia == 0.0 or G.apariencia == 1.0:
+	if G.apariencia == Scr.SMB or G.apariencia == Scr.SMB3:
 		GM.audio_play_sound(A.snd_SMB3_break, 0.0, false)
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_rocks_break, 0.0, false)
 	else:
 		GM.audio_play_sound(A.snd_break, 0.0, false)
 	for inst in GM.with_list(GM.instance_create((x + 4.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -88,7 +88,7 @@ func _user_1() -> void:
 		inst.motion_set(45.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 4.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -96,7 +96,7 @@ func _user_1() -> void:
 		inst.motion_set(60.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 4.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -104,7 +104,7 @@ func _user_1() -> void:
 		inst.motion_set(120.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 4.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -114,15 +114,15 @@ func _user_1() -> void:
 
 # from objects/obj_meteorites_big/Other_12.gml
 func _user_2() -> void:
-	if G.apariencia == 0.0 or G.apariencia == 1.0:
+	if G.apariencia == Scr.SMB or G.apariencia == Scr.SMB3:
 		GM.audio_play_sound(A.snd_SMB3_break, 0.0, false)
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_NSMBU_rocks_break, 0.0, false)
 	else:
 		GM.audio_play_sound(A.snd_break, 0.0, false)
 	for inst in GM.with_list(GM.instance_create((x + 4.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -130,7 +130,7 @@ func _user_2() -> void:
 		inst.motion_set(45.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 4.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -138,7 +138,7 @@ func _user_2() -> void:
 		inst.motion_set(60.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 4.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -146,7 +146,7 @@ func _user_2() -> void:
 		inst.motion_set(120.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 4.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts

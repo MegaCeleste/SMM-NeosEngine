@@ -23,8 +23,8 @@ func _create() -> void:
 	index = 0.0
 	Scr.scr_init_globals(self)
 	G.timer = 0.0
-	G.powerup = 0.0
-	G.apariencia = 2.0
+	G.powerup = Scr.cs_small
+	G.apariencia = Scr.SMW
 
 
 # from objects/cre_control/Step_0.gml

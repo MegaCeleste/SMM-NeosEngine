@@ -20,22 +20,22 @@ var object = null
 # from objects/obj_lakitu/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_lakitu
 			sprite_cloud = A.spr_SMB_cloud_latiku
 			sprite_wings = A.spr_SMB_wings
 			image_speed = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_lakitu
 			sprite_cloud = A.spr_SMB3_cloud_latiku
 			sprite_wings = A.spr_SMB3_wings
 			image_speed = 0.1
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_lakitu
 			sprite_cloud = A.spr_cloud_latiku
 			sprite_wings = A.spr_wings
 			image_speed = 0.1
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_lakitu
 			sprite_cloud = A.spr_NSMBU_cloud_latiku
 			sprite_wings = A.spr_NSMBU_wings_enemigos
@@ -84,7 +84,7 @@ func _step() -> void:
 		swimming = 1.0
 	else:
 		swimming = 0.0
-	if G.apariencia == 1.0 and throw_anim == 1.0 and image_index >= 2.9:
+	if G.apariencia == Scr.SMB3 and throw_anim == 1.0 and image_index >= 2.9:
 		image_speed = 0.0
 		image_index = 2.0
 		throw_anim = 0.0
@@ -112,7 +112,7 @@ func _step() -> void:
 		if hspeed <= -2.0:
 			hspeed = (-hspcap)
 		if wings == 1.0 and GM.instance_exists(A.obj_mario):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				wings_anim += 0.8
 			else:
 				wings_anim += 0.12
@@ -137,20 +137,20 @@ func _step() -> void:
 # from objects/obj_lakitu/Alarm_0.gml
 func _alarm_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			image_index = 1.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_lakitu_throw
 			image_speed = 0.1
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_lakitu_throw
 			image_speed = 0.1
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_lakitu_throw
 			image_index = 0.0
 			image_speed = 0.5
 	throw_anim = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		alarm[1] = 10.0
 	else:
 		alarm[1] = 30.0
@@ -166,7 +166,7 @@ func _alarm_1() -> void:
 				inst.vspeed = -3.5
 				inst.hspeed = ((absf(self.hspeed) + 1.4) * self.direct)
 				inst.direct = self.direct
-		if G.apariencia == 2.0:
+		if G.apariencia == Scr.SMW:
 			image_speed = 0.15
 			alarm[2] = 1.0
 		else:
@@ -199,12 +199,12 @@ func _alarm_1() -> void:
 						inst.hspeed = (absf(self.hspeed) * self.direct)
 					else:
 						inst.hspeed = ((absf(self.hspeed) + 1.4) * self.direct)
-			if G.apariencia == 2.0:
+			if G.apariencia == Scr.SMW:
 				image_speed = 0.15
 				alarm[2] = 1.0
 			else:
 				alarm[2] = 10.0
-	if G.apariencia == 2.0:
+	if G.apariencia == Scr.SMW:
 		image_speed = 0.15
 		alarm[2] = 1.0
 	else:
@@ -214,9 +214,9 @@ func _alarm_1() -> void:
 # from objects/obj_lakitu/Alarm_2.gml
 func _alarm_2() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			image_speed = 0.1
 	alarm[0] = 180.0
 

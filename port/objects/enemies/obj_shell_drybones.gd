@@ -14,13 +14,13 @@ func _create() -> void:
 	inmune = 1.0
 	alarm[6] = 10.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_shell_drybones
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_shell_drybones
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_shell_drybones
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_shell_drybones
 
 
@@ -47,13 +47,13 @@ func _collision_obj_mario(other: GMObject) -> void:
 	var i_mario = GM.instance_find(A.obj_mario, 0)
 	if kickme == 1.0 and inmune == 0.0 and (not GM.instance_exists(A.obj_invincibility)) and o.groundpount == 0.0:
 		if held == 0.0:
-			if other.bbox_bottom < ((bbox_top - vspeed) + 5.0) and other.vspeed > 0.0 and G.yoshi == 0.0 and o.state == 2.0 and o.holding == 0.0 and ((not GM.keyboard_check(G.lanzar_agarrar)) or G.apariencia == 0.0):
+			if other.bbox_bottom < ((bbox_top - vspeed) + 5.0) and other.vspeed > 0.0 and G.yoshi == 0.0 and o.state == 2.0 and o.holding == 0.0 and ((not GM.keyboard_check(G.lanzar_agarrar)) or G.apariencia == Scr.SMB):
 				_user_1()
 			elif Scr.scr_canhold(self) > 0.5 and (inwall <= 0.5):
 				o.holding = 2.0
-				if G.apariencia == 2.0 and o.isduck == 1.0:
+				if G.apariencia == Scr.SMW and o.isduck == 1.0:
 					isduckhold = 1.0
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					GM.audio_play_sound(GM.choose(A.snd_NSMBU_hold1, A.snd_NSMBU_hold2), 0.0, false)
 					for inst in GM.with_list(other):
 						inst.triple_jump = 0.0
@@ -77,7 +77,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 					for inst in GM.with_list(other):
 						inst.event_user(1)
 					GM.other = _o2
-					if G.apariencia < 2.0:
+					if G.apariencia < Scr.SMW:
 						if GM.instance_exists(A.obj_kuribo_drybones):
 							GM.audio_play_sound(A.snd_SMB3_kick, 0.0, false)
 						else:
@@ -94,7 +94,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 					var _o3: GMObject = GM.other
 					GM.other = self
 					for inst in GM.with_list(A.obj_mario):
-						if inst.holding == 0.0 and G.apariencia != 0.0 and G.apariencia != 3.0:
+						if inst.holding == 0.0 and G.apariencia != Scr.SMB and G.apariencia != Scr.NSMBU:
 							inst.event_user(7)
 					GM.other = _o3
 					alarm[5] = -1.0
@@ -131,13 +131,13 @@ func _collision_obj_mario(other: GMObject) -> void:
 func _user_0() -> void:
 	GM.audio_play_sound(Scr.scr_snd_break(self), 0.0, false)
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			s_dry = A.spr_SMB_shell_drybones_deads
-		1.0:
+		Scr.SMB3:
 			s_dry = A.spr_SMB3_shell_drybones_deads
-		2.0:
+		Scr.SMW:
 			s_dry = A.spr_shell_drybones_deads2
-		3.0:
+		Scr.NSMBU:
 			s_dry = A.spr_NSMBU_shell_drybones_deads
 	imdead = GM.instance_create(x, y, A.obj_enemy_dead)
 	imdead.girar = 1.0
@@ -203,7 +203,7 @@ func _user_2() -> void:
 			inst.isduckhold = 0.0
 		inmune = 1.0
 		alarm[6] = 15.0
-	elif GM.keyboard_check(G.arriba) and G.apariencia == 2.0:
+	elif GM.keyboard_check(G.arriba) and G.apariencia == Scr.SMW:
 		GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 		var _o: GMObject = GM.other
 		GM.other = self
@@ -228,7 +228,7 @@ func _user_2() -> void:
 		for inst in GM.with_list(A.obj_mario):
 			inst.isduckhold = 0.0
 	elif vspeed >= 0.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_play_sound(GM.choose(A.snd_NSMBU_throw1, A.snd_NSMBU_throw2, A.snd_NSMBU_throw1), 0.0, false)
 		else:
 			GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)

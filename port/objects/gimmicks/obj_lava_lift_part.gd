@@ -6,17 +6,17 @@ var parent = null  # 原版 Create 里是 0，被 obj_lava_lift 的 Create 设�
 # from objects/obj_lava_lift_part/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_lava_lift
 			image_speed = 0.0
 			image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_lava_lift
 			image_speed = 0.15
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_lava_lift
 			image_speed = 0.15
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_lava_lift_overworld
 			image_speed = 0.0
 	ready_v = 0.0

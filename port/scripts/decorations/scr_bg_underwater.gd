@@ -6,27 +6,27 @@ extends RefCounted
 # from scripts/scr_bg_underwater/scr_bg_underwater.gml
 static func scr_bg_underwater(me: GMObject) -> Variant:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			if G.modo_noche == 0.0:
 				return A.bg_SMB_underwater
 			else:
 				return A.bg_SMB_underwater_night_1
-		1.0:
+		Scr.SMB3:
 			if G.modo_noche == 0.0:
 				return A.bg_SMB3_underwater
 			else:
 				return A.bg_SMB3_underwater_night
-		2.0:
+		Scr.SMW:
 			if G.modo_noche == 0.0:
 				return A.bg_underwater_1
 			else:
 				return A.bg_underwater_night_1
-		3.0:
+		Scr.NSMBU:
 			if G.modo_noche == 0.0:
 				return A.bg_NSMBU_underwater_0
 			else:
 				return A.bg_NSMBU_underwater_night
-		4.0:
+		Scr.SMB2:
 			if G.modo_noche == 0.0:
 				return A.bg_SMB_underwater
 			else:

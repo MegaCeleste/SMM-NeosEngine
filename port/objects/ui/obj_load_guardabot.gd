@@ -105,7 +105,7 @@ func _user_1() -> void:
 				G.save_changes = G.levelguardabot
 				G.last_level = G.levelguardabot
 			G.apariencia = _map.get("apariencia")
-			if G.apariencia > 3.0 or G.apariencia < 0.0:
+			if G.apariencia > Scr.NSMBU or G.apariencia < Scr.SMB:
 				G.apariencia = GM.choose(0.0, 1.0, 2.0, 3.0)
 			G.bg_level = _map.get("entorno")
 			if G.bg_level != "ground" and G.bg_level != "underground" and G.bg_level != "castle" and G.bg_level != "underwater" and G.bg_level != "desert" and G.bg_level != "ghost" and G.bg_level != "airship" and G.bg_level != "sky" and G.bg_level != "forest" and G.bg_level != "snow" and G.bg_level != "beach" and G.bg_level != "fall" and G.bg_level != "mountain":
@@ -328,7 +328,7 @@ func _user_1() -> void:
 			if GM.instance_exists(A.obj_parent_resource):
 				for inst in GM.with_list(A.obj_parent_resource):
 					inst.instance_destroy()
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				mario_u = A.obj_marioU
 				for inst in GM.with_list(A.obj_mario):
 					if inst.object_index != A.obj_marioU:
@@ -384,15 +384,15 @@ func _user_1() -> void:
 						3.0:
 							for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 192.0), (GM.room_height - 108.0), A.obj_autoscroll)):
 								inst.set("velocidad", 1.5)
-			if G.bg_level == "airship" and G.modo_noche == 1.0 and G.apariencia != 0.0 and not GM.instance_exists(A.obj_rainmaker):
+			if G.bg_level == "airship" and G.modo_noche == 1.0 and G.apariencia != Scr.SMB and not GM.instance_exists(A.obj_rainmaker):
 				GM.instance_create(0.0, 0.0, A.obj_rainmaker)
 			if G.bg_level == "snow" and not GM.instance_exists(A.obj_snowmaker):
 				GM.instance_create(0.0, 0.0, A.obj_snowmaker)
 			if G.bg_level == "fall" and not GM.instance_exists(A.obj_leafmaker):
 				GM.instance_create(0.0, 0.0, A.obj_leafmaker)
-			if G.bg_level == "castle" and G.apariencia == 3.0 and not GM.instance_exists(A.obj_firemaker):
+			if G.bg_level == "castle" and G.apariencia == Scr.NSMBU and not GM.instance_exists(A.obj_firemaker):
 				GM.instance_create(0.0, 0.0, A.obj_firemaker)
-			if G.bg_level == "mountain" and G.apariencia == 3.0 and G.modo_noche == 1.0 and not GM.instance_exists(A.obj_firemaker):
+			if G.bg_level == "mountain" and G.apariencia == Scr.NSMBU and G.modo_noche == 1.0 and not GM.instance_exists(A.obj_firemaker):
 				GM.instance_create(0.0, 0.0, A.obj_firemaker)
 			if G.condiciones == 1.0 and G.condiciones_type == 0.0:
 				G.condiciones_clear = 1.0
@@ -402,7 +402,7 @@ func _user_1() -> void:
 					inst.set("start", 1.0)
 			# switch global.bg_level：case "airship" 末尾没有 break，落入 case "sky"（没有 default）
 			if G.bg_level == "airship":
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					if G.modo_noche == 1.0:
 						Scr.__background_set(self, Scr.e__BG.HSpeed, 1.0, -0.1)
 						Scr.__background_set(self, Scr.e__BG.HSpeed, 2.0, -0.2)
@@ -410,13 +410,13 @@ func _user_1() -> void:
 						Scr.__background_set(self, Scr.e__BG.HSpeed, 4.0, -0.4)
 						Scr.__background_set(self, Scr.e__BG.HSpeed, 5.0, -0.5)
 						Scr.__background_set(self, Scr.e__BG.HSpeed, 7.0, -0.6)
-				elif G.apariencia != 3.0:
+				elif G.apariencia != Scr.NSMBU:
 					if G.modo_noche == 0.0:
 						Scr.__background_set(self, Scr.e__BG.HSpeed, 0.0, -0.3)
 					else:
 						Scr.__background_set(self, Scr.e__BG.HSpeed, 0.0, -1.0)
 			if G.bg_level == "airship" or G.bg_level == "sky":
-				if G.apariencia == 3.0:
+				if G.apariencia == Scr.NSMBU:
 					Scr.__background_set(self, Scr.e__BG.HSpeed, 1.0, -0.1)
 					Scr.__background_set(self, Scr.e__BG.HSpeed, 2.0, -0.2)
 					Scr.__background_set(self, Scr.e__BG.HSpeed, 3.0, -0.3)
@@ -445,7 +445,7 @@ func _user_2() -> void:
 	Scr.__background_set(self, Scr.e__BG.HTiled, 3.0, 0x000001)
 	match G.bg_level:
 		"ground":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_overworld_0)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_overworld_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_overworld_2)
@@ -469,7 +469,7 @@ func _user_2() -> void:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = Scr.scr_snd_underground(self)
 		"castle":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_castle_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_castle_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_castle_3)
@@ -484,7 +484,7 @@ func _user_2() -> void:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = Scr.scr_snd_underwater(self)
 		"ghost":
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_ghost_house_1)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_ghost_house_2)
@@ -496,7 +496,7 @@ func _user_2() -> void:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = Scr.scr_snd_ghost_house(self)
 		"airship":
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_airship_0)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_airship_1)
@@ -527,7 +527,7 @@ func _user_2() -> void:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = Scr.scr_snd_airship(self)
 		"sky":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_sky_0)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_sky_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_sky_2)
@@ -546,7 +546,7 @@ func _user_2() -> void:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = Scr.scr_snd_sky(self)
 		"forest":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_forest_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_forest_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_forest_3)
@@ -565,7 +565,7 @@ func _user_2() -> void:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = Scr.scr_snd_forest(self)
 		"desert":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_desert_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_desert_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_desert_3)
@@ -580,7 +580,7 @@ func _user_2() -> void:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = Scr.scr_snd_desert(self)
 		"snow":
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_snow_0)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_snow_1)
@@ -605,7 +605,7 @@ func _user_2() -> void:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = Scr.scr_snd_snow(self)
 		"fall":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_autumn_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_autumn_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_autumn_3)
@@ -618,7 +618,7 @@ func _user_2() -> void:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = Scr.scr_snd_autumn(self)
 		"beach":
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_beach_0)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_beach_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_beach_2)
@@ -635,7 +635,7 @@ func _user_2() -> void:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = Scr.scr_snd_beach(self)
 		"mountain":
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_mountain_0)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_mountain_1)
@@ -670,10 +670,10 @@ func _user_2() -> void:
 		if (G.bg_level != "mountain") and (G.modo_noche == 1.0):
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = A.snd_titlemusic_night
-		elif G.apariencia == 3.0:
+		elif G.apariencia == Scr.NSMBU:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = A.snd_titlemusic_modern
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.levelmusic = A.snd_titlemusic_smw
 		else:
@@ -685,15 +685,15 @@ func _user_2() -> void:
 				inst.instance_destroy()
 		for inst in GM.with_list(GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), (pos_y + 12.0), A.obj_lava_water)):
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					inst.sprite_index = A.spr_SMB_lava
-				1.0:
+				Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_lava
-				2.0:
+				Scr.SMW:
 					inst.sprite_index = A.spr_lava
-				3.0:
+				Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_lava
-				4.0:
+				Scr.SMB2:
 					inst.sprite_index = inst.spr_SMB2_lava
 			inst.pos_y = self.pos_y
 			inst.pos_y_limit = self.pos_y_limit
@@ -703,15 +703,15 @@ func _user_2() -> void:
 				inst.instance_destroy()
 		for inst in GM.with_list(GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), (pos_y + 12.0), A.obj_lava_water)):
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					inst.sprite_index = A.spr_SMB_lava_purple
-				1.0:
+				Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_lava_purple
-				2.0:
+				Scr.SMW:
 					inst.sprite_index = A.spr_lava_purple
-				3.0:
+				Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_lava
-				4.0:
+				Scr.SMB2:
 					inst.sprite_index = inst.spr_SMB2_lava_purple
 			inst.pos_y = self.pos_y
 			inst.pos_y_limit = self.pos_y_limit
@@ -721,18 +721,18 @@ func _user_2() -> void:
 				inst.instance_destroy()
 		for inst in GM.with_list(GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), (pos_y + 12.0), A.obj_lava_water)):
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					inst.sprite_index = A.spr_SMB_water
-				1.0:
+				Scr.SMB3:
 					if G.bg_level == "beach":
 						inst.sprite_index = A.spr_SMB3_water_b
 					else:
 						inst.sprite_index = A.spr_SMB3_water
-				2.0:
+				Scr.SMW:
 					inst.sprite_index = A.spr_water
-				3.0:
+				Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_water
-				4.0:
+				Scr.SMB2:
 					inst.sprite_index = inst.spr_SMB2_water
 			inst.pos_y = self.pos_y
 			inst.pos_y_limit = self.pos_y_limit
@@ -742,13 +742,13 @@ func _user_2() -> void:
 				inst.instance_destroy()
 		for inst in GM.with_list(GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), (GM.room_height - 4.0), A.obj_lava_water)):
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					inst.sprite_index = A.spr_SMB_lava
-				1.0:
+				Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_lava
-				2.0:
+				Scr.SMW:
 					inst.sprite_index = A.spr_lava
-				3.0:
+				Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_lava
 			inst.pos_y = self.pos_y
 			inst.pos_y_limit = self.pos_y_limit
@@ -763,26 +763,26 @@ func _user_2() -> void:
 
 # from objects/obj_load_guardabot/Other_13.gml
 func _user_3() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		if GM.instance_exists(A.obj_ground3):
 			if G.bg_level == "castle":
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 16.0), (GM.instance_find(A.obj_ground3, 0).y - 16.0), A.obj_axe_smw)
 			elif G.bg_level != "castle":
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 4.0), (GM.instance_find(A.obj_ground3, 0).y - 176.0), A.obj_flagpole)
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 80.0), (GM.instance_find(A.obj_ground3, 0).y - 48.0), A.obj_SMB_castle)
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		if GM.instance_exists(A.obj_ground3):
 			if G.bg_level == "castle":
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 16.0), (GM.instance_find(A.obj_ground3, 0).y - 16.0), A.obj_axe_smw)
 			elif (G.bg_level != "castle") and (not GM.instance_exists(A.obj_goalcard)):
 				GM.instance_create(GM.instance_find(A.obj_ground3, 0).x, (GM.instance_find(A.obj_ground3, 0).y - 64.0), A.obj_goalcard)
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		if GM.instance_exists(A.obj_ground3):
 			if G.bg_level == "castle":
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 16.0), (GM.instance_find(A.obj_ground3, 0).y - 16.0), A.obj_axe_smw)
 			elif G.bg_level != "castle":
 				GM.instance_create(GM.instance_find(A.obj_ground3, 0).x, (GM.instance_find(A.obj_ground3, 0).y - 137.0), A.obj_goalgate)
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		if GM.instance_exists(A.obj_ground3):
 			if G.bg_level == "castle":
 				GM.instance_create((GM.instance_find(A.obj_ground3, 0).x + 16.0), (GM.instance_find(A.obj_ground3, 0).y - 16.0), A.obj_axe_smw)
@@ -801,7 +801,7 @@ func _user_5() -> void:
 	G.apariencia = GM.irandom_range(0.0, 3.0)
 	G.bg_level = entorno[GM.irandom_range(0.0, 11.0)]
 	G.modo_noche = GM.irandom_range(0.0, 1.0)
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		for inst in GM.with_list(A.obj_mario):
 			GM.instance_create(inst.x, inst.y, A.obj_marioU)
 			inst.instance_destroy()

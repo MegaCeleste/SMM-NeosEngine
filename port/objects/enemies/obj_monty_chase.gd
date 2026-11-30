@@ -11,15 +11,15 @@ var prevhspeed: float = 0.0
 # from objects/obj_monty_chase/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_montymole
 			sprite_wings = A.spr_SMB_wings
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_montymole
 			sprite_wings = A.spr_SMB3_wings
-		2.0:
+		Scr.SMW:
 			sprite_wings = A.spr_wings
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_montymole
 			sprite_wings = A.spr_NSMBU_wings_enemigos
 	hardness = 0.0
@@ -36,7 +36,7 @@ func _create() -> void:
 	charge = 0.0
 	apilar = 0.0
 	startTime = GM.current_time
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 1.0
 	else:
 		image_speed = 0.2
@@ -88,7 +88,7 @@ func _step() -> void:
 	else:
 		direct = 1.0
 	if wings == 1.0 and paracaidas == 0.0 and GM.instance_exists(A.obj_mario):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			wings_anim += 0.5
 		else:
 			wings_anim += 0.12

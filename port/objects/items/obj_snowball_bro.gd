@@ -5,19 +5,19 @@ extends "res://objects/enemies/obj_snowball.gd"
 # from objects/obj_snowball_bro/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_snowball
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_snowball
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_snowball
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_snowball
 	swimming = 0.0
 	cont = 0.0
 	ready_v = 0.0  # PORT: 原名 ready（和 Node.ready 撞名）
 	alarm[1] = 10.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.0
 		alarm[0] = 10.0
 	else:
@@ -65,7 +65,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 			frozen.sprite = other.sprite_index
 			frozen.index = other.image_index
 			frozen.direct = other.direct
-		if G.powerup == 3.0 and GM.instance_exists(A.obj_cap_mario):
+		if G.powerup == Scr.cs_hero and GM.instance_exists(A.obj_cap_mario):
 			var _cap_mario = GM.instance_find(A.obj_cap_mario, 0)
 			frozen.cap_sprite = _cap_mario.sprite_index
 			frozen.cap_index = _cap_mario.image_index
@@ -87,7 +87,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 			frozen.helmet_index = _helmet.image_index
 			frozen.helmet_y = _helmet.pos_y
 		frozen.helmet = other.helmet
-		if G.powerup == 0.0 or G.powerup == -85.0:
+		if G.powerup == Scr.cs_small or G.powerup == Scr.cs_link:
 			frozen.sprite_index = A.spr_frozenblock_32x32_2
 		var _o: GMObject = GM.other
 		GM.other = self
@@ -109,7 +109,7 @@ func _collision_obj_snow_ball(other: GMObject) -> void:
 
 # from objects/obj_snowball_bro/Other_10.gml
 func _user_0() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_NSMBU_snowball_break)
 		GM.audio_play_sound(A.snd_NSMBU_snowball_break, 0.0, false)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_smoke)):

@@ -13,16 +13,16 @@ var sprite_l = null
 # from objects/obj_kuribo_drybones/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
-			if G.powerup == -77.0:
+		Scr.SMB:
+			if G.powerup == Scr.cs_mega:
 				sprite_index = A.spr_SMB_kuribo_drybones_mega
 			else:
 				sprite_index = A.spr_SMB_kuribo_drybones
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_kuribo_drybones
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_kuribo_drybones
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_kuribo_drybones
 	G.yoshi = 2.0
 	image_speed = 0.0
@@ -51,7 +51,7 @@ func _step_end() -> void:
 		_user_0()
 	if GM.instance_exists(A.obj_mario):
 		var m = GM.instance_find(A.obj_mario, 0)
-		if G.powerup == -82.0 and (not GM.instance_exists(A.obj_mario_transform2)):
+		if G.powerup == Scr.cs_pballoon and (not GM.instance_exists(A.obj_mario_transform2)):
 			_user_0()
 		if m.firing > 0.0:
 			if m.firing < 6.0 and m.firing > 3.0:
@@ -59,14 +59,14 @@ func _step_end() -> void:
 			else:
 				m_subimagen = 0.0
 				m_sprite = Scr.scr_marioshoot_drybones(self)
-		elif m.state == 2.0 and G.powerup != -39.0 and G.apariencia != 0.0:
+		elif m.state == 2.0 and G.powerup != Scr.cs_racoon and G.apariencia != Scr.SMB:
 			m_sprite = Scr.scr_mario_drybones_jump(self)
 			for inst in GM.with_list(A.obj_mario):
 				if (inst.place_free(inst.x, (inst.y + 1.0)) and inst.vspeed > 0.0) or inst.collision_rectangle(inst.bbox_left, (inst.bbox_top + 4.0), inst.bbox_right, (inst.bbox_bottom - 1.0), A.obj_bortice, false, false) != null:
 					m_subimagen = 1.0
 				else:
 					m_subimagen = 0.0
-		elif m.state == 1.0 and G.apariencia != 0.0:
+		elif m.state == 1.0 and G.apariencia != Scr.SMB:
 			m_sprite = Scr.scr_mario_drybones_jump(self)
 			m_subimagen = m.image_index
 		elif m.state != 2.0 and m.state != 3.0:
@@ -75,13 +75,13 @@ func _step_end() -> void:
 				m_subimagen = 1.0
 			else:
 				m_subimagen = 0.0
-		elif G.powerup != -39.0:
+		elif G.powerup != Scr.cs_racoon:
 			m_sprite = Scr.scr_mario_drybones(self)
 			if m.isduck == 1.0:
 				m_subimagen = 1.0
 			else:
 				m_subimagen = 0.0
-		elif G.powerup == -39.0:
+		elif G.powerup == Scr.cs_racoon:
 			m_sprite = Scr.scr_mario_drybones_jump(self)
 			for inst in GM.with_list(A.obj_mario):
 				if inst.wiggle == 0.0:
@@ -100,11 +100,11 @@ func _step_end() -> void:
 				elif inst.wiggle == 1.0:
 					m_subimagen = 1.0
 		if collision_rectangle(bbox_left, (bbox_bottom + 8.0), bbox_right, (bbox_bottom + vspeed), A.obj_lava_water_drybones, false, false) != null and GM.instance_exists(A.obj_mario) and GM.instance_exists(A.obj_lava_water) and m.y < (GM.instance_find(A.obj_lava_water, 0).y - 28.0) and m.state == 1.0:
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				image_speed = (m.image_speed / 4.0)
 			else:
 				image_speed = m.image_speed
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				if salpi == 0.0:
 					salpicadura = 1.0
 					salpi = 1.0
@@ -112,13 +112,13 @@ func _step_end() -> void:
 			else:
 				salpi = 0.0
 				salpicadura = 0.0
-			if (G.bg_level == "forest" or G.bg_level == "beach") and G.apariencia == 2.0:
+			if (G.bg_level == "forest" or G.bg_level == "beach") and G.apariencia == Scr.SMW:
 				if not GM.audio_is_playing(A.snd_chapoteo_agua):
 					GM.audio_play_sound(A.snd_chapoteo_agua, 0.0, false)
-			elif G.bg_level == "castle" and G.apariencia == 2.0:
+			elif G.bg_level == "castle" and G.apariencia == Scr.SMW:
 				if not GM.audio_is_playing(A.snd_chapoteo_lava):
 					GM.audio_play_sound(A.snd_chapoteo_lava, 0.0, false)
-			elif G.bg_level == "mountain" and G.modo_noche == 1.0 and G.apariencia == 2.0:
+			elif G.bg_level == "mountain" and G.modo_noche == 1.0 and G.apariencia == Scr.SMW:
 				if not GM.audio_is_playing(A.snd_chapoteo_lava):
 					GM.audio_play_sound(A.snd_chapoteo_lava, 0.0, false)
 		else:
@@ -148,18 +148,18 @@ func _step_end() -> void:
 			for inst in GM.with_list(A.obj_mario):
 				inst.hspeed = 0.0
 			match G.apariencia:
-				0.0:
-					if G.powerup == -77.0:
+				Scr.SMB:
+					if G.powerup == Scr.cs_mega:
 						sprite_index = A.spr_SMB_shell_drybones_crumble_mega
 					else:
 						sprite_index = A.spr_SMB_shell_drybones_crumble
-				1.0:
+				Scr.SMB3:
 					sprite_index = A.spr_SMB3_shell_drybones_crumble
-				2.0:
+				Scr.SMW:
 					sprite_index = A.spr_shell_drybones_crumble
-				3.0:
+				Scr.NSMBU:
 					sprite_index = A.spr_NSMBU_shell_drybones_desarmar
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				image_speed = 0.5
 			else:
 				image_speed = 0.09
@@ -189,18 +189,18 @@ func _step_end() -> void:
 					for inst in GM.with_list(A.obj_mario):
 						inst.hspeed = 0.0
 					match G.apariencia:
-						0.0:
-							if G.powerup == -77.0:
+						Scr.SMB:
+							if G.powerup == Scr.cs_mega:
 								sprite_index = A.spr_SMB_shell_drybones_crumble_mega
 							else:
 								sprite_index = A.spr_SMB_shell_drybones_crumble
-						1.0:
+						Scr.SMB3:
 							sprite_index = A.spr_SMB3_shell_drybones_crumble
-						2.0:
+						Scr.SMW:
 							sprite_index = A.spr_shell_drybones_crumble
-						3.0:
+						Scr.NSMBU:
 							sprite_index = A.spr_NSMBU_shell_drybones_desarmar
-					if G.apariencia == 3.0:
+					if G.apariencia == Scr.NSMBU:
 						image_speed = 0.5
 					else:
 						image_speed = 0.09
@@ -297,18 +297,18 @@ func _alarm_6() -> void:
 # from objects/obj_kuribo_drybones/Alarm_7.gml
 func _alarm_7() -> void:
 	match G.apariencia:
-		0.0:
-			if G.powerup == -77.0:
+		Scr.SMB:
+			if G.powerup == Scr.cs_mega:
 				sprite_index = A.spr_SMB_shell_drybones_crumble_reverse_mega
 			else:
 				sprite_index = A.spr_SMB_shell_drybones_crumble_reverse
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_shell_drybones_crumble_reverse
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_shell_drybones_crumble_reverse
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_shell_drybones_armar
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.09
@@ -321,33 +321,33 @@ func _alarm_8() -> void:
 			if GM.instance_find(A.obj_mario, 0).state == 1.0:
 				if G.bg_level == "forest" and G.modo_noche == 1.0:
 					match G.apariencia:
-						1.0:
+						Scr.SMB3:
 							sprite_l = A.spr_SMB3_megasplash_lava_purple
-						3.0:
+						Scr.NSMBU:
 							sprite_l = A.spr_NSMBU_splash_posion
 						_:
 							sprite_l = A.spr_megasplash_lava_purple
 				elif G.bg_level == "mountain" and G.modo_noche == 1.0:
 					match G.apariencia:
-						1.0:
+						Scr.SMB3:
 							sprite_l = A.spr_SMB3_megasplash_lava
-						3.0:
+						Scr.NSMBU:
 							sprite_l = A.spr_NSMBU_splash_lava
 						_:
 							sprite_l = A.spr_megasplash_lava
 				elif G.bg_level == "forest" or G.bg_level == "beach":
 					match G.apariencia:
-						1.0:
+						Scr.SMB3:
 							sprite_l = A.spr_SMB3_megasplash_water
-						3.0:
+						Scr.NSMBU:
 							sprite_l = A.spr_NSMBU_splash_agua
 						_:
 							sprite_l = A.spr_megasplash_water
 				else:
 					match G.apariencia:
-						1.0:
+						Scr.SMB3:
 							sprite_l = A.spr_SMB3_megasplash_lava
-						3.0:
+						Scr.NSMBU:
 							sprite_l = A.spr_NSMBU_splash_lava
 						_:
 							sprite_l = A.spr_megasplash_lava
@@ -372,16 +372,16 @@ func _animation_end() -> void:
 		image_index = 11.0
 	elif sprite_index == A.spr_SMB_shell_drybones_crumble_reverse or sprite_index == A.spr_SMB_shell_drybones_crumble_reverse_mega or sprite_index == A.spr_SMB3_shell_drybones_crumble_reverse or sprite_index == A.spr_shell_drybones_crumble_reverse or sprite_index == A.spr_NSMBU_shell_drybones_armar:
 		match G.apariencia:
-			0.0:
-				if G.powerup == -77.0:
+			Scr.SMB:
+				if G.powerup == Scr.cs_mega:
 					sprite_index = A.spr_SMB_kuribo_drybones_mega
 				else:
 					sprite_index = A.spr_SMB_kuribo_drybones
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_kuribo_drybones
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_kuribo_drybones
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_kuribo_drybones
 		image_speed = 0.0
 		image_index = 0.0
@@ -408,7 +408,7 @@ func _user_0() -> void:
 			inst.x -= 1.0
 		while inst.collision_rectangle(inst.bbox_left, (inst.bbox_top + 4.0), inst.bbox_left, (inst.bbox_bottom - 4.0), A.obj_physicssolid, true, false) != null:
 			inst.x += 1.0
-	if G.powerup != -82.0:
+	if G.powerup != Scr.cs_pballoon:
 		for inst in GM.with_list(A.obj_mario):
 			inst.visible = true
 	instance_destroy()
@@ -439,7 +439,7 @@ func _user_5() -> void:
 func _gm_draw() -> void:
 	if GM.instance_exists(A.obj_mario):
 		var m = GM.instance_find(A.obj_mario, 0)
-		if G.powerup == -77.0:
+		if G.powerup == Scr.cs_mega:
 			if invincible == 0.0:
 				if m_sprite != null:
 					GM.draw_sprite_ext(m_sprite, m_subimagen, (GM.gm_round(x) - m.direct), ((y - 32.0) - offset), m.direct, 1.0, 0.0, GM.c_white, m.image_alpha)

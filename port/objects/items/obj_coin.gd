@@ -10,7 +10,7 @@ var paracaidas: float = 0.0
 # from objects/obj_coin/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_SMB_coin_dark
@@ -29,7 +29,7 @@ func _create() -> void:
 					else:
 						sprite_index = A.spr_SMB_coin
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"castle":
 					sprite_index = A.spr_SMB3_coin_dark
@@ -48,13 +48,13 @@ func _create() -> void:
 					else:
 						sprite_index = A.spr_SMB3_coin
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_coin
 			sprite_wings = A.spr_wings_items
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_coin
 			sprite_wings = A.spr_NSMBU_wings_items
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.3
 	else:
 		image_speed = 0.15
@@ -106,7 +106,7 @@ func _step_end() -> void:
 				hspeed += 0.015
 	if wings == 1.0:
 		if not GM.instance_exists(A.obj_deadmario):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				wings_anim += 0.5
 			else:
 				wings_anim += 0.12
@@ -145,7 +145,7 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 func _collision_obj_clown(other: GMObject) -> void:
 	var o = other
 	if o.inmario == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			_user_2()
 		else:
 			_user_1()
@@ -155,7 +155,7 @@ func _collision_obj_clown(other: GMObject) -> void:
 func _collision_obj_enemyparent_held(other: GMObject) -> void:
 	var o = other
 	if o.held == 0.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			_user_2()
 		else:
 			_user_1()
@@ -168,7 +168,7 @@ func _collision_obj_link_arrow(other: GMObject) -> void:
 
 # from objects/obj_coin/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	if G.apariencia == 3.0 and G.effect_star == 1.0:
+	if G.apariencia == Scr.NSMBU and G.effect_star == 1.0:
 		_user_2()
 	else:
 		_user_1()
@@ -176,7 +176,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 
 # from objects/obj_coin/Collision_obj_player_goal_parent.gml
 func _collision_obj_player_goal_parent(other: GMObject) -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		_user_2()
 	else:
 		_user_1()
@@ -184,7 +184,7 @@ func _collision_obj_player_goal_parent(other: GMObject) -> void:
 
 # from objects/obj_coin/Collision_obj_shell_held.gml
 func _collision_obj_shell_held(other: GMObject) -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		_user_2()
 	else:
 		_user_1()
@@ -270,7 +270,7 @@ func _user_1() -> void:
 		inst.event_user(0)
 		inst.visible = false
 	GM.other = _o
-	if G.apariencia != 0.0:
+	if G.apariencia != Scr.SMB:
 		GM.instance_create(x, y, A.obj_sparkles_coin)
 	instance_destroy()
 
@@ -311,7 +311,7 @@ func _gm_draw() -> void:
 		anim = lm.banim
 	GM.draw_sprite_ext(sprite_index, anim, GM.gm_round(x), y, 1.0, 1.0, 0.0, GM.c_white, image_alpha)
 	if wings == 1.0:
-		if G.apariencia > 1.0:
+		if G.apariencia > Scr.SMB3:
 			GM.draw_sprite(int(sprite_wings), wings_anim, x, y)
 		else:
 			GM.draw_sprite(int(sprite_wings), wings_anim, (x + 8.0), y)

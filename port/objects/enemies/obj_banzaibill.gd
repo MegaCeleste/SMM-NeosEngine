@@ -10,23 +10,23 @@ var w_wings: float = 0.0
 # from objects/obj_banzaibill/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_banzaibill
 			image_speed = 0.0
 			if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
 				image_index = 1.0
 			else:
 				image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_banzaibill
 			image_speed = 0.0
 			if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
 				image_index = 1.0
 			else:
 				image_index = 0.0
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_banzaibill
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_banzaibill
 			image_speed = 0.0
 			match G.bg_level:
@@ -54,7 +54,7 @@ func _create() -> void:
 						image_index = 1.0
 					else:
 						image_index = 0.0
-		4.0:
+		Scr.SMB2:
 			sprite_index = A.spr_SMB_banzaibill
 	direct_t = 1.0
 	anim = 0.0
@@ -69,13 +69,13 @@ func _create() -> void:
 	apilar = 0.0
 	swimming = 0.0
 	alarm[10] = 1.0
-	if G.apariencia != 0.0 and G.apariencia != 3.0:
+	if G.apariencia != Scr.SMB and G.apariencia != Scr.NSMBU:
 		alarm[0] = 15.0
 
 
 # from objects/obj_banzaibill/Step_0.gml
 func _step() -> void:
-	if G.apariencia == 3.0 and (not GM.instance_exists(A.obj_deadmario)):
+	if G.apariencia == Scr.NSMBU and (not GM.instance_exists(A.obj_deadmario)):
 		anim += 0.3
 
 
@@ -168,6 +168,6 @@ func _user_1() -> void:
 
 # from objects/obj_banzaibill/Draw_0.gml
 func _gm_draw() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.draw_sprite_ext(A.spr_NSMBU_smoke_bz, anim, x, y, 1.0, direct, rotacion, GM.c_white, 1.0)
 	GM.draw_sprite_ext(sprite_index, image_index, x, y, 1.0, direct, rotacion, GM.c_white, 1.0)

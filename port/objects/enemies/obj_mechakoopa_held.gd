@@ -8,18 +8,18 @@ var s_dry: float = 0.0
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_mechakoopa_green_squashed
 			s_dry = A.spr_SMB_mechakoopa_green_deads
 			image_speed = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_mechakoopa_green_squashed
 			s_dry = A.spr_SMB3_mechakoopa_green_deads
 			image_speed = 0.0
-		2.0:
+		Scr.SMW:
 			s_dry = A.spr_mechakoopa_green_deads
 			image_speed = 0.0
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_mechakoopa_green_squashed
 			s_dry = A.spr_NSMBU_mechakoopa_green_deads
 			image_speed = 0.0
@@ -29,7 +29,7 @@ func _create() -> void:
 	apilar = 0.0
 	direct = 1.0
 	shake = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		alarm[1] = 240.0
 	else:
 		alarm[5] = 8.0
@@ -43,7 +43,7 @@ func _alarm_0() -> void:
 
 # from objects/obj_mechakoopa_held/Alarm_1.gml
 func _alarm_1() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_mechakoopa_green_shake
 		image_index = 0.0
 		image_speed = 0.3
@@ -60,7 +60,7 @@ func _alarm_1() -> void:
 
 # from objects/obj_mechakoopa_held/Alarm_2.gml
 func _alarm_2() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_mechakoopa_green_awake
 		image_index = 0.0
 		image_speed = 0.5
@@ -124,7 +124,7 @@ func _user_1() -> void:
 		for inst in GM.with_list(o):
 			inst.event_user(1)
 		GM.other = _o
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			GM.audio_play_sound(A.snd_NSMBU_stomp, 0.0, false)
 		else:
 			GM.audio_play_sound(A.snd_stomp, 0.0, false)

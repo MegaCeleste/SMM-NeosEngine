@@ -23,19 +23,19 @@ var multidead = null
 # from objects/obj_floruga/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_floruga_head
 			sprite_wings = A.spr_SMB_wings
 			s_jump_floruga = A.snd_step_enemy
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_floruga_head
 			sprite_wings = A.spr_SMB3_wings
 			s_jump_floruga = A.snd_step_enemy
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_floruga_head
 			sprite_wings = A.spr_wings
 			s_jump_floruga = A.snd_kick
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_floruga_head
 			sprite_wings = A.spr_NSMBU_wings_enemigos
 			s_jump_floruga = A.snd_jump_floruga
@@ -52,7 +52,7 @@ func _create() -> void:
 	innave = 0.0
 	swimming = 0.0
 	apilar = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.125
@@ -66,7 +66,7 @@ func _create() -> void:
 	var b: int = 1
 	while b < seg:
 		GM.aset(mybody, b, GM.instance_create_depth(xstart, ystart, depth, A.obj_floruga_body))
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			mybody[b].image_speed = 0.5
 			mybody[b].image_index = (4.0 * b)
 		else:
@@ -179,7 +179,7 @@ func _alarm_0() -> void:
 			alarm[0] = 40.0
 	else:
 		alarm[0] = 1.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 	else:
 		image_speed = 0.27
@@ -188,7 +188,7 @@ func _alarm_0() -> void:
 	i = 1.0
 	while i < seg:
 		if GM.instance_exists(mybody[int(i)]):
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				mybody[int(i)].image_speed = 0.5
 			else:
 				mybody[int(i)].image_speed = 0.27
@@ -225,25 +225,25 @@ func _alarm_10() -> void:
 	if Scr.outside_view(self) <= 0.5 and gravity == 0.0:
 		if state == 2.0:
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					sprite_index = A.spr_SMB_floruga_angry_head
-				1.0:
+				Scr.SMB3:
 					sprite_index = A.spr_SMB3_floruga_angry_head
-				2.0:
+				Scr.SMW:
 					sprite_index = A.spr_floruga_angry_head
-				3.0:
+				Scr.NSMBU:
 					sprite_index = A.spr_NSMBU_floruga_angry_head
 			# ORIG-BUG: 循环里改的是自己的 sprite_index（应是 mybody[i].sprite_index），照搬
 			i = 1.0
 			while i < seg:
 				match G.apariencia:
-					0.0:
+					Scr.SMB:
 						sprite_index = A.spr_SMB_floruga_angry_body
-					1.0:
+					Scr.SMB3:
 						sprite_index = A.spr_SMB3_floruga_angry_body
-					2.0:
+					Scr.SMW:
 						sprite_index = A.spr_floruga_angry_body
-					3.0:
+					Scr.NSMBU:
 						sprite_index = A.spr_NSMBU_floruga_angry_body
 				i += 1.0
 		moving = 1.0
@@ -272,23 +272,23 @@ func _user_0() -> void:
 		inst.direct = self.direct
 		if self.state == 0.0:
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					inst.sprite_index = A.spr_SMB_floruga_body
-				1.0:
+				Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_floruga_body
-				2.0:
+				Scr.SMW:
 					inst.sprite_index = A.spr_floruga_body
-				3.0:
+				Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_floruga_body
 		else:
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					inst.sprite_index = A.spr_SMB_floruga_angry_body
-				1.0:
+				Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_floruga_angry_body
-				2.0:
+				Scr.SMW:
 					inst.sprite_index = A.spr_floruga_angry_body
-				3.0:
+				Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_floruga_angry_body
 	instance_destroy()
 
@@ -312,26 +312,26 @@ func _user_1() -> void:
 		state = 1.0
 		closeness = 8.0
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_index = A.spr_SMB_floruga_angry_head
-			1.0:
+			Scr.SMB3:
 				sprite_index = A.spr_SMB3_floruga_angry_head
-			2.0:
+			Scr.SMW:
 				sprite_index = A.spr_floruga_angry_head
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_floruga_angry_head
 				alarm[2] = 20.0
 		i = 1.0
 		while i < seg:
 			if GM.instance_exists(mybody[int(i)]):
 				match G.apariencia:
-					0.0:
+					Scr.SMB:
 						mybody[int(i)].sprite_index = A.spr_SMB_floruga_angry_body
-					1.0:
+					Scr.SMB3:
 						mybody[int(i)].sprite_index = A.spr_SMB3_floruga_angry_body
-					2.0:
+					Scr.SMW:
 						mybody[int(i)].sprite_index = A.spr_floruga_angry_body
-					3.0:
+					Scr.NSMBU:
 						mybody[int(i)].sprite_index = A.spr_NSMBU_floruga_angry_body
 			i += 1.0
 		amount_previous = 85.0

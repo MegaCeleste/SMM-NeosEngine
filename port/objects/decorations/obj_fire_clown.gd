@@ -8,13 +8,13 @@ var rotacion: float = 0.0
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_fire_clown
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_fire_clown_big
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_fire_clown
-	if G.apariencia != 3.0:
+	if G.apariencia != Scr.NSMBU:
 		image_speed = 0.2
 	direct = 1.0
 	rotacion = 0.0
@@ -29,7 +29,7 @@ func _step() -> void:
 	if (place_meeting(x, y, A.obj_onewaygate_right) and hspeed < 0.0) or (place_meeting(x, y, A.obj_onewaygate_left) and hspeed > 0.0):
 		_user_0()
 	gravity = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		rotacion -= (12.0 * GM.gm_sign(hspeed))
 	if Scr.outside_view(self) > 0.5:
 		instance_destroy()

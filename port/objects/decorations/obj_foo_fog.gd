@@ -9,7 +9,7 @@ var player2 = null
 
 # from objects/obj_foo_fog/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_foo_fog
 	angle = 0.0
 	scale = 0.0
@@ -25,7 +25,7 @@ func _step() -> void:
 		alpha -= 0.05
 		if alpha < 0.05:
 			instance_destroy()
-	elif G.apariencia == 3.0 and player2 != null and (player2.helice_fly == 1.0 or player2.helice_fly == 4.0):
+	elif G.apariencia == Scr.NSMBU and player2 != null and (player2.helice_fly == 1.0 or player2.helice_fly == 4.0):
 		alpha -= 0.5
 		if alpha < 0.5:
 			instance_destroy()

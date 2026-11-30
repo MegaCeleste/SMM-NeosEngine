@@ -10,9 +10,9 @@ func _create() -> void:
 # from objects/obj_pipebase_res/Step_2.gml
 func _step_end() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			image_index = 0.0
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"underground", "ghost":
 					image_index = 2.0
@@ -24,7 +24,7 @@ func _step_end() -> void:
 					image_index = 3.0 if G.modo_noche == 1.0 else 1.0
 				_:
 					image_index = 2.0 if G.modo_noche == 1.0 else 1.0
-		2.0:
+		Scr.SMW:
 			image_index = 5.0
-		3.0:
+		Scr.NSMBU:
 			image_index = 6.0

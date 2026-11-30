@@ -12,12 +12,12 @@ var wings_anim: float = 0.0
 # from objects/obj_icecoin/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_ice_coin
 			sprite_block = A.spr_SMB_ice_coinblock
 			shard = A.spr_SMB_shard_ice
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			match G.bg_level:
 				"snow":
 					if G.modo_noche == 1.0:
@@ -39,11 +39,11 @@ func _create() -> void:
 			sprite_block = A.spr_SMB3_ice_coinblock
 			shard = A.spr_SMB3_shard_ice
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			sprite_block = A.spr_ice_coinblock
 			shard = A.spr_shard_ice
 			sprite_wings = A.spr_wings_items
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_ice_coin
 			sprite_block = A.spr_NSMBU_ice_coinblock
 			shard = A.spr_NSMBU_shardice
@@ -129,7 +129,7 @@ func _user_1() -> void:
 func _gm_draw() -> void:
 	var anim: float
 	var lm = GM.instance_find(A.obj_levelmanager, 0)  # obj_levelmanager.banim 读：第 16 条
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		anim = (lm.banim - 0.05)
 	else:
 		anim = lm.banim

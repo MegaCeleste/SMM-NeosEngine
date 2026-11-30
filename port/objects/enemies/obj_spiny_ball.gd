@@ -11,13 +11,13 @@ var go: float = 0.0
 # from objects/obj_spiny_ball/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_spiny_ball
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_spiny_ball
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_spiny_ball
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_spiny_ball
 	image_speed = 0.08
 	hardness = 0.0

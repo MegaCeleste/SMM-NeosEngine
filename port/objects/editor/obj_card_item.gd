@@ -25,13 +25,13 @@ var cont = null
 # from objects/obj_card_item/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_card = A.spr_cards_SMB
-		1.0:
+		Scr.SMB3:
 			sprite_card = A.spr_cards_SMB3
-		2.0:
+		Scr.SMW:
 			sprite_card = A.spr_cards_SMW
-		3.0:
+		Scr.NSMBU:
 			sprite_card = A.spr_cards_NSMBU
 	s_card_top = A.spr_card_top
 	disabled = 0.0
@@ -68,13 +68,13 @@ func _step() -> void:
 		s_card_top = A.spr_cardtop_sounds
 	else:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_card = A.spr_cards_SMB
-			1.0:
+			Scr.SMB3:
 				sprite_card = A.spr_cards_SMB3
-			2.0:
+			Scr.SMW:
 				sprite_card = A.spr_cards_SMW
-			3.0:
+			Scr.NSMBU:
 				sprite_card = A.spr_cards_NSMBU
 		s_card_top = A.spr_card_top
 	if GM.instance_find(A.obj_levelmanager, 0).editor_sonidos == 0.0:

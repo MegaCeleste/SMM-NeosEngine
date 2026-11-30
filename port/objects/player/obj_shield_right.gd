@@ -11,7 +11,7 @@ func _create() -> void:
 func _step() -> void:
 	if GM.instance_exists(A.obj_mario):
 		var o = GM.instance_find(A.obj_mario, 0)
-		if G.powerup == -85.0 and o.isduck == 1.0:
+		if G.powerup == Scr.cs_link and o.isduck == 1.0:
 			x = GM.gm_round(o.x)
 			y = GM.gm_round(o.y)
 		else:

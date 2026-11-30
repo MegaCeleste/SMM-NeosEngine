@@ -57,13 +57,13 @@ func _gm_draw() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 0.0:
 		return
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_nube = A.spr_SMB_cloud_latiku
-		1.0:
+		Scr.SMB3:
 			sprite_nube = A.spr_SMB3_cloud_latiku
-		2.0:
+		Scr.SMW:
 			sprite_nube = A.spr_cloud_latiku
-		3.0:
+		Scr.NSMBU:
 			sprite_nube = A.spr_NSMBU_cloud_latiku
 	if drag == 1.0:
 		GM.draw_sprite_ext(grid_selected, drop_lock, x, y, 1.0, 1.0, 0.0, GM.c_white, 1.0)

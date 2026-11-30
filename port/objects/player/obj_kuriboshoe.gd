@@ -17,7 +17,7 @@ var direct = null
 
 # from objects/obj_kuriboshoe/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		sprite_index = A.spr_SMB_kuriboshoe
 	G.yoshi = 2.0
 	image_speed = 0.15
@@ -54,13 +54,13 @@ func _step_end() -> void:
 				m_subimagen = 1.0
 			else:
 				m_subimagen = 0.0
-		elif G.powerup != -39.0:
+		elif G.powerup != Scr.cs_racoon:
 			m_sprite = Scr.scr_mario_shoe(self)
 			if m.isduck == 1.0:
 				m_subimagen = 1.0
 			else:
 				m_subimagen = 0.0
-		elif G.powerup == -39.0:
+		elif G.powerup == Scr.cs_racoon:
 			m_sprite = Scr.scr_mario_shoe_fall(self)
 			if m.wiggle == 0.0:
 				if m.vspeed > 0.0 or collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_bortice, false, false) != null:
@@ -162,7 +162,7 @@ func _alarm_0() -> void:
 			offsetnext += 1.0
 			if offsetnext == 10.0:
 				offsetnext = 0.0
-				if G.apariencia == 3.0 and object_index == A.obj_kuribo_drybones and (collision_rectangle(bbox_left, (bbox_bottom + 8.0), bbox_right, (bbox_bottom + vspeed), A.obj_lava_water_drybones, false, false) == null):
+				if G.apariencia == Scr.NSMBU and object_index == A.obj_kuribo_drybones and (collision_rectangle(bbox_left, (bbox_bottom + 8.0), bbox_right, (bbox_bottom + vspeed), A.obj_lava_water_drybones, false, false) == null):
 					GM.audio_stop_sound(A.snd_NSMBU_step_block1)
 					GM.audio_play_sound(A.snd_NSMBU_step_block2, 0.0, false)
 				elif object_index == A.obj_kuriboshoe2:
@@ -275,11 +275,11 @@ func _user_5() -> void:
 	imdead = GM.instance_create(x, (y + 8.0), A.obj_enemy_dead)
 	imdead.girar = 1.0
 	if object_index == A.obj_kuriboshoe2:
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			imdead.sprite_index = A.spr_SMB_bota2_deads
 		else:
 			imdead.sprite_index = A.spr_bota2_deads
-	elif G.apariencia == 0.0:
+	elif G.apariencia == Scr.SMB:
 		imdead.sprite_index = A.spr_SMB_bota_deads
 	else:
 		imdead.sprite_index = A.spr_bota_deads
@@ -304,7 +304,7 @@ func _gm_draw() -> void:
 	if GM.instance_exists(A.obj_mario):
 		var m = GM.instance_find(A.obj_mario, 0)
 		direct = m.direct
-		if G.powerup == -77.0:
+		if G.powerup == Scr.cs_mega:
 			valor = 32.0
 			if object_index == A.obj_kuriboshoe2:
 				sprite_mega = A.spr_SMB_kuriboshoe2_big
@@ -327,7 +327,7 @@ func _gm_draw() -> void:
 		GM.draw_sprite_ext(sprite_index, image_index, x, (y - offset), g3.direct, 1.0, 0.0, GM.c_white, 1.0)
 	elif GM.instance_exists(A.obj_player_goal_smw_castle):
 		var gc = GM.instance_find(A.obj_player_goal_smw_castle, 0)
-		if G.powerup == -77.0:
+		if G.powerup == Scr.cs_mega:
 			GM.draw_sprite_ext(m_sprite, m_subimagen, x, ((y - 32.0) - offset), gc.direct, 1.0, 0.0, GM.c_white, gc.image_alpha)
 			if object_index == A.obj_kuriboshoe2:
 				GM.draw_sprite_ext(A.spr_SMB_kuriboshoe2_big, image_index, x, (y - offset), gc.direct, 1.0, 0.0, GM.c_white, 1.0)

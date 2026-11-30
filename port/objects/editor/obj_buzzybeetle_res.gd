@@ -17,7 +17,7 @@ func _step_end() -> void:
 		else:
 			dark = 0.0
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				if dark == 1.0:
 					if wings == 1.0:
 						sprite_index = A.spr_SMB_buzzy_wings_res
@@ -29,7 +29,7 @@ func _step_end() -> void:
 					image_index = 0.0
 				else:
 					sprite_index = A.spr_SMB_buzzybeetle_res
-			1.0:
+			Scr.SMB3:
 				if dark == 1.0:
 					if wings == 1.0:
 						sprite_index = A.spr_SMB3_buzzy_wings_res
@@ -41,12 +41,12 @@ func _step_end() -> void:
 					image_index = 0.0
 				else:
 					sprite_index = A.spr_SMB3_buzzybeetle_res
-			2.0:
+			Scr.SMW:
 				if wings == 1.0:
 					sprite_index = A.spr_buzzy_wings_res
 				else:
 					sprite_index = A.spr_buzzybeetle_res
-			3.0:
+			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_buzzybeetle_res
 	if (place_meeting(x, (y - 16.0), A.obj_ground) or place_meeting(x, (y - 16.0), A.obj_parent_resource_block)) and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_ground, false, false) == null) and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_parent_resource_block, false, false) == null) and wings == 0.0 and paracaidas == 0.0:
 		inup = 1.0

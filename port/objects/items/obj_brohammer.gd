@@ -9,13 +9,13 @@ var imdead = null
 # from objects/obj_brohammer/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_hammer
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_hammer
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_hammer
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_hammer
 	if G.bg_level == "underwater" or (G.bg_level == "sky" and G.modo_noche == 1.0) or (G.bg_level == "airship" and G.modo_noche == 1.0) or (GM.instance_exists(A.obj_lava_water) and y > (GM.instance_find(A.obj_lava_water, 0).y + 14.0) and G.bg_level == "forest" and G.modo_noche == 0.0):
 		vspeed = -2.0
@@ -31,13 +31,13 @@ func _create() -> void:
 func _step() -> void:
 	if not GM.instance_exists(A.obj_deadmario):
 		if G.bg_level == "underwater" or (G.bg_level == "sky" and G.modo_noche == 1.0) or (G.bg_level == "airship" and G.modo_noche == 1.0) or (GM.instance_exists(A.obj_lava_water) and y > (GM.instance_find(A.obj_lava_water, 0).y + 14.0) and ((G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach")):
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				image_angle -= (8.0 * GM.gm_sign(hspeed))
 			else:
 				image_angle -= (6.0 * GM.gm_sign(hspeed))
 			gravity = 0.05
 		else:
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				image_angle -= (25.0 * GM.gm_sign(hspeed))
 			else:
 				image_angle -= (15.0 * GM.gm_sign(hspeed))
@@ -51,11 +51,11 @@ func _step() -> void:
 	if x < (GM.camera_get_view_x(GM.view_get_camera(0)) - 32.0) or x > ((GM.camera_get_view_x(GM.view_get_camera(0)) + GM.camera_get_view_width(GM.view_get_camera(0))) + 32.0) or y > ((GM.camera_get_view_y(GM.view_get_camera(0)) + GM.camera_get_view_height(GM.view_get_camera(0))) + 32.0):
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "castle" and modo_lava == 0.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 		modo_lava = 1.0
 	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.bg_level == "forest" and G.modo_noche == 1.0 and modo_lava == 0.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 		modo_lava = 1.0
 

@@ -95,7 +95,7 @@ func _step_end() -> void:
 			y = (GM.instance_find(A.obj_mario, 0).y + 1.0)
 			shake = 0.0
 			alarm[0] = -1.0
-			if GM.keyboard_check(G.lanzar_agarrar) and G.powerup == -85.0:
+			if GM.keyboard_check(G.lanzar_agarrar) and G.powerup == Scr.cs_link:
 				for inst in GM.with_list(A.obj_mario):
 					inst.holding = 2.0
 				direct = 1.0

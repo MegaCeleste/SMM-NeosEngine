@@ -6,7 +6,7 @@ var scale = null
 
 # from objects/obj_smoke/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_smoke
 	image_speed = 0.3
 	image_yscale = 1.0

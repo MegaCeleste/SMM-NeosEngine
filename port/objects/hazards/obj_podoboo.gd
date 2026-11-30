@@ -10,16 +10,16 @@ var rotacion: float = 0.0
 # from objects/obj_podoboo/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_podoboo
 			image_speed = 0.2
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_podoboo
 			image_speed = 0.2
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_podoboo
 			image_speed = 0.2
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_podoboo
 			image_speed = 0.3
 	hardness = 100.0
@@ -61,7 +61,7 @@ func _step() -> void:
 		if ready_v <= 0.5 and vspeed > 0.0:  # GML: !ready
 			ready_v = 1.0
 			alarm[0] = 10.0
-			if G.apariencia != 0.0:
+			if G.apariencia != Scr.SMB:
 				if G.bg_level == "forest":
 					GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 				else:
@@ -106,7 +106,7 @@ func _alarm_1() -> void:
 func _alarm_2() -> void:
 	GM.audio_stop_sound(A.snd_podoboo)
 	GM.audio_play_sound(A.snd_podoboo, 0.0, false)
-	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.apariencia != 0.0 and (G.bg_level == "castle" or (G.bg_level == "forest" and G.modo_noche == 1.0) or (G.bg_level == "mountain" and G.modo_noche == 1.0)):
+	if GM.instance_exists(A.obj_lava_water) and (bbox_bottom - 8.0) > (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and G.apariencia != Scr.SMB and (G.bg_level == "castle" or (G.bg_level == "forest" and G.modo_noche == 1.0) or (G.bg_level == "mountain" and G.modo_noche == 1.0)):
 		if G.bg_level == "forest":
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 		else:

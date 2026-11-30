@@ -24,19 +24,19 @@ func _step_begin() -> void:
 		else:
 			dark = 0.0
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				if dark == 1.0:
 					image_index = 1.0
 				else:
 					image_index = 0.0
-			1.0:
+			Scr.SMB3:
 				if dark == 1.0:
 					image_index = 3.0
 				else:
 					image_index = 2.0
-			2.0:
+			Scr.SMW:
 				image_index = 4.0
-			3.0:
+			Scr.NSMBU:
 				image_index = 5.0
 	if poder_girar == 1.0:
 		if rotacion >= (R + 90.0):

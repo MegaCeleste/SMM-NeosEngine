@@ -76,7 +76,7 @@ func _user_1() -> void:
 	match G.bg_level:
 		"ground":
 			_user_0()
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_overworld_0)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_overworld_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_overworld_2)
@@ -104,7 +104,7 @@ func _user_1() -> void:
 			s_music_editor = Scr.scr_snd_editor_underground(self)
 		"castle":
 			_user_0()
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_castle_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_castle_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_castle_3)
@@ -123,7 +123,7 @@ func _user_1() -> void:
 			s_music_editor = Scr.scr_snd_editor_underwater(self)
 		"ghost":
 			_user_0()
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_ghost_house_1)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_ghost_house_2)
@@ -137,7 +137,7 @@ func _user_1() -> void:
 			s_music_editor = Scr.scr_snd_editor_ghost(self)
 		"airship":
 			_user_0()
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_airship_0)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_airship_1)
@@ -170,7 +170,7 @@ func _user_1() -> void:
 			s_music_editor = Scr.scr_snd_editor_airship(self)
 		"forest":
 			_user_0()
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_forest_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_forest_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_forest_3)
@@ -191,7 +191,7 @@ func _user_1() -> void:
 			s_music_editor = Scr.scr_snd_editor_forest(self)
 		"sky":
 			_user_0()
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_sky_0)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_sky_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_sky_2)
@@ -212,7 +212,7 @@ func _user_1() -> void:
 			s_music_editor = Scr.scr_snd_editor_sky(self)
 		"desert":
 			_user_0()
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_desert_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_desert_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_desert_3)
@@ -229,7 +229,7 @@ func _user_1() -> void:
 			s_music_editor = Scr.scr_snd_editor_desert(self)
 		"snow":
 			_user_0()
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_snow_0)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_snow_1)
@@ -256,7 +256,7 @@ func _user_1() -> void:
 			s_music_editor = Scr.scr_snd_editor_snow(self)
 		"fall":
 			_user_0()
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_autumn_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_autumn_2)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_autumn_3)
@@ -271,7 +271,7 @@ func _user_1() -> void:
 			s_music_editor = Scr.scr_snd_editor_forest(self)
 		"beach":
 			_user_0()
-			if G.apariencia == 3.0 and G.modo_noche == 0.0:
+			if G.apariencia == Scr.NSMBU and G.modo_noche == 0.0:
 				Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_beach_0)
 				Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_beach_1)
 				Scr.__background_set(self, Scr.e__BG.Index, 2.0, A.bg_NSMBU_beach_2)
@@ -290,7 +290,7 @@ func _user_1() -> void:
 			s_music_editor = Scr.scr_snd_editor_ground(self)
 		"mountain":
 			_user_0()
-			if G.apariencia == 3.0:
+			if G.apariencia == Scr.NSMBU:
 				if G.modo_noche == 0.0:
 					Scr.__background_set(self, Scr.e__BG.Index, 0.0, A.bg_NSMBU_mountain_0)
 					Scr.__background_set(self, Scr.e__BG.Index, 1.0, A.bg_NSMBU_mountain_1)
@@ -384,7 +384,7 @@ func _user_2() -> void:
 			else:
 				img_ground = 79.0
 				img_pendiente1 = 202.0
-			if G.apariencia == 0.0:
+			if G.apariencia == Scr.SMB:
 				img_rock = 19.0
 		"ghost":
 			img_ground = 78.0
@@ -505,13 +505,13 @@ func _user_3() -> void:
 				inst.instance_destroy()
 		for inst in GM.with_list(GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), (GM.room_height - 4.0), A.obj_lava_water)):
 			match G.apariencia:
-				0.0:
+				Scr.SMB:
 					inst.sprite_index = A.spr_SMB_lava
-				1.0:
+				Scr.SMB3:
 					inst.sprite_index = A.spr_SMB3_lava
-				2.0:
+				Scr.SMW:
 					inst.sprite_index = A.spr_lava
-				3.0:
+				Scr.NSMBU:
 					inst.sprite_index = A.spr_NSMBU_lava
 	elif G.bg_level != "castle" and G.bg_level != "beach" and G.bg_level != "forest":
 		if GM.instance_exists(A.obj_lava_water):

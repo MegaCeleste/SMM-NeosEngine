@@ -12,12 +12,12 @@ func _create() -> void:
 	sprite_index = Scr.scr_mariodead(self)
 	image_speed = 0.0
 	dead_lava = 0.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(Scr.scr_NSMBU_snd_dead(self, G.dead_type), 0.0, false)
 	else:
 		GM.audio_play_sound(Scr.scr_snd_dead(self), 1.0, false)
 	G.dead_type = 0.0
-	if G.powerup == -50.0:
+	if G.powerup == Scr.cs_superball:
 		GM.audio_stop_sound(GM.instance_find(A.obj_levelmanager, 0).get("levelmusic"))
 		for inst in GM.with_list(A.obj_levelmanager):
 			inst.set("levelmusic", inst.get("levelmusic_temp"))
@@ -82,8 +82,8 @@ func _create() -> void:
 	direct = 1.0
 	anim_dead2 = 0.0
 	G.died = 1.0
-	G.powerup = 0.0
-	if G.apariencia == 3.0:
+	G.powerup = Scr.cs_small
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 1.0
 		alarm[0] = 40.0
 	else:
@@ -116,7 +116,7 @@ func _step() -> void:
 
 # from objects/obj_deadmario/Alarm_0.gml
 func _alarm_0() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		match sprite_index:
 			A.spr_NSMBU_mario_small_dead1:
 				sprite_index = A.spr_NSMBU_mario_small_dead2
@@ -139,7 +139,7 @@ func _alarm_0() -> void:
 		image_speed = 0.15
 		gravity = 0.2
 		vspeed = -3.5
-	if G.apariencia < 2.0:
+	if G.apariencia < Scr.SMW:
 		alarm[1] = 160.0
 	else:
 		alarm[1] = 120.0

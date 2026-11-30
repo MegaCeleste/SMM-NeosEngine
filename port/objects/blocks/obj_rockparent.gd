@@ -12,7 +12,7 @@ func _step() -> void:
 	if GM.instance_exists(A.obj_mario):
 		# obj_mario.can_break_block 读：第 16 条（取第一个实例，UNVERIFIED U15）
 		var _mario: GMObject = GM.instance_find(A.obj_mario, 0)
-		if col_mario != null and G.powerup == -77.0 and G.yoshi == 0.0 and _mario.can_break_block == 1.0:
+		if col_mario != null and G.powerup == Scr.cs_mega and G.yoshi == 0.0 and _mario.can_break_block == 1.0:
 			alarm[0] = 1.0
 			for inst in GM.with_list(A.obj_mario):
 				inst.jumpnow = 2.0
@@ -61,14 +61,14 @@ func _alarm_0() -> void:
 
 # from objects/obj_rockparent/Collision_obj_meteorites.gml
 func _collision_obj_meteorites(other: GMObject) -> void:
-	if G.apariencia == 0.0 or G.apariencia == 1.0:
+	if G.apariencia == Scr.SMB or G.apariencia == Scr.SMB3:
 		GM.audio_play_sound(A.snd_SMB3_break, 0.0, false)
 	else:
 		GM.audio_play_sound(A.snd_break, 0.0, false)
 	instance_destroy()
 	for inst in GM.with_list(GM.instance_create((other.x + 8.0), (other.y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_small
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -76,7 +76,7 @@ func _collision_obj_meteorites(other: GMObject) -> void:
 		inst.motion_set(45.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((other.x + 8.0), (other.y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_small
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -84,7 +84,7 @@ func _collision_obj_meteorites(other: GMObject) -> void:
 		inst.motion_set(60.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((other.x + 8.0), (other.y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_small
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -92,7 +92,7 @@ func _collision_obj_meteorites(other: GMObject) -> void:
 		inst.motion_set(120.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((other.x + 8.0), (other.y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_small
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -103,7 +103,7 @@ func _collision_obj_meteorites(other: GMObject) -> void:
 
 # from objects/obj_rockparent/Collision_obj_meteorites_big.gml
 func _collision_obj_meteorites_big(other: GMObject) -> void:
-	if G.apariencia == 0.0 or G.apariencia == 1.0:
+	if G.apariencia == Scr.SMB or G.apariencia == Scr.SMB3:
 		GM.audio_play_sound(A.snd_SMB3_break, 0.0, false)
 	else:
 		GM.audio_play_sound(A.snd_break, 0.0, false)
@@ -111,7 +111,7 @@ func _collision_obj_meteorites_big(other: GMObject) -> void:
 	# 原版此事件末尾没有 instance_destroy(other)（Collision_obj_meteorites 有），照搬
 	for inst in GM.with_list(GM.instance_create((other.x + 8.0), (other.y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -119,7 +119,7 @@ func _collision_obj_meteorites_big(other: GMObject) -> void:
 		inst.motion_set(45.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((other.x + 8.0), (other.y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -127,7 +127,7 @@ func _collision_obj_meteorites_big(other: GMObject) -> void:
 		inst.motion_set(60.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((other.x + 8.0), (other.y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -135,7 +135,7 @@ func _collision_obj_meteorites_big(other: GMObject) -> void:
 		inst.motion_set(120.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((other.x + 8.0), (other.y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_meteorite_shard_big
 			_:
 				inst.sprite_index = A.spr_volcanic_parts
@@ -159,12 +159,12 @@ func _user_0() -> void:
 			GM.other = self
 			if inst.object_index == A.obj_koopa or inst.object_index == A.obj_koopa_red or inst.object_index == A.obj_buzzybeetle or inst.object_index == A.obj_spiny or inst.object_index == A.obj_galoomba or inst.object_index == A.obj_snow_ball_held or inst.object_index == A.obj_shell_held:
 				inst.event_user(5)
-			elif inst.object_index == A.obj_galoomba and G.apariencia == 2.0:  # ORIG-BUG: 上一个分支已含 obj_galoomba，此分支永远走不到
+			elif inst.object_index == A.obj_galoomba and G.apariencia == Scr.SMW:  # ORIG-BUG: 上一个分支已含 obj_galoomba，此分支永远走不到
 				for inst2 in GM.with_list(GM.instance_create((inst.x - 8.0), inst.y, A.obj_galoomba_hold)):
 					inst2.direct = inst.direct
 					inst2.vspeed = -2.2
 				inst.instance_destroy()
-			elif inst.object_index == A.obj_galoomba2 and G.apariencia == 2.0:
+			elif inst.object_index == A.obj_galoomba2 and G.apariencia == Scr.SMW:
 				for inst2 in GM.with_list(GM.instance_create((inst.x - 8.0), inst.y, A.obj_galoomba_hold2)):
 					inst2.direct = inst.direct
 					inst2.vspeed = -2.2

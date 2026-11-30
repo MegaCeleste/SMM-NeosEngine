@@ -8,13 +8,13 @@ var mysolid = null
 # from objects/obj_onoffplatform_blue/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_onoffplatform_blue
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_onoffplatform_blue
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_onoffplatform_blue
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_onoffplatform_blue
 	image_speed = 0.0
 	image_index = 0.0

@@ -21,13 +21,13 @@ func _create() -> void:
 		sprite_object = A.spr_cards_sounds
 	else:
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				sprite_object = A.spr_cards_SMB
-			1.0:
+			Scr.SMB3:
 				sprite_object = A.spr_cards_SMB3
-			2.0:
+			Scr.SMW:
 				sprite_object = A.spr_cards_SMW
-			3.0:
+			Scr.NSMBU:
 				sprite_object = A.spr_cards_NSMBU
 	index_object = 0.0
 	id_object = A.obj_lighting

@@ -8,7 +8,7 @@ var ready_v: float = 0.0  # 原名 ready（和 Node.ready 撞名）
 
 # from objects/obj_egg_hatch/Create_0.gml
 func _create() -> void:
-	if G.apariencia != 2.0:
+	if G.apariencia != Scr.SMW:
 		instance_destroy()
 		return
 	GM.audio_stop_sound(A.snd_yoshi)
@@ -27,7 +27,7 @@ func _step() -> void:
 
 # from objects/obj_egg_hatch/Alarm_0.gml
 func _alarm_0() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.7
 	else:
 		image_speed = 0.15
@@ -39,7 +39,7 @@ func _alarm_0() -> void:
 func _collision_obj_mario(other: GMObject) -> void:
 	var o = other  # 自定义变量经不带类型的局部变量访问
 	var yosh  # 局部变量提升（GML 的 var 是函数作用域）；UNSURE: color 不是 0/1/2 时原版 yosh 未赋值（报错），这里是 null
-	if o.state == 2.0 and o.holding == 0.0 and other.vspeed > 0.0 and other.visible == true and G.powerup != -82.0 and other.bbox_bottom < ((bbox_top - vspeed) + 5.0):
+	if o.state == 2.0 and o.holding == 0.0 and other.vspeed > 0.0 and other.visible == true and G.powerup != Scr.cs_pballoon and other.bbox_bottom < ((bbox_top - vspeed) + 5.0):
 		for inst in GM.with_list(A.obj_mario):
 			inst.x = (self.x - 1.0)
 			inst.y = self.y
@@ -60,7 +60,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 # from objects/obj_egg_hatch/Other_7.gml
 func _animation_end() -> void:
 	if ready_v == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			if color == 0.0:
 				return
 		elif color == 0.0:

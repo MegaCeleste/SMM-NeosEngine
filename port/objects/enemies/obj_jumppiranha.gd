@@ -16,18 +16,18 @@ var cankill: float = 0.0
 # from objects/obj_jumppiranha/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_pplant
 			image_speed = 0.125
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_pplant
 			image_speed = 0.125
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			image_speed = 0.55
 			sprite_wings = A.spr_wings2
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_pplant
 			image_speed = 0.3
 			sprite_wings = A.spr_NSMBU_wings_items
@@ -88,14 +88,14 @@ func _step() -> void:
 	else:
 		swimming = 0.0
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "castle":
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_lava)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
 			inst.direct = self.direct
 		instance_destroy()
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) > GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "forest" and G.modo_noche == 1.0:
-		if G.apariencia != 0.0:
+		if G.apariencia != Scr.SMB:
 			GM.instance_create(x, (GM.instance_find(A.obj_lava_water, 0).y - 26.0), A.obj_splash_posion)
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_enemyparent_lava)):
 			inst.sprite_index = self.sprite_index
@@ -104,7 +104,7 @@ func _step() -> void:
 	if inup == 0.0 and (jump_plant < 2.0 or jump_plant == 10.0):
 		_user_4()
 	if wings == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			wings_anim += 1.0
 		else:
 			wings_anim += 0.12
@@ -150,7 +150,7 @@ func _step() -> void:
 
 # from objects/obj_jumppiranha/Alarm_0.gml
 func _alarm_0() -> void:
-	if G.apariencia == 2.0 and inup == 0.0:
+	if G.apariencia == Scr.SMW and inup == 0.0:
 		if GM.instance_exists(A.obj_mario) and gravity == 0.0:
 			vspeed = (-(2.5 - (0.5 * swimming)))
 			sprite_index = A.spr_jumppiranha
@@ -162,7 +162,7 @@ func _alarm_0() -> void:
 
 # from objects/obj_jumppiranha/Alarm_1.gml
 func _alarm_1() -> void:
-	if G.apariencia != 2.0 and wings == 1.0:
+	if G.apariencia != Scr.SMW and wings == 1.0:
 		if GM.instance_exists(A.obj_mario) and gravity == 0.0:
 			jump_plant = 1.0
 			vspeed = (-(4.21 - (2.0 * swimming)))
@@ -185,16 +185,16 @@ func _alarm_10() -> void:
 # from objects/obj_jumppiranha/Other_10.gml
 func _user_0() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			imdead = GM.instance_create((x + 8.0), (y + 4.0), A.obj_enemy_dead)
 			imdead.sprite_index = A.spr_SMB_pplant_deads
-		1.0:
+		Scr.SMB3:
 			imdead = GM.instance_create((x + 8.0), (y + 4.0), A.obj_enemy_dead)
 			imdead.sprite_index = A.spr_SMB3_pplant_deads
-		2.0:
+		Scr.SMW:
 			imdead = GM.instance_create((x + 8.0), y, A.obj_enemy_dead)
 			imdead.sprite_index = A.spr_jumppiranha_deads
-		3.0:
+		Scr.NSMBU:
 			imdead = GM.instance_create((x + 8.0), y, A.obj_enemy_dead)
 			imdead.sprite_index = A.spr_NSMBU_pplant_deads
 	imdead.girar = 1.0
@@ -236,7 +236,7 @@ func _user_4() -> void:
 		gravity = 0.0
 		if vspeed > 0.0:
 			vspeed = 0.0
-			if G.apariencia == 2.0:
+			if G.apariencia == Scr.SMW:
 				sprite_index = A.spr_jumppiranha_falll
 				image_speed = 0.55
 				ystart = y
@@ -255,7 +255,7 @@ func _user_4() -> void:
 		if vspeed > 0.4:
 			vspeed = 0.4
 	elif swimming <= 0.5:  # GML 的 !x 以 <= 0.5 为真
-		if G.apariencia == 2.0:
+		if G.apariencia == Scr.SMW:
 			gravity = 0.03
 			if vspeed > 0.5:
 				vspeed = 0.5
@@ -263,7 +263,7 @@ func _user_4() -> void:
 			gravity = 0.2
 			if vspeed > 4.0:
 				vspeed = 4.0
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		gravity = 0.02
 		if vspeed > 0.3:
 			vspeed = 0.3
@@ -308,7 +308,7 @@ func _gm_draw() -> void:
 		_:
 			GM.draw_sprite_ext(sprite_index, image_index, x, y, 1.0, 1.0, 0.0, GM.c_white, 1.0)
 	if wings == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			xpos = 8.0
 		else:
 			xpos = 0.0

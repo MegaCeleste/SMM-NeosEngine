@@ -7,16 +7,16 @@ var prevhspeed = null
 # from objects/obj_fireball_bro/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_fireball
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_fireball
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_fireball
 	swimming = 0.0
 	GM.audio_stop_sound(Scr.scr_snd_fireball(self))
 	GM.audio_play_sound(Scr.scr_snd_fireball(self), 0.0, false)
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.3
 		alarm[0] = 5.0
 	else:
@@ -83,7 +83,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 # from objects/obj_fireball_bro/Other_10.gml
 func _user_0() -> void:
 	for inst in GM.with_list(GM.instance_create((x - 8.0), y, A.obj_smoke)):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			inst.sprite_index = A.spr_NSMBU_fireball_destroy
 	var icecoin = collision_rectangle((bbox_left - 2.0), (bbox_top - 2.0), (bbox_right + 2.0), (bbox_bottom + 2.0), A.obj_icecoin, false, false)
 	if icecoin != null:

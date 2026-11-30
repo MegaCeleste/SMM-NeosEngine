@@ -9,7 +9,7 @@ var wavespeed: float = 0.0
 
 # from objects/obj_SMB_flag/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_flag_bowser
 		image_speed = 0.5
 	else:
@@ -23,7 +23,7 @@ func _create() -> void:
 # from objects/obj_SMB_flag/Step_0.gml
 func _step() -> void:
 	if GM.instance_exists(A.obj_flagpole):
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			if y > (GM.instance_find(A.obj_flagpole, 0).y + 126.0):
 				vspeed = 0.0
 				y = (GM.instance_find(A.obj_flagpole, 0).y + 126.0)
@@ -43,7 +43,7 @@ func _step() -> void:
 # from objects/obj_SMB_flag/Alarm_0.gml
 func _alarm_0() -> void:
 	vspeed = 1.5
-	if G.apariencia == 3.0 and GM.instance_exists(A.obj_flagpole) and GM.instance_exists(A.obj_player_goal_nsmbu):
+	if G.apariencia == Scr.NSMBU and GM.instance_exists(A.obj_flagpole) and GM.instance_exists(A.obj_player_goal_nsmbu):
 		for inst in GM.with_list(GM.instance_create(x, (GM.instance_find(A.obj_flagpole, 0).y + 135.0), A.obj_NSMBU_flag_mario)):
 			inst.limite = (GM.instance_find(A.obj_player_goal_nsmbu, 0).y + 16.0)
 
@@ -53,7 +53,7 @@ func _alarm_1() -> void:
 	for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_smoke)):
 		inst.sprite_index = A.spr_NSMBU_smoke_flag
 		inst.image_speed = 0.5
-	if G.apariencia == 3.0 and GM.instance_exists(A.obj_player_goal_nsmbu):
+	if G.apariencia == Scr.NSMBU and GM.instance_exists(A.obj_player_goal_nsmbu):
 		for inst in GM.with_list(A.obj_player_goal_nsmbu):
 			inst.alarm[5] = 20.0
 	instance_destroy()
@@ -61,7 +61,7 @@ func _alarm_1() -> void:
 
 # from objects/obj_SMB_flag/Collision_obj_flagpole.gml
 func _collision_obj_flagpole(other: GMObject) -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		if y > (other.y + 126.0):
 			vspeed = 0.0
 			y = (other.y + 126.0)
@@ -76,7 +76,7 @@ func _collision_obj_flagpole(other: GMObject) -> void:
 
 # from objects/obj_SMB_flag/Other_10.gml
 func _user_0() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		alarm[0] = 1.0
 	else:
 		alarm[0] = 30.0

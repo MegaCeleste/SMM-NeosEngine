@@ -124,7 +124,7 @@ static func scr_init_globals(me: GMObject) -> void:
 	GM.score = 0.0  # GML 内置全局变量 score
 	G.mariostart = 0.0
 	G.clear = 0.0
-	G.powerup = 0.0
+	G.powerup = Scr.cs_small
 	G.reserveitem = 0.0
 	G.keys = 0.0
 	G.carrieditem = GM.noone

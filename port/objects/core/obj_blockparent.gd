@@ -28,13 +28,13 @@ func _create() -> void:
 	expand2 = 0.0
 	expand3 = 0.0
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_wings = A.spr_SMB_wings_16x16
-		1.0:
+		Scr.SMB3:
 			sprite_wings = A.spr_SMB3_wings2
-		2.0:
+		Scr.SMW:
 			sprite_wings = A.spr_wings_items
-		3.0:
+		Scr.NSMBU:
 			sprite_wings = A.spr_wings_items
 
 
@@ -70,7 +70,7 @@ func _step() -> void:
 	col_mario = collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_mario, true, false)
 	if GM.instance_exists(A.obj_mario):
 		var _mario = GM.instance_find(A.obj_mario, 0)
-		if col_mario != null and G.powerup == -77.0 and G.yoshi == 0.0 and _mario.can_break_block == 1.0 and object_index != A.obj_onoffblock and object_index != A.obj_noteblock:
+		if col_mario != null and G.powerup == Scr.cs_mega and G.yoshi == 0.0 and _mario.can_break_block == 1.0 and object_index != A.obj_onoffblock and object_index != A.obj_noteblock:
 			alarm[2] = 1.0
 			for inst in GM.with_list(A.obj_mario):
 				inst.jumpnow = 2.0
@@ -151,11 +151,11 @@ func _alarm_2() -> void:
 			GM.other = _o3
 			if inst.object_index == A.obj_koopa or inst.object_index == A.obj_koopa_red or inst.object_index == A.obj_buzzybeetle or inst.object_index == A.obj_spiny or inst.object_index == A.obj_galoomba or inst.object_index == A.obj_snow_ball_held or inst.object_index == A.obj_shell_held:
 				inst.event_user(5)
-			elif inst.object_index == A.obj_galoomba and G.apariencia == 2.0:
+			elif inst.object_index == A.obj_galoomba and G.apariencia == Scr.SMW:
 				for inst2 in GM.with_list(GM.instance_create((inst.x - 8.0), inst.y, A.obj_galoomba_hold)):
 					inst2.set("direct", inst.get("direct"))
 					inst2.vspeed = -2.2
-			elif inst.object_index == A.obj_galoomba2 and G.apariencia == 2.0:
+			elif inst.object_index == A.obj_galoomba2 and G.apariencia == Scr.SMW:
 				for inst2 in GM.with_list(GM.instance_create((inst.x - 8.0), inst.y, A.obj_galoomba_hold2)):
 					inst2.set("direct", inst.get("direct"))
 					inst2.vspeed = -2.2
@@ -167,7 +167,7 @@ func _alarm_2() -> void:
 				inst.event_user(0)
 		GM.other = _o2
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			match sprite_index:
 				A.spr_SMB_empty_block:
 					tipo = A.spr_SMB_shard_empty
@@ -190,7 +190,7 @@ func _alarm_2() -> void:
 				A.spr_SMB_block_ice:
 					tipo = A.spr_SMB_shard_item
 					subimagen = 4.0
-		1.0:
+		Scr.SMB3:
 			match sprite_index:
 				A.spr_SMB3_empty_block:
 					tipo = A.spr_SMB3_shard
@@ -216,13 +216,13 @@ func _alarm_2() -> void:
 				_:
 					tipo = A.spr_SMB3_shard
 					subimagen = 3.0
-		2.0:
+		Scr.SMW:
 			subimagen = 0.0
 			if sprite_index == A.spr_qblock_empty:
 				tipo = A.spr_shard_th
 			else:
 				tipo = A.spr_shard
-		3.0:
+		Scr.NSMBU:
 			match sprite_index:
 				A.spr_NSMBU_qblock_empty:
 					tipo = A.spr_NSMBU_shard
@@ -280,53 +280,53 @@ func _collision_obj_mario(other: GMObject) -> void:
 
 # from objects/obj_blockparent/Collision_obj_meteorites.gml
 func _collision_obj_meteorites(other: GMObject) -> void:
-	if G.apariencia == 0.0 or G.apariencia == 1.0:
+	if G.apariencia == Scr.SMB or G.apariencia == Scr.SMB3:
 		GM.audio_play_sound(A.snd_SMB3_break, 0.0, false)
 	else:
 		GM.audio_play_sound(A.snd_break, 0.0, false)
 	instance_destroy()
 	for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				inst.sprite_index = A.spr_SMB_shard
-			1.0:
+			Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_shard
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_shard
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(45.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				inst.sprite_index = A.spr_SMB_shard
-			1.0:
+			Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_shard
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_shard
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(60.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				inst.sprite_index = A.spr_SMB_shard
-			1.0:
+			Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_shard
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_shard
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(120.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_shard)):
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				inst.sprite_index = A.spr_SMB_shard
-			1.0:
+			Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_shard
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_shard
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(135.0, 6.0)
 	GM.instance_destroy(other)
@@ -334,49 +334,49 @@ func _collision_obj_meteorites(other: GMObject) -> void:
 
 # from objects/obj_blockparent/Collision_obj_meteorites_big.gml
 func _collision_obj_meteorites_big(other: GMObject) -> void:
-	if G.apariencia == 0.0 or G.apariencia == 1.0:
+	if G.apariencia == Scr.SMB or G.apariencia == Scr.SMB3:
 		GM.audio_play_sound(A.snd_SMB3_break, 0.0, false)
 	else:
 		GM.audio_play_sound(A.snd_break, 0.0, false)
 	instance_destroy()
 	for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_shard)):
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			inst.sprite_index = A.spr_SMB_shard
-		elif G.apariencia == 1.0:
+		elif G.apariencia == Scr.SMB3:
 			inst.sprite_index = A.spr_SMB3_shard
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			inst.sprite_index = A.spr_shard
-		elif G.apariencia == 3.0:
+		elif G.apariencia == Scr.NSMBU:
 			inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(45.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_shard)):
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			inst.sprite_index = A.spr_SMB_shard
-		elif G.apariencia == 1.0:
+		elif G.apariencia == Scr.SMB3:
 			inst.sprite_index = A.spr_SMB3_shard
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			inst.sprite_index = A.spr_shard
-		elif G.apariencia == 3.0:
+		elif G.apariencia == Scr.NSMBU:
 			inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(60.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_shard)):
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			inst.sprite_index = A.spr_SMB_shard
-		elif G.apariencia == 1.0:
+		elif G.apariencia == Scr.SMB3:
 			inst.sprite_index = A.spr_SMB3_shard
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			inst.sprite_index = A.spr_shard
-		elif G.apariencia == 3.0:
+		elif G.apariencia == Scr.NSMBU:
 			inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(120.0, 6.0)
 	for inst in GM.with_list(GM.instance_create((x + 8.0), (y + 8.0), A.obj_shard)):
-		if G.apariencia == 0.0:
+		if G.apariencia == Scr.SMB:
 			inst.sprite_index = A.spr_SMB_shard
-		elif G.apariencia == 1.0:
+		elif G.apariencia == Scr.SMB3:
 			inst.sprite_index = A.spr_SMB3_shard
-		elif G.apariencia == 2.0:
+		elif G.apariencia == Scr.SMW:
 			inst.sprite_index = A.spr_shard
-		elif G.apariencia == 3.0:
+		elif G.apariencia == Scr.NSMBU:
 			inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(135.0, 6.0)
 
@@ -412,49 +412,49 @@ func _user_15() -> void:
 	GM.audio_play_sound(Scr.scr_snd_break(self), 0.0, false)
 	for inst in GM.with_list(GM.instance_create((x + 4.0), (y + 4.0), A.obj_shard)):
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				inst.sprite_index = A.spr_SMB_shard
-			1.0:
+			Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_shard
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_shard
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(45.0, 6.0)
 		inst.dir = 1.0
 	for inst in GM.with_list(GM.instance_create((x + 4.0), (y + 12.0), A.obj_shard)):
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				inst.sprite_index = A.spr_SMB_shard
-			1.0:
+			Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_shard
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_shard
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(60.0, 6.0)
 		inst.dir = 1.0
 	for inst in GM.with_list(GM.instance_create((x + 12.0), (y + 12.0), A.obj_shard)):
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				inst.sprite_index = A.spr_SMB_shard
-			1.0:
+			Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_shard
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_shard
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(120.0, 6.0)
 		inst.dir = 0.0
 	for inst in GM.with_list(GM.instance_create((x + 12.0), (y + 4.0), A.obj_shard)):
 		match G.apariencia:
-			0.0:
+			Scr.SMB:
 				inst.sprite_index = A.spr_SMB_shard
-			1.0:
+			Scr.SMB3:
 				inst.sprite_index = A.spr_SMB3_shard
-			2.0:
+			Scr.SMW:
 				inst.sprite_index = A.spr_shard
-			3.0:
+			Scr.NSMBU:
 				inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(135.0, 6.0)
 		inst.dir = 0.0

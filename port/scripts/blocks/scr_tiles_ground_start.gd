@@ -5,7 +5,7 @@ extends RefCounted
 
 # from scripts/scr_tiles_ground_start/scr_tiles_ground_start.gml
 static func scr_tiles_ground_start(me: GMObject) -> Variant:
-	if G.apariencia == 0.0:
+	if G.apariencia == Scr.SMB:
 		match G.bg_level:
 			"ground":
 				return A.spr_SMB_ground
@@ -41,7 +41,7 @@ static func scr_tiles_ground_start(me: GMObject) -> Variant:
 					return A.spr_SMB_ground13
 			_:
 				return A.spr_SMB_ground
-	elif G.apariencia == 1.0:
+	elif G.apariencia == Scr.SMB3:
 		match G.bg_level:
 			"ground":
 				if G.modo_noche == 1.0:
@@ -95,7 +95,7 @@ static func scr_tiles_ground_start(me: GMObject) -> Variant:
 					return A.spr_SMB3_ground13
 			_:
 				return A.spr_ground
-	elif G.apariencia == 2.0:
+	elif G.apariencia == Scr.SMW:
 		match G.bg_level:
 			"ground":
 				return A.spr_ground
@@ -134,7 +134,7 @@ static func scr_tiles_ground_start(me: GMObject) -> Variant:
 					return A.spr_ground13
 			_:
 				return A.spr_ground
-	elif G.apariencia == 3.0:
+	elif G.apariencia == Scr.NSMBU:
 		match G.bg_level:
 			"ground":
 				if G.modo_noche == 1.0:
@@ -192,7 +192,7 @@ static func scr_tiles_ground_start(me: GMObject) -> Variant:
 					return A.spr_NSMBU_ground14
 				else:
 					return A.spr_NSMBU_ground13
-	if G.apariencia == 4.0:
+	if G.apariencia == Scr.SMB2:
 		match G.bg_level:
 			"ground":
 				return me.get("spr_SMB2_ground")

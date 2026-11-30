@@ -10,31 +10,31 @@ static func scr_NSMBU_idle(me: GMObject, argument0 = null) -> Variant:
 	#
 	if argument0 == 1.0:
 		match G.powerup:
-			0.0:
+			Scr.cs_small:
 				return A.spr_NSMBU_mario_small_swim_idle
-			1.0:
+			Scr.cs_big:
 				return A.spr_NSMBU_mario_big_swim_idle
-			2.0:
+			Scr.cs_fire:
 				return A.spr_NSMBU_mario_fire_swim_idle
-			-30.0:
+			Scr.cs_helice:
 				return A.spr_NSMBU_mario_helice_swim_idle
-			-43.0:
+			Scr.cs_arcon:
 				return A.spr_NSMBU_mario_arcon_swim_idle
-			-38.0:
+			Scr.cs_penguin:
 				return A.spr_NSMBU_mario_penguin_idle
 	else:
 		match G.powerup:
-			0.0:
+			Scr.cs_small:
 				return A.spr_NSMBU_mario_small_idle
-			1.0:
+			Scr.cs_big:
 				return A.spr_NSMBU_mario_big_idle
-			2.0:
+			Scr.cs_fire:
 				return A.spr_NSMBU_mario_fire_idle
-			-30.0:
+			Scr.cs_helice:
 				return A.spr_NSMBU_mario_helice_idle
-			-43.0:
+			Scr.cs_arcon:
 				return A.spr_NSMBU_mario_arcon_idle
-			-38.0:
+			Scr.cs_penguin:
 				return A.spr_NSMBU_mario_penguin_idle
 	#
 	# 	}

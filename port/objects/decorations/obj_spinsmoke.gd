@@ -7,7 +7,7 @@ var starstop: float = 0.0
 
 # from objects/obj_spinsmoke/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_smokespin
 		image_speed = 0.25
 	else:

@@ -7,13 +7,13 @@ var scale: float = 0.0
 # from objects/obj_score/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_points
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB_points
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_points
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_points
 	image_speed = 0.0
 	fade = 0.0
@@ -77,7 +77,7 @@ func _user_6() -> void:
 # from objects/obj_score/Other_17.gml
 func _user_7() -> void:
 	image_index = 8.0
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_stop_sound(A.snd_NSMBU_1up_coins)
 		GM.audio_play_sound(A.snd_NSMBU_1up_coins, 0.0, false)
 	if GM.room != A.rm_editor and GM.room != A.rm_title and G.dsm == 1.0:

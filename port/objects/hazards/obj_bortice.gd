@@ -10,7 +10,7 @@ func _create() -> void:
 	image_speed = 0.2
 	salto = 0.0
 	bort = null  # GML: -4（noone），按第 15 条用 null
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_bortice_start
 		image_speed = 0.3
 

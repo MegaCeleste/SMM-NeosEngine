@@ -12,7 +12,7 @@ func _create() -> void:
 	s_down = A.spr_NSMBU_mariojump_start
 	s_idle = A.spr_NSMBU_mariojump_start
 	_user_0()
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.5
 		posyy = 109.0
 	else:
@@ -43,7 +43,7 @@ func _step_end() -> void:
 			gravity = 0.0
 			vspeed = 0.0
 			y = ((GM.camera_get_view_y(GM.view_get_camera(0))) + posyy)
-			if G.apariencia < 3.0:
+			if G.apariencia < Scr.NSMBU:
 				sprite_index = s_idle
 			if ready_v == 0.0:
 				ready_v = 1.0
@@ -67,7 +67,7 @@ func _alarm_0() -> void:
 
 # from objects/obj_mariostart_m/Alarm_1.gml
 func _alarm_1() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		GM.audio_play_sound(A.snd_letsgo, 0.0, false)
 	else:
 		match float(G.jugador):
@@ -84,14 +84,14 @@ func _alarm_1() -> void:
 
 # from objects/obj_mariostart_m/Other_7.gml
 func _animation_end() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		image_speed = 0.0
 		image_index = 31.0
 
 
 # from objects/obj_mariostart_m/Other_10.gml
 func _user_0() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_mariojump_start
 	else:
 		sprite_index = Scr.scr_mariojump(self)
@@ -116,13 +116,13 @@ func _user_1() -> void:
 func _gm_draw() -> void:
 	var posy  # 局部变量提升（GML 的 var 是函数作用域）
 	var scale  # 局部变量提升（GML 的 var 是函数作用域）
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		scale = 1.0
 	else:
 		scale = 2.0
 	GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), y, scale, scale, 0.0, GM.c_white, 1.0)
 	if G.dsm == 1.0:
-		if G.apariencia == 3.0:
+		if G.apariencia == Scr.NSMBU:
 			posy = 5.0
 		else:
 			posy = 0.0

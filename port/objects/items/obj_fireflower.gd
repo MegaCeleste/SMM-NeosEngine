@@ -8,19 +8,19 @@ var spr_SMB2_fireflower = null  # ORIG-BUG: 原版没有 spr_SMB2_fireflower 这
 func _create() -> void:
 	super._create()
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_fireflower
 			image_speed = 0.0
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_fireflower
 			image_speed = 0.0
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_fireflower
 			image_speed = 0.15
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_fireflower
 			image_speed = 0.25
-		4.0:
+		Scr.SMB2:
 			sprite_index = spr_SMB2_fireflower
 			image_speed = 0.0
 

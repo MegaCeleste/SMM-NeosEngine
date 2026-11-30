@@ -5,7 +5,7 @@ extends "res://objects/decorations/obj_smoke.gd"
 # from objects/obj_clown_explotion/Create_0.gml
 func _create() -> void:
 	# PORT: 原版没有 event_inherited()，obj_smoke 的 Create 不执行（scale 保持 null，obj_smoke 的 Draw 不读它）
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_clown_explotion
 		image_speed = 0.5
 	else:

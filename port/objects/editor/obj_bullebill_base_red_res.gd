@@ -36,13 +36,13 @@ func _create() -> void:
 # from objects/obj_bullebill_base_red_res/Step_2.gml
 func _step_end() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_bulletbill_base_red
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_bullebill_base_red
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_bullebill_base_red
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_bullebill_base_red
 	if poder_girar == 1.0:
 		anim += 0.06

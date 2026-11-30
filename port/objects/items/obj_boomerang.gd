@@ -16,13 +16,13 @@ var direct = null
 # from objects/obj_boomerang/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_boomerang
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_boomerang
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_boomerang
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_boomerang
 	image_speed = 0.0
 	image_index = 0.0

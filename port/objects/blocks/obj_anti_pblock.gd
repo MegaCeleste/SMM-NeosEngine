@@ -6,13 +6,13 @@ extends "res://objects/blocks/obj_pblock.gd"
 # from objects/obj_anti_pblock/Create_0.gml
 func _create() -> void:
 	match G.apariencia:
-		0.0:
+		Scr.SMB:
 			sprite_index = A.spr_SMB_pblock
-		1.0:
+		Scr.SMB3:
 			sprite_index = A.spr_SMB3_pblock
-		2.0:
+		Scr.SMW:
 			sprite_index = A.spr_pblock
-		3.0:
+		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_pblock
 	image_speed = 0.0
 	image_index = 0.0

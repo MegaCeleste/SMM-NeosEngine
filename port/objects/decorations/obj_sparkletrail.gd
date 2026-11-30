@@ -4,7 +4,7 @@ extends GMObject
 
 # from objects/obj_sparkletrail/Create_0.gml
 func _create() -> void:
-	if G.apariencia == 3.0:
+	if G.apariencia == Scr.NSMBU:
 		sprite_index = A.spr_NSMBU_sparkletrail
 		image_speed = 0.3
 	else:
