@@ -10,7 +10,7 @@ static func scr_sprite_get_constant(me: GMObject, argument0 = null) -> Variant:
 			A.spr_SMB_mushroom:
 				return 1
 			A.spr_SMB2_mushroom:
-				return -80
+				return PowerupDef.SMB2_CODE
 			A.spr_SMB_fireflower:
 				return 2
 			A.spr_SMB_superflower:
@@ -450,7 +450,7 @@ static func scr_sprite_get_constant(me: GMObject, argument0 = null) -> Variant:
 			A.spr_SMB_fireflower:
 				return 2
 			A.spr_SMB_mushroom:
-				return -80
+				return PowerupDef.SMB2_CODE
 			A.spr_SMB_superflower:
 				return -50
 			A.spr_SMB_megamushroom:

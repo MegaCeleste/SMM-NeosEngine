@@ -72,7 +72,7 @@ func _alarm_1() -> void:
 	y = ystart
 	if sprout != -1.0:
 		if progresivo == 1.0:
-			if G.powerup == Scr.cs_small:
+			if not PowerupRegistry.current().break_bricks:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_powerupsprout)):
 					inst.sprite_index = Scr.scr_constant_get_sprite(inst, 1.0)
 					inst.downwards = downwards

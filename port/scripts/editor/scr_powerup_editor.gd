@@ -64,7 +64,7 @@ static func scr_powerup_editor(me: GMObject, argument0 = null):
 		8.0:
 			match G.apariencia:
 				Scr.SMB:
-					return -80.0
+					return PowerupDef.SMB2_CODE
 				Scr.SMB3:
 					return -29.0
 				Scr.SMW:

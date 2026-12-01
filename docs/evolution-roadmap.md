@@ -247,8 +247,10 @@ P3 + P4 foundations established.
    - Five offline JSON catalogs drive native Settings, Pause, and Guardabot. The classic numeric lookup remains compatible and Tier 1 checks every legacy string, catalog keys, fallback, and live panel updates.
 4. **Incremental `_res` Migration**
    - Batch-migrate the remaining legacy `_res` objects into `EntityRegistry` data entries.
-5. **Activate Future Extension Seams**:
-   - Operationalize `ThemeDef` and `PowerupDef` when adding the first post-port theme or player transformation.
+5. **Track 5D: Activate Theme and Powerup Extensions**
+   - 5D-1 registers all 13 built-in themes and routes level audio, background setup, parallax, lighting, liquid, and player movement queries through the theme definitions.
+   - 5D-2 registers legacy player forms and pilots data-driven masks, capabilities, attack dispatch, and damage downgrades in both player controllers.
+   - Tier 1 exercises custom registrations through the same runtime and level codec paths used by built-in content.
 
 ### Parallel Workstreams
 Maximum parallelism: individual contributors or AI agents can independently claim single `EntityDef` migrations, `ORIG-BUG` fixes, or `g.gd` domain splits with minimal merge conflicts.

@@ -5,6 +5,7 @@ extends GMObject
 
 var powerup_actual: float = 0.0
 var powerup_nuevo: float = 0.0
+var damage_target: float = NAN
 var sprite_powerup = null  # 外部写入 sprite 编号
 var small: float = 0.0
 var cap: float = 0.0
@@ -259,7 +260,10 @@ func _alarm_0() -> void:
 		for inst in GM.with_list(A.obj_levelmanager):
 			inst.alarm[2] = 0.0
 	if c_powerup == 1.0:
-		if small == 2.0:
+		if is_finite(damage_target):
+			powerup_actual = G.powerup
+			powerup_nuevo = damage_target
+		elif small == 2.0:
 			powerup_actual = G.powerup
 			powerup_nuevo = 0.0
 		else:

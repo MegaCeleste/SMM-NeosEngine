@@ -72,7 +72,7 @@ func _step_begin() -> void:
 		else:
 			# Contract: RC-06. The crush handler inherits Step's self context.
 			_user_0()
-	if GM.instance_exists(A.obj_mario) and G.powerup == -80.0 and stomp != 1.0 and stomp != 2.0 and stomp != 5.0:
+	if GM.instance_exists(A.obj_mario) and G.powerup == PowerupDef.SMB2_CODE and stomp != 1.0 and stomp != 2.0 and stomp != 5.0:
 		var mario = GM.instance_find(A.obj_mario, 0)
 		var check = collision_rectangle(mario.bbox_left, (mario.bbox_bottom - 1.0), mario.bbox_right, (mario.bbox_bottom + 1.0), A.obj_solidtop, false, false)
 		var check_pinchos = collision_rectangle(mario.bbox_left, (mario.bbox_bottom - 1.0), mario.bbox_right, (mario.bbox_bottom + 1.0), A.obj_pinchos, false, false)
@@ -295,7 +295,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 					GM.audio_stop_sound(Scr.scr_snd_stomp(self))
 					GM.audio_play_sound(Scr.scr_snd_stomp(self), 0.0, false)
 					GM.instance_create(other.x, (other.y + 22.0), A.obj_spinthump)
-			elif G.powerup != -80.0 and (stomp == 0.0 or stomp == 3.0 or stomp == 5.0):
+			elif G.powerup != PowerupDef.SMB2_CODE and (stomp == 0.0 or stomp == 3.0 or stomp == 5.0):
 				match object_index:
 					A.obj_buzzybeetle:
 						# Contract: RC-02. The class-scoped read uses the earliest active instance.
@@ -350,7 +350,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 						defeat_from_contact()
 					else:
 						respond_to_stomp()
-			elif stomp == 1.0 and object_index == A.obj_pokey and image_index == 0.0 and G.bg_level == "snow" and G.powerup != -80.0:
+			elif stomp == 1.0 and object_index == A.obj_pokey and image_index == 0.0 and G.bg_level == "snow" and G.powerup != PowerupDef.SMB2_CODE:
 				GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
 				GM.other = self
 				for inst in GM.with_list(other):

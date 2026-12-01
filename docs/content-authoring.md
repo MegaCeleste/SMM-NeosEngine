@@ -117,16 +117,23 @@ Use these guardrails when maintaining existing content before its P5 migration:
 
 ---
 
-## 4. Reserved Extension Points (Future Phases)
+## 4. Theme and Powerup Extensions
 
-The architecture reserves clean seams for two major future content types (out of scope for Phase 1 `EntityRegistry`, targeted for P5+):
+### Register a Theme
 
-- **New Themes / Biomes (`ThemeDef`)**:
-  - Do not hardcode new biome names into `scr_bg_*` or `obj_levelmanager.gd` switch chains.
-  - Future themes will define background layers, parallax speeds, tileset sprite sets, liquid types (water/lava/poison), night-mode lighting parameters, and music tracks inside a `ThemeDef` resource.
-- **New Player Powerups (`PowerupDef`)**:
-  - Do not add branches directly inside the `2,660`-line `obj_mario.gd` / `2,307`-line `obj_marioU.gd` step monoliths.
-  - After P4 modularizes player components, new powerups will plug into a `PowerupDef` descriptor (hitbox mask, sprite table, and modular ability component hooks for ground/air/swim actions).
+1. Create a `ThemeDef` with a unique lowercase ID and add it to `port/registry/themes/default_themes.gd`, or call `ThemeRegistry.register(definition)` during initialization before decoding levels. Use `aliases` only for accepted historical spellings.
+2. Assign `music`, `night_music`, and `editor_music` selectors that accept a `GMObject` owner and return an audio asset ID. A shared selector may choose by style and mode. Set the optional ambience asset IDs to play a separate loop during gameplay.
+3. Set `background` to a callback accepting a `GMObject` owner and an imported-editor flag. Set parallax factors by layer index, using `-1.0` to skip a layer. Describe liquid type and optional surface sprites per game style, full-room swimming, night movement flags, and overlay opacity on the definition.
+4. Use the canonical ID in `settings.theme`. V1 accepts registered aliases and writes the canonical ID. The legacy bridge falls back to `ground` for unknown values. Use `legacy_tileset` to inherit a built-in terrain sprite set. Custom callbacks own background animation by default.
+
+### Register a Powerup
+
+1. Create a `PowerupDef` with a unique lowercase ID and finite legacy code. Add it to `port/registry/powerups/default_powerups.gd` or call `PowerupRegistry.register(definition)` before the player enters the form.
+2. Select classic and NSMBU standing masks and their crouch sprite IDs. Configure brick breaking, crouching, and holding on the definition. Style and input gates still control when those actions are available.
+3. Set `downgrade_code` to a registered target. The default transformation uses the existing power-down alarm sequence. Set `downgrade_sprite` when the transition needs a specific asset. Reserve the Link, SMB2, and cap damage modes for forms that use those special transitions.
+4. Assign an optional `attack_hook(player: PlayerBase) -> bool`. Returning `true` consumes the regular attack action at its existing input alarm. Set up style-specific animation and pickup assets when authoring a playable form.
+
+Run Tier 1 after registration changes. The registry suites exercise all built-in IDs and an independently registered theme and transformation.
 
 ---
 

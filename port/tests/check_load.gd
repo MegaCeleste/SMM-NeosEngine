@@ -5,6 +5,7 @@ extends Node
 const MINIMUM_SCRIPT_COUNT: int = 1028
 const EXTENSION_SCRIPTS: PackedStringArray = [
 	"res://registry/themes/theme_def.gd", "res://registry/themes/theme_registry.gd",
+	"res://registry/powerups/powerup_def.gd", "res://registry/powerups/powerup_registry.gd",
 ]
 
 

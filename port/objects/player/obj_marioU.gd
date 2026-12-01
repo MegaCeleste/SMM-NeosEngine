@@ -63,7 +63,7 @@ func _create() -> void:
 func _step() -> void:
 	if flashAlpha > 0.0:
 		flashAlpha -= 0.03
-	PlayerMovement.update_surface(self, 5.0, G.powerup == Scr.cs_penguin)
+	PlayerMovement.update_surface(self, 5.0, PowerupRegistry.current().ignores_ice)
 	if walljump == 0.0 and GM.audio_is_playing(A.snd_NSMBU_desllizarse_walljump):
 		GM.audio_stop_sound(A.snd_NSMBU_desllizarse_walljump)
 	if boostme > 0.0:
@@ -203,10 +203,10 @@ func _step() -> void:
 		if GM.instance_exists(A.obj_helmet_spiny) and rock_parent != null and rock_parent.vspeed == 0.0:
 			for inst in GM.with_list(rock_parent):
 				inst.alarm[0] = 1.0
-		if (GM.instance_exists(A.obj_helmet_spiny) or G.powerup == Scr.cs_mega) and block_col != null and block_col.vspeed == 0.0 and block_col.object_index != A.obj_onoffblock and block_col.object_index != A.obj_noteblock and block_col.object_index != A.obj_musicblock and block_col.object_index != A.obj_noteblock_s:
+		if (GM.instance_exists(A.obj_helmet_spiny) or PowerupRegistry.current().break_on_contact) and block_col != null and block_col.vspeed == 0.0 and block_col.object_index != A.obj_onoffblock and block_col.object_index != A.obj_noteblock and block_col.object_index != A.obj_musicblock and block_col.object_index != A.obj_noteblock_s:
 			for inst in GM.with_list(block_col):
 				inst.alarm[2] = 1.0
-		if block_col != null and block_col.vspeed == 0.0 and block_col.object_index == A.obj_flipblock and G.apariencia != Scr.SMW and (G.powerup != Scr.cs_small or (G.powerup == Scr.cs_small and GM.instance_exists(A.obj_helmet))):
+		if block_col != null and block_col.vspeed == 0.0 and block_col.object_index == A.obj_flipblock and G.apariencia != Scr.SMW and (PowerupRegistry.current().break_bricks or GM.instance_exists(A.obj_helmet)):
 			for inst in GM.with_list(block_col):
 				inst.alarm[2] = 1.0
 		elif block_col != null and block_col.object_index == A.obj_onoffblock and block_col.ready_v == 0.0:
@@ -242,7 +242,7 @@ func _step() -> void:
 		if state != 2.0 and disablecontrols == 0.0:
 			if G.powerup == Scr.cs_penguin and isswim == 1.0:
 				isduck = 0.0
-			elif GM.keyboard_check(G.abajo) and (holding == 0.0 or holding == 3.0) and noisy == 0.0:
+			elif PowerupRegistry.current().can_crouch and GM.keyboard_check(G.abajo) and (holding == 0.0 or holding == 3.0) and noisy == 0.0:
 				if gravity == 0.0 and isduck == 0.0:
 					GM.audio_stop_sound(A.snd_NSMBU_duck)
 					GM.audio_play_sound(A.snd_NSMBU_duck, 0.0, false)
@@ -288,7 +288,7 @@ func _step() -> void:
 	if y < -96.0:
 		y = -96.0
 	elif ((bbox_top - 32.0) > GM.room_height) and not ThemeRegistry.current().ignore_bottom_boundary:
-		if (G.powerup == 24.0) and (doublejump != -1.0):
+		if (G.powerup == PowerupDef.PIT_ESCAPE_CODE) and (doublejump != -1.0):
 			doublejump = -1.0
 			vspeed = -4.5
 			y -= 8.0
@@ -337,10 +337,7 @@ func _step_end() -> void:
 		else:
 			image_speed = 0.8
 	elif isduck == 0.0:
-		if G.powerup == Scr.cs_small:
-			mask_index = A.spr_smallmask
-		else:
-			mask_index = A.spr_bigmask
+		PlayerMovement.apply_mask(self, false, true)
 		if G.powerup == Scr.cs_fire or G.powerup == Scr.cs_penguin:
 			if firing > 0.0:
 				firing -= 1.0
@@ -1133,10 +1130,7 @@ func _step_end() -> void:
 	elif isduck == 1.0:
 		flip = 0.0
 		jumpnow_temp = 0.0
-		if G.powerup == Scr.cs_small:
-			mask_index = A.spr_smallduckmask
-		else:
-			mask_index = A.spr_smallmask
+		PlayerMovement.apply_mask(self, true, true)
 		if airspin == 1.0:
 			if slide == 1.0:
 				if sprite_index != A.spr_NSMBU_mario_penguin_slide_airspin and (not GM.instance_exists(A.obj_mario_transform2)):

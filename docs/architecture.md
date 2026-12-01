@@ -177,9 +177,9 @@ Each content entity is defined once via a typed `EntityDef extends Resource` (`.
 - The play converter calls `EntityRegistry.spawn_for_play()` through the editor bridge. Pilot objects keep their positions in the legacy creation order. New registered editor objects use the generic conversion and cleanup path.
 - The level codec stores registered instances as `{ "id", "x", "y", "props" }`. Both source-format and 3.5.1 imports resolve editor aliases to canonical IDs. Legacy instances outside the pilot use the record format described below.
 
-### Reserved Extension Seams (Post-Phase 1)
-- **`ThemeDef` Seam**: Centralizes background layers, tileset mappings, music tracks, and night-mode shaders per biome (`ground`, `castle`, `underwater`, etc.) so new themes do not scatter conditionals across `scr_bg_*` and `obj_levelmanager`.
-- **`PowerupDef` Seam**: Decouples powerup state constants, collision mask selection (`spr_smallmask` / `spr_bigmask`), sprite lookup tables, and ability components from `obj_mario.gd` (2,660 lines) and `obj_marioU.gd` (2,307 lines).
+### Theme and Powerup Extensions
+- **`ThemeDef` and `ThemeRegistry`** hold the canonical theme ID and legacy aliases, day and night audio and lighting, liquid surfaces, movement flags, and background setup and parallax. Level loading, the editor preview, collision components, and schema validation resolve the same definition. Existing style-specific background and music selectors are reused as callbacks.
+- **`PowerupDef` and `PowerupRegistry`** map stable IDs to legacy player state codes. Player movement resolves collision masks, holding and blocks read capability flags, and contact damage uses the configured downgrade through the existing transformation alarms. Attack hooks run inside the existing 60 Hz player event. See the [content authoring guide](content-authoring.md#4-theme-and-powerup-extensions).
 
 ---
 

@@ -115,17 +115,7 @@ func _create() -> void:
 	sprite_index = Scr.scr_marioidle(self)
 	pmeter = 0.0
 	canjump = 1.0
-	match G.powerup:
-		Scr.cs_small:
-			mask_index = A.spr_smallmask
-		Scr.cs_link:
-			mask_index = A.spr_smallmask
-		Scr.cs_mega:
-			mask_index = A.spr_megamask
-		Scr.cs_pballoon:
-			mask_index = A.spr_smallmask
-		_:
-			mask_index = A.spr_bigmask
+	PlayerMovement.apply_mask(self, false, false, false)
 	if G.powerup == Scr.cs_hero and (not GM.instance_exists(A.obj_cap_mario)):
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_cap_mario)):
 			inst.set("cap_invisible", 0.0)
@@ -305,7 +295,7 @@ func _step() -> void:
 			var enemigos_solid: EnemyBase = collision_rectangle(
 				bbox_left, bbox_bottom, bbox_right, (bbox_bottom + vspeed), A.obj_enemyparent, false, false
 			) as EnemyBase
-			if enemigos_solid != null and ((G.powerup == -80.0) and ((bbox_bottom < (enemigos_solid.yprevious + 5.0)) and ((enemigos_solid.stomp != 1.0) and ((enemigos_solid.stomp != 2.0) and (enemigos_solid.stomp != 5.0))))):
+			if enemigos_solid != null and ((G.powerup == PowerupDef.SMB2_CODE) and ((bbox_bottom < (enemigos_solid.yprevious + 5.0)) and ((enemigos_solid.stomp != 1.0) and ((enemigos_solid.stomp != 2.0) and (enemigos_solid.stomp != 5.0))))):
 				y = ceilf((enemigos_solid.bbox_top - 32.0) - enemigos_solid.vspeed)
 				vspeed = 0.0
 				gravity = 0.0
@@ -425,10 +415,10 @@ func _step() -> void:
 			if GM.instance_exists(A.obj_helmet_spiny) and rock_parent != null and rock_parent.vspeed == 0.0:
 				for inst in GM.with_list(rock_parent):
 					inst.alarm[0] = 1.0
-			if (GM.instance_exists(A.obj_helmet_spiny) or G.powerup == Scr.cs_mega) and block_col != null and block_col.vspeed == 0.0 and block_col.object_index != A.obj_onoffblock and block_col.object_index != A.obj_noteblock and block_col.object_index != A.obj_musicblock and block_col.object_index != A.obj_noteblock_s:
+			if (GM.instance_exists(A.obj_helmet_spiny) or PowerupRegistry.current().break_on_contact) and block_col != null and block_col.vspeed == 0.0 and block_col.object_index != A.obj_onoffblock and block_col.object_index != A.obj_noteblock and block_col.object_index != A.obj_musicblock and block_col.object_index != A.obj_noteblock_s:
 				for inst in GM.with_list(block_col):
 					inst.alarm[2] = 1.0
-			if block_col != null and block_col.vspeed == 0.0 and block_col.object_index == A.obj_flipblock and G.apariencia != Scr.SMW and ((G.powerup != Scr.cs_small and G.powerup != Scr.cs_link) or ((G.powerup == Scr.cs_small or G.powerup == Scr.cs_link) and GM.instance_exists(A.obj_helmet))):
+			if block_col != null and block_col.vspeed == 0.0 and block_col.object_index == A.obj_flipblock and G.apariencia != Scr.SMW and (PowerupRegistry.current().classic_flip_blocks or GM.instance_exists(A.obj_helmet)):
 				for inst in GM.with_list(block_col):
 					inst.alarm[2] = 1.0
 			elif block_col != null and block_col.object_index == A.obj_onoffblock and block_col.ready_v == 0.0:
@@ -453,7 +443,7 @@ func _step() -> void:
 						inst.alarm[0] = 4.0
 						inst.event_user(0)
 				GM.other = _o7
-			elif block_col != null and (G.powerup != Scr.cs_mega or block_col.object_index == A.obj_noteblock or block_col.object_index == A.obj_musicblock or block_col.object_index == A.obj_noteblock_s):
+			elif block_col != null and (not PowerupRegistry.current().break_on_contact or block_col.object_index == A.obj_noteblock or block_col.object_index == A.obj_musicblock or block_col.object_index == A.obj_noteblock_s):
 				if block_col.ready_v == 0.0:
 					var _o8: GMObject = GM.other
 					GM.other = self
@@ -475,7 +465,7 @@ func _step() -> void:
 				GM.audio_play_sound(Scr.scr_snd_bump(self), 0.0, false)
 		if state < 3.0:
 			if state != 2.0 and disablecontrols == 0.0:
-				if GM.keyboard_check(G.abajo) and (holding == 0.0 or holding == 3.0) and noisy == 0.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
+				if PowerupRegistry.current().can_crouch and GM.keyboard_check(G.abajo) and (holding == 0.0 or holding == 3.0) and noisy == 0.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
 					isduck = 1.0
 					if G.powerup == Scr.cs_link and G.yoshi == 0.0 and (not GM.instance_exists(A.obj_shield_right)) and (not GM.instance_exists(A.obj_shield_left)):
 						GM.audio_stop_sound(A.snd_SMB_link_guard)
@@ -484,13 +474,13 @@ func _step() -> void:
 							GM.instance_create(x, y, A.obj_shield_right)
 						else:
 							GM.instance_create(x, y, A.obj_shield_left)
-				elif GM.keyboard_check(G.abajo) and holding == 2.0 and noisy == 0.0 and G.apariencia == Scr.SMW:
+				elif PowerupRegistry.current().can_crouch and GM.keyboard_check(G.abajo) and holding == 2.0 and noisy == 0.0 and G.apariencia == Scr.SMW:
 					isduck = 1.0
 					isduckhold = 1.0
-				elif GM.keyboard_check(G.abajo) and ((holding == 1.0) and ((noisy == 0.0) and (G.powerup == -80.0))):
+				elif GM.keyboard_check(G.abajo) and ((holding == 1.0) and ((noisy == 0.0) and (G.powerup == PowerupDef.SMB2_CODE))):
 					isduck = 1.0
 					isduckhold = 1.0
-				elif GM.keyboard_check(G.abajo) and (((holding == 0.0) or (holding == 3.0)) and ((noisy == 0.0) and ((G.apariencia == Scr.SMW) or (G.powerup == -80.0)))):
+				elif PowerupRegistry.current().can_crouch and GM.keyboard_check(G.abajo) and (((holding == 0.0) or (holding == 3.0)) and ((noisy == 0.0) and ((G.apariencia == Scr.SMW) or (G.powerup == PowerupDef.SMB2_CODE)))):
 					isduck = 1.0
 				elif (not GM.keyboard_check(G.abajo)) and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 16.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) != null) and G.powerup != Scr.cs_small and G.powerup != Scr.cs_link and isduck == 1.0:
 					isduck = 1.0
@@ -540,7 +530,7 @@ func _step() -> void:
 		if y < -96.0:
 			y = -96.0
 		elif ((bbox_top - 32.0) > GM.room_height) and not ThemeRegistry.current().ignore_bottom_boundary:
-			if (G.powerup == 24.0) and (doublejump != -1.0):
+			if (G.powerup == PowerupDef.PIT_ESCAPE_CODE) and (doublejump != -1.0):
 				doublejump = -1.0
 				vspeed = -4.5
 				y -= 8.0
@@ -574,20 +564,7 @@ func _step_end() -> void:
 			image_speed = 0.15
 			return
 		if isduck == 0.0:
-			match G.powerup:
-				Scr.cs_small:
-					if GM.instance_exists(A.obj_yoshi_blue):
-						mask_index = A.spr_bigmask
-					else:
-						mask_index = A.spr_smallmask
-				Scr.cs_link:
-					mask_index = A.spr_smallmask
-				Scr.cs_mega:
-					mask_index = A.spr_megamask
-				Scr.cs_pballoon:
-					mask_index = A.spr_smallmask
-				_:
-					mask_index = A.spr_bigmask
+			PlayerMovement.apply_mask(self, false, false)
 			if G.powerup == Scr.cs_fire or G.powerup == Scr.cs_superball or G.powerup == Scr.cs_hammer:
 				if firing > 0.0:
 					firing -= 1.0
@@ -1006,32 +983,18 @@ func _step_end() -> void:
 			if (
 				iamkicking == 1.0
 				and stompstyle == 0.0
-				and (G.apariencia != Scr.SMB or G.powerup == Scr.cs_link or G.powerup == -80.0)
+				and (G.apariencia != Scr.SMB or G.powerup == Scr.cs_link or G.powerup == PowerupDef.SMB2_CODE)
 			):
 				if G.powerup == Scr.cs_frog and isswim == 1.0:
 					pass
 				else:
 					sprite_index = Scr.scr_mariokick(self)
 		elif isduck == 1.0:
-			match G.powerup:
-				Scr.cs_small:
-					if GM.instance_exists(A.obj_yoshi_blue):
-						mask_index = A.spr_bigmask
-					else:
-						mask_index = A.spr_smallduckmask
-				Scr.cs_link:
-					mask_index = A.spr_smallduckmask
-				Scr.cs_mega:
-					if GM.instance_exists(A.obj_kuriboshoe):
-						mask_index = A.spr_megamask
-					else:
-						mask_index = A.spr_mega_mask_duck
-				_:
-					mask_index = A.spr_smallmask
+			PlayerMovement.apply_mask(self, true, false)
 			if sprite_index != A.spr_SMB_link_shield:
-				if GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)) and disablecontrols == 0.0 and (G.apariencia != Scr.SMB or (G.apariencia == Scr.SMB and vspeed == 0.0) or (G.powerup == -80.0)):
+				if GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)) and disablecontrols == 0.0 and (G.apariencia != Scr.SMB or (G.apariencia == Scr.SMB and vspeed == 0.0) or (G.powerup == PowerupDef.SMB2_CODE)):
 					direct = 1.0
-				elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and disablecontrols == 0.0 and (G.apariencia != Scr.SMB or (G.apariencia == Scr.SMB and vspeed == 0.0) or (G.powerup == -80.0)):
+				elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and disablecontrols == 0.0 and (G.apariencia != Scr.SMB or (G.apariencia == Scr.SMB and vspeed == 0.0) or (G.powerup == PowerupDef.SMB2_CODE)):
 					direct = -1.0
 			if G.powerup == Scr.cs_racoon:
 				if state == 2.0:
@@ -1176,7 +1139,10 @@ func _alarm_10() -> void:
 	# / @description Handles powerup specific projectiles, tail spinning, and statue morphing
 	if disablecontrols == 0.0 and (holding == 0.0 or (holding == 3.0 and G.yoshi == 2.0)) and skidnow == 0.0 and walljump == 0.0 and stompstyle == 0.0:
 		if isduck == 0.0:
-			if G.powerup == Scr.cs_hero and G.yoshi == 0.0:
+			var definition: PowerupDef = PowerupRegistry.current()
+			if definition.try_attack(self):
+				return
+			if definition.attack == PowerupDef.Attack.CAP and G.yoshi == 0.0:
 				clown_col = collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_clown, false, false)
 				if clown_col != null and clown_col.get("inmario") == 1.0:
 					return
@@ -1185,7 +1151,7 @@ func _alarm_10() -> void:
 					GM.audio_play_sound(A.snd_spin, 0.0, false)
 					caped = 1.0
 					alarm[11] = 25.0
-			elif G.powerup == Scr.cs_fire:
+			elif definition.attack == PowerupDef.Attack.FIREBALL:
 				if GM.instance_number(A.obj_fireball) < 2:
 					clown_col = collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_clown_fire, false, false)
 					if clown_col != null and clown_col.get("inmario") == 1.0:
@@ -1207,7 +1173,7 @@ func _alarm_10() -> void:
 								inst.hspeed = (3.0 * self.direct)
 				elif stompstyle == 1.0:
 					alarm[10] = 4.0
-			elif G.powerup == Scr.cs_penguin:
+			elif definition.attack == PowerupDef.Attack.ICEBALL:
 				if GM.instance_number(A.obj_snowball) < 2:
 					clown_col = collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_clown_fire, false, false)
 					if clown_col != null and clown_col.get("inmario") == 1.0:
@@ -1218,7 +1184,7 @@ func _alarm_10() -> void:
 							inst.hspeed = (2.6 * self.direct)
 				elif stompstyle == 1.0:
 					alarm[10] = 4.0
-			elif G.powerup == Scr.cs_superball and GM.instance_number(A.obj_superball) < 1:
+			elif definition.attack == PowerupDef.Attack.SUPERBALL and GM.instance_number(A.obj_superball) < 1:
 				clown_col = collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_clown_fire, false, false)
 				if clown_col != null and clown_col.get("inmario") == 1.0:
 					return
@@ -1230,13 +1196,13 @@ func _alarm_10() -> void:
 					else:
 						for inst in GM.with_list(GM.instance_create(x, (y + 12.0), A.obj_superball)):
 							inst.hspeed = (3.0 * self.direct)
-			elif G.powerup == Scr.cs_racoon and sprite_index != Scr.scr_mariojumpstar(self) and (not GM.instance_exists(A.obj_spinner)) and G.yoshi == 0.0:
+			elif definition.attack == PowerupDef.Attack.TAIL and sprite_index != Scr.scr_mariojumpstar(self) and (not GM.instance_exists(A.obj_spinner)) and G.yoshi == 0.0:
 				clown_col = collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_clown, false, false)
 				if clown_col != null and clown_col.get("inmario") == 1.0:
 					return
 				else:
 					GM.instance_create(x, y, A.obj_spinner)
-			elif G.powerup == Scr.cs_link and (not GM.instance_exists(A.obj_link_atack)) and G.yoshi == 0.0 and down_atack == 0.0 and arrow == 0.0:
+			elif definition.attack == PowerupDef.Attack.SWORD and (not GM.instance_exists(A.obj_link_atack)) and G.yoshi == 0.0 and down_atack == 0.0 and arrow == 0.0:
 				clown_col = collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_clown, false, false)
 				if clown_col != null and clown_col.get("inmario") == 1.0:
 					return
@@ -1244,7 +1210,7 @@ func _alarm_10() -> void:
 					for inst in GM.with_list(GM.instance_create(x, y, A.obj_link_atack)):
 						if self.direct == -1.0:
 							inst.mask_index = A.spr_SMB_link_atack_mask
-			elif G.powerup == Scr.cs_hammer and sprite_index != Scr.scr_mariojumpstar(self):
+			elif definition.attack == PowerupDef.Attack.HAMMER and sprite_index != Scr.scr_mariojumpstar(self):
 				clown_col = collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_clown_fire, false, false)
 				if clown_col != null and clown_col.get("inmario") == 1.0:
 					return
@@ -1356,20 +1322,15 @@ func _user_0() -> void:
 			Scr.scr_lose_condition(self)
 		elif modo_vuelo == 0.0 and (not GM.instance_exists(A.obj_deadmario)) and (not GM.instance_exists(A.obj_mario_transform2)):
 			if helmet == 0.0:
-				match G.powerup:
-					Scr.cs_small:
+				var definition: PowerupDef = PowerupRegistry.current()
+				match definition.damage:
+					PowerupDef.Damage.FATAL:
 						visible = false
 						GM.instance_create(x, y, A.obj_deadmario)
 						instance_destroy()
-					Scr.cs_big:
-						GM.audio_play_sound(Scr.scr_snd_powerdown(self), 0.0, false)
-						for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_mario_transform2)):
-							inst.set("c_powerup", 1.0)
-							inst.set("small", 2.0)
-							inst.set("powerdown", 1.0)
-					Scr.cs_link:
+					PowerupDef.Damage.LINK:
 						GM.audio_play_sound(A.snd_SMB_link_powerdown, 0.0, false)
-						G.powerup = Scr.cs_small
+						G.powerup = definition.downgrade_code
 						for inst: LevelManager in GM.with_list(A.obj_levelmanager):
 							inst.mchange = 3.0
 						G.ef_repeat = 1.0
@@ -1386,17 +1347,17 @@ func _user_0() -> void:
 						imdead.sprite_index = A.spr_link_deads
 						imdead.hspeed = (-(1.0 * direct))
 						Scr.scr_lose_condition(self)
-					-80.0:
+					PowerupDef.Damage.SMB2:
 						GM.audio_play_sound(A.snd_SMB_link_powerdown, 0.0, false)
-						G.powerup = Scr.cs_small
+						G.powerup = definition.downgrade_code
 						for inst: LevelManager in GM.with_list(A.obj_levelmanager):
 							inst.mchange = 3.0
 						G.ef_repeat = 1.0
 						holding = 0.0
 						grant_temporary_invincibility()
-					Scr.cs_hero:
+					PowerupDef.Damage.CAP:
 						GM.audio_play_sound(Scr.scr_snd_powerdown(self), 0.0, false)
-						G.powerup = Scr.cs_big
+						G.powerup = definition.downgrade_code
 						if GM.instance_exists(A.obj_cap_mario):
 							for inst in GM.with_list(A.obj_cap_mario):
 								inst.set("cap_invisible", 1.0)
@@ -1404,34 +1365,8 @@ func _user_0() -> void:
 						for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_mario_transform2)):
 							inst.set("cap", 2.0)
 							inst.set("powerdown", 1.0)
-					Scr.cs_racoon:
-						GM.audio_play_sound(Scr.scr_snd_powerdown(self), 0.0, false)
-						for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_mario_transform2)):
-							inst.set("c_powerup", 1.0)
-							inst.set("sprite_powerup", A.spr_SMB3_mushroom)
-							inst.set("powerdown", 1.0)
 					_:
-						if G.powerup == Scr.cs_superball:
-							for inst: LevelManager in GM.with_list(A.obj_levelmanager):
-								inst.mchange = 3.0
-							G.ef_repeat = 1.0
-						elif G.powerup == -80.0:
-							for inst: LevelManager in GM.with_list(A.obj_levelmanager):
-								inst.mchange = 3.0
-							G.ef_repeat = 1.0
-						GM.audio_play_sound(Scr.scr_snd_powerdown(self), 0.0, false)
-						for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_mario_transform2)):
-							inst.set("c_powerup", 1.0)
-							match G.apariencia:
-								Scr.SMB:
-									inst.set("sprite_powerup", A.spr_SMB_mushroom)
-								Scr.SMB3:
-									inst.set("sprite_powerup", A.spr_SMB3_mushroom)
-								Scr.SMW:
-									inst.set("sprite_powerup", A.spr_mushroom)
-								Scr.NSMBU:
-									inst.set("sprite_powerup", A.spr_NSMBU_mushroom)
-							inst.set("powerdown", 1.0)
+						PlayerDamage.start_powerdown(self, definition)
 				Scr.scr_lose_condition(self)
 				fly_cap = 0.0
 				canfly = 0.0
@@ -1497,7 +1432,7 @@ func _user_2() -> void:
 	col_enemigos = collision_rectangle(
 		bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false
 	) as EnemyBase
-	if gravity == 0.0 and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom - 1.0), A.obj_solidtop, false, false) != null or (collision_rectangle(bbox_left, bbox_bottom + 1.0, bbox_right, bbox_bottom + 1.5, A.obj_slopeparent, true, false) != null) or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_physicssolid, false, false) != null or (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_lava_water_drybones, false, false) != null and (GM.instance_exists(A.obj_kuribo_drybones) or (G.powerup == Scr.cs_frog and GM.instance_find(A.obj_mario, 0).pmeter > 5.0 and GM.instance_find(A.obj_mario, 0).holding == 2.0)) or (col_enemigos != null and ((G.powerup == -80.0) and ((col_enemigos.stomp != 1.0) and ((col_enemigos.stomp != 2.0) and (col_enemigos.stomp != 5.0))))))):
+	if gravity == 0.0 and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom - 1.0), A.obj_solidtop, false, false) != null or (collision_rectangle(bbox_left, bbox_bottom + 1.0, bbox_right, bbox_bottom + 1.5, A.obj_slopeparent, true, false) != null) or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_physicssolid, false, false) != null or (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_lava_water_drybones, false, false) != null and (GM.instance_exists(A.obj_kuribo_drybones) or (G.powerup == Scr.cs_frog and GM.instance_find(A.obj_mario, 0).pmeter > 5.0 and GM.instance_find(A.obj_mario, 0).holding == 2.0)) or (col_enemigos != null and ((G.powerup == PowerupDef.SMB2_CODE) and ((col_enemigos.stomp != 1.0) and ((col_enemigos.stomp != 2.0) and (col_enemigos.stomp != 5.0))))))):
 		if vspeed >= 0.0 and (not GM.instance_exists(A.obj_mario_transform2)):
 			statedelay = 0.0
 			if hspeed == 0.0:
@@ -1523,7 +1458,7 @@ func _user_2() -> void:
 			vspeed = 6.0
 	elif vspeed > 4.0:
 		vspeed = 4.0
-	if G.powerup == -80.0 and state == 0.0:
+	if G.powerup == PowerupDef.SMB2_CODE and state == 0.0:
 		if GM.keyboard_check(G.abajo):
 			if jump_loaded < 60.0:
 				jump_loaded += 1.0
@@ -1533,7 +1468,7 @@ func _user_2() -> void:
 			jump_loaded = 0.0
 	else:
 		jump_loaded = 0.0
-	if (G.powerup == -80.0) and (Scr.scr_canpull(self) > 0.5 and ((not GM.instance_exists(A.obj_puller)) and (holding == 0.0))):
+	if (Scr.scr_canpull(self) > 0.5 and ((not GM.instance_exists(A.obj_puller)) and (holding == 0.0))):
 		enemigo = collision_rectangle(
 			bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false
 		) as EnemyBase
@@ -1731,7 +1666,7 @@ func _user_2() -> void:
 				turning = 1.0
 				alarm[11] = 7.0
 			PlayerMovement.accelerate(self, 1.0, 0.07)
-			if modo_vuelo == 0.0 and arrow == 0.0 and (G.apariencia != Scr.SMB or inclown == 2.0 or (G.apariencia == Scr.SMB and state != 2.0) or (G.powerup == -80.0)):
+			if modo_vuelo == 0.0 and arrow == 0.0 and (G.apariencia != Scr.SMB or inclown == 2.0 or (G.apariencia == Scr.SMB and state != 2.0) or (G.powerup == PowerupDef.SMB2_CODE)):
 				direct = 1.0
 			direct_turn = 1.0
 		elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and disablecontrols == 0.0 and modo_vuelo == 0.0 and dash_atack == 0.0:
@@ -1739,7 +1674,7 @@ func _user_2() -> void:
 				turning = 1.0
 				alarm[11] = 7.0
 			PlayerMovement.accelerate(self, -1.0, 0.07)
-			if modo_vuelo == 0.0 and arrow == 0.0 and direct_turn != 1.0 and (G.apariencia != Scr.SMB or inclown == 2.0 or (G.apariencia == Scr.SMB and state != 2.0) or (G.powerup == -80.0)):
+			if modo_vuelo == 0.0 and arrow == 0.0 and direct_turn != 1.0 and (G.apariencia != Scr.SMB or inclown == 2.0 or (G.apariencia == Scr.SMB and state != 2.0) or (G.powerup == PowerupDef.SMB2_CODE)):
 				direct = -1.0
 			direct_turn = -1.0
 		elif state != 2.0:
@@ -1990,7 +1925,7 @@ func _user_3() -> void:
 	col_enemigos = collision_rectangle(
 		bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false
 	) as EnemyBase
-	if (G.powerup == -80.0) and (Scr.scr_canpull(self) > 0.5 and ((not GM.instance_exists(A.obj_puller)) and (holding == 0.0))):
+	if (Scr.scr_canpull(self) > 0.5 and ((not GM.instance_exists(A.obj_puller)) and (holding == 0.0))):
 		enemigo = collision_rectangle(
 			bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false
 		) as EnemyBase
@@ -2015,7 +1950,7 @@ func _user_3() -> void:
 			GM.audio_play_sound(A.snd_SMB2_get, 0.0, false)
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_puller)):
 				inst.set("snowball", 1.0)
-	if gravity == 0.0 and collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null or (collision_rectangle(bbox_left, bbox_bottom + 1.0, bbox_right, bbox_bottom + 1.5, A.obj_slopeparent, true, false) != null) or (col_enemigos != null and ((G.powerup == -80.0) and ((col_enemigos.stomp != 1.0) and ((col_enemigos.stomp != 2.0) and (col_enemigos.stomp != 5.0))))):
+	if gravity == 0.0 and collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null or (collision_rectangle(bbox_left, bbox_bottom + 1.0, bbox_right, bbox_bottom + 1.5, A.obj_slopeparent, true, false) != null) or (col_enemigos != null and ((G.powerup == PowerupDef.SMB2_CODE) and ((col_enemigos.stomp != 1.0) and ((col_enemigos.stomp != 2.0) and (col_enemigos.stomp != 5.0))))):
 		if vspeed >= 0.0 and (not GM.instance_exists(A.obj_mario_transform2)):
 			statedelay = 0.0
 			if hspeed == 0.0:

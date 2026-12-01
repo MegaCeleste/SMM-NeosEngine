@@ -118,3 +118,20 @@ static func _allows_conveyor_motion(player: PlayerBase, check_right: bool) -> bo
 			return false
 	var gate: int = A.obj_onewaygate_left if check_right else A.obj_onewaygate_right
 	return player.collision_rectangle(edge, top, edge + 2.0 * direction, bottom, gate, true, false) == null
+
+static func apply_mask(player: PlayerBase, crouching: bool, nsmbu: bool, mounted: bool = true) -> void:
+	var definition: PowerupDef = PowerupRegistry.current()
+	if mounted and not nsmbu and definition.blue_yoshi_mask and GM.instance_exists(A.obj_yoshi_blue):
+		player.mask_index = A.spr_bigmask
+		return
+	var mask: PowerupDef.Mask = definition.nsmbu_mask if nsmbu else definition.classic_mask
+	if crouching and not (mask == PowerupDef.Mask.MEGA and GM.instance_exists(A.obj_kuriboshoe)):
+		player.mask_index = definition.nsmbu_crouch_sprite if nsmbu else definition.crouch_sprite
+		return
+	match mask:
+		PowerupDef.Mask.SMALL:
+			player.mask_index = A.spr_smallmask
+		PowerupDef.Mask.MEGA:
+			player.mask_index = A.spr_megamask
+		_:
+			player.mask_index = A.spr_bigmask

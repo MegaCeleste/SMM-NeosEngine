@@ -3,6 +3,15 @@ extends RefCounted
 ## Fixed-tick temporary invincibility and its flashing alarms.
 
 
+const Transform = preload("res://objects/player/obj_mario_transform2.gd")
+const MUSHROOMS: Dictionary[float, int] = {
+	Scr.SMB: A.spr_SMB_mushroom,
+	Scr.SMB3: A.spr_SMB3_mushroom,
+	Scr.SMW: A.spr_mushroom,
+	Scr.NSMBU: A.spr_NSMBU_mushroom,
+}
+
+
 static func grant_protection(player: PlayerBase) -> void:
 	if player.invincible != -1.0:
 		player.invincible = 1.0
@@ -25,3 +34,20 @@ static func end_flash(player: PlayerBase) -> void:
 static func end_protection(player: PlayerBase) -> void:
 	if not GM.instance_exists(A.obj_invincibility):
 		player.invincible = 0.0
+
+static func start_powerdown(player: PlayerBase, definition: PowerupDef) -> void:
+	if definition.reset_music_on_damage:
+		for level: LevelManager in GM.with_list(A.obj_levelmanager):
+			level.mchange = 3.0
+		G.ef_repeat = 1.0
+	GM.audio_play_sound(Scr.scr_snd_powerdown(player), 0.0, false)
+	var transform: Transform = GM.instance_create(0.0, 0.0, A.obj_mario_transform2) as Transform
+	transform.c_powerup = 1.0
+	transform.powerdown = 1.0
+	transform.damage_target = definition.downgrade_code
+	if definition.downgrade_code == Scr.cs_small:
+		transform.small = 2.0
+	elif definition.downgrade_sprite >= 0:
+		transform.sprite_powerup = definition.downgrade_sprite
+	else:
+		transform.sprite_powerup = MUSHROOMS.get(G.apariencia)

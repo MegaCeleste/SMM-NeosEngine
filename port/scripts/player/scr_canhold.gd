@@ -5,7 +5,9 @@ extends RefCounted
 
 # from scripts/scr_canhold/scr_canhold.gml
 static func scr_canhold(me: GMObject) -> Variant:
-	var mario = GM.instance_find(A.obj_mario, 0)  # obj_mario.xxx 读第一个实例（U7）；下面都在 instance_exists 之后才访问
+	if not PlayerHolding.can_hold():
+		return 0.0
+	var mario: GMObject = GM.instance_find(A.obj_mario, 0)  # obj_mario.xxx 读第一个实例（U7）；下面都在 instance_exists 之后才访问
 	match G.apariencia:
 		Scr.SMB:
 			return 0.0

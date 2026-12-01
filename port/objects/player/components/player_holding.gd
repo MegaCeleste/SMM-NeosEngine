@@ -34,3 +34,10 @@ static func _bump(item: HoldableBase, player: PlayerBase, explode: bool) -> void
 		item.explode = 1.0
 	item.event_user(6)
 	GM.other = previous_other
+
+static func can_hold() -> bool:
+	return PowerupRegistry.current().can_hold
+
+
+static func can_pull() -> bool:
+	return PowerupRegistry.current().can_pull
