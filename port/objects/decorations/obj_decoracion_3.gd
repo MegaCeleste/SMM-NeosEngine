@@ -40,9 +40,7 @@ func _step_end() -> void:
 					else:
 						sprite_index = A.spr_NSMBU_decoracion_3
 				Scr.SMB2:
-					# ORIG-BUG: 工程里没有 spr_SMB2_decoracion_3(_night) 这两个资源，原版 apariencia==4 时会因未声明变量崩溃；移植里整段注释掉（TODO-PORT: 资源缺失）
-					# if G.modo_noche == 1.0: sprite_index = spr_SMB2_decoracion_3_night
-					# else: sprite_index = spr_SMB2_decoracion_3
+					# ORIG-BUG: The SMB2 sprites are absent from the source assets. Keep the current sprite.
 					pass
 			match G.bg_level:
 				"ground":

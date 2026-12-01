@@ -205,7 +205,8 @@ func _alarm_5() -> void:
 	else:
 		GM.audio_stop_sound(A.snd_NSMBU_estalactita_break)
 		GM.audio_play_sound(A.snd_NSMBU_estalactita_break, 0.0, false)
-		for inst in GM.with_list(GM.instance_create(GM.other.x, GM.other.y, A.obj_smoke)):  # UNVERIFIED(U14): Alarm 里的 other，兼容层设成实例自身
+		# Contract: RC-06. Alarm events bind other to self.
+		for inst in GM.with_list(GM.instance_create(GM.other.x, GM.other.y, A.obj_smoke)):
 			inst.sprite_index = A.spr_NSMBU_smoke_foo
 			inst.image_speed = 0.5
 		for inst in GM.with_list(GM.instance_create((x + 6.0), (y + 8.0), A.obj_shard)):

@@ -173,7 +173,7 @@ func _alarm_9() -> void:
 
 # from objects/obj_spring_land/Collision_obj_block_pow_hold.gml
 func _collision_obj_block_pow_hold(other: GMObject) -> void:
-	if other.held == 0.0:  # UNVERIFIED: obj_block_pow_hold 未移植（空壳），held / explode 读写在空壳上
+	if other.held == 0.0:
 		if collision_rectangle(bbox_left, bbox_top, (bbox_right - 4.0), bbox_top, A.obj_block_pow_hold, false, false) != null and (other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
 			other.explode = 0.0
 			if G.bg_level == "underwater" or (G.modo_noche == 1.0 and G.bg_level == "airship") or (G.modo_noche == 1.0 and G.bg_level == "sky") or (GM.instance_exists(A.obj_lava_water) and (y + 8.0) > GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "forest" and G.modo_noche == 0.0):
@@ -196,7 +196,7 @@ func _collision_obj_block_pow_hold(other: GMObject) -> void:
 
 # from objects/obj_spring_land/Collision_obj_buzzybeetle.gml
 func _collision_obj_buzzybeetle(other: GMObject) -> void:
-	if other.wings == 0.0:  # UNVERIFIED: obj_buzzybeetle 未移植（空壳）
+	if other.wings == 0.0:
 		if collision_rectangle(bbox_left, bbox_top, (bbox_right - 4.0), bbox_top, A.obj_physicsparent, false, false) != null and (other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
 			other.hspeed = -3.0
 			if other.inup == 1.0:
@@ -347,7 +347,7 @@ func _collision_obj_spike_ball(other: GMObject) -> void:
 
 # from objects/obj_spring_land/Collision_obj_spiny.gml
 func _collision_obj_spiny(other: GMObject) -> void:
-	if other.wings == 0.0:  # UNVERIFIED: obj_spiny 未移植（空壳）
+	if other.wings == 0.0:
 		if collision_rectangle(bbox_left, bbox_top, (bbox_right - 4.0), bbox_top, A.obj_physicsparent, false, false) != null and (other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
 			other.hspeed = -3.0
 			if other.inup == 1.0:

@@ -38,7 +38,7 @@ func _step() -> void:
 			alarm[0] = 60.0
 			ready_v = 1.0
 		else:
-			_user_0()  # UNVERIFIED(U14): 从 Step 调用，user event 里的 other 此时是兼容层设的实例自身
+			_user_0()  # Contract: RC-06. The nested user event inherits Step's self context.
 	if ready_v == 2.0:
 		if GM.instance_exists(A.obj_doormario):
 			x = GM.instance_find(A.obj_doormario, 0).x

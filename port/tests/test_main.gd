@@ -29,7 +29,8 @@ func _ready() -> void:
 	for t: String in [
 		"round", "strings", "bbox", "rect_edges", "query_filters", "precise", "place",
 		"tick_order", "alarm", "spawn_mid_step", "with_list", "deactivate", "collision_events",
-		"speed", "animation", "rooms", "mouse", "keyboard", "draw_smoke",
+		"speed", "path", "array_indices", "sound_asset_pitch", "animation", "rooms", "mouse", "keyboard",
+		"draw_smoke",
 	]:
 		_cur = t
 		GM._reset_for_test()
@@ -134,6 +135,49 @@ func _test_strings() -> void:
 	eq(GM.real("12.5"), 12.5, "real")
 
 
+func _test_path() -> void:
+	var actor: GMObject = _mk(o_order, 20.0, 30.0, "path")
+	var path: int = GM.path_add()
+	GM.path_add_point(path, 10.0, 5.0, 100.0)
+	GM.path_add_point(path, 14.0, 5.0, 100.0)
+	actor.path_start(path, 2.0, GM.path_action_stop, false)
+	TLog.lines.clear()
+	GM.tick()
+	eq(actor.x, 22.0, "Relative motion preserves the origin and advances once per tick")
+	eq(actor.y, 30.0, "A horizontal path preserves the relative y offset")
+	ok(TLog.lines.has("path:step x=20 xprev=20"), "Step observes the position before path motion")
+	ok(TLog.lines.has("path:end x=22"), "End Step observes the position after path motion")
+	TLog.lines.clear()
+	GM.tick()
+	eq(actor.path_index, -1, "A stopping path detaches at the endpoint")
+	eq(TLog.lines, [
+		"path:begin", "path:step x=22 xprev=22", "path:path end x=24", "path:end x=24",
+	] as Array[String], "Path End fires at the endpoint before End Step")
+
+
+func _test_array_indices() -> void:
+	var values: Array[int] = [0, 0, 0]
+	GM.aset(values, 1.9, 7)
+	GM.aset(values, -0.9, 2)
+	eq(values, [2, 7, 0], "Fractional array indices truncate toward zero")
+
+
+func _test_sound_asset_pitch() -> void:
+	const SOUND: int = A.snd_NSMBU_estalactita_break
+	var audio_root: Node = GM.get_node("GMAudio")
+	GM.audio_sound_pitch(SOUND, 1.25)
+	var first: int = GM.audio_play_sound(SOUND, 0.0, false)
+	var player: AudioStreamPlayer = audio_root.get_child(-1) as AudioStreamPlayer
+	eq(player.pitch_scale, 1.25, "A new playback inherits the sound asset's pitch")
+	GM.audio_sound_pitch(SOUND, 1.0)
+	eq(player.pitch_scale, 1.0, "Resetting a sound asset updates its active playback")
+	var second: int = GM.audio_play_sound(SOUND, 0.0, false)
+	player = audio_root.get_child(-1) as AudioStreamPlayer
+	eq(player.pitch_scale, 1.0, "The next playback inherits the reset pitch")
+	GM.audio_stop_sound(first)
+	GM.audio_stop_sound(second)
+
+
 func _test_bbox() -> void:
 	# spr_SMB_mario_small_idle：16×32，原点 (8,0)，包围盒 x 2..13、y 16..31
 	var m: GMObject = _mk(o_mario, 100.0, 50.0, "m")
@@ -151,6 +195,11 @@ func _test_bbox() -> void:
 	eq(m.bbox_left, 4.0, "x=10.4 left")
 	m.x = 10.6
 	eq(m.bbox_left, 5.0, "x=10.6 left")
+	m.x = 40.0
+	m.y = -24.0
+	m.move_snap(16.0, 16.0)
+	eq(Vector2(m.x, m.y), Vector2(32.0, -32.0), "Half-cell ties select the even grid index")
+	m.y = 50.0
 	m.x = 100.0
 	m.image_xscale = -1.0
 	eq(m.bbox_left, 94.0, "xscale=-1 left")
@@ -316,6 +365,9 @@ func _test_alarm() -> void:
 	ok(not TLog.lines.has("A:alarm0"), "alarm = 2 第 1 步不触发")
 	GM.tick()
 	ok(TLog.lines.has("A:alarm0"), "alarm = 2 第 2 步触发")
+	var probe: GMObject = a
+	ok(probe.alarm_other_is_self, "Alarm binds other to the receiving instance")
+	ok(probe.nested_other_is_self, "A user event called from Step inherits Step's self context")
 	eq(a.alarm[0], 0.0, "触发后停在 0")
 	TLog.lines.clear()
 	GM.tick()
@@ -343,6 +395,7 @@ func _test_with_list() -> void:
 	var b: GMObject = _mk(o_order, 0.0, 0.0, "b")
 	var c: GMObject = _mk(o_order, 0.0, 0.0, "c")
 	eq(GM.with_list(o_order), [a, b, c], "with 按创建顺序")
+	eq(GM.instance_find(o_order, 0), a, "Class-scoped lookup starts with the earliest-created active instance")
 	var snap: Array = GM.with_list(o_order)
 	GM.instance_destroy(b)
 	ok(TLog.lines.has("b:destroy"), "Destroy 事件立刻触发")

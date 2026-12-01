@@ -5,7 +5,7 @@ extends RefCounted
 ## 判定算法照 GameMaker HTML5 runner 的 collision compatibility 分支
 ## （yyInstance.js 的 Collision_Rectangle / Collision_Point / Collision_Instance / Collision_Line，
 ## yySprite.js 的 PreciseCollisionRectangle / PreciseCollisionPoint / OrigPreciseCollision）。
-## 同时命中多个实例时返回创建最早的那个。 UNVERIFIED(U7)：原版用空间索引，返回顺序未知。
+## Contract: RC-05. Among multiple hits, return the earliest-created active instance.
 ## 随旋转的矩形（collisionKind 5，只有 6 个装饰 sprite）没有做分离轴测试，按包围盒处理。
 
 ## 格子边长。关卡按 16 像素对齐，16 像素一格时一块地砖正好只占一格。

@@ -122,7 +122,8 @@ func _step_begin() -> void:
 	GM.aset(oldy, 0, y)
 	i = amount_previous
 	while i > 0.0:
-		GM.aset(oldx, i, oldx[int(floorf(i - 0.001))])  # PORT: GML 数组下标 i-0.001 按向下取整（假设，同 UNVERIFIED 取整）
+		# Contract: RC-07. The positive fractional history index truncates to the previous slot.
+		GM.aset(oldx, i, oldx[int(floorf(i - 0.001))])
 		i -= 1.0
 	if wings == 1.0:
 		i = amount_previous

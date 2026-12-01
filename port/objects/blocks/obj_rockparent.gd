@@ -10,7 +10,7 @@ var shard: int = 0  ## sprite 编号
 func _step() -> void:
 	var col_mario = collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_mario, true, false)
 	if GM.instance_exists(A.obj_mario):
-		# obj_mario.can_break_block 读：第 16 条（取第一个实例，UNVERIFIED U15）
+		# Contract: RC-02. The class-scoped flag is read from the first active player.
 		var _mario: GMObject = GM.instance_find(A.obj_mario, 0)
 		if col_mario != null and G.powerup == Scr.cs_mega and G.yoshi == 0.0 and _mario.can_break_block == 1.0:
 			alarm[0] = 1.0

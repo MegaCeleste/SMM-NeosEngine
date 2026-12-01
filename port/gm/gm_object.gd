@@ -5,7 +5,7 @@ extends Node
 ## 事件方法（_create、_step、_alarm_0、_collision_obj_xxx、_user_0 …）不在这里声明，
 ## 由子类按需定义；GM 在类第一次实例化时扫描有哪些事件（见 GMClass）。
 ## 行为依据：docs/port-plan.md §3–§5；数值细节取自 GameMaker HTML5 runner 源码
-## （yyInstance.js），标 UNVERIFIED 的地方未在 Windows runner 上实测。
+## (yyInstance.js). See docs/architecture.md for the deterministic runtime contract.
 
 const DEG2RAD: float = 0.0174532925  # runner 用的就是这个截断常数
 
@@ -61,7 +61,7 @@ var gravity: float = 0.0:
 		if not _mv:
 			_join_movers()
 var gravity_direction: float = 270.0
-## 路径（第 5 批）。path_start/path_end 和每步沿路径移动见 GM._path_step；行为照 HTML5 runner 的 Adapt_Path，UNVERIFIED
+## Contract: RC-01. Paths advance once per tick during built-in motion.
 var path_index: int = -1
 var path_position: float = 0.0
 var path_positionprevious: float = 0.0
@@ -419,7 +419,7 @@ func move_towards_point(px: float, py: float, spd: float) -> void:
 
 
 func move_snap(hsnap: float, vsnap: float) -> void:
-	# UNVERIFIED(U8)：正好落在半格时 runner 用哪种舍入未确认，这里用 GML 的 round
+	# Contract: RC-03. Half-cell ties snap to the even grid index.
 	x = GM.gm_round(x / hsnap) * hsnap
 	y = GM.gm_round(y / vsnap) * vsnap
 

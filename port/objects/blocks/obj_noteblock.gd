@@ -298,12 +298,13 @@ func _user_5() -> void:
 	var pitch: float
 	tono = GM.gm_round((y / 16.0))
 	tono -= 13.0
+	# Set the sound asset's pitch before playback so each new note uses that pitch.
 	if tono >= 1.0 or tono <= -1.0:
 		tono = (tono * -1.0)
 		pitch = pow(2.0, ((0.0 + tono) / 12.0))
-		GM.audio_sound_pitch(int(index), pitch)  # UNVERIFIED: GML 此处传的是音效资源编号，兼容层 audio_sound_pitch 的参数含义未实测
+		GM.audio_sound_pitch(int(index), pitch)
 	else:
-		GM.audio_sound_pitch(int(index), 1.0)  # UNVERIFIED: 同上
+		GM.audio_sound_pitch(int(index), 1.0)
 	GM.audio_play_sound(int(index), 0.0, false)
 
 
