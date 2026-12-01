@@ -18,6 +18,7 @@ const EDITOR_PROPS: StringName = &"openwe_entity_props"
 @export var runtime_parent_id: int = -1
 @export var presentation_mode: GMClass.PresentationMode = GMClass.PresentationMode.TICK_ONLY
 @export var casts_shadow: bool = true
+@export var legacy_kind: String = "entity"
 @export var editable_props: Array[EntityPropDef] = []
 
 ## Built-in migrations can keep their original position in the play conversion order.
@@ -26,7 +27,7 @@ var uses_legacy_spawn_slot: bool = false
 
 func normalize_props(input: Dictionary) -> Dictionary:
 	var props: Dictionary = input.duplicate(true)
-	for prop: EntityPropDef in editable_props:
+	for prop: EntityPropDef in property_definitions():
 		var name: String = String(prop.name)
 		props[name] = prop.normalize(props.get(name, prop.default_value))
 	return props
@@ -34,7 +35,7 @@ func normalize_props(input: Dictionary) -> Dictionary:
 
 func import_props(legacy: Dictionary) -> Dictionary:
 	var props: Dictionary = legacy.duplicate(true)
-	for prop: EntityPropDef in editable_props:
+	for prop: EntityPropDef in property_definitions():
 		var name: String = String(prop.name)
 		var alias: String = String(prop.legacy_key)
 		if not alias.is_empty() and props.has(alias):
@@ -42,6 +43,10 @@ func import_props(legacy: Dictionary) -> Dictionary:
 			if name != alias:
 				props.erase(alias)
 	return normalize_props(props)
+
+
+func property_definitions() -> Array[EntityPropDef]:
+	return editable_props
 
 
 ## Override to read the current values of typed properties owned by an existing editor object.

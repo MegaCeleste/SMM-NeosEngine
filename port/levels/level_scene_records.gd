@@ -51,6 +51,13 @@ static func _capture_row(inst: GMObject, section: String) -> Dictionary:
 	if definition != null:
 		var props: Dictionary = row.get(LegacyLevelData.ENTITY_PROPS, {}).duplicate(true)
 		props.merge(definition.read_editor_props(inst), true)
+		if definition is LegacyEntityDef:
+			var source: Dictionary = {}
+			_capture_resource(source, inst as ResourceObject, section)
+			for property: EntityPropDef in definition.property_definitions():
+				source.erase(String(property.name))
+				source.erase(String(property.legacy_key))
+			props.merge(source, true)
 		row[LegacyLevelData.ENTITY_ID] = String(definition.id)
 		row[LegacyLevelData.ENTITY_PROPS] = definition.normalize_props(props)
 		return row

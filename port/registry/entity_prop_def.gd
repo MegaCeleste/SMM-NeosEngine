@@ -11,6 +11,9 @@ enum Kind { BOOL, INT, FLOAT, ENUM }
 @export var options: Array[int] = []
 @export var legacy_key: StringName
 var default_value: Variant
+var editor_fields: Array[StringName] = []
+var runtime_fields: Array[StringName] = []
+var editor_derived: bool = false
 
 
 static func bool_prop(key: StringName, title: String, fallback: bool, alias: StringName = &"") -> EntityPropDef:

@@ -25,6 +25,7 @@ func _ready() -> void:
 	_test_registry_api()
 	_test_editor_round_trip()
 	_test_legacy_import()
+	_test_batch_round_trip()
 	print("Entity registry tests: %d failed" % _failures)
 	await GM._quit_for_test(1 if _failures else 0)
 
@@ -122,17 +123,8 @@ func _test_legacy_import() -> void:
 			{"object": "obj_cinta_res", "x_pos": 304, "y_pos": 368, "width": 4, "direct_t": 1, "color": 1},
 		],
 	}}
-	var payload: String = Marshalls.utf8_to_base64(JSON.stringify(world))
-	var mac: PackedByteArray = Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA1, G.drez.to_utf8_buffer(), payload.to_utf8_buffer()
-	)
-	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		_check(false, "Legacy fixture can be written.")
+	if not _write_swe(path, world):
 		return
-	file.store_string(payload + mac.hex_encode())
-	file.store_8(0)
-	file.close()
 	_assert_canonical(LevelFiles.read(directory, filename, G.drez))
 	G.last_level = filename
 	_enter_editor()
@@ -206,12 +198,12 @@ func _place(object_id: int, id: StringName, position: Vector2, props: Dictionary
 		EntityRegistry.apply_editor(inst, id, props)
 
 
-func _save_new_level() -> void:
+func _save_new_level(level_title: String = "registry-v1") -> void:
 	var button: GMObject = GM.instance_create(213.0, 62.0, A.obj_button_save_load)
 	button._mouse_4()
 	var title: GMObject = GM.instance_find(A.obj_input, 0)
 	var description: GMObject = GM.instance_find(A.obj_input_desc, 0)
-	title.new_texto = "registry-v1"
+	title.new_texto = level_title
 	title.can_write = 0.0
 	description.new_texto = "Registry round trip"
 	description.can_write = 0.0
@@ -221,7 +213,7 @@ func _save_new_level() -> void:
 	GM.instance_find(A.obj_button_notification_aceptar, 0)._mouse_4()
 	for tick: int in 20:
 		GM.tick()
-	_check(G.last_level == "registry-v1.openwe.json", "The save dialog writes registry instances.")
+	_check(G.last_level == level_title + ".openwe.json", "The save dialog writes registry instances.")
 
 
 func _toggle_play(toggle: GMObject, playing: bool) -> void:
@@ -248,3 +240,259 @@ func _check(passed: bool, message: String) -> void:
 	if not passed:
 		_failures += 1
 		printerr("FAIL: ", message)
+
+
+func _test_batch_round_trip() -> void:
+	G.last_level = ""
+	_enter_editor()
+	GM.room_width = 2048.0
+	var definitions: Array[LegacyEntityDef] = _batch_definitions()
+	var expected: Dictionary[StringName, Dictionary] = {}
+	for index: int in definitions.size():
+		var definition: LegacyEntityDef = definitions[index]
+		var object_id: int = GM.asset_get_index(String(definition.legacy_editor_object))
+		_check(EntityRegistry.by_id(definition.id) == definition, "Canonical ID resolves.")
+		_check(EntityRegistry.by_editor_object(definition.legacy_editor_object) == definition, "Editor alias resolves.")
+		_check(EntityRegistry.by_legacy_object(definition.legacy_object_name) == definition, "Runtime alias resolves.")
+		_check(GM.object_is_ancestor(object_id, A.obj_parent_resource), "Editor alias is placeable.")
+		var runtime_class: GMClass = GM.runtime.class_of(definition.runtime_object_id)
+		_check(runtime_class.presentation_mode == definition.presentation_mode, "%s presentation." % definition.id)
+		_check(runtime_class.casts_sprite_shadow == definition.casts_shadow, "%s shadow policy." % definition.id)
+		var position: Vector2 = Vector2(64 + (index % 15) * 128, 48 + floori(index / 15.0) * 80)
+		var editor: GMObject = GM.instance_create(position.x, position.y, object_id)
+		editor.set_meta(EntityDef.EDITOR_PROPS, {"migration_extension": String(definition.id)})
+		_edit_batch_properties(editor, definition)
+	G.instance_deactivate = 0.0
+	GM.tick()
+	for definition: LegacyEntityDef in definitions:
+		var editor: GMObject = _find(GM.asset_get_index(String(definition.legacy_editor_object)))
+		_check(editor != null, "%s remains placed after the editor tick." % definition.id)
+		if editor == null:
+			return
+		expected[definition.id] = EntityRegistry.serialize(
+			definition.id, Vector2(editor.x, editor.y), definition.read_editor_props(editor)
+		)
+	var derived_class: GMClass = GM.runtime.class_of(A.obj_icebro)
+	_check(derived_class.presentation_mode == GMClass.PresentationMode.RIGID_ACTOR, "Unregistered draw owner child.")
+	_play_batch(definitions, expected)
+	_assert_batch_editor(definitions, expected)
+	_save_new_level("track5c")
+	var directory: String = GM._fix_path(G.directorio)
+	var saved: LevelCodecV1.Result = LevelFiles.read(directory, G.last_level, G.drez)
+	_assert_batch_records(saved, expected, "first save")
+	if not saved.succeeded():
+		return
+	_enter_editor()
+	_assert_batch_editor(definitions, expected)
+	_play_batch(definitions, expected)
+	_test_batch_legacy_import(saved.document, definitions, expected)
+
+
+func _batch_definitions() -> Array[LegacyEntityDef]:
+	var definitions: Array[LegacyEntityDef] = []
+	var counts: Dictionary[EntityDef.Category, int] = {
+		EntityDef.Category.ENEMIES: 21, EntityDef.Category.BLOCKS: 8,
+		EntityDef.Category.ITEMS: 15, EntityDef.Category.GIMMICKS: 16,
+	}
+	for category: EntityDef.Category in counts:
+		var before: int = definitions.size()
+		for definition: EntityDef in EntityRegistry.by_category(category):
+			if definition is LegacyEntityDef:
+				definitions.append(definition)
+		_check(definitions.size() - before == counts[category], "All migration definitions are registered.")
+	return definitions
+
+
+func _edit_batch_properties(editor: GMObject, definition: LegacyEntityDef) -> void:
+	var inspector: NativeEntityInspector = NativeEntityInspector.new()
+	inspector.set_entity(editor, definition)
+	add_child(inspector)
+	for property: EntityPropDef in definition.editable_props:
+		var field: Control = inspector.find_child(String(property.name), true, false) as Control
+		var prior: Variant = property.normalize(editor[property.editor_fields[0]])
+		var value: Variant = _edit_batch_field(field, property, prior)
+		_check(value != null and value != prior, "%s inspector reads %s." % [definition.id, property.name])
+		var props: Dictionary = definition.read_editor_props(editor)
+		_check(property.normalize(props[String(property.name)]) == value, "%s inspector writes %s." % [
+			definition.id, property.name,
+		])
+	inspector.free()
+
+
+func _edit_batch_field(field: Control, property: EntityPropDef, prior: Variant) -> Variant:
+	if field is CheckButton and field.button_pressed == bool(prior):
+		field.button_pressed = not field.button_pressed
+		return field.button_pressed
+	if field is OptionButton and field.selected >= 0 and property.options[field.selected] == int(prior):
+		var index: int = (field.selected + 1) % property.options.size()
+		field.select(index)
+		field.item_selected.emit(index)
+		return property.options[index]
+	if field is SpinBox and is_equal_approx(field.value, float(prior)):
+		var next: float = float(prior) + 1.0 if float(prior) < property.maximum else float(prior) - 1.0
+		field.value = next
+		return property.normalize(next)
+	return null
+
+
+func _play_batch(definitions: Array[LegacyEntityDef], expected: Dictionary[StringName, Dictionary]) -> void:
+	var toggle: GMObject = GM.instance_find(A.obj_creator_jugar_editar, 0)
+	# Use the conversion event directly to inspect spawned state before the first actor tick.
+	GM.instance_activate_object(A.obj_parent_save)
+	toggle.event_user(3)
+	for definition: LegacyEntityDef in definitions:
+		var record: Dictionary = expected[definition.id]
+		var props: Dictionary = record["props"]
+		var runtime_id: int = definition.select_runtime_object(props)
+		var position: Vector2 = Vector2(record["x"], record["y"]) + definition.spawn_offset
+		var runtime: GMObject = _find_migrated_actor(runtime_id, position)
+		_check(runtime != null, "%s is spawned at %s." % [definition.id, position])
+		if runtime != null:
+			_assert_batch_runtime(runtime, definition, props)
+	_toggle_play(toggle, false)
+	for inst: GMObject in GM.instances:
+		_check(inst._destroyed or not inst.has_meta(EntityRegistry.PLAYTEST_INSTANCE), "Playtest runtime is removed.")
+
+
+func _find_migrated_actor(object_id: int, position: Vector2) -> GMObject:
+	for inst: GMObject in GM.instances:
+		if not inst._destroyed and inst.object_index == object_id and Vector2(inst.x, inst.y) == position:
+			return inst
+	return null
+
+
+func _assert_batch_runtime(runtime: GMObject, definition: LegacyEntityDef, props: Dictionary) -> void:
+	for property: EntityPropDef in definition.property_definitions():
+		if definition.maps_runtime_property(runtime, property, props):
+			for field: StringName in property.runtime_fields:
+				_check(is_equal_approx(float(runtime[field]), float(props[String(property.name)])),
+					"%s applies %s to %s." % [definition.id, property.name, field])
+
+
+func _assert_batch_editor(
+	definitions: Array[LegacyEntityDef], expected: Dictionary[StringName, Dictionary]
+) -> void:
+	for definition: LegacyEntityDef in definitions:
+		var editor: GMObject = _find(GM.asset_get_index(String(definition.legacy_editor_object)))
+		_check(editor != null and editor.visible, "%s editor object is visible." % definition.id)
+		if editor != null:
+			_check(Vector2(editor.x, editor.y) == Vector2(expected[definition.id]["x"], expected[definition.id]["y"]),
+				"%s editor position survives." % definition.id)
+			_assert_batch_props(definition.id, definition.normalize_props(definition.read_editor_props(editor)),
+				expected[definition.id]["props"])
+
+
+func _assert_batch_records(
+	result: LevelCodecV1.Result, expected: Dictionary[StringName, Dictionary], stage: String
+) -> void:
+	_check(result.succeeded(), "Batch level decodes: %s" % result.error)
+	if not result.succeeded():
+		return
+	var by_id: Dictionary[StringName, Dictionary] = {}
+	for record: Dictionary in result.document["entities"]:
+		by_id[StringName(record["id"])] = record
+	for id: StringName in expected:
+		_check(by_id.has(id), "%s is stored canonically during %s." % [id, stage])
+		if by_id.has(id):
+			var row: Dictionary = by_id[id]
+			for key: String in ["x", "y", "kind"]:
+				_check(row.get(key) == expected[id].get(key), "%s preserves %s." % [id, key])
+			_assert_batch_props(id, row["props"], expected[id]["props"])
+
+
+func _assert_batch_props(id: StringName, actual: Dictionary, expected: Dictionary) -> void:
+	for key: String in expected:
+		var value: Variant = actual.get(key)
+		_check(value == expected[key], "%s preserves %s (%s, expected %s)." % [id, key, value, expected[key]])
+
+
+func _test_batch_legacy_import(
+	document: Dictionary, definitions: Array[LegacyEntityDef], expected: Dictionary[StringName, Dictionary]
+) -> void:
+	var sections: Dictionary = LegacyLevelData.to_sections(document)
+	for section: String in ["NIVEL", "PLATAFORMAS"]:
+		for row: Dictionary in sections[section]:
+			if row.has(LegacyLevelData.ENTITY_ID):
+				_restore_legacy_keys(row)
+	_assert_old_v1(document, sections, expected)
+	var filename: String = "track5c-import.swe"
+	var directory: String = GM._fix_path(G.directorio)
+	if not _write_swe(directory.path_join(filename), {"MAIN": sections}):
+		return
+	_assert_batch_records(LevelFiles.read(directory, filename, G.drez), expected, "source-key SWE import")
+	G.last_level = filename
+	_enter_editor()
+	_assert_batch_editor(definitions, expected)
+	_play_batch(definitions, expected)
+	var save: GMObject = GM.instance_create(0.0, 0.0, A.obj_button_save_changes)
+	GM.instance_activate_object(A.obj_parent_save)
+	save.event_user(0)
+	_check(G.last_level == "track5c-import.openwe.json", "Migrated SWE objects save as v1.")
+	_assert_batch_records(LevelFiles.read(directory, G.last_level, G.drez), expected, "import overwrite")
+	_test_batch_short_keys(directory, sections, expected)
+
+
+func _restore_legacy_keys(row: Dictionary) -> void:
+	var definition: EntityDef = EntityRegistry.by_id(StringName(row[LegacyLevelData.ENTITY_ID]))
+	row.erase(LegacyLevelData.ENTITY_ID)
+	row.erase(LegacyLevelData.ENTITY_PROPS)
+	for property: EntityPropDef in definition.property_definitions():
+		var key: String = String(property.name)
+		var value: Variant = row[key]
+		var alias: String = String(property.legacy_key)
+		row.erase(key)
+		row[key if alias.is_empty() else alias] = int(value) if value is bool else value
+
+
+func _assert_old_v1(
+	document: Dictionary, sections: Dictionary, expected: Dictionary[StringName, Dictionary]
+) -> void:
+	var old_document: Dictionary = document.duplicate(true)
+	old_document["entities"] = []
+	for section: String in ["NIVEL", "PLATAFORMAS"]:
+		for row: Dictionary in sections[section]:
+			var props: Dictionary = row.duplicate(true)
+			var id: String = "legacy:" + str(props["object"])
+			var x: Variant = props["x_pos"]
+			var y: Variant = props["y_pos"]
+			for field: String in ["object", "x_pos", "y_pos"]:
+				props.erase(field)
+			old_document["entities"].append({
+				"id": id, "kind": LegacyLevelData.ENTITY_SECTIONS[section], "x": x, "y": y, "props": props,
+			})
+	_assert_batch_records(LevelCodecV1.decode(JSON.stringify(old_document)), expected, "legacy v1 upgrade")
+
+
+func _test_batch_short_keys(
+	directory: String, sections: Dictionary, expected: Dictionary[StringName, Dictionary]
+) -> void:
+	var short_sections: Dictionary = {}
+	for section: String in ["AJUSTES", "NIVEL", "PLATAFORMAS"]:
+		var aliases: Dictionary = LegacySweImporter.SWE_KEYS_COMMON.duplicate()
+		aliases.merge(LegacySweImporter.SWE_KEYS[section])
+		var rows: Array[Dictionary] = []
+		for row: Dictionary in sections[section]:
+			var short_row: Dictionary = {}
+			for field: String in row:
+				var alias: Variant = aliases.find_key(field)
+				short_row[alias if alias != null else field] = row[field]
+			rows.append(short_row)
+		short_sections[LegacySweImporter.SWE_SECTIONS.find_key(section)] = rows
+	var filename: String = "track5c-short.swe"
+	if _write_swe(directory.path_join(filename), {"S0": short_sections}):
+		_assert_batch_records(LevelFiles.read(directory, filename, G.drez), expected, "short-key SWE import")
+
+
+func _write_swe(path: String, world: Dictionary) -> bool:
+	var payload: String = Marshalls.utf8_to_base64(JSON.stringify(world))
+	var mac: PackedByteArray = Crypto.new().hmac_digest(
+		HashingContext.HASH_SHA1, G.drez.to_utf8_buffer(), payload.to_utf8_buffer()
+	)
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		_check(false, "Legacy fixture can be written.")
+		return false
+	file.store_string(payload + mac.hex_encode())
+	file.store_8(0)
+	file.close()
+	return true

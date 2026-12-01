@@ -184,11 +184,13 @@ static func _entity_record(
 	row: Dictionary, props: Dictionary, object_name: String, kind: String, x: Variant, y: Variant
 ) -> Dictionary:
 	if row.has(ENTITY_ID):
-		return {"id": row[ENTITY_ID], "x": x, "y": y, "props": row[ENTITY_PROPS]}
-	if kind == "entity":
-		var canonical: Dictionary = EntityRegistry.from_legacy(object_name, x, y, props)
-		if not canonical.is_empty():
-			return canonical
+		var record: Dictionary = {"id": row[ENTITY_ID], "x": x, "y": y, "props": row[ENTITY_PROPS]}
+		if kind != "entity":
+			record["kind"] = kind
+		return record
+	var canonical: Dictionary = EntityRegistry.from_legacy(object_name, x, y, props, kind)
+	if not canonical.is_empty():
+		return canonical
 	return {"id": "legacy:" + object_name, "kind": kind, "x": x, "y": y, "props": props}
 
 
@@ -253,6 +255,8 @@ static func _editor_row(entity: Dictionary) -> Dictionary:
 	row["object"] = entity_id
 	if definition != null and not definition.legacy_editor_object.is_empty():
 		row["object"] = String(definition.legacy_editor_object)
+	if definition is LegacyEntityDef:
+		row.merge(props)
 	row[ENTITY_ID] = entity_id
 	row[ENTITY_PROPS] = props
 	return row

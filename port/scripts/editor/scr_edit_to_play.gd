@@ -85,10 +85,7 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_decoracion_3):
 			inst.visible = false
 			inst.event_user(3)
-	if GM.instance_exists(A.obj_claw_res):
-		for inst in GM.with_list(A.obj_claw_res):
-			inst.visible = false
-			GM.instance_create((inst.x + 8.0), (inst.y + 34.0), A.obj_claw)
+	EntityRegistry.spawn_editor_group(A.obj_claw_res)
 	if GM.instance_exists(A.obj_decoracion_4):
 		for inst in GM.with_list(A.obj_decoracion_4):
 			inst.visible = false
@@ -127,14 +124,8 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_pokey_res):
 			inst.visible = false
 			inst.event_user(3)
-	if GM.instance_exists(A.obj_bullebill_base_res):
-		for inst in GM.with_list(A.obj_bullebill_base_res):
-			inst.visible = false
-			inst.event_user(3)
-	if GM.instance_exists(A.obj_bullebill_base_red_res):
-		for inst in GM.with_list(A.obj_bullebill_base_red_res):
-			inst.visible = false
-			inst.event_user(3)
+	EntityRegistry.spawn_editor_group(A.obj_bullebill_base_res)
+	EntityRegistry.spawn_editor_group(A.obj_bullebill_base_red_res)
 	if GM.instance_exists(A.obj_parent_sounds):
 		for inst in GM.with_list(A.obj_parent_sounds):
 			inst.visible = false
@@ -322,10 +313,7 @@ static func scr_edit_to_play(me: GMObject):
 			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_door_lock)):
 				inst2.posx = inst.door_x
 				inst2.posy = inst.door_y
-	if GM.instance_exists(A.obj_pink_coin_res):
-		for inst in GM.with_list(A.obj_pink_coin_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_pink_coin)
+	EntityRegistry.spawn_editor_group(A.obj_pink_coin_res)
 	if GM.instance_exists(A.obj_bouncycloud_res):
 		for inst in GM.with_list(A.obj_bouncycloud_res):
 			inst.visible = false
@@ -367,57 +355,16 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_ice_res):
 			inst.visible = false
 			GM.instance_create(inst.x, inst.y, A.obj_block_ice)
-	if GM.instance_exists(A.obj_block_hidden_res):
-		for inst in GM.with_list(A.obj_block_hidden_res):
-			inst.visible = false
-			if inst.sprout == 0.0:
-				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_block_hidden)):
-					inst2.wings = inst.wings
-					inst2.progresivo = inst.progresivo
-			else:
-				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_block_hidden)):
-					inst2.sprout = inst.sprout
-					inst2.wings = inst.wings
-					inst2.progresivo = inst.progresivo
-	if GM.instance_exists(A.obj_pinchos_res):
-		for inst in GM.with_list(A.obj_pinchos_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_pinchos)
-	if GM.instance_exists(A.obj_firebar_res):
-		for inst in GM.with_list(A.obj_firebar_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), (inst.y + 8.0), A.obj_firebar)):
-				inst2.fireballs = inst.size_x
-				inst2.direct_t = inst.direct_t
-				inst2.direction = inst.color
-	if GM.instance_exists(A.obj_icicle_res):
-		for inst in GM.with_list(A.obj_icicle_res):
-			inst.visible = false
-			GM.instance_create((inst.x + 8.0), inst.y, A.obj_icicle)
-	if GM.instance_exists(A.obj_icicle2_res):
-		for inst in GM.with_list(A.obj_icicle2_res):
-			inst.visible = false
-			GM.instance_create((inst.x + 8.0), inst.y, A.obj_icicle2)
-	if GM.instance_exists(A.obj_mini_icicle_res):
-		for inst in GM.with_list(A.obj_mini_icicle_res):
-			inst.visible = false
-			GM.instance_create((inst.x + 8.0), inst.y, A.obj_mini_icicle)
-	if GM.instance_exists(A.obj_mini_icicle2_res):
-		for inst in GM.with_list(A.obj_mini_icicle2_res):
-			inst.visible = false
-			GM.instance_create((inst.x + 8.0), inst.y, A.obj_mini_icicle2)
-	if GM.instance_exists(A.obj_onoffblock_res):
-		for inst in GM.with_list(A.obj_onoffblock_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_onoffblock)
-	if GM.instance_exists(A.obj_onoffplatform_res):
-		for inst in GM.with_list(A.obj_onoffplatform_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_onoffplatform)
-	if GM.instance_exists(A.obj_onoffplatform_blue_res):
-		for inst in GM.with_list(A.obj_onoffplatform_blue_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_onoffplatform_blue)
+	EntityRegistry.spawn_editor_group(A.obj_block_hidden_res)
+	EntityRegistry.spawn_editor_group(A.obj_pinchos_res)
+	EntityRegistry.spawn_editor_group(A.obj_firebar_res)
+	EntityRegistry.spawn_editor_group(A.obj_icicle_res)
+	EntityRegistry.spawn_editor_group(A.obj_icicle2_res)
+	EntityRegistry.spawn_editor_group(A.obj_mini_icicle_res)
+	EntityRegistry.spawn_editor_group(A.obj_mini_icicle2_res)
+	EntityRegistry.spawn_editor_group(A.obj_onoffblock_res)
+	EntityRegistry.spawn_editor_group(A.obj_onoffplatform_res)
+	EntityRegistry.spawn_editor_group(A.obj_onoffplatform_blue_res)
 	if GM.instance_exists(A.obj_pblock_res):
 		for inst in GM.with_list(A.obj_pblock_res):
 			inst.visible = false
@@ -433,73 +380,25 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_cooligan_res):
 			inst.visible = false
 			GM.instance_create(inst.x, inst.y, A.obj_cooligan)
-	if GM.instance_exists(A.obj_pblock2_res):
-		for inst in GM.with_list(A.obj_pblock2_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_pblock)
-	if GM.instance_exists(A.obj_oneway_res):
-		for inst in GM.with_list(A.obj_oneway_res):
-			inst.visible = false
-			match float(inst.direct_t):
-				1.0:
-					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_onewaygate_right)):
-						inst2.rotacion = inst.rotacion
-						inst2.rot_angle = inst.rotacion
-				2.0:
-					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_onewaygate_top)):
-						inst2.rotacion = inst.rotacion
-						inst2.rot_angle = inst.rotacion
-				3.0:
-					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_onewaygate_left)):
-						inst2.rotacion = inst.rotacion
-						inst2.rot_angle = inst.rotacion
-				4.0:
-					for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_onewaygate_bottom)):
-						inst2.rotacion = inst.rotacion
-						inst2.rot_angle = inst.rotacion
-	if GM.instance_exists(A.obj_checkpoint_res):
-		for inst in GM.with_list(A.obj_checkpoint_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_checkpoint)):
-				inst2.rotacion = inst.rotacion
-				inst2.sprout = inst.sprout
-	if GM.instance_exists(A.obj_arrow_res):
-		for inst in GM.with_list(A.obj_arrow_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_arrow)):
-				inst2.rotacion = inst.rotacion
-	if GM.instance_exists(A.obj_coin_res):
-		for inst in GM.with_list(A.obj_coin_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_coin)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
+	EntityRegistry.spawn_editor_group(A.obj_pblock2_res)
+	EntityRegistry.spawn_editor_group(A.obj_oneway_res)
+	EntityRegistry.spawn_editor_group(A.obj_checkpoint_res)
+	EntityRegistry.spawn_editor_group(A.obj_arrow_res)
+	EntityRegistry.spawn_editor_group(A.obj_coin_res)
 	if GM.instance_exists(A.obj_icecoin_res):
 		for inst in GM.with_list(A.obj_icecoin_res):
 			inst.visible = false
 			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_icecoin)):
 				inst2.wings = inst.wings
-	if GM.instance_exists(A.obj_coin10_res):
-		for inst in GM.with_list(A.obj_coin10_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_coin10)
-	if GM.instance_exists(A.obj_coin30_res):
-		for inst in GM.with_list(A.obj_coin30_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_coin30)
-	if GM.instance_exists(A.obj_coin50_res):
-		for inst in GM.with_list(A.obj_coin50_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_coin50)
+	EntityRegistry.spawn_editor_group(A.obj_coin10_res)
+	EntityRegistry.spawn_editor_group(A.obj_coin30_res)
+	EntityRegistry.spawn_editor_group(A.obj_coin50_res)
 	if GM.instance_exists(A.obj_donut_res):
 		for inst in GM.with_list(A.obj_donut_res):
 			inst.visible = false
 			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_donut)):
 				inst2.wings = inst.wings
-	if GM.instance_exists(A.obj_torbellino_res):
-		for inst in GM.with_list(A.obj_torbellino_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_torbellino)
+	EntityRegistry.spawn_editor_group(A.obj_torbellino_res)
 	if (G.bg_level == "mountain") and (G.modo_noche == 1.0) and (G.meteoritos == 1.0) and (not GM.instance_exists(A.obj_meteorites_maker)):
 		GM.instance_create(GM.instance_find(A.obj_persistent, 0).x + 5.0, GM.instance_find(A.obj_persistent, 0).y - 5.0, A.obj_meteorites_maker)
 	#
@@ -510,13 +409,7 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_foo_res):
 			inst.visible = false
 			GM.instance_create((inst.x + 8.0), inst.y, A.obj_foo)
-	if GM.instance_exists(A.obj_goomba_res):
-		for inst in GM.with_list(A.obj_goomba_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_galoomba)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-				inst2.key = inst.key
+	EntityRegistry.spawn_editor_group(A.obj_goomba_res)
 	if GM.instance_exists(A.obj_goomba_b_res):
 		for inst in GM.with_list(A.obj_goomba_b_res):
 			inst.visible = false
@@ -531,13 +424,7 @@ static func scr_edit_to_play(me: GMObject):
 				inst2.wings = inst.wings
 				inst2.paracaidas = inst.paracaidas
 				inst2.key = inst.key
-	if GM.instance_exists(A.obj_goombrat_res):
-		for inst in GM.with_list(A.obj_goombrat_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_galoomba2)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-				inst2.key = inst.key
+	EntityRegistry.spawn_editor_group(A.obj_goombrat_res)
 	if GM.instance_exists(A.obj_waddlewing_res):
 		for inst in GM.with_list(A.obj_waddlewing_res):
 			inst.visible = false
@@ -553,45 +440,12 @@ static func scr_edit_to_play(me: GMObject):
 				inst2.wings = inst.wings
 				inst2.paracaidas = inst.paracaidas
 				inst2.key = inst.key
-	if GM.instance_exists(A.obj_koopa_red_res):
-		for inst in GM.with_list(A.obj_koopa_red_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_koopa_red)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-				inst2.key = inst.key
-	if GM.instance_exists(A.obj_koopa_red_b_res):
-		for inst in GM.with_list(A.obj_koopa_red_b_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 16.0), (inst.y + 16.0), A.obj_koopa_red_b)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-				inst2.key = inst.key
-	if GM.instance_exists(A.obj_drybones_res):
-		for inst in GM.with_list(A.obj_drybones_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_drybones)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-	if GM.instance_exists(A.obj_buzzybeetle_res):
-		for inst in GM.with_list(A.obj_buzzybeetle_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_buzzybeetle)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-				inst2.inup = inst.inup
-	if GM.instance_exists(A.obj_buzzybeetle_b_res):
-		for inst in GM.with_list(A.obj_buzzybeetle_b_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 16.0), (inst.y + 16.0), A.obj_buzzybeetle_b)):
-				inst2.wings = inst.wings
-				inst2.inup = inst.inup
-				if inst2.inup == 0.0:
-					inst2.paracaidas = inst.paracaidas
-	if GM.instance_exists(A.obj_buzzy_shell_res):
-		for inst in GM.with_list(A.obj_buzzy_shell_res):
-			inst.visible = false
-			GM.instance_create((inst.x + 8.0), inst.y, A.obj_shell_empty)
+	EntityRegistry.spawn_editor_group(A.obj_koopa_red_res)
+	EntityRegistry.spawn_editor_group(A.obj_koopa_red_b_res)
+	EntityRegistry.spawn_editor_group(A.obj_drybones_res)
+	EntityRegistry.spawn_editor_group(A.obj_buzzybeetle_res)
+	EntityRegistry.spawn_editor_group(A.obj_buzzybeetle_b_res)
+	EntityRegistry.spawn_editor_group(A.obj_buzzy_shell_res)
 	if GM.instance_exists(A.obj_boomboom_res):
 		for inst in GM.with_list(A.obj_boomboom_res):
 			inst.visible = false
@@ -639,48 +493,12 @@ static func scr_edit_to_play(me: GMObject):
 					inst2.key = inst.key
 					inst2.wings = inst.wings
 					inst2.paracaidas = inst.paracaidas
-	if GM.instance_exists(A.obj_spiny_res):
-		for inst in GM.with_list(A.obj_spiny_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_spiny)):
-				inst2.wings = inst.wings
-				inst2.inup = inst.inup
-				if inst.wings == 1.0:
-					if G.apariencia == Scr.NSMBU:
-						inst2.image_index = 1.0
-					else:
-						inst2.sprite_index = A.spr_spiny_wings
-						inst2.image_index = G.apariencia
-					inst2.image_speed = 0.0
-	if GM.instance_exists(A.obj_spiny_shell_res):
-		for inst in GM.with_list(A.obj_spiny_shell_res):
-			inst.visible = false
-			GM.instance_create((inst.x + 8.0), inst.y, A.obj_spiny_empty)
-	if GM.instance_exists(A.obj_lakitu_res):
-		for inst in GM.with_list(A.obj_lakitu_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), (inst.y + 16.0), A.obj_lakitu)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-				inst2.sprout = inst.sprout
-	if GM.instance_exists(A.obj_cheepcheep_res):
-		for inst in GM.with_list(A.obj_cheepcheep_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_cheepcheep)):
-				inst2.modo_water = inst.modo_water
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-	if GM.instance_exists(A.obj_cheepcheep2_res):
-		for inst in GM.with_list(A.obj_cheepcheep2_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_cheepcheep2)):
-				inst2.modo_water = inst.modo_water
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-	if GM.instance_exists(A.obj_blooper_res):
-		for inst in GM.with_list(A.obj_blooper_res):
-			inst.visible = false
-			GM.instance_create((inst.x + 8.0), inst.y, A.obj_blooper)
+	EntityRegistry.spawn_editor_group(A.obj_spiny_res)
+	EntityRegistry.spawn_editor_group(A.obj_spiny_shell_res)
+	EntityRegistry.spawn_editor_group(A.obj_lakitu_res)
+	EntityRegistry.spawn_editor_group(A.obj_cheepcheep_res)
+	EntityRegistry.spawn_editor_group(A.obj_cheepcheep2_res)
+	EntityRegistry.spawn_editor_group(A.obj_blooper_res)
 	if GM.instance_exists(A.obj_floruga_res):
 		for inst in GM.with_list(A.obj_floruga_res):
 			inst.visible = false
@@ -692,11 +510,7 @@ static func scr_edit_to_play(me: GMObject):
 				inst2.state = 2.0
 				inst2.closeness = 8.0
 				inst2.alarm[0] = 4.0
-	if GM.instance_exists(A.obj_hammerbro_res):
-		for inst in GM.with_list(A.obj_hammerbro_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_hammerbro)):
-				inst2.wings = inst.wings
+	EntityRegistry.spawn_editor_group(A.obj_hammerbro_res)
 	if GM.instance_exists(A.obj_icebro_res):
 		for inst in GM.with_list(A.obj_icebro_res):
 			inst.visible = false
@@ -729,10 +543,7 @@ static func scr_edit_to_play(me: GMObject):
 				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_charginchuck)):
 					inst2.wings = inst.wings
 					inst2.paracaidas = inst.paracaidas
-	if GM.instance_exists(A.obj_magikoopa_res):
-		for inst in GM.with_list(A.obj_magikoopa_res):
-			inst.visible = false
-			GM.instance_create((inst.x + 8.0), inst.y, A.obj_magikoopa)
+	EntityRegistry.spawn_editor_group(A.obj_magikoopa_res)
 	if GM.instance_exists(A.obj_monty_res):
 		for inst in GM.with_list(A.obj_monty_res):
 			inst.visible = false
@@ -751,20 +562,7 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_chomp_b_res):
 			inst.visible = false
 			GM.instance_create((inst.x + 16.0), (inst.y + 16.0), A.obj_chain_chomp_free_b)
-	if GM.instance_exists(A.obj_boo_res):
-		for inst in GM.with_list(A.obj_boo_res):
-			inst.visible = false
-			if inst.inup == 0.0:
-				for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), (inst.y + 8.0), A.obj_boo)):
-					inst2.wings = inst.wings
-			else:
-				for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), (inst.y + 8.0), A.obj_boo)):
-					if G.apariencia == Scr.NSMBU:
-						inst2.sprite_index = A.spr_NSMBU_boo_stretch
-					else:
-						inst2.sprite_index = A.spr_boo_stretch
-						inst2.image_index = G.apariencia
-					inst2.inup = inst.inup
+	EntityRegistry.spawn_editor_group(A.obj_boo_res)
 	if GM.instance_exists(A.obj_egg_res):
 		for inst in GM.with_list(A.obj_egg_res):
 			inst.visible = false
@@ -792,20 +590,8 @@ static func scr_edit_to_play(me: GMObject):
 				for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_egg_red)):
 					inst2.wings = inst.wings
 					inst2.paracaidas = inst.paracaidas
-	if GM.instance_exists(A.obj_pplant_res):
-		for inst in GM.with_list(A.obj_pplant_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_jumppiranha)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-				inst2.inup = inst.inup
-	if GM.instance_exists(A.obj_big_pplant_res):
-		for inst in GM.with_list(A.obj_big_pplant_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 27.0), inst.y + 24.0, A.obj_big_pplant)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-				inst2.inup = inst.inup
+	EntityRegistry.spawn_editor_group(A.obj_pplant_res)
+	EntityRegistry.spawn_editor_group(A.obj_big_pplant_res)
 	if GM.instance_exists(A.obj_big_pplant_b_res):
 		for inst in GM.with_list(A.obj_big_pplant_b_res):
 			inst.visible = false
@@ -853,13 +639,7 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_muncher_b_res):
 			inst.visible = false
 			GM.instance_create(inst.x, (inst.y - 16.0), A.obj_muncher_b)
-	if GM.instance_exists(A.obj_thwomp_res):
-		for inst in GM.with_list(A.obj_thwomp_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 16.0), (inst.y + 16.0), A.obj_thwomp)):
-				inst2.direct_t = inst.direct_t
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
+	EntityRegistry.spawn_editor_group(A.obj_thwomp_res)
 	if GM.instance_exists(A.obj_thwomp_b_res):
 		for inst in GM.with_list(A.obj_thwomp_b_res):
 			inst.visible = false
@@ -899,17 +679,8 @@ static func scr_edit_to_play(me: GMObject):
 			inst.visible = false
 			GM.instance_create(inst.x, inst.y, A.obj_clown_fire)
 	EntityRegistry.spawn_editor_group(A.obj_cinta_res)
-	if GM.instance_exists(A.obj_cinta_on_res):
-		for inst in GM.with_list(A.obj_cinta_on_res):
-			inst.visible = false
-			inst.event_user(3)
-	if GM.instance_exists(A.obj_billbanzai_res):
-		for inst in GM.with_list(A.obj_billbanzai_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_banzaibill)):
-				inst2.direct = inst.s_scaley
-				inst2.rotacion = inst.rotacion
-				inst2.direct_t = inst.direct_t
+	EntityRegistry.spawn_editor_group(A.obj_cinta_on_res)
+	EntityRegistry.spawn_editor_group(A.obj_billbanzai_res)
 	if GM.instance_exists(A.obj_billbanzai_red_res):
 		for inst in GM.with_list(A.obj_billbanzai_red_res):
 			inst.visible = false
@@ -927,36 +698,11 @@ static func scr_edit_to_play(me: GMObject):
 				inst2.direct_t = inst.direct_t
 				if inst2.direct_t < 3.0:
 					inst2.sprite_index = A.spr_billbanzai_red_i
-	if GM.instance_exists(A.obj_bobomb_res):
-		for inst in GM.with_list(A.obj_bobomb_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_bobomb)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-	if GM.instance_exists(A.obj_bobomb_ready_res):
-		for inst in GM.with_list(A.obj_bobomb_ready_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create((inst.x + 8.0), inst.y, A.obj_bobomb_ready)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-	if GM.instance_exists(A.obj_1up_res):
-		for inst in GM.with_list(A.obj_1up_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_1up)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-	if GM.instance_exists(A.obj_star_res):
-		for inst in GM.with_list(A.obj_star_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_star)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-	if GM.instance_exists(A.obj_mushroom_res):
-		for inst in GM.with_list(A.obj_mushroom_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_mushroom)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
+	EntityRegistry.spawn_editor_group(A.obj_bobomb_res)
+	EntityRegistry.spawn_editor_group(A.obj_bobomb_ready_res)
+	EntityRegistry.spawn_editor_group(A.obj_1up_res)
+	EntityRegistry.spawn_editor_group(A.obj_star_res)
+	EntityRegistry.spawn_editor_group(A.obj_mushroom_res)
 	if GM.instance_exists(A.obj_SMB2_mushroom_res):
 		for inst in GM.with_list(A.obj_SMB2_mushroom_res):
 			inst.visible = false
@@ -993,13 +739,7 @@ static func scr_edit_to_play(me: GMObject):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
 						inst2.progresivo = inst.progresivo
-	if GM.instance_exists(A.obj_fireflower_res):
-		for inst in GM.with_list(A.obj_fireflower_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_fireflower)):
-				inst2.wings = inst.wings
-				inst2.paracaidas = inst.paracaidas
-				inst2.progresivo = inst.progresivo
+	EntityRegistry.spawn_editor_group(A.obj_fireflower_res)
 	if GM.instance_exists(A.obj_superflower_res):
 		for inst in GM.with_list(A.obj_superflower_res):
 			inst.visible = false
@@ -1056,56 +796,23 @@ static func scr_edit_to_play(me: GMObject):
 						inst2.wings = inst.wings
 						inst2.paracaidas = inst.paracaidas
 						inst2.progresivo = inst.progresivo
-	if GM.instance_exists(A.obj_spring_res):
-		for inst in GM.with_list(A.obj_spring_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_spring)
+	EntityRegistry.spawn_editor_group(A.obj_spring_res)
 	if GM.instance_exists(A.obj_spring_land_res):
 		for inst in GM.with_list(A.obj_spring_land_res):
 			inst.visible = false
 			GM.instance_create(inst.x, inst.y, A.obj_spring_land)
-	if GM.instance_exists(A.obj_grinder_res):
-		for inst in GM.with_list(A.obj_grinder_res):
-			inst.visible = false
-			GM.instance_create((inst.x + 24.0), (inst.y + 24.0), A.obj_grinder)
-	if GM.instance_exists(A.obj_bumper_res):
-		for inst in GM.with_list(A.obj_bumper_res):
-			inst.visible = false
-			GM.instance_create((inst.x + 24.0), (inst.y + 24.0), A.obj_bumper)
-	if GM.instance_exists(A.obj_pswitch_res):
-		for inst in GM.with_list(A.obj_pswitch_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_pswitch)):
-				inst2.inup = inst.inup
-				inst2.wings = inst.wings
-	if GM.instance_exists(A.obj_pow_res):
-		for inst in GM.with_list(A.obj_pow_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_block_pow_hold)
-	if GM.instance_exists(A.obj_key_res):
-		for inst in GM.with_list(A.obj_key_res):
-			inst.visible = false
-			GM.instance_create(inst.x, inst.y, A.obj_key)
+	EntityRegistry.spawn_editor_group(A.obj_grinder_res)
+	EntityRegistry.spawn_editor_group(A.obj_bumper_res)
+	EntityRegistry.spawn_editor_group(A.obj_pswitch_res)
+	EntityRegistry.spawn_editor_group(A.obj_pow_res)
+	EntityRegistry.spawn_editor_group(A.obj_key_res)
 	if GM.instance_exists(A.obj_nube_res):
 		for inst in GM.with_list(A.obj_nube_res):
 			inst.visible = false
 			GM.instance_create(inst.x, inst.y, A.obj_nube)
 	EntityRegistry.spawn_editor_group(A.obj_qblock_res)
-	if GM.instance_exists(A.obj_noteblock_res):
-		for inst in GM.with_list(A.obj_noteblock_res):
-			inst.visible = false
-			if inst.sprout == 0.0:
-				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_noteblock)):
-					inst2.wings = inst.wings
-			else:
-				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_noteblock)):
-					inst2.sprout = inst.sprout
-					inst2.wings = inst.wings
-	if GM.instance_exists(A.obj_musicblock_res):
-		for inst in GM.with_list(A.obj_musicblock_res):
-			inst.visible = false
-			for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_musicblock)):
-				inst2.wings = inst.wings
+	EntityRegistry.spawn_editor_group(A.obj_noteblock_res)
+	EntityRegistry.spawn_editor_group(A.obj_musicblock_res)
 	if GM.instance_exists(A.obj_noteblock_s_res):
 		for inst in GM.with_list(A.obj_noteblock_s_res):
 			inst.visible = false
@@ -1114,141 +821,7 @@ static func scr_edit_to_play(me: GMObject):
 		for inst in GM.with_list(A.obj_block_gold_res):
 			inst.visible = false
 			GM.instance_create(inst.x, inst.y, A.obj_block_gold)
-	if GM.instance_exists(A.obj_block_res):
-		for inst in GM.with_list(A.obj_block_res):
-			inst.visible = false
-			if inst.sprout == 0.0:
-				GM.instance_create(inst.x, inst.y, A.obj_flipblock)
-			elif inst.sprout == -1.0:
-				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_block_multicoin)):
-					match G.apariencia:
-						Scr.SMB:
-							inst2.sprite_index = A.spr_SMB_qblock
-							inst2.image_speed = 0.0
-							match G.bg_level:
-								"snow":
-									if G.modo_noche == 1.0:
-										inst2.image_index = 4.0
-									else:
-										inst2.image_index = 3.0
-								"castle":
-									inst2.image_index = 2.0
-								"ghost":
-									inst2.image_index = 1.0
-								"underground":
-									inst2.image_index = 1.0
-								_:
-									inst2.image_index = 0.0
-						Scr.SMB3:
-							# switch global.bg_level：原版 case "mountain" 的 else 分支没有 break，会落入 default；两条路径结果相同，已合并
-							match G.bg_level:
-								"castle":
-									inst2.sprite_index = A.spr_SMB3_qblock_dark
-								"ghost":
-									inst2.sprite_index = A.spr_SMB3_qblock_night
-								"underground":
-									inst2.sprite_index = A.spr_SMB3_qblock_night
-								"mountain":
-									if G.modo_noche == 1.0:
-										inst2.sprite_index = A.spr_SMB3_qblock_dark
-									else:
-										inst2.sprite_index = A.spr_SMB3_qblock
-								_:
-									if G.modo_noche == 1.0:
-										inst2.sprite_index = A.spr_SMB3_qblock_night
-									else:
-										inst2.sprite_index = A.spr_SMB3_qblock
-							inst2.image_speed = 0.15
-						Scr.SMW:
-							inst2.image_speed = 0.0
-							inst2.sprite_index = A.spr_flipblock
-						Scr.NSMBU:
-							# switch global.bg_level（case/default 内的 break 都只是跳出 switch）
-							match G.bg_level:
-								"castle":
-									inst2.sprite_index = A.spr_NSMBU_block_dark
-								"ghost":
-									inst2.sprite_index = A.spr_NSMBU_block_night
-								"underground":
-									inst2.sprite_index = A.spr_NSMBU_block_night
-								"mountain":
-									if G.modo_noche == 1.0:
-										inst2.sprite_index = A.spr_NSMBU_block_dark
-									else:
-										inst2.sprite_index = A.spr_NSMBU_block
-								_:
-									if G.modo_noche == 1.0:
-										inst2.sprite_index = A.spr_NSMBU_block_night
-									else:
-										inst2.sprite_index = A.spr_NSMBU_block
-							inst2.image_speed = 0.2
-					inst2.wings = inst.wings
-			else:
-				for inst2 in GM.with_list(GM.instance_create(inst.x, inst.y, A.obj_block)):
-					match G.apariencia:
-						Scr.SMB:
-							inst2.sprite_index = A.spr_SMB_qblock
-							inst2.image_speed = 0.0
-							match G.bg_level:
-								"snow":
-									if G.modo_noche == 1.0:
-										inst2.image_index = 4.0
-									else:
-										inst2.image_index = 3.0
-								"castle":
-									inst2.image_index = 2.0
-								"ghost":
-									inst2.image_index = 1.0
-								"underground":
-									inst2.image_index = 1.0
-								_:
-									inst2.image_index = 0.0
-						Scr.SMB3:
-							# switch global.bg_level：原版 case "mountain" 的 else 分支没有 break，会落入 default；两条路径结果相同，已合并
-							match G.bg_level:
-								"castle":
-									inst2.sprite_index = A.spr_SMB3_qblock_dark
-								"ghost":
-									inst2.sprite_index = A.spr_SMB3_qblock_night
-								"underground":
-									inst2.sprite_index = A.spr_SMB3_qblock_night
-								"mountain":
-									if G.modo_noche == 1.0:
-										inst2.sprite_index = A.spr_SMB3_qblock_dark
-									else:
-										inst2.sprite_index = A.spr_SMB3_qblock
-								_:
-									if G.modo_noche == 1.0:
-										inst2.sprite_index = A.spr_SMB3_qblock_night
-									else:
-										inst2.sprite_index = A.spr_SMB3_qblock
-							inst2.image_speed = 0.15
-						Scr.SMW:
-							inst2.image_speed = 0.0
-							inst2.sprite_index = A.spr_flipblock
-						Scr.NSMBU:
-							# switch global.bg_level（case/default 内的 break 都只是跳出 switch）
-							match G.bg_level:
-								"castle":
-									inst2.sprite_index = A.spr_NSMBU_block_dark
-								"ghost":
-									inst2.sprite_index = A.spr_NSMBU_block_night
-								"underground":
-									inst2.sprite_index = A.spr_NSMBU_block_night
-								"mountain":
-									if G.modo_noche == 1.0:
-										inst2.sprite_index = A.spr_NSMBU_block_dark
-									else:
-										inst2.sprite_index = A.spr_NSMBU_block
-								_:
-									if G.modo_noche == 1.0:
-										inst2.sprite_index = A.spr_NSMBU_block_night
-									else:
-										inst2.sprite_index = A.spr_NSMBU_block
-							inst2.image_speed = 0.2
-					inst2.sprout = inst.sprout
-					inst2.progresivo = inst.progresivo
-					inst2.wings = inst.wings
+	EntityRegistry.spawn_editor_group(A.obj_block_res)
 	EntityRegistry.spawn_remaining_editor_entities()
 	G.instance_deactivate = 1.0
 

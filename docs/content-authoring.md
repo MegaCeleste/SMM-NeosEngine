@@ -20,10 +20,10 @@ This guide defines how new gameplay content is added cleanly—first covering th
 
 ## 2. Registered Entities
 
-P3 registers the Green Koopa, Question Block, and Conveyor in
-[pilot_entities.gd](../port/registry/pilot_entities.gd). The registry handles their
-identity, property normalization, level I/O, and runtime creation. Existing editor
-objects and palette tools supply the editor interactions during the transition.
+[DefaultEntities](../port/registry/default_entities.gd) registers the P3 pilots
+and the enemy, block, item, and gimmick modules. The registry handles identity,
+property normalization, level I/O, and runtime creation. Existing editor objects
+and palette tools supply editor interactions during the transition.
 
 ### 1. Define the Runtime Actor
 
@@ -93,18 +93,13 @@ object by overriding `select_runtime_object()`. The Question Block uses
 this for its multi-coin variant.
 
 The save buttons, editor loader, and play conversion already call the
-registry. Use the generic path for new objects. The three existing
-pilots keep their original play conversion positions to preserve creation order.
-
-### 4. Verify the Entity
-
-Add coverage for non-default properties through the editor, playtest,
-return to editing, v1 save, reload, and another playtest. If a legacy alias
-exists, verify import also resolves the canonical ID and props. For visible
-actors, check collision masks, the sprite origin, and whether the presentation
-mode is suitable for the actor's draw code on desktop and Android.
-
----
+registry. Use the generic path for new objects. When migrating an existing
+object, use [LegacyEntityDef](../port/registry/legacy_entity_def.gd) to bind
+each property to its editor and runtime fields. Use the legacy key for the
+source-format alias. Mark values computed by the editor, such as ceiling
+attachment, as editor-derived so the inspector leaves those mechanics in
+control. Preserve the legacy section for platform records and keep the
+registry spawn call at the original position in the converter.
 
 ## 3. Transitional Workflow for Unmigrated Entities
 

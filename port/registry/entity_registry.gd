@@ -18,9 +18,13 @@ static func register(definition: EntityDef) -> Error:
 		return ERR_ALREADY_EXISTS
 	if _runtime_ids.has(definition.runtime_object_id):
 		return ERR_ALREADY_EXISTS
-	for property: EntityPropDef in definition.editable_props:
+	var property_names: Dictionary[StringName, bool] = {}
+	for property: EntityPropDef in definition.property_definitions():
 		if property == null or property.name.is_empty():
 			return ERR_INVALID_PARAMETER
+		if property_names.has(property.name):
+			return ERR_INVALID_PARAMETER
+		property_names[property.name] = true
 	_definitions[definition.id] = definition
 	if not definition.legacy_object_name.is_empty():
 		_runtime_names[definition.legacy_object_name] = definition
@@ -64,16 +68,25 @@ static func serialize(id: StringName, position: Vector2, props: Dictionary) -> D
 	var definition: EntityDef = by_id(id)
 	if definition == null:
 		return {}
-	return {"id": String(id), "x": position.x, "y": position.y, "props": definition.normalize_props(props)}
+	return _record(definition, position.x, position.y, definition.normalize_props(props))
 
 
-static func from_legacy(object_name: String, x: Variant, y: Variant, props: Dictionary) -> Dictionary:
+static func from_legacy(
+	object_name: String, x: Variant, y: Variant, props: Dictionary, kind: String = "entity"
+) -> Dictionary:
 	var definition: EntityDef = by_editor_object(StringName(object_name))
 	if definition == null:
 		definition = by_legacy_object(StringName(object_name))
-	if definition == null:
+	if definition == null or definition.legacy_kind != kind:
 		return {}
-	return {"id": String(definition.id), "x": x, "y": y, "props": definition.import_props(props)}
+	return _record(definition, x, y, definition.import_props(props))
+
+
+static func _record(definition: EntityDef, x: Variant, y: Variant, props: Dictionary) -> Dictionary:
+	var record: Dictionary = {"id": String(definition.id), "x": x, "y": y, "props": props}
+	if definition.legacy_kind != "entity":
+		record["kind"] = definition.legacy_kind
+	return record
 
 
 static func apply_editor(inst: GMObject, id: StringName, props: Dictionary) -> void:
@@ -126,7 +139,7 @@ static func spawn_editor_group(object_id: int) -> void:
 			)
 			if runtime == null:
 				editor.visible = true
-			elif not definition.uses_legacy_spawn_slot:
+			else:
 				runtime.set_meta(PLAYTEST_INSTANCE, true)
 
 

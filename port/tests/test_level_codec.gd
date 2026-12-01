@@ -53,12 +53,12 @@ func _test_legacy_round_trip() -> void:
 	_check(tiles.size() == 1 and tiles[0]["id"] == "legacy:obj_slopes", "Slope records are combined.")
 	_check(tiles[0]["variant"] == 44 and tiles[0]["props"]["rotacion"] == 90, "Slope frame and rotation survive.")
 	var belts: Array = reloaded.document["entities"].filter(
-		func(row: Dictionary) -> bool: return row["id"] in ["openwe:conveyor", "legacy:obj_cinta_on_res"]
+		func(row: Dictionary) -> bool: return row["id"] in ["openwe:conveyor", "openwe:on_off_conveyor"]
 	)
 	_check(belts.size() == 2, "Both conveyors survive conversion.")
 	if belts.size() == 2:
 		_check(belts[0]["props"] == {"width": 5, "fast": true, "direction": 1}, "Conveyor props are normalized.")
-		_check(_same_json(belts[1]["props"], {"width": 4, "color": 0, "direct_t": 3}), "Switch belt props survive.")
+		_check(belts[1]["props"] == {"width": 4, "fast": false, "direction": 3}, "Switch belt props are normalized.")
 
 
 func _test_invalid_input() -> void:

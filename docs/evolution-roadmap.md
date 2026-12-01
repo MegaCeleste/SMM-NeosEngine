@@ -245,8 +245,9 @@ P3 + P4 foundations established.
    - `G` forwards legacy properties to `GameConfig`, `LevelState`, `SessionState`, and `EditorState`. The Tier 1 state test covers bidirectional access and legacy sentinels.
 3. **Track 5A-2: Localization Tables (complete)**
    - Five offline JSON catalogs drive native Settings, Pause, and Guardabot. The classic numeric lookup remains compatible and Tier 1 checks every legacy string, catalog keys, fallback, and live panel updates.
-4. **Incremental `_res` Migration**
-   - Batch-migrate the remaining legacy `_res` objects into `EntityRegistry` data entries.
+4. **Track 5C: Incremental `_res` Migration**
+   - The first three batches register 21 enemies, 23 blocks and items, and 16 gimmicks and hazards.
+   - Continue migrating legacy editor objects in domain batches, retaining their spawn order and import aliases.
 5. **Track 5D: Activate Theme and Powerup Extensions**
    - 5D-1 registers all 13 built-in themes and routes level audio, background setup, parallax, lighting, liquid, and player movement queries through the theme definitions.
    - 5D-2 registers legacy player forms and pilots data-driven masks, capabilities, attack dispatch, and damage downgrades in both player controllers.

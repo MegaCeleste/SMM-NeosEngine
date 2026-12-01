@@ -175,7 +175,13 @@ Each content entity is defined once via a typed `EntityDef extends Resource` (`.
 - `PilotEntities.register_all()` registers the Green Koopa, Question Block, and Conveyor at gameplay bootstrap. Bootstrap uses the runtime alias to apply their presentation and shadow policies.
 - Existing palette tools place the pilot editor objects. With the brush cleared, select a registered object by clicking or tapping it. The native inspector uses `EntityDef.editable_props` to build controls and `read_editor_props()` and `apply_editor_props()` to keep the same editor values used by saves and playtest.
 - The play converter calls `EntityRegistry.spawn_for_play()` through the editor bridge. Pilot objects keep their positions in the legacy creation order. New registered editor objects use the generic conversion and cleanup path.
-- The level codec stores registered instances as `{ "id", "x", "y", "props" }`. Both source-format and 3.5.1 imports resolve editor aliases to canonical IDs. Legacy instances outside the pilot use the record format described below.
+- The level codec stores registered instances as `{ "id", "x", "y", "props" }`. Both source-format and 3.5.1 imports resolve editor aliases to canonical IDs. Unregistered instances use the legacy record format described below.
+
+### P5 Legacy Migration
+
+- `DefaultEntities.register_all()` loads the P3 pilots and the P5 domain definitions at bootstrap.
+- `LegacyEntityDef` binds property definitions to existing editor and runtime members. Each migrated entity keeps its previous spawn position in the conversion order, and the registry records its runtime instance for playtest cleanup.
+- Migrated launcher and Firebar records carry `"kind": "platform"` so the editor still reads and writes their legacy platform fields. Both legacy schema v1 IDs and `.swe` aliases resolve to the canonical ID within the corresponding section.
 
 ### Theme and Powerup Extensions
 - **`ThemeDef` and `ThemeRegistry`** hold the canonical theme ID and legacy aliases, day and night audio and lighting, liquid surfaces, movement flags, and background setup and parallax. Level loading, the editor preview, collision components, and schema validation resolve the same definition. Existing style-specific background and music selectors are reused as callbacks.

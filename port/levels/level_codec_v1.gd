@@ -83,9 +83,10 @@ static func validate(value: Variant) -> Result:
 		normalized["settings"] = settings
 	var entities: Array[Dictionary] = []
 	for entity: Dictionary in document["entities"]:
-		if String(entity["id"]).begins_with("legacy:") and entity.get("kind", "entity") == "entity":
+		if String(entity["id"]).begins_with("legacy:"):
 			var canonical: Dictionary = EntityRegistry.from_legacy(
-				String(entity["id"]).trim_prefix("legacy:"), entity["x"], entity["y"], entity.get("props", {})
+				String(entity["id"]).trim_prefix("legacy:"), entity["x"], entity["y"],
+				entity.get("props", {}), entity.get("kind", "entity")
 			)
 			if not canonical.is_empty():
 				entities.append(canonical)
@@ -94,6 +95,8 @@ static func validate(value: Variant) -> Result:
 		if definition != null:
 			entity = entity.duplicate()
 			entity["props"] = definition.normalize_props(entity.get("props", {}))
+			if definition.legacy_kind != "entity":
+				entity["kind"] = definition.legacy_kind
 		entities.append(entity)
 	normalized["entities"] = entities
 	return Result.new(normalized)
