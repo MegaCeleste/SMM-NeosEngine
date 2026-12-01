@@ -1,6 +1,6 @@
 class_name Locale
 extends RefCounted
-## Reads OpenWE's offline text catalogs using the persisted legacy language index.
+## Reads SMMNE's offline text catalogs using the persisted legacy language index.
 
 const LANGUAGES: Array[String] = ["es", "en", "pt", "it", "zh_CN"]
 const ENGLISH: int = 1

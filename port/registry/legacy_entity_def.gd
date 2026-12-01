@@ -8,7 +8,7 @@ var _bindings: Array[EntityPropDef]
 func _init(
 	key: String, title: String, editor_id: int, runtime_id: int, domain: Category, offset: Vector2
 ) -> void:
-	id = StringName("openwe:" + key)
+	id = StringName("smmne:" + key)
 	display_name = title
 	category = domain
 	legacy_editor_object = StringName(GM.object_get_name(editor_id))

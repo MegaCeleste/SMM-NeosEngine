@@ -1,10 +1,10 @@
-# OpenWE Coding & Readability Standards
+# SMMNE Coding & Readability Standards
 
 > Status: Active
 > Applies to: All new code, refactored modules, tests, tools, documentation, and PRs.
 > Related: [architecture.md](architecture.md) | [evolution-roadmap.md](evolution-roadmap.md) | [content-authoring.md](content-authoring.md)
 
-These standards guide OpenWE's transition from a 1:1 GameMaker port into a clean, statically typed, English-first Godot 4.7.2 codebase built for international open-source collaboration.
+These standards guide SMMNE's transition from a 1:1 GameMaker port into a clean, statically typed, English-first Godot 4.7.2 codebase built for international open-source collaboration.
 
 ---
 
@@ -86,5 +86,5 @@ The initial port used inline markers to record compatibility decisions and outst
 | `# ORIG-BUG:` | Original GMS bug faithfully copied during porting | **No longer frozen.** Clear logic bugs (dead code, typo variables, wrong targets, bbox self/other mixups, save asymmetries) SHOULD be fixed when touched—**provided you add a minimal behavioral regression test** proving the fix and preserving intended classic gameplay feel. Delete the tag once fixed; if an original quirk is intentionally kept as canon gameplay, rewrite the comment to explain the mechanic and remove `ORIG-BUG`. |
 | `# UNSURE:` | Ambiguous GML intent | Resolve using [architecture.md](architecture.md) runtime contracts or gameplay tests, then remove the tag. Never introduce new `# UNSURE:` comments. |
 | `# PORT:` | Intentional divergence from original GML | Keep only for non-obvious behavior deviations that affect compatibility (e.g., `.swe` auto-tiling); remove historical batch tags when code is refactored into native design. |
-| `# UNVERIFIED:` | Unchecked against Windows GMS runner | Superseded by OpenWE's Deterministic Runtime Contract in [architecture.md](architecture.md). Do not add new `# UNVERIFIED:` tags; convert remaining ones to contract references (`# Contract: RC-04`). |
+| `# UNVERIFIED:` | Unchecked against Windows GMS runner | Superseded by SMMNE's Deterministic Runtime Contract in [architecture.md](architecture.md). Do not add new `# UNVERIFIED:` tags; convert remaining ones to contract references (`# Contract: RC-04`). |
 | `# TODO:` | Actionable follow-up | Must include a phase or issue reference (`# TODO(P3): migrate to EntityRegistry`). Unowned `# TODO:` comments are forbidden in new PRs. |

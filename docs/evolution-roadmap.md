@@ -1,10 +1,10 @@
-# OpenWE Evolution Roadmap (P0–P5)
+# SMMNE Evolution Roadmap (P0–P5)
 
 > Status: Active
 > Strategy: **Strangler Fig Incremental Refactoring** — every phase must leave `main` compilable, playable, and green across all automated checks.
 > Target Architecture: [architecture.md](architecture.md)
 
-This roadmap translates the architectural bottlenecks identified in OpenWE (`787` flat object scripts, `241` scripts preloaded by `scr.gd`, 7-level `GM` inheritance chain, `442` `.get()` / `329` `.set()` dynamic lookups, `168` `ORIG-BUG` markers, and `.swe` format constraints) into six concrete, low-risk phases.
+This roadmap translates the architectural bottlenecks identified in SMMNE (`787` flat object scripts, `241` scripts preloaded by `scr.gd`, 7-level `GM` inheritance chain, `442` `.get()` / `329` `.set()` dynamic lookups, `168` `ORIG-BUG` markers, and `.swe` format constraints) into six concrete, low-risk phases.
 
 ---
 
@@ -166,16 +166,16 @@ P1 + P2 (core base classes and domain paths ready).
 
 ### P3 Implementation
 
-The editor and Guardabot share `LevelFiles` for plaintext `.openwe.json`
+The editor and Guardabot share `LevelFiles` for plaintext `.smmne.json`
 and `.json` levels and read-only `.swe` import. New saves use
-`.openwe.json`. When the editor saves changes to a legacy file, it writes a
+`.smmne.json`. When the editor saves changes to a legacy file, it writes a
 new JSON sibling and switches the active filename. The import records retain
 unmigrated objects, linked doors, pipes and their warp targets, and additional
 legacy worlds. Conveyor sizes and slope identities survive the editor round trip.
 
 `EntityPropDef`, `EntityDef`, and `EntityRegistry` provide property
 normalization, v1 records, and runtime creation. `PilotEntities` registers
-`openwe:koopa_green`, `openwe:question_block`, and `openwe:conveyor`.
+`smmne:koopa_green`, `smmne:question_block`, and `smmne:conveyor`.
 Their existing palette entries and editor controls remain in use. The
 generic editor binding supports further registered definitions, with broader
 palette and inspector work in P4 and legacy migration in P5.

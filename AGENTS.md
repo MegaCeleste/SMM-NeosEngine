@@ -1,6 +1,6 @@
-# OpenWE Repository Guide & Engineering Rules
+# Super Mario Maker: Neos Engine (SMMNE) Repository Guide & Engineering Rules
 
-OpenWE has completed its initial 1:1 port from GameMaker Studio (GMS 2023.11) to **Godot 4.7.2** and is now in **independent long-term evolution** for international open-source collaboration.
+Super Mario Maker: Neos Engine (SMMNE, formerly OpenWE) has completed its initial 1:1 port from GameMaker Studio (GMS 2023.11) to **Godot 4.7.2** and is now in **independent long-term evolution** for international open-source collaboration.
 
 ## 1. Core Project Rules
 

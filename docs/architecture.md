@@ -1,11 +1,11 @@
-# OpenWE Target Architecture
+# SMMNE Target Architecture
 
 > Status: Active (Long-Term Independent Evolution)
 > Engine: Godot 4.7.2 (`gl_compatibility` renderer, `physics_jitter_fix = 0.0`, nearest-neighbor default texture filter)
 > Platforms: Windows Desktop (cross-platform desktop ready) + Android Mobile (first-class)
 > Scope: Offline gameplay + level editor (no online backend or runtime external mod loader)
 
-This document defines the target runtime architecture, module boundaries, data-driven content model, level serialization schema, and deterministic runtime contract for OpenWE after the completion of the initial GameMaker Studio (GMS 2023.11) to Godot 4.7.2 port. Historical porting decisions and batch logs are archived in [port-plan.md](port-plan.md).
+This document defines the target runtime architecture, module boundaries, data-driven content model, level serialization schema, and deterministic runtime contract for SMMNE after the completion of the initial GameMaker Studio (GMS 2023.11) to Godot 4.7.2 port. Historical porting decisions and batch logs are archived in [port-plan.md](port-plan.md).
 
 ---
 
@@ -131,7 +131,7 @@ To eliminate all gameplay dependencies from `port/gm/`:
 
 ## 5. Hybrid World + Native `Control` UI & Cross-Platform Output
 
-OpenWE adopts a **two-layer hybrid UI/rendering architecture** to preserve gameplay rendering fidelity while unlocking modern responsive UI and mobile ergonomics:
+SMMNE adopts a **two-layer hybrid UI/rendering architecture** to preserve gameplay rendering fidelity while unlocking modern responsive UI and mobile ergonomics:
 
 1. **World Layer (`RenderingServer` inside `SubViewport`)**:
    - All gameplay tiles, actors, backgrounds, particles, offscreen lighting masks (`obj_lighting`), and world shaders (`shd_shockwave`, `sha_blendreplace`) remain in `GMApplicationSurface` (`SubViewport`) driven by `WorldRenderer`.
@@ -158,7 +158,7 @@ Each content entity is defined once via a typed `EntityDef extends Resource` (`.
 
 | Field | Type | Purpose |
 |---|---|---|
-| `id` | `StringName` | Stable canonical ID (e.g. `&"openwe:koopa_green"`). |
+| `id` | `StringName` | Stable canonical ID (e.g. `&"smmne:koopa_green"`). |
 | `legacy_object_name` | `StringName` | Optional alias for `.swe` import & legacy code compatibility (e.g. `&"obj_koopa"`). |
 | `legacy_editor_object` | `StringName` | Optional editor object alias (e.g. `&"obj_koopa_res"`). |
 | `category` | `EntityDef.Category` | Palette grouping (`TERRAIN`, `BLOCKS`, `ITEMS`, `ENEMIES`, `BOSSES`, `GIMMICKS`, `DECORATIONS`, `AUDIO`). |
@@ -193,7 +193,7 @@ Each content entity is defined once via a typed `EntityDef extends Resource` (`.
 
 P3 moves level I/O from `legacy_files.gd` and UI button scripts into a dedicated `port/levels/` module:
 
-### Plain-Text JSON Schema v1 (`*.openwe.json` or `*.json`)
+### Plain-Text JSON Schema v1 (`*.smmne.json` or `*.json`)
 ```json
 {
   "schema_version": 1,
@@ -221,7 +221,7 @@ P3 moves level I/O from `legacy_files.gd` and UI button scripts into a dedicated
     { "x": 0, "y": 352, "variant": 0 }
   ],
   "entities": [
-    { "id": "openwe:koopa_green", "x": 320, "y": 336, "props": { "wings": true, "direction": -1 } }
+    { "id": "smmne:koopa_green", "x": 320, "y": 336, "props": { "wings": true, "direction": -1 } }
   ],
   "links": [
     { "type": "door", "a": [400, 336], "b": [960, 208], "props": { "variant": "locked" } }
@@ -237,7 +237,7 @@ P3 moves level I/O from `legacy_files.gd` and UI button scripts into a dedicated
 ### `LegacySweImporter` (Read-Only)
 - `LegacySweImporter` verifies the original HMAC-SHA1, decodes Base64, and expands 3.5.1 short keys. `LegacyLevelData` normalizes the source sections to v1. `retile_ground` carries the 3.5.1 terrain compatibility decision through loading.
 - The importer combines legacy slope subtype records with their terrain frames. Conveyor records retain size, speed and direction when these fields are present. Older saves that lack size or speed use the editor object's defaults.
-- `LevelFiles` routes both formats for the editor and Guardabot. `EditorLevelFiles` saves the live editor as v1, retaining imported extensions. Saving changes to a `.swe` creates a sibling `.openwe.json` and updates the selected save path.
+- `LevelFiles` routes both formats for the editor and Guardabot. `EditorLevelFiles` saves the live editor as v1, retaining imported extensions. Saving changes to a `.swe` creates a sibling `.smmne.json` and updates the selected save path. Legacy `.openwe.json` files and `openwe:*` entity IDs are still read; `openwe:*` IDs are normalized to `smmne:*`.
 - `LevelSceneRecords` bridges the v1 data to existing editor objects. `port/gm/` provides general file path functions, while the level module owns level persistence.
 
 ---
@@ -290,7 +290,7 @@ The hand-maintained `G` properties forward legacy reads and writes to these cont
 
 ### Offline Localization
 
-`port/localization/<language>.json` contains the legacy strings in ID order and a `text` dictionary for native UI keys. Add each new key to all five catalogs. Keep the numeric IDs stable. IDs 0–201 match the GameMaker strings, 202 is the OpenWE shadow label, and 203 is undefined.
+`port/localization/<language>.json` contains the legacy strings in ID order and a `text` dictionary for native UI keys. Add each new key to all five catalogs. Keep the numeric IDs stable. IDs 0–201 match the GameMaker strings, 202 is the SMMNE shadow label, and 203 is undefined.
 
 Native panels use `Locale.tr_key(&"settings.shadows")` and refresh their labels when `GameConfig.language_changed` fires. The classic UI uses the same catalogs through `Scr.scr_language()` and `Locale.by_legacy_id()`. Missing translations fall back to English. The Windows and Android presets explicitly include the JSON catalogs.
 
@@ -298,9 +298,9 @@ Native panels use `Locale.tr_key(&"settings.shadows")` and refresh their labels 
 
 ## 9. Deterministic Runtime Contract (Replacing `UNVERIFIED` U1–U24)
 
-OpenWE no longer blocks on Windows GameMaker Studio experiments. The behaviors documented in `docs/port-plan.md` U1–U24 are promoted into **OpenWE's official deterministic runtime contract**, enforced by [test_main.gd](file:///c:/Working/openwe/port/tests/test_main.gd) and future behavioral tests:
+SMMNE no longer blocks on Windows GameMaker Studio experiments. The behaviors documented in `docs/port-plan.md` U1–U24 are promoted into **SMMNE's official deterministic runtime contract**, enforced by [test_main.gd](file:///c:/Working/openwe/port/tests/test_main.gd) and future behavioral tests:
 
-| Contract ID | Formal OpenWE Runtime Guarantee | Implementation Owner |
+| Contract ID | Formal SMMNE Runtime Guarantee | Implementation Owner |
 |---|---|---|
 | **RC-01 (Tick Order)** | Fixed 60 Hz step executes 11 phases in order: Input Latch → `xprevious`/Animation + Animation End → Begin Step → Alarm → KeyPress/Mouse → Step → Built-in Motion & Paths → Outside Room/View → Collision → End Step → Sweep/Camera Follow/Particle Update/Draw/Draw GUI. `room_goto` aborts remaining phases and executes a full step in the new room. | `RuntimeLoop` |
 | **RC-02 (Instance Order & Creation)** | Within each phase, instances execute in ascending creation order (`_uid`). Instances spawned mid-phase skip the current phase (except Built-in Motion, and `Room Start` initialization where newly spawned loaders also receive `Room Start`). | `RuntimeLoop` |

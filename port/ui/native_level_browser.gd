@@ -93,9 +93,11 @@ func _update_details() -> void:
 
 
 func _file_label(filename: String) -> String:
-	var format: String = ".openwe.json"
+	var format: String = LevelCodecV1.EXTENSION
 	if _is_legacy(filename):
 		format = ".swe · %s" % Locale.tr_key(&"browser.read_only")
+	elif filename.to_lower().ends_with(LevelCodecV1.LEGACY_JSON_EXTENSION):
+		format = LevelCodecV1.LEGACY_JSON_EXTENSION
 	return "%s [%s]" % [LevelFiles.title_of(filename), format]
 
 

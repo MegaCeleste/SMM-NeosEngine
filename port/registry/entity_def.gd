@@ -4,7 +4,7 @@ extends Resource
 
 enum Category { TERRAIN, BLOCKS, ITEMS, ENEMIES, BOSSES, GIMMICKS, DECORATIONS, AUDIO }
 
-const EDITOR_PROPS: StringName = &"openwe_entity_props"
+const EDITOR_PROPS: StringName = &"smmne_entity_props"
 
 @export var id: StringName
 @export var legacy_object_name: StringName

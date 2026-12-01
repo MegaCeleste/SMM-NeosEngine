@@ -1,10 +1,10 @@
-# OpenWE Testing Strategy & CI Gates
+# SMMNE Testing Strategy & CI Gates
 
 > Status: Active
 > Engine: Godot 4.7.2 (`--headless` for Tiers 0–2; OpenGL `gl_compatibility` for Tier 3)
 > Related: [evolution-roadmap.md](evolution-roadmap.md) | [coding-standards.md](coding-standards.md)
 
-OpenWE's headless test runner and CI use the same cumulative test tiers. The real
+SMMNE's headless test runner and CI use the same cumulative test tiers. The real
 renderer and Android checks remain a separate platform tier.
 
 ---

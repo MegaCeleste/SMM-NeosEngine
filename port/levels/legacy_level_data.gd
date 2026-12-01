@@ -22,7 +22,7 @@ const SETTING_DEFAULTS: Dictionary = {
 }
 const ENTITY_ID: String = "_entity_id"
 const ENTITY_PROPS: String = "_entity_props"
-const RECORD_KEYS: StringName = &"openwe_level_record"
+const RECORD_KEYS: StringName = &"smmne_level_record"
 
 
 static func from_sections(source: Dictionary, title: String = "") -> Dictionary:

@@ -59,12 +59,12 @@ func test_save() -> void:
 	G.etiqueta1 = 0.0
 	G.etiqueta2 = 1.0
 	GM.directory_create(G.directorio)
-	GM.file_delete(G.directorio + "batch9-editor.openwe.json")
+	GM.file_delete(G.directorio + "batch9-editor.smmne.json")
 	first(A.obj_button_notification_aceptar)._mouse_4()
 	ticks(20)
-	ok(GM.file_exists(G.directorio + "batch9-editor.openwe.json"), "save dialog writes a v1 level")
+	ok(GM.file_exists(G.directorio + "batch9-editor.smmne.json"), "save dialog writes a v1 level")
 	ok(not GM.instance_exists(A.obj_window_alert), "successful save closes dialog")
-	var path: String = GM._fix_path(G.directorio + "batch9-editor.openwe.json")
+	var path: String = GM._fix_path(G.directorio + "batch9-editor.smmne.json")
 	var plain: String = FileAccess.get_file_as_string(path)
 	ok(plain.begins_with("{\n") and plain.ends_with("}\n"), "saved file is readable JSON")
 	var result: LevelCodecV1.Result = LevelCodecV1.read(path)
@@ -93,7 +93,7 @@ func test_save() -> void:
 		ok(moved.size() == 1, "save changes updates placed object")
 		ok(not sections["PLATAFORMAS"].is_empty(), "overwrite retains offscreen platforms")
 		ok(not sections["PUERTAS"].is_empty(), "overwrite retains offscreen doors")
-	G.last_level = "batch9-editor.openwe.json"
+	G.last_level = "batch9-editor.smmne.json"
 	GM.room_goto(A.rm_editor)
 	GM.tick()
 	ticks(100)
@@ -160,7 +160,7 @@ func _test_legacy_overwrite() -> void:
 	ok(G.save_changes == legacy, "editor opens the legacy course")
 	var button: GMObject = GM.instance_create(0.0, 0.0, A.obj_button_save_changes)
 	button.event_user(0)
-	ok(G.last_level == "convert.openwe.json" and G.save_changes == G.last_level, "overwrite switches to JSON")
+	ok(G.last_level == "convert.smmne.json" and G.save_changes == G.last_level, "overwrite switches to JSON")
 	ok(FileAccess.get_sha256(original) == FileAccess.get_sha256(source), "overwrite preserves the legacy file")
 	var converted: LevelCodecV1.Result = LevelFiles.read(directory, G.last_level, G.drez)
 	ok(converted.succeeded(), "converted course is readable")

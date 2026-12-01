@@ -1,7 +1,7 @@
 extends Node
 
 const KEY: String = "level-codec-test"
-const PATH: String = "user://codec.openwe.json"
+const PATH: String = "user://codec.smmne.json"
 
 var _failures: int = 0
 
@@ -9,6 +9,7 @@ var _failures: int = 0
 func _ready() -> void:
 	_test_legacy_round_trip()
 	_test_invalid_input()
+	_test_openwe_compatibility()
 	print("Level codec tests: %d failed" % _failures)
 	await GM._quit_for_test(1 if _failures else 0)
 
@@ -53,7 +54,7 @@ func _test_legacy_round_trip() -> void:
 	_check(tiles.size() == 1 and tiles[0]["id"] == "legacy:obj_slopes", "Slope records are combined.")
 	_check(tiles[0]["variant"] == 44 and tiles[0]["props"]["rotacion"] == 90, "Slope frame and rotation survive.")
 	var belts: Array = reloaded.document["entities"].filter(
-		func(row: Dictionary) -> bool: return row["id"] in ["openwe:conveyor", "openwe:on_off_conveyor"]
+		func(row: Dictionary) -> bool: return row["id"] in ["smmne:conveyor", "smmne:on_off_conveyor"]
 	)
 	_check(belts.size() == 2, "Both conveyors survive conversion.")
 	if belts.size() == 2:
@@ -72,6 +73,17 @@ func _test_invalid_input() -> void:
 		var result: LevelCodecV1.Result = LevelCodecV1.decode('{"schema_version": %s}' % version)
 		_check(not result.succeeded() and "schema_version" in result.error, "Invalid version provides an error.")
 	_check(not LevelCodecV1.decode("{").succeeded(), "Malformed JSON returns an error.")
+
+
+func _test_openwe_compatibility() -> void:
+	_check(LevelFiles.title_of("old.openwe.json") == "old", "Legacy OpenWE JSON names keep their titles.")
+	_check(LevelFiles.title_of("new.smmne.json") == "new", "SMMNE JSON names keep their titles.")
+	var source: String = '{"schema_version": 1, "meta": {}, "settings": {}, "tiles": [], "links": [], '
+	source += '"entities": [{"id": "openwe:koopa_green", "x": 16, "y": 32, "props": {}}]}'
+	var decoded: LevelCodecV1.Result = LevelCodecV1.decode(source)
+	_check(decoded.succeeded(), "A level with legacy OpenWE entity IDs decodes.")
+	if decoded.succeeded():
+		_check(decoded.document["entities"][0]["id"] == "smmne:koopa_green", "Legacy entity IDs are normalized.")
 
 
 func _encode(source: Dictionary) -> PackedByteArray:

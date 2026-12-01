@@ -1,9 +1,9 @@
 extends Node
 
-const LEVEL: String = "native-ui.openwe.json"
+const LEVEL: String = "native-ui.smmne.json"
 const LEGACY: String = "native-ui.swe"
-const KOOPA: StringName = &"openwe:koopa_green"
-const BELT: StringName = &"openwe:conveyor"
+const KOOPA: StringName = &"smmne:koopa_green"
+const BELT: StringName = &"smmne:conveyor"
 const Koopa = preload("res://objects/enemies/obj_koopa.gd")
 const Conveyor = preload("res://objects/gimmicks/obj_cinta.gd")
 
@@ -105,7 +105,7 @@ func _browse_and_pause() -> void:
 	_check(list.item_count == 2, "The browser lists both level formats")
 	if list.item_count != 2:
 		return
-	_check(".openwe.json" in list.get_item_text(0) and ".swe" in list.get_item_text(1), "Formats are identified")
+	_check(".smmne.json" in list.get_item_text(0) and ".swe" in list.get_item_text(1), "Formats are identified")
 	_check(_button(browser, "Edit") != null, "A v1 file can enter the editor")
 	list.select(1)
 	list.item_selected.emit(1)
@@ -178,7 +178,7 @@ func _touch_controls() -> void:
 
 func _edit_and_delete() -> void:
 	var directory: String = GM._fix_path(G.directorio)
-	var disposable: String = directory.path_join("a-delete.openwe.json")
+	var disposable: String = directory.path_join("a-delete.smmne.json")
 	_check(DirAccess.copy_absolute(directory.path_join(LEVEL), disposable) == OK, "Disposable level can be copied")
 	GM.room_goto(A.rm_guardabot)
 	GM.tick()

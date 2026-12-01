@@ -18,7 +18,7 @@ static func register_all() -> void:
 
 class KoopaDef extends EntityDef:
 	func _init() -> void:
-		id = &"openwe:koopa_green"
+		id = &"smmne:koopa_green"
 		legacy_object_name = &"obj_koopa"
 		legacy_editor_object = &"obj_koopa_res"
 		category = Category.ENEMIES
@@ -58,7 +58,7 @@ class KoopaDef extends EntityDef:
 
 class QuestionBlockDef extends EntityDef:
 	func _init() -> void:
-		id = &"openwe:question_block"
+		id = &"smmne:question_block"
 		legacy_object_name = &"obj_block"
 		legacy_editor_object = &"obj_qblock_res"
 		category = Category.BLOCKS
@@ -99,7 +99,7 @@ class QuestionBlockDef extends EntityDef:
 
 class ConveyorDef extends EntityDef:
 	func _init() -> void:
-		id = &"openwe:conveyor"
+		id = &"smmne:conveyor"
 		legacy_object_name = &"obj_cinta"
 		legacy_editor_object = &"obj_cinta_res"
 		category = Category.GIMMICKS

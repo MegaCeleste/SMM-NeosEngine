@@ -40,13 +40,13 @@ func _ready() -> void:
 	G.coins = 17.0
 	G.session.lives = 5.0
 	_check(G.session.coins == 17.0 and G.lives == 5.0, "Session counters bridge both directions")
-	G.played_levels.append("example.openwe.json")
+	G.played_levels.append("example.smmne.json")
 	_check(G.session.played_levels.size() == 1, "Legacy arrays retain shared identity")
 
 	G.select_resource = A.obj_resource_empty
 	_check(G.editor.selected_resource == A.obj_resource_empty, "Editor selections use object IDs")
-	G.editor.save_filename = "example.openwe.json"
-	_check(G.save_changes == "example.openwe.json", "Legacy save controls read the typed filename")
+	G.editor.save_filename = "example.smmne.json"
+	_check(G.save_changes == "example.smmne.json", "Legacy save controls read the typed filename")
 	G.save_changes = 0.0
 	_check(G.editor.save_filename.is_empty() and GM.veq(G.save_changes, 0.0), "The unsaved sentinel round-trips")
 	var other_editor: EditorState = EditorState.new()

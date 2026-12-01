@@ -1,8 +1,8 @@
 extends Node
 
-const KOOPA: StringName = &"openwe:koopa_green"
-const QUESTION: StringName = &"openwe:question_block"
-const CONVEYOR: StringName = &"openwe:conveyor"
+const KOOPA: StringName = &"smmne:koopa_green"
+const QUESTION: StringName = &"smmne:question_block"
+const CONVEYOR: StringName = &"smmne:conveyor"
 const CUSTOM: StringName = &"test:registry_actor"
 const TEST_ACTOR = preload("res://tests/test_registry_actor.gd")
 const EDITOR_RESOURCE = preload("res://objects/ui/obj_parent_resource.gd")
@@ -135,7 +135,7 @@ func _test_legacy_import() -> void:
 	_toggle_play(toggle, false)
 	var save: GMObject = GM.instance_create(0.0, 0.0, A.obj_button_save_changes)
 	save.event_user(0)
-	_check(G.last_level == "registry-import.openwe.json", "Imported entities save as v1.")
+	_check(G.last_level == "registry-import.smmne.json", "Imported entities save as v1.")
 	_assert_canonical(LevelFiles.read(directory, G.last_level, G.drez))
 
 
@@ -213,7 +213,7 @@ func _save_new_level(level_title: String = "registry-v1") -> void:
 	GM.instance_find(A.obj_button_notification_aceptar, 0)._mouse_4()
 	for tick: int in 20:
 		GM.tick()
-	_check(G.last_level == level_title + ".openwe.json", "The save dialog writes registry instances.")
+	_check(G.last_level == level_title + ".smmne.json", "The save dialog writes registry instances.")
 
 
 func _toggle_play(toggle: GMObject, playing: bool) -> void:
@@ -427,7 +427,7 @@ func _test_batch_legacy_import(
 	var save: GMObject = GM.instance_create(0.0, 0.0, A.obj_button_save_changes)
 	GM.instance_activate_object(A.obj_parent_save)
 	save.event_user(0)
-	_check(G.last_level == "track5c-import.openwe.json", "Migrated SWE objects save as v1.")
+	_check(G.last_level == "track5c-import.smmne.json", "Migrated SWE objects save as v1.")
 	_assert_batch_records(LevelFiles.read(directory, G.last_level, G.drez), expected, "import overwrite")
 	_test_batch_short_keys(directory, sections, expected)
 

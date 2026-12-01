@@ -1,4 +1,4 @@
-# OpenWE Content Authoring Guide
+# SMMNE Content Authoring Guide
 
 > Status: Active
 > Audience: Contributors adding new enemies, blocks, items, gimmicks, decorations, or preparing future themes/powerups.
@@ -54,7 +54,7 @@ extends EntityDef
 
 
 func _init() -> void:
-	id = &"openwe:weight_marker"
+	id = &"smmne:weight_marker"
 	category = Category.GIMMICKS
 	display_name = "Weight Marker"
 	editor_sprite = A.spr_cinta_res
@@ -71,7 +71,7 @@ func apply_runtime_props(inst: GMObject, props: Dictionary) -> void:
 
 Register the descriptor once during gameplay bootstrap with
 `EntityRegistry.register(WeightMarkerDef.new())` and check for `OK`.
-`EntityRegistry.serialize(&"openwe:weight_marker", position, props)`
+`EntityRegistry.serialize(&"smmne:weight_marker", position, props)`
 creates a v1 entity record. `EntityRegistry.spawn_for_play()` applies the
 offset, creates the actor, and applies normalized properties after its create event.
 

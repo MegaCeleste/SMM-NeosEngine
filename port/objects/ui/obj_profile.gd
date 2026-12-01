@@ -19,9 +19,9 @@ func _gm_draw() -> void:
 	GM.draw_text(x + 30.0, y + 4.0, GM.string_hash_to_newline(G.my1))
 	GM.draw_set_color(GM.c_gray)
 	if GM.veq(G.my1, 0.0) or GM.veq(G.my2, 0.0) or GM.veq(G.my3, -1.0) or GM.veq(G.my4, -1.0) or GM.veq(G.my5, 0.0) or GM.veq(G.my6, -1.0):
-		GM.draw_text(x + 30.0, y + 12.0, "OpenWE")
+		GM.draw_text(x + 30.0, y + 12.0, "SMMNE")
 	else:
-		GM.draw_text(x + 30.0, y + 12.0, "OpenWE")
+		GM.draw_text(x + 30.0, y + 12.0, "SMMNE")
 	if effect_hover == 1.0:
 		anim += 0.3
 		Scr.scr_anim_hover(self, x, y, anim, 2.0)

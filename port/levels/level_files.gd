@@ -22,8 +22,11 @@ static func is_level_filename(filename: String) -> bool:
 
 
 static func title_of(filename: String) -> String:
-	if filename.to_lower().ends_with(LevelCodecV1.EXTENSION):
+	var lower: String = filename.to_lower()
+	if lower.ends_with(LevelCodecV1.EXTENSION):
 		return filename.left(-LevelCodecV1.EXTENSION.length())
+	if lower.ends_with(LevelCodecV1.LEGACY_JSON_EXTENSION):
+		return filename.left(-LevelCodecV1.LEGACY_JSON_EXTENSION.length())
 	return filename.get_basename() if is_level_filename(filename) else filename
 
 

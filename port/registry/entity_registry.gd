@@ -1,7 +1,7 @@
 class_name EntityRegistry
 extends RefCounted
 
-const PLAYTEST_INSTANCE: StringName = &"openwe_registry_playtest"
+const PLAYTEST_INSTANCE: StringName = &"smmne_registry_playtest"
 
 static var _definitions: Dictionary[StringName, EntityDef] = {}
 static var _runtime_names: Dictionary[StringName, EntityDef] = {}
@@ -41,7 +41,10 @@ static func _supports_id(id: StringName) -> bool:
 
 
 static func by_id(id: StringName) -> EntityDef:
-	return _definitions.get(id)
+	var definition: EntityDef = _definitions.get(id)
+	if definition == null and String(id).begins_with("openwe:"):
+		return _definitions.get(StringName("smmne:" + String(id).trim_prefix("openwe:")))
+	return definition
 
 
 static func by_legacy_object(name: StringName) -> EntityDef:

@@ -54,4 +54,4 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _set_title() -> void:
-	DisplayServer.window_set_title("OpenWE - interpolation %s (I), camera smoothing %s (C)" % ["ON" if _interpolation_on else "OFF", "ON" if _camera_smoothing_on else "OFF"])
+	DisplayServer.window_set_title("SMMNE - interpolation %s (I), camera smoothing %s (C)" % ["ON" if _interpolation_on else "OFF", "ON" if _camera_smoothing_on else "OFF"])

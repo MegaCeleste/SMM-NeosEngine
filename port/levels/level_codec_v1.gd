@@ -1,7 +1,8 @@
 class_name LevelCodecV1
 extends RefCounted
 
-const EXTENSION: String = ".openwe.json"
+const EXTENSION: String = ".smmne.json"
+const LEGACY_JSON_EXTENSION: String = ".openwe.json"
 
 
 class Result extends RefCounted:
@@ -94,6 +95,7 @@ static func validate(value: Variant) -> Result:
 		var definition: EntityDef = EntityRegistry.by_id(StringName(entity["id"]))
 		if definition != null:
 			entity = entity.duplicate()
+			entity["id"] = String(definition.id)
 			entity["props"] = definition.normalize_props(entity.get("props", {}))
 			if definition.legacy_kind != "entity":
 				entity["kind"] = definition.legacy_kind

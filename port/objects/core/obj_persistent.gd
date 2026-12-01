@@ -173,9 +173,9 @@ func _create() -> void:
 	G.font_google = GM.font_add("fontcjk.ttf", 12.0, 0.0, 0.0, 32.0, 128.0, latin_font, 9)
 	G.levelmusic = A.snd_gameover
 	G.drez = "2559F35097-2021"
-	G.ctor = "2024 | OpenWE"  # 
-	G.ver = "V1.0.0"
-	G.descver = "OpenWE | Build ver. 1.0.0 - 11012024"
+	G.ctor = "2026 | SMMNE"
+	G.ver = "v0.1.0"
+	G.descver = "Super Mario Maker: Neos Engine (SMMNE) | v0.1.0"
 	G.wdigits_SMB = GM.font_add_sprite_ext(A.spr_SMB_numbers, "0123456789", 0.0, 0.0)
 	G.wdigits_SMB3 = GM.font_add_sprite_ext(A.spr_SMB3_numbers, "0123456789", 0.0, 0.0)
 	G.wdigits = GM.font_add_sprite_ext(A.spr_numbers, "0123456789", 0.0, 0.0)
