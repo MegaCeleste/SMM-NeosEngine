@@ -1,4 +1,5 @@
 # from objects/obj_helmet（第 7 批移植，已核对）
+class_name WornHelmet
 extends GMObject
 
 var rotacion: float = 0.0
@@ -470,28 +471,7 @@ func _collision_obj_thwomp(other: GMObject) -> void:
 
 # from objects/obj_helmet/Other_15.gml
 func _user_5() -> void:
-	GM.audio_stop_sound(A.snd_helmet_remove)
-	GM.audio_play_sound(A.snd_helmet_remove, 0.0, false)
-	imdead = GM.instance_create(x, y, A.obj_enemy_dead)
-	imdead.girar = 1.0
-	imdead.sprite_index = sprite_index
-	imdead.image_index = image_index
-	imdead.direct = direct
-	if G.apariencia != Scr.SMW and (sprite_index == A.spr_SMB_helmet_small or sprite_index == A.spr_SMB_helmet_big or sprite_index == A.spr_SMB3_helmet_small or sprite_index == A.spr_SMB3_helmet_big):
-		if G.bg_level == "castle" or G.bg_level == "ghost" or G.bg_level == "underground" or G.modo_noche == 1.0:
-			imdead.image_index = 1.0
-		else:
-			imdead.image_index = 0.0
-	if GM.instance_find(A.obj_mario, 0).hspeed == 0.0:
-		if (GM.instance_find(A.obj_mario, 0).bbox_left + (GM.instance_find(A.obj_mario, 0).bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
-			imdead.hspeed = 1.0
-		elif (GM.instance_find(A.obj_mario, 0).bbox_left + (GM.instance_find(A.obj_mario, 0).bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
-			imdead.hspeed = -1.0
-	elif GM.instance_find(A.obj_mario, 0).hspeed > 0.0:
-		imdead.hspeed = 1.0
-	elif GM.instance_find(A.obj_mario, 0).hspeed < 0.0:
-		imdead.hspeed = -1.0
-	instance_destroy()
+	HelmetReflection.detach(self)
 
 
 # from objects/obj_helmet/Other_16.gml
@@ -562,73 +542,7 @@ func _user_6() -> void:
 
 # from objects/obj_helmet/Other_17.gml
 func _user_7() -> void:
-	var m_speed  # 局部变量提升（GML 的 var 是函数作用域）
-	if GM.instance_exists(A.obj_mario):
-		if GM.instance_find(A.obj_mario, 0).state == 1.0:
-			m_speed = (absf(GM.instance_find(A.obj_mario, 0).hspeed) + 1.0)
-			if rot == 1.0:
-				if up == 0.0:
-					if rotacion > -10.0:
-						rotacion -= m_speed
-					else:
-						up = 1.0
-				elif up == 1.0:
-					if rotacion < 10.0:
-						rotacion += m_speed
-					else:
-						up = 0.0
-		else:
-			up = 0.0
-		if place_free(x, (y + 1.0)) and GM.instance_find(A.obj_mario, 0).vspeed > 0.0 and GM.instance_find(A.obj_mario, 0).stompstyle == 0.0 and GM.instance_find(A.obj_mario, 0).state != 3.0:
-			if direct == 1.0:
-				if rotacion < 35.0:
-					rotacion += 2.25
-				else:
-					rotacion = 35.0
-			elif rotacion > -35.0:
-				rotacion -= 2.25
-			else:
-				rotacion = -35.0
-		elif GM.instance_find(A.obj_mario, 0).state != 1.0:
-			if rotacion < 0.0:
-				rotacion += 2.25
-			elif rotacion > 0.0:
-				rotacion -= 2.25
-			else:
-				rotacion = 0.0
-	elif fallow != A.obj_lighting and GM.instance_exists(fallow):
-		if GM.instance_find(fallow, 0).hspeed != 0.0:
-			m_speed = (absf(GM.instance_find(fallow, 0).hspeed) + 1.0)
-			if rot == 1.0:
-				if up == 0.0:
-					if rotacion > -10.0:
-						rotacion -= m_speed
-					else:
-						up = 1.0
-				elif up == 1.0:
-					if rotacion < 10.0:
-						rotacion += m_speed
-					else:
-						up = 0.0
-		else:
-			up = 0.0
-		if GM.instance_find(fallow, 0).vspeed > 0.0:
-			if direct == 1.0:
-				if rotacion < 35.0:
-					rotacion += 2.25
-				else:
-					rotacion = 35.0
-			elif rotacion > -35.0:
-				rotacion -= 2.25
-			else:
-				rotacion = -35.0
-		elif GM.instance_find(fallow, 0).hspeed == 0.0:
-			if rotacion < 0.0:
-				rotacion += 2.25
-			elif rotacion > 0.0:
-				rotacion -= 2.25
-			else:
-				rotacion = 0.0
+	HelmetMotion.advance(self)
 
 
 # from objects/obj_helmet/Other_18.gml

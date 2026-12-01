@@ -1,3 +1,4 @@
+class_name EditorCursor
 extends GMObject
 
 var cursor: float = 0.0
@@ -300,11 +301,7 @@ func _gm_draw() -> void:
 
 # from objects/obj_cursor/Mouse_50.gml
 func _mouse_50() -> void:
-	if GM.room == A.rm_editor and (Scr.scr_insideview(self) > 0.5) and GM.instance_exists(A.obj_levelmanager) and GM.instance_find(A.obj_levelmanager, 0).editor == 1.0 and GM.instance_find(A.obj_editormanager, 0).expand_open == 0.0 and GM.instance_exists(A.obj_editormanager) and GM.instance_find(A.obj_editormanager, 0).zoom == 0.0:
-		if (not place_meeting(GM.instance_find(A.obj_creation_preview, 0).x, GM.instance_find(A.obj_creation_preview, 0).y, A.obj_parent_layout)) and (collision_rectangle((floorf((GM.mouse_x / 16.0)) * 16.0), (floorf((GM.mouse_y / 16.0)) * 16.0), ((floorf((GM.mouse_x / 16.0)) * 16.0) + 15.0), ((floorf((GM.mouse_y / 16.0)) * 16.0) + 15.0), A.obj_groundparent, true, true) == null) and (not place_meeting(GM.instance_find(A.obj_creation_preview, 0).x, GM.instance_find(A.obj_creation_preview, 0).y, A.obj_groundparent)):
-			if G.cursor == 0.0 and G.editor_activity == 1.0 and G.select_resource != A.obj_resource_empty and (((collision_rectangle((floorf((GM.mouse_x / 16.0)) * 16.0), (floorf((GM.mouse_y / 16.0)) * 16.0), ((floorf((GM.mouse_x / 16.0)) * 16.0) + 15.0), ((floorf((GM.mouse_y / 16.0)) * 16.0) + 15.0), A.obj_parent_resource, true, true) == null) and (not place_meeting(GM.instance_find(A.obj_creation_preview, 0).x, GM.instance_find(A.obj_creation_preview, 0).y, A.obj_parent_resource))) or collision_rectangle((floorf((GM.mouse_x / 16.0)) * 16.0), (floorf((GM.mouse_y / 16.0)) * 16.0), ((floorf((GM.mouse_x / 16.0)) * 16.0) + 15.0), ((floorf((GM.mouse_y / 16.0)) * 16.0) + 15.0), A.obj_parent_sounds, true, true) != null) and GM.instance_find(A.obj_creation_preview, 0).place == 0.0 and (GM.instance_find(A.obj_cursor, 0).dont_move == 0.0 or GM.instance_find(A.obj_cursor, 0).dont_move == 2.0) and (not place_meeting(x, y, A.obj_arrow_lock)) and (G.select_resource == A.obj_ground or G.select_resource == A.obj_block_res or G.select_resource == A.obj_rock_res or G.select_resource == A.obj_ice_res or G.select_resource == A.obj_onoffplatform_res or G.select_resource == A.obj_onoffplatform_blue_res or G.select_resource == A.obj_pblock_res or G.select_resource == A.obj_pblock2_res or G.select_resource == A.obj_qblock_res or G.select_resource == A.obj_block_hidden_res or G.select_resource == A.obj_pinchos_res or G.select_resource == A.obj_coin_res):
-				G.resource_create = 1.0
-				_user_1()
+	EditorBrush.place(self, true)
 # from objects/obj_cursor/Mouse_51.gml
 func _mouse_51() -> void:
 	if GM.instance_exists(A.obj_levelmanager) and GM.instance_find(A.obj_levelmanager, 0).editor == 1.0 and GM.instance_exists(A.obj_editormanager) and GM.instance_find(A.obj_editormanager, 0).zoom == 0.0 and GM.os_type != GM.os_android and (GM.instance_find(A.obj_editormanager, 0).expand_open == 0.0 or GM.instance_find(A.obj_levelmanager, 0).editor_sonidos == 1.0):
@@ -331,13 +328,7 @@ func _mouse_51() -> void:
 
 # from objects/obj_cursor/Mouse_53.gml
 func _mouse_53() -> void:
-	if GM.room == A.rm_editor and GM.instance_exists(A.obj_levelmanager) and GM.instance_find(A.obj_levelmanager, 0).editor == 1.0 and GM.instance_exists(A.obj_editormanager) and (Scr.scr_insideview(self) > 0.5) and GM.instance_find(A.obj_editormanager, 0).zoom == 0.0 and (GM.instance_find(A.obj_editormanager, 0).expand_open == 0.0 or GM.instance_find(A.obj_levelmanager, 0).editor_sonidos == 1.0):
-		if (not place_meeting(GM.instance_find(A.obj_creation_preview, 0).x, GM.instance_find(A.obj_creation_preview, 0).y, A.obj_parent_layout)) and (collision_rectangle((floorf((GM.mouse_x / 16.0)) * 16.0), (floorf((GM.mouse_y / 16.0)) * 16.0), ((floorf((GM.mouse_x / 16.0)) * 16.0) + 15.0), ((floorf((GM.mouse_y / 16.0)) * 16.0) + 15.0), A.obj_ground2, true, true) == null) and (not place_meeting(GM.instance_find(A.obj_creation_preview, 0).x, GM.instance_find(A.obj_creation_preview, 0).y, A.obj_ground2)) and (collision_rectangle((floorf((GM.mouse_x / 16.0)) * 16.0), (floorf((GM.mouse_y / 16.0)) * 16.0), ((floorf((GM.mouse_x / 16.0)) * 16.0) + 15.0), ((floorf((GM.mouse_y / 16.0)) * 16.0) + 15.0), A.obj_ground3, true, true) == null) and (not place_meeting(GM.instance_find(A.obj_creation_preview, 0).x, GM.instance_find(A.obj_creation_preview, 0).y, A.obj_ground3)):
-			if G.cursor == 0.0 and G.editor_activity == 1.0 and G.select_resource != A.obj_resource_empty and (((collision_rectangle((floorf((GM.mouse_x / 16.0)) * 16.0), (floorf((GM.mouse_y / 16.0)) * 16.0), ((floorf((GM.mouse_x / 16.0)) * 16.0) + 15.0), ((floorf((GM.mouse_y / 16.0)) * 16.0) + 15.0), A.obj_parent_resource, true, true) == null) and (not place_meeting(GM.instance_find(A.obj_creation_preview, 0).x, GM.instance_find(A.obj_creation_preview, 0).y, A.obj_parent_resource))) or (place_meeting(GM.instance_find(A.obj_creation_preview, 0).x, GM.instance_find(A.obj_creation_preview, 0).y, A.obj_parent_sounds) and GM.instance_find(A.obj_levelmanager, 0).editor_sonidos == 0.0)) and (not place_meeting(x, y, A.obj_arrow_lock)) and GM.instance_find(A.obj_creation_preview, 0).place == 0.0 and (GM.instance_find(A.obj_cursor, 0).dont_move == 0.0 or GM.instance_find(A.obj_cursor, 0).dont_move == 2.0) and G.select_resource != A.obj_ground and G.select_resource != A.obj_slopes and G.select_resource != A.obj_block_res and G.select_resource != A.obj_rock_res and G.select_resource != A.obj_ice_res and G.select_resource != A.obj_coin_res and G.select_resource != A.obj_onoffplatform_res and G.select_resource != A.obj_onoffplatform_blue_res and G.select_resource != A.obj_pblock_res and G.select_resource != A.obj_pblock2_res and G.select_resource != A.obj_qblock_res and G.select_resource != A.obj_block_hidden_res and G.select_resource != A.obj_pinchos_res:
-				G.resource_create = 1.0
-				_user_1()
-			elif GM.instance_find(A.obj_levelmanager, 0).editor_sonidos == 1.0:
-				pass
+	EditorBrush.place(self, false)
 	if GM.instance_exists(A.obj_ventana):
 		var _with_target14 = A.obj_ventana
 		var _other13: GMObject = GM.other
@@ -432,3 +423,8 @@ func _mouse_57() -> void:
 			_user_0()
 	else:
 		G.cursor = 0.0
+
+
+## Commits a placement after the brush has checked the occupied cell.
+func commit_brush() -> void:
+	_user_1()

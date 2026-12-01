@@ -1,6 +1,7 @@
 # from objects/obj_claw（第 6e 批移植，已核对）
 # PORT: hold_obj 在“没有”时存 A.obj_lighting（int，原版用 obj_lighting 当占位），有时存实例。
 # GDScript 里 Object 和 int 用 ==/!= 比较、或对 int 取成员会报运行时错误，所以涉及占位的地方用 is_same() 区分。
+class_name SwingingClaw
 extends "res://objects/core/obj_deactivation.gd"
 
 var s_claw: int = 0  ## sprite 编号
@@ -92,137 +93,11 @@ func _create() -> void:
 
 # from objects/obj_claw/Step_0.gml
 func _step() -> void:
-	var i: int
-	var xx: float
-	var yy: float
-	var d: float
-	var m
-	var col_one_right
-	var col_one_left
-	var seg: int = int(segmenten)  # PORT: 数组下标用的 int 版 segmenten
-	knopen_xspeed[0] = ((base_x - knopen_x[0]) * 0.3)
-	knopen_yspeed[0] = ((base_y - knopen_y[0]) * 0.3)
-	i = 0
-	while i <= segmenten:
-		knopen_yspeed[i] += zwaartekracht
-		i += 1
-	for _rep in range(int(snelheiditeraties)):
-		i = 0
-		if i < segmenten:
-			xx = (knopen_x[(i + 1)] - knopen_x[i])
-			yy = (knopen_y[(i + 1)] - knopen_y[i])
-			d = sqrt(((xx * xx) + (yy * yy)))
-			if d > 0.001:
-				xx /= d
-				yy /= d
-			else:
-				xx = 1.0
-				yy = 0.0
-			deltaxspeed = (knopen_xspeed[(i + 1)] - knopen_xspeed[i])
-			deltayspeed = (knopen_yspeed[(i + 1)] - knopen_yspeed[i])
-			snelheidsfout = (((deltaxspeed * xx) + (deltayspeed * yy)) + ((d - segmentlengte) * snelheidbaumgartefactor))
-			f = (snelheidsfout / (knopen_invmassa[i] + knopen_invmassa[(i + 1)]))
-			knopen_xspeed[i] += ((xx * f) * knopen_invmassa[i])
-			knopen_yspeed[i] += ((yy * f) * knopen_invmassa[i])
-			knopen_xspeed[(i + 1)] -= ((xx * f) * knopen_invmassa[(i + 1)])
-			knopen_yspeed[(i + 1)] -= ((yy * f) * knopen_invmassa[(i + 1)])
-			i += 1
-			while i < segmenten:
-				xx = (knopen_x[(i + 1)] - knopen_x[i])
-				yy = (knopen_y[(i + 1)] - knopen_y[i])
-				d = sqrt(((xx * xx) + (yy * yy)))
-				if d > 0.001:
-					xx /= d
-					yy /= d
-				else:
-					xx = 1.0
-					yy = 0.0
-				deltaxspeed = (knopen_xspeed[(i + 1)] - knopen_xspeed[i])
-				deltayspeed = (knopen_yspeed[(i + 1)] - knopen_yspeed[i])
-				snelheidsfout = (((deltaxspeed * xx) + (deltayspeed * yy)) + ((d - segmentlengte) * snelheidbaumgartefactor))
-				f = (snelheidsfout / (knopen_invmassa[i] + knopen_invmassa[(i + 1)]))
-				knopen_xspeed[i] += ((xx * f) * knopen_invmassa[i])
-				knopen_yspeed[i] += ((yy * f) * knopen_invmassa[i])
-				knopen_xspeed[(i + 1)] -= ((xx * f) * knopen_invmassa[(i + 1)])
-				knopen_yspeed[(i + 1)] -= ((yy * f) * knopen_invmassa[(i + 1)])
-				i += 1
-		i = 0
-		if i <= segmenten:
-			if (knopen_r[i] - (knopen_x[i] - 0.0)) > -0.01:
-				knopen_xspeed[i] += maxf(0.0, ((-knopen_xspeed[i]) + ((knopen_r[i] - (knopen_x[i] - 0.0)) * snelheidbaumgartefactor)))
-			if (knopen_r[i] - (knopen_y[i] - 0.0)) > -0.01:
-				knopen_yspeed[i] += maxf(0.0, ((-knopen_yspeed[i]) + ((knopen_r[i] - (knopen_y[i] - 0.0)) * snelheidbaumgartefactor)))
-			if (knopen_r[i] - (GM.room_width - knopen_x[i])) > -0.01:
-				knopen_xspeed[i] -= maxf(0.0, (knopen_xspeed[i] + ((knopen_r[i] - (GM.room_width - knopen_x[i])) * snelheidbaumgartefactor)))
-			i += 1
-			while i <= segmenten:
-				if (knopen_r[i] - (knopen_x[i] - 0.0)) > -0.01:
-					knopen_xspeed[i] += maxf(0.0, ((-knopen_xspeed[i]) + ((knopen_r[i] - (knopen_x[i] - 0.0)) * snelheidbaumgartefactor)))
-				if (knopen_r[i] - (knopen_y[i] - 0.0)) > -0.01:
-					knopen_yspeed[i] += maxf(0.0, ((-knopen_yspeed[i]) + ((knopen_r[i] - (knopen_y[i] - 0.0)) * snelheidbaumgartefactor)))
-				if (knopen_r[i] - (GM.room_width - knopen_x[i])) > -0.01:
-					knopen_xspeed[i] -= maxf(0.0, (knopen_xspeed[i] + ((knopen_r[i] - (GM.room_width - knopen_x[i])) * snelheidbaumgartefactor)))
-				i += 1
-	i = 0
-	while i <= segmenten:
-		knopen_x[i] += knopen_xspeed[i]
-		knopen_y[i] += knopen_yspeed[i]
-		i += 1
-	for _rep in range(int(positieiteraties)):
-		i = 0
-		if i < segmenten:
-			xx = (knopen_x[(i + 1)] - knopen_x[i])
-			yy = (knopen_y[(i + 1)] - knopen_y[i])
-			d = sqrt(((xx * xx) + (yy * yy)))
-			if d > 0.001:
-				xx /= d
-				yy /= d
-			else:
-				xx = 1.0
-				yy = 0.0
-			snelheidsfout = ((d - segmentlengte) * positiebaumgartefactor)
-			f = (snelheidsfout / (knopen_invmassa[i] + knopen_invmassa[(i + 1)]))
-			knopen_x[i] += ((xx * f) * knopen_invmassa[i])
-			knopen_y[i] += ((yy * f) * knopen_invmassa[i])
-			knopen_x[(i + 1)] -= ((xx * f) * knopen_invmassa[(i + 1)])
-			knopen_y[(i + 1)] -= ((yy * f) * knopen_invmassa[(i + 1)])
-			i += 1
-			while i < segmenten:
-				xx = (knopen_x[(i + 1)] - knopen_x[i])
-				yy = (knopen_y[(i + 1)] - knopen_y[i])
-				d = sqrt(((xx * xx) + (yy * yy)))
-				if d > 0.001:
-					xx /= d
-					yy /= d
-				else:
-					xx = 1.0
-					yy = 0.0
-				snelheidsfout = ((d - segmentlengte) * positiebaumgartefactor)
-				f = (snelheidsfout / (knopen_invmassa[i] + knopen_invmassa[(i + 1)]))
-				knopen_x[i] += ((xx * f) * knopen_invmassa[i])
-				knopen_y[i] += ((yy * f) * knopen_invmassa[i])
-				knopen_x[(i + 1)] -= ((xx * f) * knopen_invmassa[(i + 1)])
-				knopen_y[(i + 1)] -= ((yy * f) * knopen_invmassa[(i + 1)])
-				i += 1
-		i = 0
-		if i <= segmenten:
-			if (knopen_r[i] - (knopen_x[i] - 0.0)) > 0.0:
-				knopen_x[i] += ((knopen_r[i] - (knopen_x[i] - 0.0)) * positiebaumgartefactor)
-			if (knopen_r[i] - (knopen_y[i] - 0.0)) > 0.0:
-				knopen_y[i] += ((knopen_r[i] - (knopen_y[i] - 0.0)) * positiebaumgartefactor)
-			if (knopen_r[i] - (GM.room_width - knopen_x[i])) > 0.0:
-				knopen_x[i] -= ((knopen_r[i] - (GM.room_width - knopen_x[i])) * positiebaumgartefactor)
-			i += 1
-			while i <= segmenten:
-				if (knopen_r[i] - (knopen_x[i] - 0.0)) > 0.0:
-					knopen_x[i] += ((knopen_r[i] - (knopen_x[i] - 0.0)) * positiebaumgartefactor)
-				if (knopen_r[i] - (knopen_y[i] - 0.0)) > 0.0:
-					knopen_y[i] += ((knopen_r[i] - (knopen_y[i] - 0.0)) * positiebaumgartefactor)
-				if (knopen_r[i] - (GM.room_width - knopen_x[i])) > 0.0:
-					knopen_x[i] -= ((knopen_r[i] - (GM.room_width - knopen_x[i])) * positiebaumgartefactor)
-				i += 1
-	x = knopen_x[seg]
-	y = knopen_y[seg]
+	var m: GMObject
+	var col_one_right: GMObject
+	var col_one_left: GMObject
+	var seg: int = int(segmenten)
+	ClawSwing.advance(self)
 	if hold == 2.0 and GM.instance_exists(A.obj_mario):
 		for inst in GM.with_list(A.obj_mario):
 			inst.vspeed = 0.0

@@ -137,8 +137,6 @@ func _create() -> void:
 
 # from objects/obj_levelmanager/Step_2.gml
 func _step_end() -> void:
-	var val  # 局部变量提升（GML 的 var 是函数作用域）
-	var val_2  # 局部变量提升（GML 的 var 是函数作用域）
 	if temp_ready == 1.0 and GM.instance_exists(A.obj_mario) and (not GM.instance_exists(A.obj_mario_transform2)):
 		G.ms += (1000.0 / GM.room_speed)
 	if G.apariencia == Scr.NSMBU:
@@ -320,40 +318,7 @@ func _step_end() -> void:
 	if editor == 1.0:
 		jump_condicion = 0.0
 		return
-	if G.condiciones == 1.0 and editor == 0.0:
-		if G.condiciones_type == 0.0:
-			match G.condiciones_count:
-				0.0:
-					if GM.instance_exists(A.obj_deadmario) or (GM.instance_exists(A.obj_mario_transform2) and GM.instance_find(A.obj_mario_transform2, 0).get("powerdown") == 1.0):
-						if G.condiciones_clear == 1.0:
-							G.condiciones_clear = 0.0
-							for inst in GM.with_list(A.obj_alert_condicion):
-								inst.instance_destroy()
-							for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 54.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 98.0), A.obj_alert_condicion)):
-								inst.set("lose", 1.0)
-				1.0:
-					if GM.instance_exists(A.obj_mario) and (GM.instance_find(A.obj_mario, 0) as PlayerBase).state > 1.0 and jump_condicion == 0.0:
-						jump_condicion = 1.0
-					elif GM.instance_exists(A.obj_mario) and (GM.instance_find(A.obj_mario, 0) as PlayerBase).inclown == 0.0 and (GM.instance_find(A.obj_mario, 0) as PlayerBase).state < 2.0 and G.condiciones_clear == 1.0 and jump_condicion == 1.0:
-						G.condiciones_clear = 0.0
-						for inst in GM.with_list(A.obj_alert_condicion):
-							inst.instance_destroy()
-						for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 54.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 98.0), A.obj_alert_condicion)):
-							inst.set("lose", 1.0)
-				2.0:
-					if GM.instance_exists(A.obj_mario) and (G.bg_level == "forest" or G.bg_level == "beach") and (GM.instance_find(A.obj_mario, 0) as PlayerBase).isswim == 0.0:
-						G.condiciones_clear = 0.0
-						for inst in GM.with_list(A.obj_alert_condicion):
-							inst.instance_destroy()
-						for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 54.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 98.0), A.obj_alert_condicion)):
-							inst.set("lose", 1.0)
-				3.0:
-					if G.coins > 0.0 and (not GM.instance_exists(A.obj_player_goal_parent)) and G.condiciones_clear == 1.0:
-						G.condiciones_clear = 0.0
-						for inst in GM.with_list(A.obj_alert_condicion):
-							inst.instance_destroy()
-						for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 54.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 98.0), A.obj_alert_condicion)):
-							inst.set("lose", 1.0)
+	LevelConditions.advance(self)
 	if GM.instance_number(A.obj_mario) > 1:
 		for inst in GM.with_list(A.obj_mario):
 			inst.instance_destroy()
@@ -520,21 +485,7 @@ func _step_end() -> void:
 						GM.audio_play_sound(levelmusic, 1.0, true)
 				mchange = 0.0
 				G.ef_repeat = 0.0
-	if GM.audio_is_playing(A.snd_es_ahh) or GM.audio_is_playing(A.snd_es_ubsi) or GM.instance_exists(A.obj_panel_expand):
-		if G.sounds_level == 1.0:
-			val_2 = 0.0
-		else:
-			val_2 = 0.2
-		val = 0.2
-	else:
-		if G.sounds_level == 1.0:
-			val_2 = 0.0
-		else:
-			val_2 = 1.0
-		val = 1.0
-	GM.audio_sound_gain(levelmusic, val_2, 0.0)
-	GM.audio_sound_gain(Scr.scr_snd_starman(self), val, 0.0)
-	GM.audio_sound_gain(Scr.scr_snd_switchsong(self), val, 0.0)
+	LevelAudio.update_mix(self)
 
 
 # from objects/obj_levelmanager/Alarm_0.gml
@@ -551,17 +502,7 @@ func _alarm_1() -> void:
 
 # from objects/obj_levelmanager/Alarm_2.gml
 func _alarm_2() -> void:
-	if GM.instance_exists(A.obj_mario):
-		if G.timer > 0.0 and editor == 0.0:
-			G.timer -= 1.0
-			alarm[2] = 60.0
-			if G.timer == 101.0:
-				alarm[3] = 60.0
-			elif G.timer == 0.0:
-				alarm[4] = 60.0
-	else:
-		alarm[2] = 50.0
-		return
+	LevelClock.count_down(self)
 
 
 # from objects/obj_levelmanager/Alarm_3.gml
@@ -571,17 +512,7 @@ func _alarm_3() -> void:
 
 # from objects/obj_levelmanager/Alarm_4.gml
 func _alarm_4() -> void:
-	if GM.instance_exists(A.obj_mario):
-		G.timer = 0.0
-		alarm[10] = 1.0
-		GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), GM.camera_get_view_y(GM.view_get_camera(0)), A.obj_timeup)
-		for inst in GM.with_list(GM.instance_create(GM.instance_find(A.obj_mario, 0).x, GM.instance_find(A.obj_mario, 0).y, A.obj_deadmario)):
-			inst.set("timeup", 1.0)
-		for inst in GM.with_list(A.obj_mario):
-			inst.instance_destroy()
-		return
-	else:
-		alarm[4] = 1.0
+	LevelClock.expire(self)
 
 
 # from objects/obj_levelmanager/Alarm_5.gml
@@ -867,16 +798,7 @@ func _user_0() -> void:
 ## Sets the P-switch state and starts its music.
 ## GM.other is unused. There are no overrides.
 func _user_1() -> void:
-	if switchon == 0.0:
-		switchon = 1.0
-		alarm[1] = 1.0
-		GM.audio_stop_sound(Scr.scr_snd_switchsong(self))
-		pswitch_music = GM.audio_play_sound(Scr.scr_snd_switchsong(self), 1.0, true)
-		GM.audio_stop_sound(Scr.scr_snd_starman(self))
-		GM.audio_stop_sound(A.snd_n64)
-		GM.audio_stop_sound(Scr.scr_music_link(self))
-	elif pswitch_music != A.snd_SMB_music_ground:
-		GM.audio_sound_set_track_position(pswitch_music, 0.0)
+	LevelAudio.start_p_switch(self)
 
 
 # from objects/obj_levelmanager/Other_12.gml
@@ -898,66 +820,28 @@ func _user_2() -> void:
 ## Stops level and temporary play music.
 ## GM.other is unused. There are no overrides.
 func _user_3() -> void:
-	GM.audio_stop_sound(levelmusic)
-	GM.audio_stop_sound(Scr.scr_snd_starman(self))
-	GM.audio_stop_sound(A.snd_n64)
-	GM.audio_stop_sound(Scr.scr_music_link(self))
-	GM.audio_stop_sound(Scr.scr_snd_switchsong(self))
+	LevelAudio.stop_music(self)
 
 
 # from objects/obj_levelmanager/Other_15.gml
 ## Plays the hurry-up warning while the timer is in its warning range.
 ## GM.other is unused. There are no overrides.
 func _user_5() -> void:
-	if G.timer > 0.0 and G.timer < 101.0:
-		GM.audio_stop_sound(Scr.scr_snd_hurryup(self))
-		GM.audio_play_sound(Scr.scr_snd_hurryup(self), 1.0, false)
+	LevelAudio.hurry_warning(self)
 
 
 # from objects/obj_levelmanager/Other_16.gml
 ## Selects the current camera-follow object type.
 ## GM.other is unused. There are no overrides.
 func _user_6() -> void:
-	if GM.instance_exists(A.obj_mario):
-		follow = A.obj_mario
-	elif GM.instance_exists(A.obj_player_goal_parent):
-		follow = A.obj_player_goal_parent
-	elif GM.instance_exists(A.obj_doormario):
-		follow = A.obj_doormario
-	elif GM.instance_exists(A.obj_doormario_exit):
-		follow = A.obj_doormario_exit
-	elif GM.instance_exists(A.obj_mario_temp):
-		follow = A.obj_mario_temp
-	elif GM.instance_exists(A.obj_player_warp):
-		follow = A.obj_player_warp
-	elif GM.instance_exists(A.obj_frozenmario):
-		follow = A.obj_frozenmario
-	elif GM.instance_exists(A.obj_slider):
-		follow = A.obj_slider
-	else:
-		follow = null  # GML: -4（noone）
+	LevelCamera.select_target(self)
 
 
 # from objects/obj_levelmanager/Other_17.gml
 ## Moves the level camera toward the player.
 ## GM.other is unused. There are no overrides.
 func _user_7() -> void:
-	if GM.instance_exists(A.obj_mario):
-		if GM.point_distance(x, y, GM.instance_find(A.obj_mario, 0).x, (GM.instance_find(A.obj_mario, 0).y + 32.0)) > 6.0:
-			move_towards_point(GM.instance_find(A.obj_mario, 0).x, (GM.instance_find(A.obj_mario, 0).y + 32.0), 6.0)
-			if camlock == 1.0 and y == ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) - 16.0):
-				y = ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) - 16.0)
-		else:
-			fallow_mario = 0.0
-			speed = 0.0
-	elif GM.instance_exists(follow):
-		if GM.point_distance(x, y, GM.instance_find(follow, 0).x, (GM.instance_find(follow, 0).y + 32.0)) > 6.0:
-			move_towards_point(GM.instance_find(follow, 0).x, (GM.instance_find(follow, 0).y + 32.0), 6.0)
-			if camlock == 1.0 and y == ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) - 16.0):
-				y = ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) - 16.0)
-		else:
-			fallow_mario = 0.0
-			speed = 0.0
+	LevelCamera.move_toward_subject(self)
 
 
 # from objects/obj_levelmanager/Other_18.gml
@@ -965,18 +849,7 @@ func _user_7() -> void:
 ## GM.other is unused. There are no overrides.
 func _user_8() -> void:
 	var obj  # 局部变量提升（GML 的 var 是函数作用域）
-	if y < ((Scr.__view_get(self, 3, 0.0) / 2.0) - 1.0):
-		y = (Scr.__view_get(self, 3, 0.0) / 2.0)
-		if vspeed < 0.0:
-			vspeed = 0.0
-	elif y > ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) + 1.0) and alarm[11] != -1.0:
-		y = (GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0))
-		if vspeed > 0.0:
-			vspeed = 0.0
-	elif y > ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) + 9.0):
-		y = ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) + 8.0)
-		if vspeed > 0.0:
-			vspeed = 0.0
+	LevelCamera.clamp_vertical_position(self)
 	match real_time:
 		1.0:
 			if real_time_ready == 1.0:
@@ -1061,71 +934,14 @@ func _user_8() -> void:
 ## Draws the HUD for the classic game styles.
 ## GM.other is unused. There are no overrides.
 func _user_9() -> void:
-	s_pink_coins = Scr.scr_pink_coins(self)
-	match G.apariencia:
-		Scr.SMB:
-			GM.draw_set_font(G.wdigits_SMB)
-		Scr.SMB3:
-			GM.draw_set_font(G.wdigits_SMB3)
-		Scr.SMW:
-			GM.draw_set_font(G.wdigits)
-		Scr.SMB2:
-			GM.draw_set_font(G.wdigits_SMB2)
-	GM.draw_set_colour(GM.c_white)
-	GM.draw_set_alpha(1.0)
-	if G.dsm == 0.0:
-		GM.draw_sprite_ext(A.spr_coinhud, G.apariencia, (GM.camera_get_view_x(GM.view_get_camera(0)) + 15.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 11.0), 1.0, 1.0, 0.0, GM.c_white, 1.0)
-		GM.draw_text((GM.camera_get_view_x(GM.view_get_camera(0)) + 32.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 11.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, G.coins, 2.0)))
-		if G.apariencia == Scr.SMB3:
-			GM.draw_sprite(A.spr_pmeter, pmeter, (GM.camera_get_view_x(GM.view_get_camera(0)) + 15.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 26.0))
-	else:
-		GM.draw_text((GM.camera_get_view_x(GM.view_get_camera(0)) + 36.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 11.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, G.lives, 2.0)))
-		GM.draw_sprite_ext(Scr.scr_cont_lives(self), G.liveleves, (GM.camera_get_view_x(GM.view_get_camera(0)) + 53.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 4.0), 1.0, 1.0, 0.0, GM.c_white, 1.0)
-		GM.draw_text((GM.camera_get_view_x(GM.view_get_camera(0)) + 36.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 25.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, G.coins, 2.0)))
-		if G.apariencia == Scr.SMB3:
-			GM.draw_sprite(A.spr_pmeter, pmeter, (GM.camera_get_view_x(GM.view_get_camera(0)) + 15.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 40.0))
-	if G.condiciones == 1.0 and editor == 0.0:
-		if G.dsm == 0.0:
-			GM.draw_sprite(A.spr_cond_hud, G.condiciones_count, (GM.camera_get_view_x(GM.view_get_camera(0)) + 58.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 6.0))
-		else:
-			GM.draw_sprite(A.spr_cond_hud, G.condiciones_count, (GM.camera_get_view_x(GM.view_get_camera(0)) + 108.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 6.0))
-	GM.draw_text((GM.camera_get_view_x(GM.view_get_camera(0)) + 257.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 11.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, GM.score, 9.0)))
-	GM.draw_sprite_ext(A.spr_timehud, G.apariencia, (GM.camera_get_view_x(GM.view_get_camera(0)) + 337.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 11.0), 1.0, 1.0, 0.0, GM.c_white, 1.0)
-	GM.draw_text((GM.camera_get_view_x(GM.view_get_camera(0)) + 346.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 11.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, G.timer, 3.0)))
-	if G.pink_coins_total != 0.0 and pink_coins_draw == 1.0:
-		GM.draw_sprite_ext(s_pink_coins, G.pink_coins, (GM.camera_get_view_x(GM.view_get_camera(0)) + 235.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 22.0), 1.0, 1.0, 0.0, GM.c_white, 1.0)
-	GM.draw_set_alpha(1.0)
+	LevelHud.draw_classic(self)
 
 
 # from objects/obj_levelmanager/Other_20.gml
 ## Draws the NSMBU HUD.
 ## GM.other is unused. There are no overrides.
 func _user_10() -> void:
-	s_pink_coins = Scr.scr_pink_coins(self)
-	GM.draw_set_font(G.wdigits_NSMBU)
-	GM.draw_set_colour(GM.c_white)
-	GM.draw_set_alpha(1.0)
-	if G.dsm == 0.0:
-		GM.draw_sprite_ext(A.spr_NSMBU_coinhud, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) + 13.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 10.0), 0.5, 0.5, 0.0, GM.c_white, 1.0)
-		GM.draw_text_transformed((GM.camera_get_view_x(GM.view_get_camera(0)) + 29.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 12.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, G.coins, 2.0)), 0.5, 0.5, 0.0)
-	else:
-		GM.draw_text_transformed((GM.camera_get_view_x(GM.view_get_camera(0)) + 29.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 9.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, G.lives, 2.0)), 0.5, 0.5, 0.0)
-		GM.draw_sprite_ext(A.spr_NSMBU_cont_lives, G.liveleves, (GM.camera_get_view_x(GM.view_get_camera(0)) + 47.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 7.5), 0.5, 0.5, 0.0, GM.c_white, 1.0)
-		GM.draw_sprite_ext(A.spr_NSMBU_coinhud, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) + 13.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 22.0), 0.5, 0.5, 0.0, GM.c_white, 1.0)
-		GM.draw_text_transformed((GM.camera_get_view_x(GM.view_get_camera(0)) + 29.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 25.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, G.coins, 2.0)), 0.5, 0.5, 0.0)
-	if G.condiciones == 1.0 and editor == 0.0:
-		if G.dsm == 0.0:
-			GM.draw_sprite(A.spr_cond_hud, G.condiciones_count, (GM.camera_get_view_x(GM.view_get_camera(0)) + 58.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 6.0))
-		else:
-			GM.draw_sprite(A.spr_cond_hud, G.condiciones_count, (GM.camera_get_view_x(GM.view_get_camera(0)) + 108.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 6.0))
-	GM.draw_set_font(G.wdigits_NSMBU_points)
-	GM.draw_text_transformed((GM.camera_get_view_x(GM.view_get_camera(0)) + 266.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 10.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, GM.score, 9.0)), 0.5, 0.5, 0.0)
-	GM.draw_set_font(G.wdigits_NSMBU)
-	GM.draw_sprite_ext(A.spr_NSMBU_timehud, G.apariencia, (GM.camera_get_view_x(GM.view_get_camera(0)) + 338.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 10.0), 0.5, 0.5, 0.0, GM.c_white, 1.0)
-	GM.draw_text_transformed((GM.camera_get_view_x(GM.view_get_camera(0)) + 348.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 10.0), GM.string_hash_to_newline(Scr.string_add_zeros(self, G.timer, 3.0)), 0.5, 0.5, 0.0)
-	if G.pink_coins_total != 0.0 and pink_coins_draw == 1.0:
-		GM.draw_sprite_ext(s_pink_coins, G.pink_coins, (GM.camera_get_view_x(GM.view_get_camera(0)) + 240.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 24.0), 0.5, 0.5, 0.0, GM.c_white, 1.0)
-	GM.draw_set_alpha(1.0)
+	LevelHud.draw_nsmbu(self)
 
 
 # from objects/obj_levelmanager/Other_21.gml
