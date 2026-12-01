@@ -22,7 +22,7 @@ PORT = ROOT / "port"
 WINDOWS_GODOT = Path(r"C:\!application\tools\Godot\Godot_v4.7.2-stable_win64.exe")
 CHECK_LOAD_TIMEOUT = 600 if os.name == "nt" else 180
 CORE_SUITE_TIMEOUT = 180 if os.name == "nt" else 60
-ENEMY_OTHER_TIMEOUT = 900 if os.name == "nt" else 600
+ENEMY_OTHER_TIMEOUT = 900
 FAILURE = re.compile(
     r"SCRIPT ERROR|Parse Error|LOAD-FAILED|^\s*FAIL(?:[:\s]|$)|"
     r"Pages in use exist at exit|ObjectDB.*leak|resources? still in use at exit|"

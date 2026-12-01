@@ -49,7 +49,7 @@ python tools/run_tests.py --suite test_enemies
   includes the relevant output when a check fails. Windows allows extra time for
   script loading in `check_load` and the core suites.
 - Tier 2 runs up to four independent suites in parallel, including separate enemy
-  group processes. The larger `other` group has a 15-minute timeout on Windows.
+  group processes. The larger `other` group has a 15-minute timeout.
   The single-suite command runs all five groups across all four styles in one
   process with a 30-minute timeout.
 
