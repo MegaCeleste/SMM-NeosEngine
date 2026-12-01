@@ -63,7 +63,7 @@ func show_pause(resume: Callable, restart: Callable, leave: Callable) -> bool:
 	var panel: NativePausePanel = PAUSE.instantiate() as NativePausePanel
 	panel.can_restart = G.session.post_level == 0.0 and (G.session.lives > 1.0 or G.session.challenge_mode == 0.0)
 	panel.can_leave = G.session.lives > 0.0 or G.session.challenge_mode == 0.0
-	panel.leave_label = "Return to editor" if GM.room == A.rm_editor else "Return to main menu"
+	panel.leave_key = &"pause.return_editor" if GM.room == A.rm_editor else &"pause.return_menu"
 	panel.resume_requested.connect(_pause_action.bind(resume))
 	panel.restart_requested.connect(_pause_action.bind(restart))
 	panel.leave_requested.connect(_pause_action.bind(leave))

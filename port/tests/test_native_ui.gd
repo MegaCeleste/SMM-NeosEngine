@@ -15,6 +15,7 @@ func _ready() -> void:
 	get_window().size = Vector2i(1152, 648)
 	NativeUI.enabled_for_tests = true
 	GM.game_start(A.rm_logo)
+	G.config.language = float(Locale.ENGLISH)
 	var persistent: GamePersistence = GM.instance_find(A.obj_persistent, 0) as GamePersistence
 	persistent.alarm[4] = -1.0
 	await get_tree().process_frame
@@ -55,6 +56,11 @@ func _settings() -> void:
 	var slider: HSlider = panel.find_children("*", "HSlider", true, false)[0] as HSlider
 	slider.value = 0.42
 	panel._capture(0)
+	var picker: OptionButton = panel.find_children("*", "OptionButton", true, false)[0] as OptionButton
+	picker.item_selected.emit(4)
+	_check(G.idioma == 4.0 and _button(panel, "完成") != null, "Changing language refreshes Settings in place")
+	_check(_button(panel, "请按一个键") != null, "The active binding prompt is translated")
+	picker.item_selected.emit(Locale.ENGLISH)
 	_key(KEY_K, true)
 	_key(KEY_K, false)
 	_button(panel, "Done").pressed.emit()
@@ -101,7 +107,13 @@ func _browse_and_pause() -> void:
 		return
 	_check(".openwe.json" in list.get_item_text(0) and ".swe" in list.get_item_text(1), "Formats are identified")
 	_check(_button(browser, "Edit") != null, "A v1 file can enter the editor")
+	list.select(1)
 	list.item_selected.emit(1)
+	G.idioma = 0.0
+	_check(_button(browser, "Importar al editor") != null, "An open browser refreshes localized actions")
+	_check("solo lectura" in list.get_item_text(1), "The selected legacy entry gets a translated status")
+	_check(list.is_selected(1), "Switching languages preserves browser selection")
+	G.idioma = float(Locale.ENGLISH)
 	_check(_button(browser, "Import to editor") != null, "A legacy file can enter the editor as an import")
 	_check(_button(browser, "Delete").disabled, "Legacy files are read-only")
 	list.item_selected.emit(0)
@@ -129,7 +141,10 @@ func _browse_and_pause() -> void:
 		_check(Vector2(player.x, player.y) == position, "The paused player stays still through a tick")
 		_button(pause, "Settings").pressed.emit()
 		_check(_visible_panel() is NativeSettingsPanel, "Pause opens nested settings")
-		_button(_visible_panel(), "Done").pressed.emit()
+		G.config.language = 3.0
+		_button(_visible_panel(), "Fatto").pressed.emit()
+		_check(_visible_panel() == pause and _button(pause, "Continua") != null, "Pause refreshes behind Settings")
+		G.config.language = float(Locale.ENGLISH)
 		_button(pause, "Continue").pressed.emit()
 		GM.tick()
 		_check(player._active, "Continue resumes the legacy player on the next tick")

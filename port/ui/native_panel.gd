@@ -5,6 +5,7 @@ extends PanelContainer
 signal dismissed
 
 var body: VBoxContainer
+var _localized_text: Dictionary[Callable, StringName] = {}
 
 
 func _ready() -> void:
@@ -20,13 +21,15 @@ func _ready() -> void:
 	body = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 10)
 	add_child(body)
+	G.config.language_changed.connect(_refresh_locale)
 
 
-func heading(title: String) -> void:
+func heading(title: String) -> Label:
 	var label: Label = Label.new()
 	label.text = title
 	label.add_theme_font_size_override("font_size", 24)
 	body.add_child(label)
+	return label
 
 
 func action(parent: Control, title: String, callback: Callable) -> Button:
@@ -51,7 +54,7 @@ func scrolling_form() -> VBoxContainer:
 	return form
 
 
-func labeled_field(parent: Control, title: String, field: Control) -> void:
+func labeled_field(parent: Control, title: String, field: Control) -> Label:
 	var row: HBoxContainer = HBoxContainer.new()
 	var label: Label = Label.new()
 	label.text = title
@@ -60,6 +63,17 @@ func labeled_field(parent: Control, title: String, field: Control) -> void:
 	field.custom_minimum_size = Vector2(154, 40)
 	row.add_child(field)
 	parent.add_child(row)
+	return label
+
+
+func localize_text(key: StringName, update: Callable) -> void:
+	_localized_text[update] = key
+	update.call(Locale.tr_key(key))
+
+
+func _refresh_locale() -> void:
+	for update: Callable in _localized_text:
+		update.call(Locale.tr_key(_localized_text[update]))
 
 
 func _gui_input(event: InputEvent) -> void:

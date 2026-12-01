@@ -241,11 +241,13 @@ P3 + P4 foundations established.
 1. **`ORIG-BUG` & `UNSURE` Burn-Down**:
    - Triage the `168` `ORIG-BUG` markers across `106` files: fix clear defects (dead code, self/other bbox mixups, typo variables, wrong targets) alongside minimal behavioral regression tests; reclassify intentional quirks into documented mechanics and remove the `ORIG-BUG` tag.
    - Resolve the `47` `UNSURE` markers across `31` files against the runtime contract and remove them.
-2. **Global State (`g.gd`) Decomposition**:
-   - Migrate callers from `G.<var>` to typed `GameConfig`, `LevelState`, `SessionState`, and `EditorState` containers; retire untyped mixed-type globals (`bg_level`, `bonus_obj`, `bowser_obj`, `checkpointroom`).
-3. **Incremental `_res` & `scr_language.gd` Migration**:
-   - Batch-migrate existing `173` `_res` objects into `EntityRegistry` data entries and replace `scr_language.gd` (2,039 lines) numeric string lookups with keyed localization tables (`.csv`/`.po` or JSON).
-4. **Activate Future Extension Seams**:
+2. **Track 5A-1: Global State Governance (complete)**
+   - `G` forwards legacy properties to `GameConfig`, `LevelState`, `SessionState`, and `EditorState`. The Tier 1 state test covers bidirectional access and legacy sentinels.
+3. **Track 5A-2: Localization Tables (complete)**
+   - Five offline JSON catalogs drive native Settings, Pause, and Guardabot. The classic numeric lookup remains compatible and Tier 1 checks every legacy string, catalog keys, fallback, and live panel updates.
+4. **Incremental `_res` Migration**
+   - Batch-migrate the remaining legacy `_res` objects into `EntityRegistry` data entries.
+5. **Activate Future Extension Seams**:
    - Operationalize `ThemeDef` and `PowerupDef` when adding the first post-port theme or player transformation.
 
 ### Parallel Workstreams

@@ -2,45 +2,56 @@ class_name NativeSettingsPanel
 extends NativePanel
 ## Settings backed by the same persistent configuration as the classic UI.
 
-const ACTION_NAMES: Array[String] = ["Up", "Down", "Left", "Right", "Jump", "Spin jump", "Run / grab"]
+const ACTION_KEYS: Array[StringName] = [
+	&"settings.key_up", &"settings.key_down", &"settings.key_left", &"settings.key_right",
+	&"settings.key_jump", &"settings.key_spin_jump", &"settings.key_run",
+]
 
 var _bindings: Array[Button] = []
 var _binding: int = -1
+var _language: OptionButton
 
 
 func _ready() -> void:
 	super._ready()
-	heading("Settings")
+	localize_text(&"settings.title", heading("").set_text)
 	var form: VBoxContainer = scrolling_form()
-	var language: OptionButton = _choices(["Español", "English", "Português", "Italiano", "中文"], int(G.config.language))
-	language.item_selected.connect(_change_language)
-	labeled_field(form, "Language", language)
+	_language = _choices(["Español", "English", "Português", "Italiano", "中文"], Locale.language_index())
+	_language.item_selected.connect(_change_language)
+	localize_text(&"settings.language", labeled_field(form, "", _language).set_text)
 	var volume: HSlider = HSlider.new()
 	volume.max_value = 1.0
 	volume.step = 0.01
 	volume.value = G.config.master_volume
 	volume.value_changed.connect(_change_volume)
-	labeled_field(form, "Master volume", volume)
+	localize_text(&"settings.master_volume", labeled_field(form, "", volume).set_text)
 	var shadows: CheckButton = CheckButton.new()
 	shadows.button_pressed = G.config.shadows == 1.0
 	shadows.toggled.connect(_change_shadows)
-	labeled_field(form, "Shadows", shadows)
+	localize_text(&"settings.shadows", labeled_field(form, "", shadows).set_text)
 	var character: OptionButton = _choices(["Mario", "Luigi", "Toad", "Toadette"], int(G.config.character))
 	character.item_selected.connect(_change_character)
-	labeled_field(form, "Character", character)
+	localize_text(&"settings.character", labeled_field(form, "", character).set_text)
 	var fullscreen: CheckButton = CheckButton.new()
 	fullscreen.button_pressed = G.config.fullscreen == 1.0
 	fullscreen.disabled = OS.has_feature("android")
 	fullscreen.toggled.connect(_change_fullscreen)
-	labeled_field(form, "Fullscreen", fullscreen)
-	for index: int in ACTION_NAMES.size():
+	localize_text(&"settings.fullscreen", labeled_field(form, "", fullscreen).set_text)
+	for index: int in ACTION_KEYS.size():
 		var button: Button = Button.new()
 		button.text = _key_label(_keys()[index])
 		button.pressed.connect(_capture.bind(index))
 		_bindings.append(button)
-		labeled_field(form, ACTION_NAMES[index], button)
-	action(body, "Done", dismissed.emit)
-	language.grab_focus()
+		localize_text(ACTION_KEYS[index], labeled_field(form, "", button).set_text)
+	localize_text(&"common.done", action(body, "", dismissed.emit).set_text)
+	_language.grab_focus()
+
+
+func _refresh_locale() -> void:
+	super._refresh_locale()
+	_language.select(Locale.language_index())
+	if _binding >= 0:
+		_bindings[_binding].text = Locale.tr_key(&"settings.press_key")
 
 
 func _choices(labels: Array[String], selected: int) -> OptionButton:
@@ -82,7 +93,7 @@ func _capture(index: int) -> void:
 	if _binding != -1:
 		_bindings[_binding].text = _key_label(_keys()[_binding])
 	_binding = index
-	_bindings[index].text = "Press a key"
+	_bindings[index].text = Locale.tr_key(&"settings.press_key")
 
 
 func _input(event: InputEvent) -> void:

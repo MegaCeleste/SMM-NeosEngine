@@ -248,6 +248,7 @@ port/
   levels/             # LevelCodecV1, LevelMigrations, LegacySweImporter
   registry/           # EntityDef, EntityRegistry, content definitions
   globals/            # Typed state containers + legacy G bridge
+  localization/       # Offline catalogs and legacy text lookup
   objects/
     core/             # GMObject base extensions, PhysicsActor, EnemyBase, BlockBase, HoldableBase, PowerupBase, BossBase
     player/           # Player controller, movement/swim/climb components, Yoshi, shoes, Link
@@ -272,12 +273,20 @@ port/
 
 ### Global State Governance (`port/globals/g.gd`)
 
-Migrate the `270+` untyped/flat variables in `g.gd` into domain-scoped, strongly typed containers held by a `GameState` coordinator:
-- **`GameConfig`**: Persistent user settings (`shadows`, keybindings, audio gain, locale, touch layout) synced with `ConfigFile`.
-- **`LevelState`**: Current level metadata (`game_style`, `theme`, `night_mode`, `clear_condition`, liquid level, switches active).
-- **`SessionState`**: Active run counters (`coins`, `lives`, `score`, `elapsed_ms`, `checkpoint`, `carried_item`).
-- **`EditorState`**: Current brush, active palette category, zoom, playtest lock, undo/redo history.
-- **`G` Legacy Bridge**: During transition, `G` exposes properties forwarding to these typed containers so unmigrated legacy scripts keep working without mass rewrites.
+The `G` autoload owns four typed state containers. New callers use the corresponding container directly.
+
+- `G.config` (`GameConfig`) holds user preferences such as keybindings, locale, audio, character, shadows, and display settings. `GamePersistence` reads and writes the existing `ConfigFile` keys.
+- `G.level` (`LevelState`) holds the current style, theme, night mode, timer, water motion, clear conditions, switches, checkpoint, and music overrides.
+- `G.session` (`SessionState`) holds run counters, player and mount state, and game flow. Its score property uses the runtime counter shared with legacy callers.
+- `G.editor` (`EditorState`) holds the selected resource, editor activity, local file paths, and Guardabot metadata.
+
+The hand-maintained `G` properties forward legacy reads and writes to these containers. The bridge adapts mixed values such as numeric guest and unsaved-file sentinels, while the containers store strings and typed state. `tools/gen_g.py` prints historical inferred declarations for reference.
+
+### Offline Localization
+
+`port/localization/<language>.json` contains the legacy strings in ID order and a `text` dictionary for native UI keys. Add each new key to all five catalogs. Keep the numeric IDs stable. IDs 0–201 match the GameMaker strings, 202 is the OpenWE shadow label, and 203 is undefined.
+
+Native panels use `Locale.tr_key(&"settings.shadows")` and refresh their labels when `GameConfig.language_changed` fires. The classic UI uses the same catalogs through `Scr.scr_language()` and `Locale.by_legacy_id()`. Missing translations fall back to English. The Windows and Android presets explicitly include the JSON catalogs.
 
 ---
 

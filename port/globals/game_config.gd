@@ -2,6 +2,8 @@ class_name GameConfig
 extends RefCounted
 ## Persistent preferences and profile settings.
 
+signal language_changed
+
 var key_down: float = 0.0
 var key_up: float = 0.0
 var master_volume: float = 0.0
@@ -10,7 +12,11 @@ var controller: float = 0.0
 var key_right: float = 0.0
 var star_effect: float = 0.0
 var hd: float = 0.0
-var language: float = 0.0
+var language: float = 0.0:
+	set(value):
+		if language != value:
+			language = value
+			language_changed.emit()
 var key_left: float = 0.0
 var character: float = 0.0
 var key_run: float = 0.0
