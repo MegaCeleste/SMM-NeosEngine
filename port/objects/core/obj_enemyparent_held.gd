@@ -23,7 +23,7 @@ func _step() -> void:
 	var col_mario_right
 	if y < -20.0 and vspeed < 0.0:
 		y = -20.0
-	if G.bg_level == "underwater" or (G.modo_noche == 1.0 and G.bg_level == "sky") or (G.modo_noche == 1.0 and G.bg_level == "airship") or (GM.instance_exists(A.obj_lava_water) and y > (i_lava_water.y + 16.0) and ((G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach")):
+	if ThemeRegistry.float_physics() or (GM.instance_exists(A.obj_lava_water) and y > (i_lava_water.y + 16.0) and ThemeRegistry.has_water_surface()):
 		swimming = 1.0
 	else:
 		swimming = 0.0

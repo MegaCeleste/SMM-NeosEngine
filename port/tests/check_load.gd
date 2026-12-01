@@ -3,6 +3,9 @@ extends Node
 ## Pass file basenames after -- to check a subset, for example -- obj_koopa obj_mario.
 
 const MINIMUM_SCRIPT_COUNT: int = 1028
+const EXTENSION_SCRIPTS: PackedStringArray = [
+	"res://registry/themes/theme_def.gd", "res://registry/themes/theme_registry.gd",
+]
 
 
 func _ready() -> void:
@@ -15,6 +18,10 @@ func _ready() -> void:
 		"res://ui", "res://globals", "res://localization",
 	]:
 		_collect_scripts(dir, paths)
+	if only.is_empty():
+		for path: String in EXTENSION_SCRIPTS:
+			if not paths.has(path):
+				push_error("LOAD-FAILED " + path)
 	var count: int = 0
 	for path: String in paths:
 		if not only.is_empty() and not only.has(path.get_file().get_basename()):

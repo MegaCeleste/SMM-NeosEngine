@@ -49,6 +49,8 @@ var nopause: float = 0.0
 var modo_noche: float = 0.0
 var angrysun: float = 0.0
 var leveltime: Variant = null
+var ambient_track: int = -1
+var ambient_voice: int = -1
 var levelmusic: Variant = null
 var levelmusic_original: Variant = null
 var levelmusic_temp: Variant = null
@@ -156,13 +158,15 @@ func _step_end() -> void:
 		GM.audio_play_sound(Scr.scr_snd_bowserjr_shell(self), 1.0, true)
 	elif GM.audio_is_playing(Scr.scr_snd_bowserjr_shell(self)) and ((not GM.instance_exists(A.obj_bowserjr_shell)) or (not GM.instance_exists(A.obj_mario))):
 		GM.audio_stop_sound(Scr.scr_snd_bowserjr_shell(self))
-	if G.modo_noche == 1.0 and editor == 0.0 and (G.bg_level == "ghost" or G.bg_level == "underwater"):
+	var theme: ThemeDef = ThemeRegistry.current()
+	LevelAudio.update_ambience(self, theme)
+	if editor == 0.0 and theme.darkness_at(ThemeRegistry.is_night()) > 0.0:
 		if not GM.instance_exists(A.obj_lighting):
 			GM.instance_create(0.0, 0.0, A.obj_lighting)
 	elif GM.instance_exists(A.obj_lighting):
 		for inst in GM.with_list(A.obj_lighting):
 			inst.instance_destroy()
-	if G.condiciones_count == 2.0 and (not GM.instance_exists(A.obj_condiciones)) and ((G.bg_level != "forest" and G.bg_level != "beach") or (GM.instance_exists(A.obj_arrow_lock) and GM.instance_exists(A.obj_lava_water) and GM.instance_find(A.obj_lava_water, 0).y > GM.instance_find(A.obj_arrow_lock, 0).y)):
+	if G.condiciones_count == 2.0 and (not GM.instance_exists(A.obj_condiciones)) and ((not theme.liquid_gates_clear_condition) or (GM.instance_exists(A.obj_arrow_lock) and GM.instance_exists(A.obj_lava_water) and GM.instance_find(A.obj_lava_water, 0).y > GM.instance_find(A.obj_arrow_lock, 0).y)):
 		G.condiciones_count = 0.0
 	if GM.keyboard_check_pressed(GM.vk_control) and GM.instance_find(A.obj_persistent, 0).get("modo_android") == 1.0:
 		if G.key_br == 0.0:
@@ -958,157 +962,11 @@ func _user_10() -> void:
 ## Updates background offsets from level and camera state.
 ## GM.other is unused. There are no overrides.
 func _user_11() -> void:
-	if G.apariencia == Scr.NSMBU and G.bg_level == "ground" and G.modo_noche == 0.0:
-		if editor == 0.0:
-			spd += 0.1
-		else:
-			spd = 0.0
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_camera[0])))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, lerpf(0.0, GM.camera_get_view_x(GM.view_camera[0]), 0.9) - spd)
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, lerpf(0.0, GM.camera_get_view_x(GM.view_camera[0]), 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, lerpf(0.0, GM.camera_get_view_x(GM.view_camera[0]), 0.7))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, lerpf(0.0, GM.camera_get_view_x(GM.view_camera[0]), 0.6))
-		Scr.__background_set(self, Scr.e__BG.X, 5.0, lerpf(0.0, GM.camera_get_view_x(GM.view_camera[0]), 0.5))
-		Scr.__background_set(self, Scr.e__BG.X, 7.0, lerpf(0.0, GM.camera_get_view_x(GM.view_camera[0]), 0.4))
-	elif G.apariencia == Scr.NSMBU and G.modo_noche == 0.0 and editor == 0.0 and (G.bg_level == "sky"):
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-	elif G.apariencia == Scr.NSMBU and G.modo_noche == 1.0 and editor == 0.0 and (G.bg_level == "airship"):
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-	elif G.apariencia == Scr.NSMBU and G.modo_noche == 0.0 and (G.bg_level == "forest"):
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == Scr.NSMBU and G.modo_noche == 0.0 and (editor == 1.0 and (G.bg_level == "sky")):
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == Scr.NSMBU and G.modo_noche == 1.0 and (editor == 1.0 and (G.bg_level == "airship")):
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == Scr.NSMBU and G.bg_level == "snow":
-		if G.modo_noche == 0.0:
-			if editor == 0.0:
-				spd += 0.1
-			else:
-				spd = 0.0
-			Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
-			Scr.__background_set(self, Scr.e__BG.X, 1.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8) - spd))
-			Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-			Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-			Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-			Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-		else:
-			Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-			Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-			Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-			Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-			Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.3))
-	elif G.apariencia == Scr.NSMBU and G.bg_level == "desert" and G.modo_noche == 0.0:
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 1.0))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-	elif G.apariencia == Scr.NSMBU and G.bg_level == "beach" and G.modo_noche == 0.0:
-		if editor == 0.0:
-			spd += 0.1
-		else:
-			spd = 0.0
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 1.0))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9) - spd))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8) - (spd * 2.0)))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7) - (spd * 3.0)))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-	elif G.apariencia == Scr.NSMBU and G.bg_level == "sky" and G.modo_noche == 0.0:
-		if editor == 0.0:
-			spd += 0.1
-		else:
-			spd = 0.0
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 1.0))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == Scr.NSMBU and G.bg_level == "airship" and G.modo_noche == 0.0:
-		if editor == 0.0:
-			spd += 0.1
-		else:
-			spd = 0.0
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6) - spd))
-		Scr.__background_set(self, Scr.e__BG.X, 5.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5) - (spd * 2.0)))
-		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == Scr.NSMBU and G.bg_level == "airship" and G.modo_noche == 1.0:
-		if editor == 0.0:
-			spd += 0.1
-		else:
-			spd = 0.0
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 1.0))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == Scr.NSMBU and G.bg_level == "mountain" and G.modo_noche == 0.0:
-		if editor == 0.0:
-			spd += 0.1
-		else:
-			spd = 0.0
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7 - spd))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-	elif G.apariencia == Scr.NSMBU and G.bg_level == "mountain" and G.modo_noche == 1.0:
-		if editor == 0.0:
-			spd += 0.1
-		else:
-			spd = 0.0
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-		Scr.__background_set(self, Scr.e__BG.X, 4.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-		Scr.__background_set(self, Scr.e__BG.X, 5.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-		Scr.__background_set(self, Scr.e__BG.X, 7.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
-	elif G.apariencia == Scr.NSMBU and G.bg_level == "fall" and G.modo_noche == 0.0:
-		if editor == 0.0:
-			spd += 0.1
-		else:
-			spd = 0.0
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0))))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, ((GM.camera_get_view_x(GM.view_get_camera(0)) * 0.9) - spd))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 3.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-	elif G.apariencia == Scr.NSMBU and G.bg_level != "sky" and G.bg_level != "airship" and G.bg_level != "mountain" and G.bg_level != "fall" and G.bg_level != "ground" and G.bg_level != "snow" and G.bg_level != "desert" and G.bg_level != "beach":
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.8))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.7))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-	elif G.apariencia == Scr.SMW and G.bg_level != "sky" and G.bg_level != "airship":
-		Scr.__background_set(self, Scr.e__BG.X, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.6))
-		Scr.__background_set(self, Scr.e__BG.X, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.5))
-		Scr.__background_set(self, Scr.e__BG.X, 2.0, (GM.camera_get_view_x(GM.view_get_camera(0)) * 0.4))
+	LevelEnvironment.update_parallax(self, ThemeRegistry.current())
+
+
+func _destroy() -> void:
+	LevelAudio.stop_ambience(self)
 
 
 # from objects/obj_levelmanager/Draw_0.gml

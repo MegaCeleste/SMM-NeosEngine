@@ -65,6 +65,7 @@ static func _from_settings(source: Dictionary, title: String) -> Dictionary:
 	for field: String in SETTING_FIELDS:
 		settings[SETTING_FIELDS[field]] = extra.get(field, SETTING_DEFAULTS[field])
 		extra.erase(field)
+	settings["theme"] = ThemeRegistry.canonical_id(settings["theme"], &"ground")
 	var style: int = int(extra.get("apariencia", 2))
 	settings["game_style"] = STYLES[style] if style >= 0 and style < STYLES.size() else style
 	settings["night_mode"] = bool(extra.get("modo_noche", 0))
@@ -107,6 +108,7 @@ static func to_settings(document: Dictionary) -> Dictionary:
 		var value: Variant = settings.get(SETTING_FIELDS[field])
 		if typeof(value) == typeof(SETTING_DEFAULTS[field]) or LevelCodecV1.is_number(value):
 			source[field] = value
+	source["entorno"] = ThemeRegistry.canonical_id(source["entorno"], &"ground")
 	var tags: Variant = meta.get("tags")
 	if LevelCodecV1.is_position(tags):
 		source["etiqueta1"] = clampi(int(tags[0]), -1, 15)

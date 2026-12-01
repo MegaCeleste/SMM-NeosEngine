@@ -20,7 +20,7 @@ static func update_surface(player: PlayerBase, squeeze_margin: float, ignores_ic
 		player.isduck = 1.0
 		player.jumpnow = 0.0
 	player.canjump = 0.0 if squeezed else 1.0
-	var icy: bool = G.modo_noche == 1.0 and G.bg_level == "snow"
+	var icy: bool = ThemeRegistry.is_night() and ThemeRegistry.current().night_slippery
 	if not icy and not ignores_ice:
 		icy = _floor_at(player, A.obj_block_ice) or _floor_at(player, A.obj_icecoin)
 	player.snow = 1.0 if icy else 0.0

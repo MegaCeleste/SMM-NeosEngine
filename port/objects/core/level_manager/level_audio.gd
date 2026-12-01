@@ -41,3 +41,40 @@ static func update_mix(level: LevelManager) -> void:
 	GM.audio_sound_gain(level.levelmusic, music_volume, 0.0)
 	GM.audio_sound_gain(Scr.scr_snd_starman(level), temporary_volume, 0.0)
 	GM.audio_sound_gain(Scr.scr_snd_switchsong(level), temporary_volume, 0.0)
+
+
+static func apply_theme(owner: GMObject, theme: ThemeDef, imported: bool) -> void:
+	if theme.background.is_valid():
+		theme.background.call(owner, imported)
+	var music: Callable = theme.music
+	if imported and theme.imported_music.is_valid():
+		music = theme.imported_music
+	elif ThemeRegistry.is_night() and theme.night_music.is_valid():
+		music = theme.night_music
+	if music.is_valid():
+		var track: Variant = music.call(owner)
+		for level: LevelManager in GM.with_list(A.obj_levelmanager):
+			level.levelmusic = track
+
+
+static func editor_track(owner: GMObject, theme: ThemeDef) -> Variant:
+	return theme.editor_music.call(owner) if theme.editor_music.is_valid() else null
+
+
+static func update_ambience(level: LevelManager, theme: ThemeDef) -> void:
+	var track: int = theme.night_ambience if ThemeRegistry.is_night() else theme.day_ambience
+	if level.editor != 0.0:
+		track = -1
+	if track == level.ambient_track:
+		return
+	stop_ambience(level)
+	level.ambient_track = track
+	if track >= 0:
+		level.ambient_voice = GM.audio_play_sound(track, 0.0, true)
+
+
+static func stop_ambience(level: LevelManager) -> void:
+	if level.ambient_voice >= 0:
+		GM.audio_stop_sound(level.ambient_voice)
+	level.ambient_voice = -1
+	level.ambient_track = -1

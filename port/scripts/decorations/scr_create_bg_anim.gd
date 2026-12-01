@@ -8,6 +8,8 @@ static func scr_create_bg_anim(me: GMObject) -> Variant:
 	if GM.instance_exists(A.obj_bganimator):
 		for inst in GM.with_list(A.obj_bganimator):
 			inst.instance_destroy()
+	if not ThemeRegistry.current().legacy_background_animation:
+		return null
 	match G.apariencia:
 		Scr.SMB:
 			if G.modo_noche == 1.0:

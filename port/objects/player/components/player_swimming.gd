@@ -75,13 +75,13 @@ static func leave_surface(player: PlayerBase) -> void:
 
 
 static func _has_water_surface(include_beach: bool) -> bool:
-	return (G.bg_level == "forest" and G.modo_noche == 0.0) or (include_beach and G.bg_level == "beach")
+	return ThemeRegistry.has_water_surface() and (include_beach or ThemeRegistry.current().late_surface_entry)
 
 
 static func _can_enter(player: PlayerBase, include_beach: bool) -> bool:
 	if player.isswim != 0.0:
 		return false
-	if G.bg_level == "underwater" or (G.bg_level == "castle" and G.modo_noche == 1.0):
+	if ThemeRegistry.current().full_swim_at(ThemeRegistry.is_night()):
 		return true
 	if not _has_water_surface(include_beach):
 		return false
@@ -104,3 +104,14 @@ static func _splash_on_entry(player: PlayerBase) -> void:
 	var water: GMObject = GM.instance_find(A.obj_lava_water, 0)
 	if water != null and player.bbox_bottom - 8.0 > water.y - 12.0 and G.apariencia != Scr.SMB:
 		GM.instance_create(player.x, water.y - 26.0, A.obj_splash_agua)
+
+
+static func touches_hazard(player: PlayerBase) -> bool:
+	var liquid: ThemeDef.Liquid = ThemeRegistry.current().liquid_at(ThemeRegistry.is_night())
+	if liquid != ThemeDef.Liquid.LAVA and liquid != ThemeDef.Liquid.POISON:
+		return false
+	var surface: GMObject = GM.instance_find(A.obj_lava_water, 0)
+	if surface == null:
+		return false
+	var shoe_margin: float = 12.0 if GM.instance_exists(A.obj_kuribo_drybones) else 0.0
+	return player.y + 32.0 >= surface.y + shoe_margin

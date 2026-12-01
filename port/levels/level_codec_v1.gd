@@ -73,6 +73,14 @@ static func validate(value: Variant) -> Result:
 			if not record is Dictionary or not _valid_record(field, record):
 				return Result.new({}, "Invalid record in %s." % field)
 	var normalized: Dictionary = document.duplicate()
+	var settings: Dictionary = document["settings"]
+	if settings.has("theme"):
+		var theme_id: String = ThemeRegistry.canonical_id(settings["theme"])
+		if theme_id.is_empty():
+			return Result.new({}, "Unknown level theme.")
+		settings = settings.duplicate()
+		settings["theme"] = theme_id
+		normalized["settings"] = settings
 	var entities: Array[Dictionary] = []
 	for entity: Dictionary in document["entities"]:
 		if String(entity["id"]).begins_with("legacy:") and entity.get("kind", "entity") == "entity":

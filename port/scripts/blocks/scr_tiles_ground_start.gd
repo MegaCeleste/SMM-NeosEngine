@@ -6,7 +6,7 @@ extends RefCounted
 # from scripts/scr_tiles_ground_start/scr_tiles_ground_start.gml
 static func scr_tiles_ground_start(me: GMObject) -> Variant:
 	if G.apariencia == Scr.SMB:
-		match G.bg_level:
+		match ThemeRegistry.tileset_id():
 			"ground":
 				return A.spr_SMB_ground
 			"underground":
@@ -42,7 +42,7 @@ static func scr_tiles_ground_start(me: GMObject) -> Variant:
 			_:
 				return A.spr_SMB_ground
 	elif G.apariencia == Scr.SMB3:
-		match G.bg_level:
+		match ThemeRegistry.tileset_id():
 			"ground":
 				if G.modo_noche == 1.0:
 					return A.spr_SMB3_ground_night
@@ -96,7 +96,7 @@ static func scr_tiles_ground_start(me: GMObject) -> Variant:
 			_:
 				return A.spr_ground
 	elif G.apariencia == Scr.SMW:
-		match G.bg_level:
+		match ThemeRegistry.tileset_id():
 			"ground":
 				return A.spr_ground
 			"underground":
@@ -135,7 +135,7 @@ static func scr_tiles_ground_start(me: GMObject) -> Variant:
 			_:
 				return A.spr_ground
 	elif G.apariencia == Scr.NSMBU:
-		match G.bg_level:
+		match ThemeRegistry.tileset_id():
 			"ground":
 				if G.modo_noche == 1.0:
 					return A.spr_NSMBU_ground_night
@@ -193,7 +193,7 @@ static func scr_tiles_ground_start(me: GMObject) -> Variant:
 				else:
 					return A.spr_NSMBU_ground13
 	if G.apariencia == Scr.SMB2:
-		match G.bg_level:
+		match ThemeRegistry.tileset_id():
 			"ground":
 				return me.get("spr_SMB2_ground")
 			"underground":

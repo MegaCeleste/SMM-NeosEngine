@@ -539,7 +539,7 @@ func _step() -> void:
 					# break (end of switch)
 		if y < -96.0:
 			y = -96.0
-		elif ((bbox_top - 32.0) > GM.room_height) and (G.bg_level != "castle"):
+		elif ((bbox_top - 32.0) > GM.room_height) and not ThemeRegistry.current().ignore_bottom_boundary:
 			if (G.powerup == 24.0) and (doublejump != -1.0):
 				doublejump = -1.0
 				vspeed = -4.5
@@ -551,10 +551,7 @@ func _step() -> void:
 				for inst in GM.with_list(GM.instance_create(x, (GM.room_height - 32.0), A.obj_deadmario)):
 					inst.visible = false
 				instance_destroy()
-		elif (GM.instance_exists(A.obj_lava_water) and (((G.bg_level == "castle") or ((G.bg_level == "forest") and (G.modo_noche == 1.0))) and (((y + 32.0) >= GM.instance_find(A.obj_lava_water, 0).y) and (not GM.instance_exists(A.obj_kuribo_drybones))))) or (GM.instance_exists(A.obj_lava_water) and (((G.bg_level == "castle") or ((G.bg_level == "forest") and (G.modo_noche == 1.0))) and (((y + 32.0) >= (GM.instance_find(A.obj_lava_water, 0).y + 12.0)) and GM.instance_exists(A.obj_kuribo_drybones)))):
-			GM.instance_create(x, y, A.obj_deadmario)
-			instance_destroy()
-		elif GM.instance_exists(A.obj_lava_water) and ((G.bg_level == "mountain") and (G.modo_noche == 1.0)) and (((y + 32.0) >= GM.instance_find(A.obj_lava_water, 0).y) and (not GM.instance_exists(A.obj_kuribo_drybones))) or (GM.instance_exists(A.obj_lava_water) and ((G.bg_level == "mountain") and (G.modo_noche == 1.0)) and (((y + 32.0) >= (GM.instance_find(A.obj_lava_water, 0).y + 12.0)) and GM.instance_exists(A.obj_kuribo_drybones))):
+		elif PlayerSwimming.touches_hazard(self):
 			GM.instance_create(x, y, A.obj_deadmario)
 			instance_destroy()
 		PlayerSwimming.enter_after_hazard_checks(self)
@@ -1479,7 +1476,7 @@ func _user_1() -> void:
 		alarm[0] = 4.0
 		alarm[4] = 15.0
 		if (collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_hurtsolid2, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solidphy, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) == null):
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				vspeed = -2.675
 			else:
 				vspeed = (-(4.225 - (2.55 * isswim)))
@@ -1563,7 +1560,7 @@ func _user_2() -> void:
 			c_enemy = GM.instance_create(x, y, A.obj_puller)
 			c_enemy.set("held", 1.0)
 			c_enemy.set("obj", hold)
-		elif G.bg_level == "snow":
+		elif ThemeRegistry.current().snow_landing:
 			if suelo_nieve != null or (start_nieve != null or goal_nieve != null):
 				speed = 0.0
 				GM.audio_play_sound(A.snd_SMB2_get, 0.0, false)
@@ -1580,7 +1577,7 @@ func _user_2() -> void:
 		hspeedmax = (1.3 + absf(1 * GM.instance_number(A.obj_invincibility)))
 	if GM.keyboard_check_pressed(G.saltar) and disablecontrols == 0.0 and jumpnow == 0.0 and state < 2.0 and (sprite_index != A.spr_SMB_link_shield or G.yoshi > 0.0):
 		if absf(hspeed) > 2.8:
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				if G.powerup == Scr.cs_hen:
 					vspeed = -3.8
 				else:
@@ -1589,7 +1586,7 @@ func _user_2() -> void:
 				vspeed = -4.8
 			else:
 				vspeed = -4.3
-		elif G.bg_level == "sky" and G.modo_noche == 1.0:
+		elif ThemeRegistry.low_gravity():
 			if G.powerup == Scr.cs_hen:
 				if GM.gm_round(hspeed / 2.0) == 0.0:
 					vspeed = -3.45
@@ -1619,11 +1616,11 @@ func _user_2() -> void:
 	if (GM.keyboard_check_pressed(G.saltar_spin) and G.apariencia == Scr.SMW and disablecontrols == 0.0 and holding == 0.0 and isduck == 0.0 and jumpnow == 0.0 and state < 2.0) or (GM.keyboard_check_pressed(G.saltar_spin) and (G.apariencia == Scr.SMW or G.apariencia == Scr.NSMBU) and disablecontrols == 0.0 and holding == 3.0 and isduck == 0.0 and G.yoshi > 0.0 and vspeed == 0.0 and jumpnow == 0.0 and state < 2.0):
 		image_index = 0.0
 		if absf(hspeed) > 2.8:
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				vspeed = -2.3
 			else:
 				vspeed = -3.3
-		elif G.bg_level == "sky" and G.modo_noche == 1.0:
+		elif ThemeRegistry.low_gravity():
 			if GM.gm_round(hspeed / 2.0) == 0.0:
 				vspeed = -2.3
 			else:
@@ -1664,7 +1661,7 @@ func _user_2() -> void:
 				GM.other = _o2
 	elif (GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 2.0 and jumpnow == 0.0 and state < 2.0) or (GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0 and vspeed != 0.0 and G.apariencia == Scr.SMW and state == 2.0) or (GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0 and G.apariencia != Scr.SMW) or (GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and jumpnow == 0.0 and state < 2.0 and G.apariencia != Scr.SMW and G.powerup != Scr.cs_link):
 		if absf(hspeed) > 2.8:
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				if G.powerup == Scr.cs_hen:
 					vspeed = -3.8
 				else:
@@ -1673,7 +1670,7 @@ func _user_2() -> void:
 				vspeed = -4.8
 			else:
 				vspeed = -4.3
-		elif G.bg_level == "sky" and G.modo_noche == 1.0:
+		elif ThemeRegistry.low_gravity():
 			if G.powerup == Scr.cs_hen:
 				if GM.gm_round(hspeed / 2.0) == 0.0:
 					vspeed = -3.45
@@ -1749,7 +1746,7 @@ func _user_2() -> void:
 			PlayerMovement.friction(self, 0.005 if snow == 1.0 else 0.05)
 		PlayerMovement.limit_ground_speed(self)
 	if state == 2.0 or statedelay > 0.0:
-		if G.modo_noche == 1.0 and G.bg_level == "sky":
+		if ThemeRegistry.low_gravity():
 			if G.powerup == Scr.cs_racoon:
 				if ygrav == 1.0:
 					gravity = 0.04
@@ -2014,7 +2011,7 @@ func _user_3() -> void:
 			c_enemy = GM.instance_create(x, y, A.obj_puller)
 			c_enemy.set("held", 1.0)
 			c_enemy.set("obj", hold)
-		elif G.bg_level == "snow":
+		elif ThemeRegistry.current().snow_landing:
 			GM.audio_play_sound(A.snd_SMB2_get, 0.0, false)
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_puller)):
 				inst.set("snowball", 1.0)

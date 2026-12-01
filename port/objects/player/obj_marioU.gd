@@ -287,7 +287,7 @@ func _step() -> void:
 				# break (end of switch)
 	if y < -96.0:
 		y = -96.0
-	elif ((bbox_top - 32.0) > GM.room_height) and (G.bg_level != "castle"):
+	elif ((bbox_top - 32.0) > GM.room_height) and not ThemeRegistry.current().ignore_bottom_boundary:
 		if (G.powerup == 24.0) and (doublejump != -1.0):
 			doublejump = -1.0
 			vspeed = -4.5
@@ -299,15 +299,9 @@ func _step() -> void:
 			for inst in GM.with_list(GM.instance_create(x, (GM.room_height - 32.0), A.obj_deadmario)):
 				inst.visible = false
 			instance_destroy()
-	elif (GM.instance_exists(A.obj_lava_water) and (((G.bg_level == "castle") or ((G.bg_level == "forest") and (G.modo_noche == 1.0))) and (((y + 32.0) >= GM.instance_find(A.obj_lava_water, 0).y) and (not GM.instance_exists(A.obj_kuribo_drybones))))) or (GM.instance_exists(A.obj_lava_water) and (((G.bg_level == "castle") or ((G.bg_level == "forest") and (G.modo_noche == 1.0))) and (((y + 32.0) >= (GM.instance_find(A.obj_lava_water, 0).y + 12.0)) and GM.instance_exists(A.obj_kuribo_drybones)))):
-		if G.bg_level == "castle":
-			G.dead_type = 2.0
-		elif G.bg_level == "forest":
-			G.dead_type = 1.0
-		GM.instance_create(x, y, A.obj_deadmario)
-		instance_destroy()
-	elif GM.instance_exists(A.obj_lava_water) and ((G.bg_level == "mountain") and (G.modo_noche == 1.0)) and (((y + 32.0) >= GM.instance_find(A.obj_lava_water, 0).y) and (not GM.instance_exists(A.obj_kuribo_drybones))) or (GM.instance_exists(A.obj_lava_water) and ((G.bg_level == "mountain") and (G.modo_noche == 1.0)) and (((y + 32.0) >= (GM.instance_find(A.obj_lava_water, 0).y + 12.0)) and GM.instance_exists(A.obj_kuribo_drybones))):
-		G.dead_type = 2.0
+	elif PlayerSwimming.touches_hazard(self):
+		var liquid: ThemeDef.Liquid = ThemeRegistry.current().liquid_at(ThemeRegistry.is_night())
+		G.dead_type = 1.0 if liquid == ThemeDef.Liquid.POISON else 2.0
 		GM.instance_create(x, y, A.obj_deadmario)
 		instance_destroy()
 	PlayerSwimming.enter_after_hazard_checks(self)
@@ -675,7 +669,7 @@ func _step_end() -> void:
 										image_index = 1.0
 							else:
 								sprite_index = A.spr_NSMBU_mario_helice_fly
-								if G.bg_level == "sky" and G.modo_noche == 1.0:
+								if ThemeRegistry.low_gravity():
 									image_speed = 0.6
 								else:
 									image_speed = 0.9
@@ -1000,7 +994,7 @@ func _step_end() -> void:
 						image_index = 0.0
 					sprite_index = Scr.scr_NSMBU_walkhold(self)
 					if pmeter < 6.0:
-						if G.bg_level == "snow" and G.modo_noche == 1.0:
+						if ThemeRegistry.is_night() and ThemeRegistry.current().night_slippery:
 							if GM.eq(absf(hspeed), 1.4):
 								image_speed = 1.5
 							else:
@@ -1279,7 +1273,7 @@ func _user_1() -> void:
 			GM.audio_play_sound(GM.choose(A.snd_NSMBU_triplejump_1, A.snd_NSMBU_triplejump_2, A.snd_NSMBU_triplejump_3), 0.0, false)
 			triple_number = 35.0
 		if (collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) == null):
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				vspeed = -2.675
 			else:
 				vspeed = (-((4.225 - (2.55 * isswim))))
@@ -1373,16 +1367,16 @@ func _user_2() -> void:
 		else:
 			triple_jump = 0.0
 		if triple_jump == 3.0:
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				vspeed = -3.65
 			else:
 				vspeed = -4.65
 		elif absf(hspeed) > 2.8:
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				vspeed = -3.3
 			else:
 				vspeed = -4.3
-		elif G.bg_level == "sky" and G.modo_noche == 1.0:
+		elif ThemeRegistry.low_gravity():
 			if GM.gm_round((hspeed / 2.0)) == 0.0:
 				vspeed = -2.85
 			else:
@@ -1407,7 +1401,7 @@ func _user_2() -> void:
 		triple_jump = 0.0
 		triple_count = 0.0
 		image_index = 0.0
-		if G.bg_level == "sky" and G.modo_noche == 1.0:
+		if ThemeRegistry.low_gravity():
 			if G.powerup == Scr.cs_arcon:
 				vspeed = -3.625
 			else:
@@ -1455,16 +1449,16 @@ func _user_2() -> void:
 		else:
 			triple_jump = 0.0
 		if triple_jump == 3.0:
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				vspeed = -3.65
 			else:
 				vspeed = -4.65
 		elif absf(hspeed) > 2.8:
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				vspeed = -3.3
 			else:
 				vspeed = -4.3
-		elif G.bg_level == "sky" and G.modo_noche == 1.0:
+		elif ThemeRegistry.low_gravity():
 			if GM.gm_round((hspeed / 2.0)) == 0.0:
 				vspeed = -2.85
 			else:
@@ -1538,7 +1532,7 @@ func _user_2() -> void:
 		if fly_cap > 48.0:
 			fly_cap = 0.0
 		else:
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				if fly_cap > 36.0 and vspeed < 0.0:
 					vspeed += 0.05
 				elif vspeed < -2.8:
@@ -1677,7 +1671,7 @@ func _user_2() -> void:
 					vspeed = 0.0
 					arcon_slide += 1.0
 				else:
-					if G.modo_noche == 1.0 and G.bg_level == "sky":
+					if ThemeRegistry.low_gravity():
 						gravity = 0.1
 						if vspeed > 1.0:
 							vspeed = 1.0
@@ -1696,7 +1690,7 @@ func _user_2() -> void:
 								inst.image_speed = 0.8
 						polvo = 0.0
 			if GM.keyboard_check_pressed(G.saltar):
-				if G.modo_noche == 1.0 and G.bg_level == "sky":
+				if ThemeRegistry.low_gravity():
 					vspeed = -2.625
 				else:
 					vspeed = -3.625
@@ -1723,7 +1717,7 @@ func _user_2() -> void:
 						inst.sprite_index = A.spr_NSMBU_smoke_wall
 						inst.direct = 1.0
 			elif GM.keyboard_check_pressed(G.saltar_spin):
-				if G.modo_noche == 1.0 and G.bg_level == "sky":
+				if ThemeRegistry.low_gravity():
 					vspeed = -2.625
 				else:
 					vspeed = -3.625
@@ -1749,7 +1743,7 @@ func _user_2() -> void:
 						inst.sprite_index = A.spr_NSMBU_smoke_wall
 						inst.direct = 1.0
 		else:
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				gravity = 0.05
 				if airspin == 1.0 and vspeed > 0.0:
 					gravity = 0.05
@@ -1855,7 +1849,7 @@ func _user_2() -> void:
 		if squirrel_fly > 8.0:
 			squirrel_fly = 0.0
 		else:
-			if G.bg_level == "sky" and G.modo_noche == 1.0:
+			if ThemeRegistry.low_gravity():
 				if squirrel_fly > 3.0 and vspeed < 0.0:
 					vspeed += 0.15
 				elif vspeed < -2.4:
@@ -2111,7 +2105,7 @@ func _user_9() -> void:
 		else:
 			var c_model = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_modelsolid, false, false)
 			var c_start_goal = collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_groundparent, false, false)
-			if G.bg_level == "ground" or G.bg_level == "forest" or G.bg_level == "beach" or G.bg_level == "fall" or G.bg_level == "snow" or G.bg_level == "sky":
+			if G.bg_level == "ground" or G.bg_level == "forest" or G.bg_level == "beach" or G.bg_level == "fall" or ThemeRegistry.current().snow_landing or G.bg_level == "sky":
 				if c_model != null or c_start_goal != null:
 					Scr.scr_step_sounds(self, 0.0, step_inter)
 				else:

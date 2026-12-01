@@ -47,6 +47,7 @@ TIERS = (
         "test_main", "test_track5b_entities", "test_midpoint_knockback", "test_boot", "test_level", "test_boss_damage",
         "test_output_layout", "test_interpolation_logic", "test_settings", "test_settings_ui",
         "test_level_codec", "test_global_state", "test_localization",
+        "test_theme_registry",
     )) + (
         Suite("test_entity_registry", 180),
         Suite("test_player", 180, ("behavior",)),

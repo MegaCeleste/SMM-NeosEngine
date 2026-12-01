@@ -18,7 +18,7 @@ func _step() -> void:
 		var vx: float = GM.camera_get_view_x(GM.view_get_camera(0))
 		var vy: float = GM.camera_get_view_y(GM.view_get_camera(0))
 		GM.draw_set_colour(GM.c_black)
-		GM.draw_set_alpha(1.0)
+		GM.draw_set_alpha(ThemeRegistry.current().darkness_at(ThemeRegistry.is_night()))
 		GM.draw_rectangle(0.0, 0.0, GM.camera_get_view_width(GM.view_get_camera(0)), GM.camera_get_view_height(GM.view_get_camera(0)), false)
 		GM.gpu_set_blendmode(GM.bm_subtract)
 		GM.draw_set_colour(GM.c_black)

@@ -43,7 +43,7 @@ func _destroy() -> void:
 
 # from objects/obj_powerupparent/Step_0.gml
 func _step() -> void:
-	if G.bg_level == "underwater" or (G.modo_noche == 1.0 and G.bg_level == "sky") or (G.modo_noche == 1.0 and G.bg_level == "airship") or (GM.instance_exists(A.obj_lava_water) and y > (GM.instance_find(A.obj_lava_water, 0).y + 16.0) and ((G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach")):
+	if ThemeRegistry.float_physics() or (GM.instance_exists(A.obj_lava_water) and y > (GM.instance_find(A.obj_lava_water, 0).y + 16.0) and ThemeRegistry.has_water_surface()):
 		swimming = 1.0
 	else:
 		swimming = 0.0
@@ -111,7 +111,7 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 		if collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) != null:
 			GM.instance_create(x, y, A.obj_smoke)
 			instance_destroy()
-		elif G.bg_level == "underwater" or (G.bg_level == "sky" and G.modo_noche == 1.0) or (G.bg_level == "airship" and G.modo_noche == 1.0):
+		elif ThemeRegistry.float_physics():
 			vspeed = -1.8
 		else:
 			vspeed = -3.0

@@ -104,7 +104,7 @@ func _step() -> void:
 # from objects/obj_enemyparent/Step_0.gml
 static func _step_for(me: GMObject) -> void:
 	var _me = me
-	if G.bg_level == "underwater" or (GM.instance_exists(A.obj_lava_water) and (_me.y + 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0)) or (G.modo_noche == 1.0 and G.bg_level == "sky") or (G.modo_noche == 1.0 and G.bg_level == "airship") or (GM.instance_exists(A.obj_lava_water) and _me.y > (GM.instance_find(A.obj_lava_water, 0).y + 4.0) and ((G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach")):
+	if ThemeRegistry.float_physics() or (GM.instance_exists(A.obj_lava_water) and (_me.y + 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0)) or (GM.instance_exists(A.obj_lava_water) and _me.y > (GM.instance_find(A.obj_lava_water, 0).y + 4.0) and ThemeRegistry.has_water_surface()):
 		_me.swimming = 1.0
 	else:
 		_me.swimming = 0.0
@@ -142,7 +142,7 @@ static func _step_for(me: GMObject) -> void:
 # from objects/obj_enemyparent/Alarm_10.gml
 func _alarm_10() -> void:
 	if hspeed == 0.0:
-		if G.bg_level == "underwater" or (G.modo_noche == 1.0 and G.bg_level == "sky") or (G.modo_noche == 1.0 and G.bg_level == "airship") or (GM.instance_exists(A.obj_lava_water) and y > (GM.instance_find(A.obj_lava_water, 0).y + 16.0) and G.bg_level == "forest" and G.modo_noche == 0.0):
+		if ThemeRegistry.float_physics() or (GM.instance_exists(A.obj_lava_water) and y > (GM.instance_find(A.obj_lava_water, 0).y + 16.0) and G.bg_level == "forest" and G.modo_noche == 0.0):
 			hspeed = (0.3 * direct)
 		else:
 			hspeed = (0.5 * direct)
@@ -437,7 +437,7 @@ func _user_2() -> void:
 			hs_water = 0.3
 			hs_normal = 0.5
 	if object_index != A.obj_grinder:
-		if G.bg_level == "underwater" or (G.bg_level == "sky" and G.modo_noche == 1.0) or (G.bg_level == "airship" and G.modo_noche == 1.0):
+		if ThemeRegistry.float_physics():
 			if direct == 1.0 and hspeed > hs_water:
 				hspeed -= 0.08
 				if hspeed <= hs_water:
