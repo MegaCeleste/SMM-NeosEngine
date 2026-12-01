@@ -12,7 +12,7 @@ static func remember(document: Dictionary, unplaced: Dictionary = {}) -> void:
 
 
 static func save(requested_name: String, first_save: bool) -> String:
-	var directory: String = GM._fix_path(G.directorio)
+	var directory: String = GM._fix_path(G.editor.levels_directory)
 	var title: String = requested_name if first_save else LevelFiles.title_of(requested_name)
 	var filename: String = title + LevelCodecV1.EXTENSION
 	if not first_save and requested_name.to_lower().ends_with(".json"):
@@ -29,9 +29,9 @@ static func save(requested_name: String, first_save: bool) -> String:
 	var document: Dictionary = _capture(title, first_save)
 	var failure: String = LevelCodecV1.write(directory.path_join(filename), document)
 	if failure.is_empty():
-		G.save_changes = filename
-		G.last_level = filename
-		G.levelguardabot = filename
+		G.editor.save_filename = filename
+		G.editor.last_level = filename
+		G.editor.guardabot_filename = filename
 		_loaded = document
 	return failure
 
@@ -78,13 +78,15 @@ static func _capture_settings(first_save: bool) -> Dictionary:
 	var goal: GMObject = GM.instance_find(A.obj_ground3, 0)
 	var water: GMObject = GM.instance_find(A.obj_card_bout, 0)
 	return {
-		"user": G.my1, "etiqueta1": G.etiqueta1 if first_save else G.etiqueta1_temp,
-		"etiqueta2": G.etiqueta2 if first_save else G.etiqueta2_temp,
-		"apariencia": G.apariencia, "entorno": G.bg_level, "cronometro": manager.leveltime,
-		"autoavance": G.autoavance, "modo_noche": G.modo_noche,
+		"user": G.config.legacy_profile_author(), "etiqueta1": G.editor.tag_one if first_save else G.editor.loaded_tag_one,
+		"etiqueta2": G.editor.tag_two if first_save else G.editor.loaded_tag_two,
+		"apariencia": G.level.game_style, "entorno": G.level.theme, "cronometro": manager.leveltime,
+		"autoavance": G.level.autoscroll_speed, "modo_noche": G.level.night_mode,
 		"ground2": start.y, "ground3_x": goal.x, "ground3_y": goal.y, "size": GM.room_width,
-		"water_level": water.pos_y, "water_level_limit": water.pos_y_limit, "water_level_speed": G.water_speed,
-		"date": date, "time": time, "condiciones": G.condiciones, "condiciones_type": G.condiciones_type,
-		"condiciones_object": G.condiciones_object, "condiciones_count": G.condiciones_count,
-		"ds_s": G.sounds_level, "meteorites": G.meteoritos, "description": G.desc,
+		"water_level": water.pos_y, "water_level_limit": water.pos_y_limit,
+		"water_level_speed": G.level.water_speed,
+		"date": date, "time": time, "condiciones": G.level.clear_condition_enabled,
+		"condiciones_type": G.level.clear_condition_type,
+		"condiciones_object": G.level.clear_condition_object, "condiciones_count": G.level.clear_condition_count,
+		"ds_s": G.level.sound_table, "meteorites": G.level.meteorites, "description": G.editor.description,
 	}

@@ -353,7 +353,7 @@ func _step_end() -> void:
 		if editor == 0.0:
 			if G.bonus_music > 0.0:
 				if G.bonus_music == 2.0:
-					if not GM.veq(G.bonus_obj, A.obj_lighting) and (not GM.instance_exists(G.bonus_obj)) and G.ef_repeat == 0.0 and (not GM.instance_exists(A.obj_player_goal_parent)) and (not GM.instance_exists(A.obj_deadmario)):
+					if _can_end_music_override(G.level.bonus_trigger, G.level.bonus_trigger_id):
 						GM.audio_stop_sound(levelmusic)
 						match G.powerup:
 							Scr.cs_superball:
@@ -390,7 +390,7 @@ func _step_end() -> void:
 					G.ef_repeat = 0.0
 			if G.boss_music > 0.0:
 				if G.boss_music == 2.0:
-					if not GM.veq(G.bowser_obj, A.obj_lighting) and (not GM.instance_exists(G.bowser_obj)) and G.ef_repeat == 0.0 and (not GM.instance_exists(A.obj_player_goal_parent)) and (not GM.instance_exists(A.obj_deadmario)):
+					if _can_end_music_override(G.level.boss_trigger, G.level.boss_trigger_id):
 						GM.audio_stop_sound(levelmusic)
 						match G.powerup:
 							Scr.cs_superball:
@@ -486,6 +486,16 @@ func _step_end() -> void:
 				mchange = 0.0
 				G.ef_repeat = 0.0
 	LevelAudio.update_mix(self)
+
+
+func _can_end_music_override(trigger: GMObject, object_id: int) -> bool:
+	if object_id == A.obj_lighting or GM.instance_exists(trigger) or GM.instance_exists(object_id):
+		return false
+	return (
+		G.level.ef_repeat == 0.0
+		and not GM.instance_exists(A.obj_player_goal_parent)
+		and not GM.instance_exists(A.obj_deadmario)
+	)
 
 
 # from objects/obj_levelmanager/Alarm_0.gml
@@ -722,7 +732,7 @@ func _room_start() -> void:
 		elif G.timer > 0.0:
 			alarm[2] = 50.0
 		temp_ready = 1.0
-	if GM.room == G.checkpointroom and GM.room != A.rm_guardabot_play and GM.room != A.rm_title:
+	if GM.room == G.level.checkpoint_room and GM.room != A.rm_guardabot_play and GM.room != A.rm_title:
 		if GM.instance_exists(A.obj_checkpoint):
 			var _o3: GMObject = GM.other  # with 块体里调用了 event_user（§3.3 第 17 条）
 			GM.other = self

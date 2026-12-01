@@ -61,8 +61,8 @@ func show_pause(resume: Callable, restart: Callable, leave: Callable) -> bool:
 	if not uses_native_ui() or _panel != null or _settings != null:
 		return false
 	var panel: NativePausePanel = PAUSE.instantiate() as NativePausePanel
-	panel.can_restart = G.postnivel == 0.0 and (G.lives > 1.0 or G.dsm == 0.0)
-	panel.can_leave = G.lives > 0.0 or G.dsm == 0.0
+	panel.can_restart = G.session.post_level == 0.0 and (G.session.lives > 1.0 or G.session.challenge_mode == 0.0)
+	panel.can_leave = G.session.lives > 0.0 or G.session.challenge_mode == 0.0
 	panel.leave_label = "Return to editor" if GM.room == A.rm_editor else "Return to main menu"
 	panel.resume_requested.connect(_pause_action.bind(resume))
 	panel.restart_requested.connect(_pause_action.bind(restart))
@@ -144,20 +144,20 @@ func _pause_action(action: Callable) -> void:
 
 
 func _close_library() -> void:
-	var from_editor: bool = G.press_load == 1.0
+	var from_editor: bool = G.editor.opened_from_editor == 1.0
 	close_panels()
-	G.press_load = 0.0
+	G.editor.opened_from_editor = 0.0
 	GM.room_goto(A.rm_editor if from_editor else A.rm_title)
 
 
 func _load_level(filename: String, editing: bool) -> void:
 	close_panels()
-	G.press_load = 0.0
-	G.levelguardabot = filename
-	G.level_g = 1.0
-	G.nm_play = 0.0
+	G.editor.opened_from_editor = 0.0
+	G.editor.guardabot_filename = filename
+	G.session.guardabot_level = 1.0
+	G.editor.guardabot_play_mode = 0.0
 	if editing:
-		G.last_level = filename
+		G.editor.last_level = filename
 		GM.room_goto(A.rm_editor)
 	else:
 		GM.room_goto(A.rm_guardabot_play)
@@ -210,7 +210,7 @@ func _request_pause() -> void:
 
 
 func _update_touch() -> void:
-	var active: bool = touch_for_tests or (OS.has_feature("android") and G.controles_tactiles == 1.0)
+	var active: bool = touch_for_tests or (OS.has_feature("android") and G.config.touch_controls == 1.0)
 	var level: LevelManager = GM.instance_find(A.obj_levelmanager, 0) as LevelManager if active else null
 	var playable: bool = GM.room in [A.rm_guardabot_play, A.rm_template, A.rm_editor]
 	_touch.visible = playable and level != null and level.editor == 0.0 and _panel == null and _settings == null

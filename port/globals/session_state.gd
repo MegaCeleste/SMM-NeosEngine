@@ -1,0 +1,89 @@
+class_name SessionState
+extends RefCounted
+## Run counters, player state, and game flow.
+
+var challenge_mode_two: float = 0.0
+var argument_relative: bool = false
+var object_depths: Array = []
+var object_id_to_depth: Array = []
+var object_names: Array = []
+var particle_emitters: Array = []
+var particle_system: float = 0.0
+var particle_types: Array = []
+var big_digits: int = -1
+var card: Array = []
+var card_score: float = 0.0
+var carrieditem: float = 0.0
+var carriedsprite: float = 0.0
+var carritedsprite: float = 0.0
+var clear: float = 0.0
+var coin10: float = 0.0
+var coins: float = 0.0
+var cooldown: float = 0.0
+var ctor: String = ""
+var dead_type: float = 0.0
+var died: float = 0.0
+var discord_initialized: bool = false
+var challenge_mode: float = 0.0
+var font_google: int = -1
+var font_google_legacy: int = -1
+var foo: float = 0.0
+var gh: float = 0.0
+var gw: float = 0.0
+var hen_mushroom: float = 0.0
+var init_challenge_mode: float = 0.0
+var inventory: Array = []
+var jump: float = 0.0
+var key_br: float = 0.0
+var keymod: float = 0.0
+var keys: float = 0.0
+var guardabot_level: float = 0.0
+var liveleves: float = 0.0
+var lives: float = 0.0
+var modojuego: float = 0.0
+var n64: float = 0.0
+var nrecord: float = 0.0
+var numbers_lives: int = -1
+var palaceblue: float = 0.0
+var palacegreen: float = 0.0
+var palacered: float = 0.0
+var palaceyellow: float = 0.0
+var play: float = 0.0
+var play_lock: float = 0.0
+var played_levels: Array = []
+var player_trail: float = 0.0
+var postchange: float = 0.0
+var post_level: float = 0.0
+var postx: float = 0.0
+var posty: float = 0.0
+var powerup: float = 0.0
+var pp: float = 0.0
+var record: float = 0.0
+var reserveitem: float = 0.0
+var shallihold: float = 0.0
+var spacekey: float = 0.0
+var ss: float = 0.0
+var star: float = 0.0
+var star_flash: float = 0.0
+var time_digits: int = -1
+var time_digits_white: int = -1
+var ubsi: float = 0.0
+var uhh: float = 0.0
+var ver: String = ""
+var warp_item: float = 0.0
+var warp_x: float = 0.0
+var warp_y: float = 0.0
+var wdigits: int = -1
+var nsmbu_digits_font: int = -1
+var nsmbu_points_font: int = -1
+var smb_digits_font: int = -1
+var smb2_digits_font: int = -1
+var smb3_digits_font: int = -1
+var world: float = 0.0
+var ycolor: float = 0.0
+var yoshi: float = 0.0
+
+## The compatibility runtime owns the built-in GameMaker score counter.
+var score: float:
+	get: return GM.score
+	set(value): GM.score = value

@@ -46,7 +46,7 @@ TIERS = (
     tuple(Suite(name, CORE_SUITE_TIMEOUT) for name in (
         "test_main", "test_boot", "test_level", "test_boss_damage",
         "test_output_layout", "test_interpolation_logic", "test_settings", "test_settings_ui",
-        "test_level_codec",
+        "test_level_codec", "test_global_state",
     )) + (
         Suite("test_entity_registry", 180),
         Suite("test_player", 180, ("behavior",)),

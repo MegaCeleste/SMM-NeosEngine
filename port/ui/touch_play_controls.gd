@@ -75,7 +75,10 @@ func _hit_button(point: Vector2) -> int:
 
 
 func _key(action: int) -> int:
-	var keys: Array[float] = [G.izquierda, G.derecha, G.arriba, G.abajo, G.lanzar_agarrar, G.saltar, G.saltar_spin]
+	var keys: Array[float] = [
+		G.config.key_left, G.config.key_right, G.config.key_up, G.config.key_down,
+		G.config.key_run, G.config.key_jump, G.config.key_spin_jump,
+	]
 	return int(keys[action]) if action >= 0 else 0
 
 

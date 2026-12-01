@@ -60,7 +60,7 @@ func refresh() -> void:
 
 func _select(index: int) -> void:
 	_selected_file = _names[index]
-	var result: LevelCodecV1.Result = LevelFiles.read(_directory(), _selected_file, G.drez)
+	var result: LevelCodecV1.Result = LevelFiles.read(_directory(), _selected_file, G.editor.drez)
 	_update_actions(result.succeeded())
 	if not result.succeeded():
 		_details.text = result.error
@@ -107,7 +107,7 @@ func _delete_level() -> void:
 
 
 func _directory() -> String:
-	return GM._fix_path(G.directorio)
+	return GM._fix_path(G.editor.levels_directory)
 
 
 func _is_legacy(filename: String) -> bool:

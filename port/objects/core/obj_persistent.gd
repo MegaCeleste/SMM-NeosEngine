@@ -22,11 +22,15 @@ var message: String = ""
 var directorio_temp: String = ""
 var leftstick: Array = []
 var gp_stick: Array = []
-var fullscreen: float = 0.0
+var fullscreen: float:
+	get: return G.config.fullscreen
+	set(value): G.config.fullscreen = value
 var shock_enabled: float = 0.0
 var var_time_var: float = 0.0
 var pronto = null
-var filter: float = 1.0
+var filter: float:
+	get: return G.config.display_filter
+	set(value): G.config.display_filter = value
 var mobile_keys: Array = []
 var uni_time = null  # init_shockwave 里赋值
 var uni_mouse_pos = null  # init_shockwave 里赋值
@@ -110,14 +114,14 @@ func _create() -> void:
 	G.sonidos = 1.0
 	G.completed_levels = 0.0
 	G.lives = 0.0
-	G.my1 = 0.0
+	G.config.set_legacy_profile_author(0.0)
 	G.my2 = 0.0
 	G.my3 = -1.0
 	G.my4 = -1.0
 	G.my5 = 0.0
 	G.my6 = -1.0
 	G.my7 = -1.0
-	G.desc = ""
+	G.editor.description = ""
 	G.ss = 0.0
 	G.name_user = ""
 	G.name_users = ""
@@ -138,7 +142,7 @@ func _create() -> void:
 	else:
 		modo_android = 0.0
 		sleep_tm = 10.0
-	G.save_changes = 0.0
+	G.editor.save_filename = ""
 	G.controles_tactiles = 1.0
 	G.sm4j_style = 0.0
 	G.effect_star = 1.0
@@ -189,9 +193,7 @@ func _create() -> void:
 		# GML: global.directorio_temporal = (working_directory + "/temp/")
 		pass
 	else:
-		G.directorio_temp = (GM.working_directory + "Niveles\\")
-		G.directorio = (GM.working_directory + "Niveles\\")
-		G.directorio_temporal = (GM.working_directory + "temp\\")
+		G.editor.levels_directory = (GM.working_directory + "Niveles\\")
 	gamepad = GM.gamepad_is_connected(0)
 	GM.aset(leftstick, 0, 0.0)
 	GM.aset(leftstick, 1, 0.0)
@@ -597,7 +599,7 @@ func _room_start() -> void:
 # from objects/obj_persistent/Other_5.gml
 func _room_end() -> void:
 	var sx: float = GM.instance_find(A.obj_persistent, 0).s
-	G.save_changes = 0.0
+	G.editor.save_filename = ""
 	G.sounds_level = 0.0
 	mode = 1.0
 	back = Scr.background_create_from_surface(self, GM.application_surface, 0.0, 0.0, (G.gw * sx), (G.gh * sx), false, false)
@@ -719,7 +721,7 @@ func save_settings() -> void:
 	config.set_value("settings", "last_level", G.last_level)
 	# ORIG-BUG: 原版写 name_user，读入 name_users。
 	config.set_value("settings", "name_user", G.name_user)
-	config.set_value("settings", "my1", GM.string(G.my1))
+	config.set_value("settings", "my1", GM.string(G.config.legacy_profile_author()))
 	var error: Error = config.save(SETTINGS_PATH)
 	if error != OK:
 		push_warning("无法保存设置：%s（错误 %d）" % [SETTINGS_PATH, error])
@@ -748,9 +750,9 @@ func _load_settings() -> void:
 	value = config.get_value("settings", "name_user", G.name_users)
 	if value is String:
 		G.name_users = value
-	value = config.get_value("settings", "my1", G.my1)
+	value = config.get_value("settings", "my1", G.config.legacy_profile_author())
 	if value is String:
-		G.my1 = value
+		G.config.set_legacy_profile_author(value)
 	GM.audio_master_gain(G.audiomaster)
 
 

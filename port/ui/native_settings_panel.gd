@@ -12,25 +12,24 @@ func _ready() -> void:
 	super._ready()
 	heading("Settings")
 	var form: VBoxContainer = scrolling_form()
-	var language: OptionButton = _choices(["Español", "English", "Português", "Italiano", "中文"], int(G.idioma))
+	var language: OptionButton = _choices(["Español", "English", "Português", "Italiano", "中文"], int(G.config.language))
 	language.item_selected.connect(_change_language)
 	labeled_field(form, "Language", language)
 	var volume: HSlider = HSlider.new()
 	volume.max_value = 1.0
 	volume.step = 0.01
-	volume.value = G.audiomaster
+	volume.value = G.config.master_volume
 	volume.value_changed.connect(_change_volume)
 	labeled_field(form, "Master volume", volume)
 	var shadows: CheckButton = CheckButton.new()
-	shadows.button_pressed = G.shadows == 1.0
+	shadows.button_pressed = G.config.shadows == 1.0
 	shadows.toggled.connect(_change_shadows)
 	labeled_field(form, "Shadows", shadows)
-	var character: OptionButton = _choices(["Mario", "Luigi", "Toad", "Toadette"], int(G.jugador))
+	var character: OptionButton = _choices(["Mario", "Luigi", "Toad", "Toadette"], int(G.config.character))
 	character.item_selected.connect(_change_character)
 	labeled_field(form, "Character", character)
 	var fullscreen: CheckButton = CheckButton.new()
-	var persistent: GamePersistence = _persistence()
-	fullscreen.button_pressed = persistent != null and persistent.fullscreen == 1.0
+	fullscreen.button_pressed = G.config.fullscreen == 1.0
 	fullscreen.disabled = OS.has_feature("android")
 	fullscreen.toggled.connect(_change_fullscreen)
 	labeled_field(form, "Fullscreen", fullscreen)
@@ -53,30 +52,28 @@ func _choices(labels: Array[String], selected: int) -> OptionButton:
 
 
 func _change_language(value: int) -> void:
-	G.idioma = float(value)
+	G.config.language = float(value)
 	_save()
 
 
 func _change_volume(value: float) -> void:
-	G.audiomaster = value
+	G.config.master_volume = value
 	GM.audio_master_gain(value)
 	_save()
 
 
 func _change_shadows(value: bool) -> void:
-	G.shadows = float(value)
+	G.config.shadows = float(value)
 	_save()
 
 
 func _change_character(value: int) -> void:
-	G.jugador = float(value)
+	G.config.character = float(value)
 	_save()
 
 
 func _change_fullscreen(value: bool) -> void:
-	var persistent: GamePersistence = _persistence()
-	if persistent != null:
-		persistent.fullscreen = float(value)
+	G.config.fullscreen = float(value)
 	GM.window_set_fullscreen(value)
 	_save()
 
@@ -106,18 +103,21 @@ func _input(event: InputEvent) -> void:
 
 
 func _keys() -> Array[float]:
-	return [G.arriba, G.abajo, G.izquierda, G.derecha, G.saltar, G.saltar_spin, G.lanzar_agarrar]
+	return [
+		G.config.key_up, G.config.key_down, G.config.key_left, G.config.key_right,
+		G.config.key_jump, G.config.key_spin_jump, G.config.key_run,
+	]
 
 
 func _assign_key(index: int, code: float) -> void:
 	match index:
-		0: G.arriba = code
-		1: G.abajo = code
-		2: G.izquierda = code
-		3: G.derecha = code
-		4: G.saltar = code
-		5: G.saltar_spin = code
-		6: G.lanzar_agarrar = code
+		0: G.config.key_up = code
+		1: G.config.key_down = code
+		2: G.config.key_left = code
+		3: G.config.key_right = code
+		4: G.config.key_jump = code
+		5: G.config.key_spin_jump = code
+		6: G.config.key_run = code
 
 
 func _key_label(code: float) -> String:

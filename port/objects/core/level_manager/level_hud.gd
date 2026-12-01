@@ -14,7 +14,7 @@ static func draw_classic(level: LevelManager) -> void:
 		Scr.SMW:
 			GM.draw_set_font(G.wdigits)
 		Scr.SMB2:
-			GM.draw_set_font(G.wdigits_SMB2)
+			GM.draw_set_font(G.session.smb2_digits_font)
 	GM.draw_set_colour(GM.c_white)
 	GM.draw_set_alpha(1.0)
 	if G.dsm == 0.0:
@@ -35,7 +35,7 @@ static func draw_classic(level: LevelManager) -> void:
 			GM.draw_sprite(A.spr_cond_hud, G.condiciones_count, view.x + 58.0, view.y + 6.0)
 		else:
 			GM.draw_sprite(A.spr_cond_hud, G.condiciones_count, view.x + 108.0, view.y + 6.0)
-	GM.draw_text(view.x + 257.0, view.y + 11.0, _digits(level, GM.score, 9.0))
+	GM.draw_text(view.x + 257.0, view.y + 11.0, _digits(level, G.session.score, 9.0))
 	GM.draw_sprite_ext(A.spr_timehud, G.apariencia, view.x + 337.0, view.y + 11.0, 1.0, 1.0, 0.0, GM.c_white, 1.0)
 	GM.draw_text(view.x + 346.0, view.y + 11.0, _digits(level, G.timer, 3.0))
 	if G.pink_coins_total != 0.0 and level.pink_coins_draw == 1.0:
@@ -74,7 +74,7 @@ static func draw_nsmbu(level: LevelManager) -> void:
 			GM.draw_sprite(A.spr_cond_hud, G.condiciones_count, view.x + 108.0, view.y + 6.0)
 	GM.draw_set_font(G.wdigits_NSMBU_points)
 	GM.draw_text_transformed(
-		view.x + 266.0, view.y + 10.0, _digits(level, GM.score, 9.0), 0.5, 0.5, 0.0
+		view.x + 266.0, view.y + 10.0, _digits(level, G.session.score, 9.0), 0.5, 0.5, 0.0
 	)
 	GM.draw_set_font(G.wdigits_NSMBU)
 	GM.draw_sprite_ext(A.spr_NSMBU_timehud, G.apariencia, view.x + 338.0, view.y + 10.0, 0.5, 0.5, 0.0, GM.c_white, 1.0)
