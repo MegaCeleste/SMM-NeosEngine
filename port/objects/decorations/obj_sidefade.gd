@@ -15,22 +15,18 @@ func _create() -> void:
 
 # from objects/obj_sidefade/Draw_0.gml
 func _gm_draw() -> void:
-	var x1: float
-	var x2: float
-	var y1: float
-	var y2: float
+	const OVERSCAN: float = 50.0
+	var camera: int = GM.view_get_camera(0)
+	var view_x: float = GM.camera_get_view_x(camera)
+	var view_y: float = GM.camera_get_view_y(camera)
+	var view_bottom: float = view_y + GM.camera_get_view_height(camera)
+	var travel: float = GM.camera_get_view_width(camera) + OVERSCAN
 	GM.draw_set_color(GM.c_black)
-	x1 = (GM.camera_get_view_x(GM.view_get_camera(0)) + left)
-	x2 = (GM.camera_get_view_x(GM.view_get_camera(0)) + right)
-	y1 = GM.camera_get_view_y(GM.view_get_camera(0))
-	y2 = (GM.camera_get_view_x(GM.view_get_camera(0)) + GM.camera_get_view_height(GM.view_get_camera(0)))  # ORIG-BUG: y2 用的是 camera_get_view_x（应为 _y）
+	GM.draw_rectangle(view_x + left, view_y, view_x + right, view_bottom, false)
 	right += 15.0
 	left += (15.0 * stagetwo)
-	GM.draw_rectangle(x1, y1, x2, y2, false)
-	# ORIG-BUG: "+ 50" 写在 view_get_camera(0) 的括号外面，变成 camera_get_view_width(相机号 + 50)
-	# The legacy transition helper has no callers in the supported room flow.
-	if right > GM.camera_get_view_width(GM.view_get_camera(0) + 50) and stagetwo <= 0.5:  # GML: !stagetwo
+	if right > travel and stagetwo <= 0.5:
 		stagetwo = 1.0
 		GM.room_goto(int(goal))
-	if left > GM.camera_get_view_width(GM.view_get_camera(0) + 50):
+	if left > travel:
 		instance_destroy()

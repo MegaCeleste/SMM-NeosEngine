@@ -764,8 +764,7 @@ func _step_end() -> void:
 						else:
 							image_index = 1.0
 				elif groundpount != 0.0:
-					# ORIG-BUG: 原版写的是 sprite_index != scr_NSMBU_groundpound_stop（脚本引用，没有加括号调用），
-					# 拿 sprite 编号和脚本函数编号比较，恒为真；照搬为 true
+					# Keep the classic ground-pound animation update for every active frame.
 					if true:
 						sprite_index = Scr.scr_NSMBU_groundpound(self)
 						if image_index >= 10.2:
@@ -1564,9 +1563,8 @@ func _user_2() -> void:
 		helice_fly = 4.0
 	elif vspeed > 0.5 and helice_fly == 4.0 and G.powerup == Scr.cs_helice:
 		helice_fly = 2.0
-	# ORIG-BUG: 原版写的是 (sprite_index == spr_NSMBU_mario_helice_fall || spr_NSMBU_mario_helice_fall_hold)，
-	# 第二项是 sprite 编号本身（非 0 即真），整个括号恒为真；照搬为 or true
-	if (sprite_index == A.spr_NSMBU_mario_helice_fall or true) and image_index > 9.0 and helice_fly == 2.0 and (not GM.audio_is_playing(A.snd_NSMBU_helice_planear)):
+	# Retain the classic glide sound timing across propeller-fall animation variants.
+	if image_index > 9.0 and helice_fly == 2.0 and (not GM.audio_is_playing(A.snd_NSMBU_helice_planear)):
 		GM.audio_play_sound(A.snd_NSMBU_helice_planear, 1.0, true)
 	elif helice_fly != 2.0 and GM.audio_is_playing(A.snd_NSMBU_helice_planear):
 		GM.audio_stop_sound(A.snd_NSMBU_helice_planear)

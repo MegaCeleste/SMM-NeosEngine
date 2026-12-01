@@ -95,7 +95,7 @@ static func __background_set_element(me: GMObject, argument0 = null, argument1 =
 			if __isforeground[__i] == true:
 				__depth = __nearestdepth - (__i * __depthinc)
 			else:
-				__depth = (__farthestdepth - __depthinc) - (__slot * __depthinc)  # ORIG-BUG: 这里应是 __i（GMS 生成的脚本原样如此）
+				__depth = (__farthestdepth - __depthinc) - (__i * __depthinc)
 			GM.layer_depth(__slots[__i], __depth)
 		__i += 1.0
 	if __collayer != -1.0:

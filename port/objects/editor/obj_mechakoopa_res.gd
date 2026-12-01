@@ -23,16 +23,5 @@ func _user_0() -> void:
 
 # from objects/obj_mechakoopa_res/Other_11.gml
 func _user_1() -> void:
-	for inst in GM.with_list(GM.instance_create(x, y, A.obj_smoke)):
-		inst.sprite_index = A.spr_effect_transform
-		inst.image_speed = 0.3
-	G.bobomb = 1.0  # ORIG-BUG: this event transforms mechakoopa into bobomb
-	for inst in GM.with_list(GM.instance_create(x, y, A.obj_bobomb_ready_res)):
-		inst.wings = self.wings
-		inst.paracaidas = self.paracaidas
-	if GM.instance_exists(A.obj_card_item):
-		for inst in GM.with_list(A.obj_card_item):
-			if inst.obj == A.obj_bobomb_res:
-				inst.obj = A.obj_bobomb_ready_res
-				inst.obj_draw = 27.0
-	instance_destroy()
+	# Mechakoopa has no alternate editor form.
+	pass

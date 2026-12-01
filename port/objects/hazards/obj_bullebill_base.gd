@@ -100,8 +100,7 @@ func _step() -> void:
 	coli_red = collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_onoffplatform, false, false)
 	coli_blue = collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_onoffplatform_blue, false, false)
 	coli_flip = collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_flipblock, false, false)
-	# ORIG-BUG: 红色开关分支里 y 与 camera_get_view_x + 216 比较（应为 view_y），照搬
-	if (coli_red != null and coli_red.image_index == 1.0 and GM.instance_find(A.obj_levelmanager, 0).editor == 0.0 and x > GM.camera_get_view_x(GM.view_get_camera(0)) and x < (GM.camera_get_view_x(GM.view_get_camera(0)) + 384.0) and y > GM.camera_get_view_y(GM.view_get_camera(0)) and y < (GM.camera_get_view_x(GM.view_get_camera(0)) + 216.0)) or (coli_blue != null and coli_blue.image_index == 1.0 and GM.instance_find(A.obj_levelmanager, 0).editor == 0.0 and x > GM.camera_get_view_x(GM.view_get_camera(0)) and x < (GM.camera_get_view_x(GM.view_get_camera(0)) + 384.0)):
+	if (coli_red != null and coli_red.image_index == 1.0 and GM.instance_find(A.obj_levelmanager, 0).editor == 0.0 and x > GM.camera_get_view_x(GM.view_get_camera(0)) and x < (GM.camera_get_view_x(GM.view_get_camera(0)) + 384.0) and y > GM.camera_get_view_y(GM.view_get_camera(0)) and y < (GM.camera_get_view_y(GM.view_get_camera(0)) + 216.0)) or (coli_blue != null and coli_blue.image_index == 1.0 and GM.instance_find(A.obj_levelmanager, 0).editor == 0.0 and x > GM.camera_get_view_x(GM.view_get_camera(0)) and x < (GM.camera_get_view_x(GM.view_get_camera(0)) + 384.0)):
 		_user_0()
 	if GM.instance_exists(A.obj_lava_water) and (y + 8.0) >= (GM.instance_find(A.obj_lava_water, 0).y - 12.0) and ((G.bg_level == "forest" and G.modo_noche == 0.0) or G.bg_level == "beach") and modo_lava == 0.0:
 		if G.apariencia != Scr.SMB:
@@ -347,16 +346,14 @@ func _user_2() -> void:
 					inst.hspeed = (spd_h - (1.5 * self.swimming))
 					inst.vspeed = (-(spd_v - (1.0 * self.swimming)))
 				i += 1.0
-		# ORIG-BUG: 向右发射时存的仍是 shoot_left（不是 shoot_right），所以 Alarm_0 里对 shoot_right 的检查永远是 0。照搬
 		elif sprout == -69.0 or sprout == -70.0:
-			shoot_left = GM.instance_create(x_pos, y_pos, A.obj_shell_held)
-			shoot_left.mytopid = 1.0
-			shoot_left.sprite_index = sprite
-			shoot_left.hspeed = (2.9 - (1.0 * GM.other.swimming))  # 同上（U14）
-		# ORIG-BUG: 同上，向右也存到 shoot_left
+			shoot_right = GM.instance_create(x_pos, y_pos, A.obj_shell_held)
+			shoot_right.mytopid = 1.0
+			shoot_right.sprite_index = sprite
+			shoot_right.hspeed = (2.9 - (1.0 * GM.other.swimming))  # 同上（U14）
 		else:
-			shoot_left = Scr.scr_sprite_make_object(self, x_pos, y_pos, sprite)
-			for inst in GM.with_list(shoot_left):
+			shoot_right = Scr.scr_sprite_make_object(self, x_pos, y_pos, sprite)
+			for inst in GM.with_list(shoot_right):
 				if inst.object_index == A.obj_cheepcheep or inst.object_index == A.obj_cheepcheep2 or inst.object_index == A.obj_mushroom or inst.object_index == A.obj_1up or inst.object_index == A.obj_star or inst.object_index == A.obj_hen_mushroom or inst.object_index == A.obj_megamushroom:
 					inst.alarm[10] = -1.0
 				if inst.object_index == A.obj_cheepcheep or inst.object_index == A.obj_cheepcheep2:

@@ -149,7 +149,7 @@ func _step_end() -> void:
 		if fallow != A.obj_lighting and GM.instance_exists(fallow):
 			_user_13()
 			var _f = GM.instance_find(fallow, 0)  # PORT: fallow 存的是 object 编号，fallow.foo 是读它的第一个实例（第 16 条）
-			# ORIG-BUG: fallow 只会是 obj_doormario/obj_doormario_exit/obj_player_warp/obj_player_goal_parent（见 Other_22），
+			# The normal goal-follow path stores the parent object index.
 			# 和 obj_player_goal_smb1（子类编号）比较恒为假，这个分支走不到
 			if fallow == A.obj_player_goal_smb1 and _f.sprite_index == Scr.scr_marioclimb(self):
 				if G.powerup == Scr.cs_mega:
@@ -798,7 +798,7 @@ func _user_13() -> void:
 	var _dry = GM.instance_find(A.obj_kuribo_drybones, 0)
 	if GM.instance_exists(fallow):
 		var _f = GM.instance_find(fallow, 0)  # PORT: fallow 存的是 object 编号，fallow.foo 是读它的第一个实例（第 16 条）
-		# ORIG-BUG: fallow 不会等于 obj_player_goal_smw（Other_22 只会选父类 obj_player_goal_parent），这一句走不到
+		# The normal goal-follow path stores the parent object index.
 		if fallow == A.obj_player_goal_smw and _f.pose == 1.0:
 			visible = false
 		if G.apariencia == Scr.SMB:

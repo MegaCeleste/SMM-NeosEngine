@@ -46,7 +46,6 @@ func _alarm_0() -> void:
 	gravity = 0.1
 	alarm[2] = -1.0
 	alarm[3] = -3.0
-	GM.gm_round(x)  # ORIG-BUG: 原版这一行 round(x) 的结果没有使用，是空操作
 
 
 # from objects/obj_lava_lift/Alarm_2.gml

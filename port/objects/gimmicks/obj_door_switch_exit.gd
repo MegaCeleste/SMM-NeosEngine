@@ -30,7 +30,7 @@ func _create() -> void:
 			s_door_switch_close = A.spr_NSMBU_door_switch_close
 			s_door_switch_outline = A.spr_NSMBU_door_switch_outline
 	image_speed = 0.0
-	image_speed = 0.0  # ORIG-BUG: image_speed 赋了两次（obj_door_switch 这里是 image_index = 0），照搬
+	image_index = 0.0
 	returndoor = 0.0  # PORT: 原版就是数字 0（不是 noone）；创建它的 obj_door_switch 紧接着就写成实例
 	get_v = 0.0
 	time_blow = 0.0

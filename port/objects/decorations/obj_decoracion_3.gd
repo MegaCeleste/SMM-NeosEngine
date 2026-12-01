@@ -40,7 +40,7 @@ func _step_end() -> void:
 					else:
 						sprite_index = A.spr_NSMBU_decoracion_3
 				Scr.SMB2:
-					# ORIG-BUG: The SMB2 sprites are absent from the source assets. Keep the current sprite.
+					# Keep the current decoration sprite because SMB2 has no alternate sprite in the source assets.
 					pass
 			match G.bg_level:
 				"ground":

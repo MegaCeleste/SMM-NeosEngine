@@ -282,7 +282,7 @@ func _alarm_0() -> void:
 
 # from objects/obj_thwomp/Alarm_1.gml
 func _alarm_1() -> void:
-	var sprite_l
+	var sprite_l: int = self.sprite_l
 	if salpicadura == 1.0:
 		if GM.instance_exists(A.obj_lava_water):
 			if GM.instance_find(A.obj_lava_water, 0).vspeed != 0.0:
@@ -323,13 +323,11 @@ func _alarm_1() -> void:
 									sprite_l = A.spr_NSMBU_splash_agua
 								_:
 									sprite_l = A.spr_megasplash_water
-				# ORIG-BUG: 上面算出的是局部变量 sprite_l，下面 with 块里的 other.sprite_l 读的是实例变量 sprite_l
-				# （Create 里固定为 spr_SMB3_megasplash_lava，之后没人改），所以水花永远是 SMB3 岩浆水花。照搬：读 self.sprite_l
 				for inst in GM.with_list(GM.instance_create((x - 16.0), (GM.instance_find(A.obj_lava_water, 0).y - 16.0), A.obj_smoke)):
-					inst.sprite_index = self.sprite_l
+					inst.sprite_index = sprite_l
 					inst.depth = -9.0
 				for inst in GM.with_list(GM.instance_create((x + 16.0), (GM.instance_find(A.obj_lava_water, 0).y - 16.0), A.obj_smoke)):
-					inst.sprite_index = self.sprite_l
+					inst.sprite_index = sprite_l
 					inst.depth = -9.0
 				alarm[1] = 12.0
 			else:

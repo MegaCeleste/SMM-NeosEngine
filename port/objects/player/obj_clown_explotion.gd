@@ -17,14 +17,12 @@ func _create() -> void:
 func _collision_obj_block_ice(other: GMObject) -> void:
 	for inst in GM.with_list(other):
 		inst.alarm[0] = 1.0
-	event_user(0)  # ORIG-BUG: 本 object 和父类 obj_smoke 都没有 User Event 0，原版这里是空操作，照搬
 
 
 # from objects/obj_clown_explotion/Collision_obj_block_rock.gml
 func _collision_obj_block_rock(other: GMObject) -> void:
 	for inst in GM.with_list(other):
 		inst.alarm[0] = 1.0
-	event_user(0)  # ORIG-BUG: 本 object 和父类 obj_smoke 都没有 User Event 0，原版这里是空操作，照搬
 
 
 # from objects/obj_clown_explotion/Collision_obj_blockparent.gml
@@ -32,7 +30,6 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 	if other.object_index != A.obj_onoffblock and other.object_index != A.obj_noteblock and other.object_index != A.obj_musicblock and other.object_index != A.obj_noteblock_s:
 		for inst in GM.with_list(other):
 			inst.alarm[2] = 1.0
-	event_user(0)  # ORIG-BUG: 同上，空操作
 
 
 # from objects/obj_clown_explotion/Collision_obj_enemyparent.gml

@@ -77,17 +77,17 @@ func _alarm_0() -> void:
 		return
 	GM.audio_stop_sound(Scr.scr_snd_explode(self))
 	GM.audio_play_sound(Scr.scr_snd_explode(self), 0.0, false)
+	const MUZZLE_RADIUS: float = 8.0
+	var muzzle_x: float = x + MUZZLE_RADIUS + GM.lengthdir_x(MUZZLE_RADIUS, direct)
+	var muzzle_y: float = y + MUZZLE_RADIUS + GM.lengthdir_y(MUZZLE_RADIUS, direct)
 	if G.apariencia == Scr.NSMBU:
 		anim_shoot = 1.0
-	if G.apariencia == Scr.NSMBU:
-		# ORIG-BUG: 生成位置的 y 偏移用的是内置 direction（speed 为 0 时恒为 0）而不是 direct，x 偏移用的是 direct。照搬
-		for inst in GM.with_list(GM.instance_create(((x + 8.0) + GM.lengthdir_x(8.0, direct)), ((y + 8.0) + GM.lengthdir_y(8.0, direction)), A.obj_smoke)):
-			inst.sprite_index = A.spr_NSMBU_cannon_smoke
-			inst.image_speed = 0.5
-			inst.image_angle = self.direct
-			inst.depth = -7.0
-	# ORIG-BUG: 同上，y 偏移用 direction
-	for inst in GM.with_list(GM.instance_create(((x + 8.0) + GM.lengthdir_x(8.0, direct)), ((y + 8.0) + GM.lengthdir_y(8.0, direction)), A.obj_cannonball)):
+		var smoke: GMObject = GM.instance_create(muzzle_x, muzzle_y, A.obj_smoke)
+		smoke.sprite_index = A.spr_NSMBU_cannon_smoke
+		smoke.image_speed = 0.5
+		smoke.image_angle = direct
+		smoke.depth = -7.0
+	for inst: GMObject in GM.with_list(GM.instance_create(muzzle_x, muzzle_y, A.obj_cannonball)):
 		if G.bg_level == "underwater" or (G.modo_noche == 1.0 and G.bg_level == "sky") or (G.modo_noche == 1.0 and G.bg_level == "airship") or (GM.instance_exists(A.obj_lava_water) and inst.y > (GM.instance_find(A.obj_lava_water, 0).y + 16.0) and G.bg_level == "forest" and G.modo_noche == 0.0):
 			inst.motion_set(self.direct, 0.5)
 		else:

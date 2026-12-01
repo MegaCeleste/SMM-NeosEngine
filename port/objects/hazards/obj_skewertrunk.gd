@@ -216,11 +216,9 @@ func _alarm_2() -> void:
 
 # from objects/obj_skewertrunk/Collision_obj_thwomp_b.gml
 func _collision_obj_thwomp_b(other: GMObject) -> void:
-	# ORIG-BUG: 原版 with obj_thwomp_b（不是 with other），碰到一个就让场上全部 obj_thwomp_b 执行 event_user(0)（死亡），照搬
 	var _o: GMObject = GM.other
 	GM.other = self
-	for inst in GM.with_list(A.obj_thwomp_b):
-		inst.event_user(0)
+	other.event_user(0)
 	GM.other = _o
 
 

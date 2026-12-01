@@ -5,7 +5,11 @@ var blend_star: float = 0.0
 var flashAlpha: float = 0.0
 var cp: float = 0.0
 var cp_cont: float = 0.0
-var color: Array = []
+var color: Array[int] = [
+	GM.make_colour_rgb(255.0, 255.0, 72.0),
+	GM.make_colour_rgb(254.0, 138.0, 139.0),
+	GM.make_colour_rgb(102.0, 245.0, 157.0),
+]
 var direct: float = 0.0
 var yview: float = 0.0
 var swimming: float = 0.0
@@ -21,9 +25,6 @@ func _create() -> void:
 	flashAlpha = 1.0
 	cp = 0.0
 	cp_cont = 0.0
-	GM.aset(color, 0.0, GM.make_colour_rgb(255.0, 255.0, 72.0))
-	GM.aset(color, 1.0, GM.make_colour_rgb(254.0, 138.0, 139.0))
-	GM.aset(color, 2.0, GM.make_colour_rgb(102.0, 245.0, 157.0))
 	direct = 1.0
 	yview = (y + 32.0)
 	G.checkpoint = -4.0

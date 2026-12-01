@@ -55,7 +55,7 @@ func _collision_obj_parent_resource(other: GMObject) -> void:
 			wings = 0.0
 			progresivo = 0.0
 			for inst in GM.with_list(other):
-				if GM.variable_instance_exists(inst, "wings") and inst.wings == 1.0:  # ORIG-BUG: original passes object_index instead of instance
+				if GM.variable_instance_exists(inst, "wings") and inst.wings == 1.0:
 					self.wings = 1.0
 			if other.object_index == A.obj_fireflower_res or other.object_index == A.obj_superflower_res or other.object_index == A.obj_frogsuit_res or other.object_index == A.obj_hen_mushroom_res or other.object_index == A.obj_cap_res:
 				progresivo = other.progresivo

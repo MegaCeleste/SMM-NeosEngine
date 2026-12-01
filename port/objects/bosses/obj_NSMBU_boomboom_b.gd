@@ -36,12 +36,7 @@ func _create() -> void:
 # from objects/obj_NSMBU_boomboom_b/Step_2.gml
 func _step_end() -> void:
 	if hspeed != 0.0 and fly == 0.0 and sprite_index != A.spr_NSMBU_boomboom_standup_b:
-		# ORIG-BUG: 赋值后立即比较，下一分支恒为假。
 		prevhspeed = hspeed
-		if hspeed != prevhspeed:
-			hspeed = (GM.gm_sign(hspeed) * 4.0)
-			if gravity == 0.0:
-				vspeed = -2.0
 		if (not GM.instance_exists(A.obj_mario)) or GM.instance_find(A.obj_mario, 0).x < x:
 			hspeed -= 0.0448
 			if hspeed < (-1.8 * increment):
@@ -54,7 +49,7 @@ func _step_end() -> void:
 					inst.image_xscale = 2.0
 					inst.image_yscale = 2.0
 				polvo = 0.0
-			# ORIG-BUG: 左侧阈值是 -0.9，右侧是 1.8；保留原文。
+			# Preserve the asymmetric animation thresholds for the large Boom Boom's two run directions.
 			if hspeed <= -0.9:
 				sprite_index = A.spr_NSMBU_boomboom_run_b
 			else:

@@ -234,26 +234,12 @@ func _alarm_10() -> void:
 					sprite_index = A.spr_floruga_angry_head
 				Scr.NSMBU:
 					sprite_index = A.spr_NSMBU_floruga_angry_head
-			# ORIG-BUG: 循环里改的是自己的 sprite_index（应是 mybody[i].sprite_index），照搬
-			i = 1.0
-			while i < seg:
-				match G.apariencia:
-					Scr.SMB:
-						sprite_index = A.spr_SMB_floruga_angry_body
-					Scr.SMB3:
-						sprite_index = A.spr_SMB3_floruga_angry_body
-					Scr.SMW:
-						sprite_index = A.spr_floruga_angry_body
-					Scr.NSMBU:
-						sprite_index = A.spr_NSMBU_floruga_angry_body
-				i += 1.0
+			_set_angry_body_sprites()
 		moving = 1.0
-		i = 0.0
-		while i < 4.0:
-			# ORIG-BUG: 循环 i=0..3，mybody[0] 在 GML 里是数组补的 0，with (0) 作用于 object 编号 0 的实例，且第 4 节身体不处理；照搬
-			for inst in GM.with_list(mybody[int(i)]):
-				inst.set("direct", -1.0)
-			i += 1.0
+		for index: int in range(1, mybody.size()):
+			if GM.instance_exists(mybody[index]):
+				var body: GMObject = mybody[index]
+				body.direct = -1.0
 		super._alarm_10()
 		# PORT: 原版 event_user(15)，本类及父类链都没有 user 15 事件，GML 里是空操作，直接省略
 	else:
@@ -322,22 +308,29 @@ func _user_1() -> void:
 			Scr.NSMBU:
 				sprite_index = A.spr_NSMBU_floruga_angry_head
 				alarm[2] = 20.0
-		i = 1.0
-		while i < seg:
-			if GM.instance_exists(mybody[int(i)]):
-				match G.apariencia:
-					Scr.SMB:
-						mybody[int(i)].sprite_index = A.spr_SMB_floruga_angry_body
-					Scr.SMB3:
-						mybody[int(i)].sprite_index = A.spr_SMB3_floruga_angry_body
-					Scr.SMW:
-						mybody[int(i)].sprite_index = A.spr_floruga_angry_body
-					Scr.NSMBU:
-						mybody[int(i)].sprite_index = A.spr_NSMBU_floruga_angry_body
-			i += 1.0
+		_set_angry_body_sprites()
 		amount_previous = 85.0
 		alarm[1] = 1.0
 		alarm[0] = 60.0
+
+
+func _set_angry_body_sprites() -> void:
+	var angry_sprite: int
+	match G.apariencia:
+		Scr.SMB:
+			angry_sprite = A.spr_SMB_floruga_angry_body
+		Scr.SMB3:
+			angry_sprite = A.spr_SMB3_floruga_angry_body
+		Scr.SMW:
+			angry_sprite = A.spr_floruga_angry_body
+		Scr.NSMBU:
+			angry_sprite = A.spr_NSMBU_floruga_angry_body
+		_:
+			return
+	for index: int in range(1, mybody.size()):
+		if GM.instance_exists(mybody[index]):
+			var body: GMObject = mybody[index]
+			body.sprite_index = angry_sprite
 
 
 # from objects/obj_floruga/Other_12.gml

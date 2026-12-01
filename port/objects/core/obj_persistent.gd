@@ -719,7 +719,6 @@ func save_settings() -> void:
 	for key: String in SETTINGS_NUMBERS:
 		config.set_value("settings", key, G.get(key))
 	config.set_value("settings", "last_level", G.last_level)
-	# ORIG-BUG: 原版写 name_user，读入 name_users。
 	config.set_value("settings", "name_user", G.name_user)
 	config.set_value("settings", "my1", GM.string(G.config.legacy_profile_author()))
 	var error: Error = config.save(SETTINGS_PATH)
@@ -747,8 +746,9 @@ func _load_settings() -> void:
 	value = config.get_value("settings", "last_level", G.last_level)
 	if value is String:
 		G.last_level = value
-	value = config.get_value("settings", "name_user", G.name_users)
+	value = config.get_value("settings", "name_user", config.get_value("settings", "name_users", G.name_user))
 	if value is String:
+		G.name_user = value
 		G.name_users = value
 	value = config.get_value("settings", "my1", G.config.legacy_profile_author())
 	if value is String:

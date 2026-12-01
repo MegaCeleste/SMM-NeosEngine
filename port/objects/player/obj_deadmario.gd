@@ -308,14 +308,6 @@ func _user_0() -> void:
 			inst.gravity = 0.0
 			inst.image_index = 0.0
 			inst.alarm[1] = -1.0
-	if GM.instance_exists(A.obj_cheepcheep2):
-		# ORIG-BUG: checks obj_cheepcheep2 but affects obj_cheepcheep
-		for inst in GM.with_list(A.obj_cheepcheep):
-			inst.speed = 0.0
-			inst.image_speed = 0.0
-			inst.gravity = 0.0
-			inst.image_index = 0.0
-			inst.alarm[1] = -1.0
 	if GM.instance_exists(A.obj_chain_chomp_free):
 		for inst in GM.with_list(A.obj_chain_chomp_free):
 			inst.speed = 0.0

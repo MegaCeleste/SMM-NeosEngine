@@ -107,7 +107,6 @@ func _alarm_1() -> void:
 						image_index = 0.0
 					else:
 						image_index = 0.0
-					# ORIG-BUG: 原版此处 break 之后还有一条 image_index = 2（死代码），不会执行
 				"ghost":
 					image_index = 1.0
 				"underground":

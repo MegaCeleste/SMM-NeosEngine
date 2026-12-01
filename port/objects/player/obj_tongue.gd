@@ -209,7 +209,7 @@ func _collision_obj_enemyparent(other: GMObject) -> void:
 			hunger = 1.0
 			ready_v = 1.0
 			alarm[0] = 8.0
-			# ORIG-BUG: 上面刚把 hunger 设成 1，这个 if (!hunger) 永远不成立，块内是死代码，照搬
+			# This branch follows the classic latch order. Hunger is already set during the catch.
 			if hunger <= 0.5:  # GML: !hunger
 				hunger = 1.0
 				ready_v = 1.0

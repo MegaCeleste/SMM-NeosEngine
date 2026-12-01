@@ -21,5 +21,4 @@ func _gm_draw() -> void:
 	GM.draw_sprite(A.spr_letters_white, 5.0, vx + 237.0, vy + 57.0)
 	GM.draw_sprite(A.spr_letters_white, 6.0, vx + 256.0, vy + 57.0)
 	GM.draw_sprite(A.spr_letters_white, 2.0, vx + 273.0, vy + 57.0)
-	# ORIG-BUG: the x coordinate also uses view y.
-	GM.draw_sprite(A.spr_we, 1.0, vy + 214.0, vy + 90.0)
+	GM.draw_sprite(A.spr_we, 1.0, vx + 214.0, vy + 90.0)

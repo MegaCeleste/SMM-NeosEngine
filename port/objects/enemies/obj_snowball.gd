@@ -194,9 +194,8 @@ func _collision_obj_podoboo(other: GMObject) -> void:
 
 # from objects/obj_snowball/Collision_obj_shell.gml
 func _collision_obj_shell(other: GMObject) -> void:
-	# ORIG-BUG: frozen 在条件判断之前就创建，条件不满足时留下一个孤立的 obj_enemyfrozen，照搬
-	var frozen: GMObject = GM.instance_create(other.x, other.y, A.obj_enemyfrozen)
 	if other.sprite_height < 30.0 and other.visible == true:
+		var frozen: GMObject = GM.instance_create(other.x, other.y, A.obj_enemyfrozen)
 		GM.audio_stop_sound(A.snd_NSMBU_snowball_freeze)
 		GM.audio_play_sound(A.snd_NSMBU_snowball_freeze, 0.0, false)
 		for inst in GM.with_list(GM.instance_create(other.x, other.y, A.obj_smoke)):

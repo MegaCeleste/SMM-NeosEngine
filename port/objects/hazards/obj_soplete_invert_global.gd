@@ -44,7 +44,7 @@ func _alarm_0() -> void:
 		if Scr.outside_view(inst) <= 0.5:  # GML: !outside_view()
 			self.sound = 1.0
 	GM.other = _o
-	if GM.instance_exists(A.obj_soplete) and sound == 1.0:  # ORIG-BUG: 这里检查的是 obj_soplete 而不是 obj_soplete_invert，照搬
+	if sound == 1.0:
 		GM.audio_stop_sound(Scr.scr_snd_soplete(self))
 		GM.audio_play_sound(Scr.scr_snd_soplete(self), 0.0, false)
 	sound = 0.0

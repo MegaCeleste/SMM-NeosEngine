@@ -36,7 +36,6 @@ var deltaxspeed = null
 var deltayspeed = null
 var snelheidsfout = null
 var f = null
-var raedy = null  # ORIG-BUG: Step_2 里 ready 拼成了 raedy，见 _step_end
 var posyy = null
 var i = null  # Draw_0 用的是实例变量 i（Create/Step 里的 i 是局部变量）
 
@@ -129,8 +128,7 @@ func _step() -> void:
 			knopen_xspeed[seg] = -2.0
 		elif collision_rectangle((obj_mario_inst.bbox_left - 1.0), (obj_mario_inst.bbox_top + 4.0), obj_mario_inst.bbox_left, (obj_mario_inst.bbox_bottom - 1.0), A.obj_spring_land, true, false) != null:
 			knopen_xspeed[seg] = 2.0
-		# ORIG-BUG: 第四个参数是爪子自己的 bbox_bottom（其余都是 obj_mario.bbox_bottom），照搬
-		col_one_right = collision_rectangle((obj_mario_inst.bbox_left - 1.0), (obj_mario_inst.bbox_top + 4.0), obj_mario_inst.bbox_left, (bbox_bottom - 1.0), A.obj_onewaygate_right, true, false)
+		col_one_right = collision_rectangle((obj_mario_inst.bbox_left - 1.0), (obj_mario_inst.bbox_top + 4.0), obj_mario_inst.bbox_left, (obj_mario_inst.bbox_bottom - 1.0), A.obj_onewaygate_right, true, false)
 		col_one_left = collision_rectangle(obj_mario_inst.bbox_right, (obj_mario_inst.bbox_top + 4.0), (obj_mario_inst.bbox_right + 1.0), (obj_mario_inst.bbox_bottom - 1.0), A.obj_onewaygate_left, true, false)
 		if col_one_right != null:
 			if knopen_xspeed[seg] < 0.0:
@@ -173,7 +171,7 @@ func _step_end() -> void:
 			for inst in GM.with_list(A.obj_mario):
 				inst.inclown = 0.0
 			hold = 0.0
-			raedy = 1.0  # ORIG-BUG: 原版写成 raedy（不是 ready），ready 没有被置 1，照搬
+			ready_v = 1.0
 			alarm[0] = 40.0
 		if GM.instance_exists(A.obj_mario):
 			for inst in GM.with_list(A.obj_mario):
@@ -211,8 +209,7 @@ func _step_end() -> void:
 				alarm[0] = 40.0
 				hold = 0.0
 				sped_claw = knopen_xspeed[seg]
-				# ORIG-BUG: 原版 abs(sped_claw > 2.8)，括号放错，等于 sped_claw > 2.8（向左快速时不算），照搬
-				if absf(1.0 if sped_claw > 2.8 else 0.0) > 0.5:
+				if absf(sped_claw) > 2.8:
 					if G.bg_level == "sky" and G.modo_noche == 1.0:
 						if G.powerup == Scr.cs_hen:
 							for inst in GM.with_list(A.obj_mario):

@@ -1,7 +1,5 @@
 extends "res://objects/ui/obj_parent_resource.gd"
 
-var pararacidas = null
-
 
 # from objects/obj_egg_red_res/Create_0.gml
 func _create() -> void:
@@ -87,7 +85,7 @@ func _user_1() -> void:
 	G.yoshi_egg = 0.0
 	for inst in GM.with_list(GM.instance_create(x, y, A.obj_egg_res)):
 		inst.wings = self.wings
-		inst.pararacidas = self.paracaidas  # ORIG-BUG: 原版字段拼写如此。
+		inst.paracaidas = self.paracaidas
 	if GM.instance_exists(A.obj_card_item):
 		for inst in GM.with_list(A.obj_card_item):
 			if inst.obj == A.obj_egg_red_res:

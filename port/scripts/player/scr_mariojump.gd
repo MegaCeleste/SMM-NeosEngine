@@ -187,11 +187,13 @@ static func scr_mariojump(me: GMObject) -> Variant:
 		if G.jugador == 0.0:
 			match G.powerup:
 				Scr.cs_small:
-					return null  # ORIG-BUG: spr_SMB2_mario_small_jump is not a resource in the original project (undefined variable in GML)
+					# The optional SMB2 sprite is absent from the source assets.
+					return null
 				Scr.cs_big:
 					return A.spr_SMB2_mario_big_jump
 				Scr.cs_fire:
-					return null  # ORIG-BUG: spr_SMB2_mario_fire_jump is not a resource in the original project (undefined variable in GML)
+					# The optional SMB2 sprite is absent from the source assets.
+					return null
 		elif G.jugador == 1.0:
 			match G.powerup:
 				Scr.cs_big:

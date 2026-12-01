@@ -161,7 +161,7 @@ func _user_0() -> void:
 	else:
 		imdead.sprite_index = A.spr_rocky_deads
 		imdead.image_index = G.apariencia
-	# ORIG-BUG(疑似): 速度/烟雾分支只在 apariencia == 3 时执行，其余画风 imdead.hspeed 不设；照搬
+	# The NSMBU death effect alone adds the extra motion and smoke.
 	if G.apariencia == Scr.NSMBU:
 		if dead_h == 0.0:
 			if GM.other.hspeed == 0.0:

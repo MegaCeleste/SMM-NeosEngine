@@ -13,7 +13,6 @@ func _alarm_2() -> void:
 				inst.color = 2.0
 				inst.sprite_index = A.spr_hatch_blue
 		instance_destroy()
-		instance_destroy()  # ORIG-BUG: 重复调用 instance_destroy，照搬（第二次对已销毁实例无效）
 
 
 # from objects/obj_egg_blue/Draw_0.gml

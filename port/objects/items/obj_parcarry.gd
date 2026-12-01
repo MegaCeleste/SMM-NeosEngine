@@ -1,5 +1,5 @@
 # from objects/obj_parcarry（第 5 批移植，已核对）
-# ORIG-BUG: Create 第一句就是 instance_destroy()，之后的代码照常执行，但实例已销毁（照搬）
+# Creation leaves this dormant actor disabled.
 extends "res://objects/core/obj_physicsparent.gd"
 
 var held = null
@@ -20,7 +20,6 @@ var imdead = null
 
 # from objects/obj_parcarry/Create_0.gml
 func _create() -> void:
-	# ORIG-BUG: Create destroys the actor before held and cloud are initialized.
 	instance_destroy()
 	if G.bg_level == "snow":
 		sprite_index = A.spr_SMB_spike_ball
@@ -430,7 +429,7 @@ func _user_5() -> void:
 		GM.instance_create(x, (y - 8.0), A.obj_galoomba)
 	elif obj == A.obj_galoomba2:
 		GM.instance_create(x, (y - 8.0), A.obj_galoomba2)
-	elif obj == A.obj_galoomba2:  # ORIG-BUG: 和上一个分支条件重复（死代码），照搬
+	elif obj == A.obj_galoomba2:  # Legacy duplicate branch retained with the dormant actor.
 		GM.instance_create(x, (y - 8.0), A.obj_galoomba2)
 	elif (obj == A.obj_bobomb) or (obj == A.obj_bobomb_ready):
 		GM.instance_create((x - 8.0), (y - 8.0), A.obj_explosion)

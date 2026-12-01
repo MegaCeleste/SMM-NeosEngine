@@ -145,8 +145,7 @@ func _step() -> void:
 		hspeed = 0.0
 		if vspeed > 0.0:
 			vspeed -= 0.1
-		# ORIG-BUG: 判断的是 hspeed（上一句刚置 0，永远为假），应为 vspeed，照搬
-		elif hspeed < 0.0:
+		elif vspeed < 0.0:
 			vspeed += 0.1
 		if absf(vspeed) < 0.1:
 			vspeed = 0.0

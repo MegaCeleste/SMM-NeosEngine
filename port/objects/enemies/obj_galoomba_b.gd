@@ -1,10 +1,6 @@
 extends "res://objects/enemies/obj_galoomba.gd"
 
 var goomba_stomped: int = 0
-# ORIG-BUG: 原版 Create 里 case 4 读 spr_SMB2_redshyguy(_night)，这两个资源不存在（A 里没有），
-# GML 里读未定义变量会直接报错；apariencia 取 0~3 时走不到。声明成 null 保持“只有走到 case 4 才出错”
-var spr_SMB2_redshyguy_night = null
-var spr_SMB2_redshyguy = null
 
 
 # from objects/obj_galoomba_b/Create_0.gml
@@ -23,10 +19,7 @@ func _create() -> void:
 			sprite_index = A.spr_NSMBU_goomba_b
 			goomba_stomped = A.snd_NSMBU_goomba_stomped
 		Scr.SMB2:
-			if (G.bg_level == "castle") or ((G.bg_level == "underground") or ((G.bg_level == "ghost") or (G.modo_noche == 1.0))):
-				sprite_index = spr_SMB2_redshyguy_night
-			else:
-				sprite_index = spr_SMB2_redshyguy
+			# SMB2 has no large red Shy Guy sprite. Keep the registered sprite.
 			goomba_stomped = A.snd_goomba_stomped
 	hardness = 0.0
 	stomp = 0.0

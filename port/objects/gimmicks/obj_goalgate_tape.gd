@@ -86,8 +86,7 @@ func _user_0() -> void:
 				GM.other = _o
 				bonus_a = 2.0
 				bonus_b = 5.0
-			# ORIG-BUG: 前一个分支已是 mario_y < ystart + 89，这里写成 ystart - 113（大概想写 + 113），永远不成立。照搬
-			elif mario_y < (ystart - 113.0):
+			elif mario_y < (ystart + 113.0):
 				var _o: GMObject = GM.other  # with 块体里调用了 event_user（§3.3 第 17 条）
 				GM.other = self
 				for inst in GM.with_list(myscore):

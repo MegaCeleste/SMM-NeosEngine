@@ -239,6 +239,13 @@ func _collision_obj_mario(other: GMObject) -> void:
 # from objects/obj_axe_smw/Other_10.gml
 func _user_0() -> void:
 	var enemy  # 实例（instance_create 的返回值）
+	# Junior's shell is also an enemy. Convert it before the generic enemy pass.
+	for shell: GMObject in GM.with_list(A.obj_bowserjr_shell):
+		var fallen: GMObject = GM.instance_create(shell.x, shell.y, A.obj_bowserjr_dead_castle)
+		fallen.sprite_index = shell.sprite_index
+		fallen.image_index = shell.image_index
+		fallen.direct = shell.direct
+		GM.instance_destroy(shell)
 	if GM.instance_exists(A.obj_enemyparent):
 		for inst in GM.with_list(A.obj_enemyparent):
 			if inst.object_index == A.obj_boo:
@@ -253,10 +260,6 @@ func _user_0() -> void:
 				enemy.image_index = inst.image_index
 				enemy.direct = inst.direct
 				inst.instance_destroy()
-	if GM.instance_exists(A.obj_bowserjr_shell):
-		GM.instance_create(x, y, A.obj_bowserjr_dead_castle)
-		# ORIG-BUG: 这里不在 with 里，销毁的是斧头自己（不是 obj_bowserjr_shell），生成位置也是斧头的坐标。照搬
-		instance_destroy()
 	if GM.instance_exists(A.obj_bossparent):
 		for inst in GM.with_list(A.obj_bossparent):
 			if inst.object_index == A.obj_SMB_bowser or inst.object_index == A.obj_SMB3_bowser or inst.object_index == A.obj_SMW_bowser or inst.object_index == A.obj_NSMBU_bowser:

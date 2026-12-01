@@ -96,7 +96,7 @@ func _alarm_0() -> void:
 
 # from objects/obj_icicle/Alarm_1.gml
 func _alarm_1() -> void:
-	for inst in GM.with_list(GM.instance_create(xstart, ystart, A.obj_icicle)):
+	for inst in GM.with_list(GM.instance_create(xstart, ystart, object_index)):
 		inst.image_xscale = 0.2
 		inst.image_yscale = 0.2
 		inst.crecer = 1.0

@@ -213,7 +213,6 @@ func _alarm_0() -> void:
 			_obj_write17.expand_open = 0.0
 
 
-# ORIG-BUG: clown speed branches take abs of a boolean; drybones branch reads shoe offset.
 # from objects/obj_editormanager/Alarm_1.gml
 func _alarm_1() -> void:
 	var rastro  # 局部变量提升（GML 的 var 是函数作用域）
@@ -226,7 +225,7 @@ func _alarm_1() -> void:
 				for inst in GM.with_list(_with_target19):
 					inst.instance_destroy()
 				GM.other = _other18
-			if (GM.instance_find(A.obj_yoshi2, 0).visible == true and (absf(GM.instance_find(A.obj_mario, 0).hspeed) > 0.5 or absf(GM.instance_find(A.obj_mario, 0).vspeed) > 0.25)) or (GM.instance_find(A.obj_yoshi2, 0).visible == true and GM.instance_exists(A.obj_clown) and GM.instance_find(A.obj_clown, 0).inmario == 1.0 and ((absf(float(GM.instance_find(A.obj_clown, 0).hspeed > 0.5)) > 0.5) or (absf(float(GM.instance_find(A.obj_clown, 0).vspeed > 0.25)) > 0.5))):
+			if (GM.instance_find(A.obj_yoshi2, 0).visible == true and (absf(GM.instance_find(A.obj_mario, 0).hspeed) > 0.5 or absf(GM.instance_find(A.obj_mario, 0).vspeed) > 0.25)) or (GM.instance_find(A.obj_yoshi2, 0).visible == true and GM.instance_exists(A.obj_clown) and GM.instance_find(A.obj_clown, 0).inmario == 1.0 and ((absf(GM.instance_find(A.obj_clown, 0).hspeed) > 0.5) or (absf(GM.instance_find(A.obj_clown, 0).vspeed) > 0.25))):
 				var _with_target21 = GM.instance_create(GM.instance_find(A.obj_mario, 0).x, GM.instance_find(A.obj_mario, 0).y, A.obj_player_trail)
 				var _other20: GMObject = GM.other
 				GM.other = self
@@ -244,7 +243,7 @@ func _alarm_1() -> void:
 						inst.sprite_capa = GM.instance_find(A.obj_cap_mario, 0).sprite_index
 						inst.index_capa = GM.instance_find(A.obj_cap_mario, 0).image_index
 						inst.direct_capa = GM.instance_find(A.obj_cap_mario, 0).direct
-						inst.depth_capa = 1.0
+						inst.depth_cap = 1.0
 				GM.other = _other20
 		elif GM.instance_exists(A.obj_kuriboshoe) and GM.instance_exists(A.obj_mario):
 			if GM.instance_number(A.obj_player_trail) > 30:
@@ -254,7 +253,7 @@ func _alarm_1() -> void:
 				for inst in GM.with_list(_with_target23):
 					inst.instance_destroy()
 				GM.other = _other22
-			if (GM.instance_find(A.obj_kuriboshoe, 0).visible == true and (absf(GM.instance_find(A.obj_mario, 0).hspeed) > 0.5 or absf(GM.instance_find(A.obj_mario, 0).vspeed) > 0.25)) or (GM.instance_find(A.obj_kuriboshoe, 0).visible == true and GM.instance_exists(A.obj_clown) and GM.instance_find(A.obj_clown, 0).inmario == 1.0 and ((absf(float(GM.instance_find(A.obj_clown, 0).hspeed > 0.5)) > 0.5) or (absf(float(GM.instance_find(A.obj_clown, 0).vspeed > 0.25)) > 0.5))):
+			if (GM.instance_find(A.obj_kuriboshoe, 0).visible == true and (absf(GM.instance_find(A.obj_mario, 0).hspeed) > 0.5 or absf(GM.instance_find(A.obj_mario, 0).vspeed) > 0.25)) or (GM.instance_find(A.obj_kuriboshoe, 0).visible == true and GM.instance_exists(A.obj_clown) and GM.instance_find(A.obj_clown, 0).inmario == 1.0 and ((absf(GM.instance_find(A.obj_clown, 0).hspeed) > 0.5) or (absf(GM.instance_find(A.obj_clown, 0).vspeed) > 0.25))):
 				var _with_target25 = GM.instance_create(GM.instance_find(A.obj_mario, 0).x, GM.instance_find(A.obj_mario, 0).y, A.obj_player_trail)
 				var _other24: GMObject = GM.other
 				GM.other = self
@@ -281,7 +280,7 @@ func _alarm_1() -> void:
 				for inst in GM.with_list(_with_target27):
 					inst.instance_destroy()
 				GM.other = _other26
-			if (GM.instance_find(A.obj_kuribo_drybones, 0).visible == true and (absf(GM.instance_find(A.obj_mario, 0).hspeed) > 0.5 or absf(GM.instance_find(A.obj_mario, 0).vspeed) > 0.25)) or (GM.instance_find(A.obj_kuribo_drybones, 0).visible == true and GM.instance_exists(A.obj_clown) and GM.instance_find(A.obj_clown, 0).inmario == 1.0 and ((absf(float(GM.instance_find(A.obj_clown, 0).hspeed > 0.5)) > 0.5) or (absf(float(GM.instance_find(A.obj_clown, 0).vspeed > 0.25)) > 0.5))):
+			if (GM.instance_find(A.obj_kuribo_drybones, 0).visible == true and (absf(GM.instance_find(A.obj_mario, 0).hspeed) > 0.5 or absf(GM.instance_find(A.obj_mario, 0).vspeed) > 0.25)) or (GM.instance_find(A.obj_kuribo_drybones, 0).visible == true and GM.instance_exists(A.obj_clown) and GM.instance_find(A.obj_clown, 0).inmario == 1.0 and ((absf(GM.instance_find(A.obj_clown, 0).hspeed) > 0.5) or (absf(GM.instance_find(A.obj_clown, 0).vspeed) > 0.25))):
 				var _with_target29 = GM.instance_create(GM.instance_find(A.obj_mario, 0).x, GM.instance_find(A.obj_mario, 0).y, A.obj_player_trail)
 				var _other28: GMObject = GM.other
 				GM.other = self
@@ -290,7 +289,7 @@ func _alarm_1() -> void:
 					inst.sprite_index = GM.instance_find(A.obj_kuribo_drybones, 0).sprite_index
 					inst.image_index = GM.instance_find(A.obj_kuribo_drybones, 0).image_index
 					inst.image_xscale = GM.instance_find(A.obj_mario, 0).direct
-					inst.y_draw = ((inst.y + 16.0) - GM.instance_find(A.obj_kuriboshoe, 0).offset)
+					inst.y_draw = ((inst.y + 16.0) - GM.instance_find(A.obj_kuribo_drybones, 0).offset)
 					inst.image_speed = 0.0
 					inst.sprite_m_yoshi = GM.instance_find(A.obj_kuribo_drybones, 0).m_sprite
 					inst.index_m_yoshi = GM.instance_find(A.obj_kuribo_drybones, 0).m_subimagen
@@ -355,7 +354,7 @@ func _alarm_1() -> void:
 				for inst in GM.with_list(_with_target39):
 					inst.instance_destroy()
 				GM.other = _other38
-			if (GM.instance_find(A.obj_mario, 0).visible == true and (absf(GM.instance_find(A.obj_mario, 0).hspeed) > 0.5 or absf(GM.instance_find(A.obj_mario, 0).vspeed) > 0.25)) or (GM.instance_find(A.obj_mario, 0).visible == true and GM.instance_exists(A.obj_clown) and GM.instance_find(A.obj_clown, 0).inmario == 1.0 and ((absf(float(GM.instance_find(A.obj_clown, 0).hspeed > 0.5)) > 0.5) or (absf(float(GM.instance_find(A.obj_clown, 0).vspeed > 0.25)) > 0.5))):
+			if (GM.instance_find(A.obj_mario, 0).visible == true and (absf(GM.instance_find(A.obj_mario, 0).hspeed) > 0.5 or absf(GM.instance_find(A.obj_mario, 0).vspeed) > 0.25)) or (GM.instance_find(A.obj_mario, 0).visible == true and GM.instance_exists(A.obj_clown) and GM.instance_find(A.obj_clown, 0).inmario == 1.0 and ((absf(GM.instance_find(A.obj_clown, 0).hspeed) > 0.5) or (absf(GM.instance_find(A.obj_clown, 0).vspeed) > 0.25))):
 				var _with_target41 = GM.instance_create(GM.instance_find(A.obj_mario, 0).x, GM.instance_find(A.obj_mario, 0).y, A.obj_player_trail)
 				var _other40: GMObject = GM.other
 				GM.other = self

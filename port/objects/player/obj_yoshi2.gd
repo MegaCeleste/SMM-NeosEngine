@@ -75,8 +75,7 @@ func _create() -> void:
 		mouthholder = int(G.carrieditem)
 		G.carrieditem = GM.noone
 		mouthsprite = int(G.carriedsprite)
-		# ORIG-BUG: 原版清的是 carritedsprite（拼写错误），carriedsprite 没清
-		G.carritedsprite = GM.noone
+		G.carriedsprite = GM.noone
 	s_yoshi_jump = A.spr_yoshi_jump
 	s_yoshi_swallow = A.spr_yoshi_swallow
 	s_yoshi_lick = A.spr_yoshi_lick

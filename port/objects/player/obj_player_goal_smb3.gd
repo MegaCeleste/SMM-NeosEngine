@@ -58,7 +58,7 @@ func _step() -> void:
 			flashAlpha += 0.15
 			if flashAlpha > 0.9:
 				cp_cont = 0.0
-		blend_star = color[int(cp)]  # ORIG-BUG: 本 object 的 Create 没有 event_inherited，color 从未赋值（原版 star_flash == 1 时会读未定义变量）
+		blend_star = color[int(cp)]
 
 
 # from objects/obj_player_goal_smb3/Step_2.gml

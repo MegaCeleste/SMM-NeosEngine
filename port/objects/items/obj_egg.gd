@@ -213,10 +213,7 @@ func _alarm_1() -> void:
 					inst.image_index = self.i
 					inst.alarm[0] = 25.0
 				i += 1.0
-			if G.apariencia == Scr.SMW:  # ORIG-BUG: 在 case 3 里判断 apariencia == 2，恒为假，照搬
-				alarm[2] = 2.0
-			else:
-				instance_destroy()
+			instance_destroy()
 
 
 # from objects/obj_egg/Alarm_2.gml

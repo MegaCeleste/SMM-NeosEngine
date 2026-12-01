@@ -46,12 +46,7 @@ func _destroy() -> void:
 # from objects/obj_NSMBU_boomboom/Step_2.gml
 func _step_end() -> void:
 	if hspeed != 0.0 and fly == 0.0 and sprite_index != A.spr_NSMBU_boomboom_standup:
-		# ORIG-BUG: 赋值后立即比较，下一分支恒为假。
 		prevhspeed = hspeed
-		if hspeed != prevhspeed:
-			hspeed = (GM.gm_sign(hspeed) * 2.0)
-			if gravity == 0.0:
-				vspeed = -2.0
 		if (not GM.instance_exists(A.obj_mario)) or GM.instance_find(A.obj_mario, 0).x < x:
 			hspeed -= 0.0224
 			if hspeed < (-0.9 * increment):

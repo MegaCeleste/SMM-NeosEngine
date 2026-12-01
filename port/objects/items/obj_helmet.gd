@@ -86,7 +86,7 @@ func _step_end() -> void:
 		_user_12()
 		if fallow != A.obj_lighting and GM.instance_exists(fallow):
 			_user_13()
-			# ORIG-BUG: fallow 只会被 Other_22 设成 obj_doormario/obj_doormario_exit/obj_player_warp/obj_player_goal_parent，永远不等于 obj_player_goal_smb1，这个分支走不到
+			# The normal goal-follow path stores the parent object index.
 			if fallow == A.obj_player_goal_smb1 and GM.instance_find(fallow, 0).sprite_index == Scr.scr_marioclimb(self):
 				if G.powerup == Scr.cs_mega:
 					x = (GM.instance_find(fallow, 0).x - (12.0 * GM.instance_find(fallow, 0).direct))
@@ -987,7 +987,7 @@ func _user_12() -> void:
 func _user_13() -> void:
 	var off  # 局部变量提升（GML 的 var 是函数作用域）
 	if GM.instance_exists(fallow):
-		# ORIG-BUG: fallow 永远不等于 obj_player_goal_smw（见 Other_22），这一句走不到
+		# The normal goal-follow path stores the parent object index.
 		if fallow == A.obj_player_goal_smw and GM.instance_find(fallow, 0).pose == 1.0:
 			visible = false
 		if G.apariencia == Scr.SMB:

@@ -405,8 +405,7 @@ func _user_2() -> void:
 				img_pendiente1 = 199.0
 				img_rock = 20.0
 				img_pinchos = 107.0
-				# ORIG-BUG: original repeats img_pinchos here instead of setting img_cloud.
-				img_pinchos = 107.0
+				img_cloud = 104.0
 				img_hidden_block = 8.0
 		"castle":
 			if G.modo_noche == 1.0:

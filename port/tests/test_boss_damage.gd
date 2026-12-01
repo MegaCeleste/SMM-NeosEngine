@@ -128,6 +128,7 @@ func _junior_shell(m: GMObject, style: int, big: bool = false) -> void:
 		ok(b.get("hitpoints") == 2.0, "NSMBU Junior 受伤期间重复踩不扣 HP")
 		_event0(b, "_alarm_2", m)
 		ok(b.sprite_index == A.spr_NSMBU_bowserjr_shell_inside, "NSMBU Alarm 2 切到收壳动画")
+		ok(b.image_index == 0.0 and b.image_speed == 0.5, "Junior starts the shell animation from its first frame")
 		_event0(b, "_animation_end", m)
 		ok(b.alarm[7] == 1.0, "收壳动画结束安排转换")
 	else:
@@ -217,6 +218,23 @@ func _hp_projectile_threshold(style: int) -> void:
 		GM.instance_destroy(b)
 
 
+func _ceiling_limited_jump(style: int) -> void:
+	var boss: GMObject = _new_boss(BOWSERS[style])
+	if style == Scr.NSMBU:
+		boss.state = 1.0
+		boss.jump = 1.0
+	boss.image_index = 0.0
+	boss.vspeed = 0.0
+	var base: GMObject = GM.instance_create(boss.x, boss.bbox_top, A.obj_bullebill_base)
+	base.sprite_index = A.spr_SMB_mario_small_idle
+	base.y += boss.bbox_top - 2.0 - base.bbox_top
+	# SMW Alarm 5 and the other styles' Alarm 0 all reduce the jump under a low ceiling.
+	_event0(boss, "_alarm_5" if style == Scr.SMW else "_alarm_0", boss)
+	ok(GM.eq(boss.vspeed, -0.5), "Style %d limits a jump under the launcher" % style)
+	GM.instance_destroy(base)
+	GM.instance_destroy(boss)
+
+
 func _ready() -> void:
 	GM.auto_tick = false
 	for style: int in 4:
@@ -230,6 +248,7 @@ func _ready() -> void:
 		_junior_shell(m, style)
 		_projectiles(m, style)
 		_hp_projectile_threshold(style)
+		_ceiling_limited_jump(style)
 		if style == 3:
 			_junior_shell(m, style, true)
 			_big_junior_threshold(m)

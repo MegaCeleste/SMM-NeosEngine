@@ -159,11 +159,6 @@ func _user_0() -> void:
 			GM.other = self
 			if inst.object_index == A.obj_koopa or inst.object_index == A.obj_koopa_red or inst.object_index == A.obj_buzzybeetle or inst.object_index == A.obj_spiny or inst.object_index == A.obj_galoomba or inst.object_index == A.obj_snow_ball_held or inst.object_index == A.obj_shell_held:
 				inst.event_user(5)
-			elif inst.object_index == A.obj_galoomba and G.apariencia == Scr.SMW:  # ORIG-BUG: 上一个分支已含 obj_galoomba，此分支永远走不到
-				for inst2 in GM.with_list(GM.instance_create((inst.x - 8.0), inst.y, A.obj_galoomba_hold)):
-					inst2.direct = inst.direct
-					inst2.vspeed = -2.2
-				inst.instance_destroy()
 			elif inst.object_index == A.obj_galoomba2 and G.apariencia == Scr.SMW:
 				for inst2 in GM.with_list(GM.instance_create((inst.x - 8.0), inst.y, A.obj_galoomba_hold2)):
 					inst2.direct = inst.direct

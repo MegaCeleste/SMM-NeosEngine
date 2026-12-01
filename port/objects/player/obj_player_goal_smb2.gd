@@ -6,8 +6,7 @@ var walk: float = 0.0
 
 # from objects/obj_player_goal_smb2/Create_0.gml
 func _create() -> void:
-	# ORIG-BUG: 原版 Create 没有 event_inherited，父类 obj_player_goal_smb3 的 Create 不会执行
-	# DESACTIVARCONTROL
+	# This short goal pose uses its own movement initialization.
 	walk = 0.0
 
 

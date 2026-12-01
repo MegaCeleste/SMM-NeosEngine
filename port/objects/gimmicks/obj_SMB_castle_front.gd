@@ -29,8 +29,7 @@ func _create() -> void:
 			if G.modo_noche == 0.0:
 				image_index = 2.0
 			else:
-				# ORIG-BUG: 夜晚 mountain 这里是 6（obj_SMB_castle、obj_flagpole 同样情况是 8）。照搬
-				image_index = 6.0
+				image_index = 8.0
 		elif G.modo_noche == 1.0:
 			image_index = 9.0
 		else:

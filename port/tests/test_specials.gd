@@ -45,7 +45,7 @@ const GROUPS7: Dictionary = {
 	],
 	"weather": ["obj_rainmaker", "obj_snowmaker", "obj_leafmaker", "obj_firemaker"],
 }
-## obj_sidefade 不测：Draw 里 camera_get_view_width(view_get_camera(0) + 50)（原版 bug）会越界，原版也没有地方创建它
+## The dormant side fade has a focused camera-margin regression in test_main.
 const VARIANTS7: Array[String] = ["plain"]
 const LEAVE7: Array[String] = [
 	"obj_axe_smw", "obj_crystalorb", "obj_hawmask", "obj_goalcard", "obj_flagpole", "obj_SMB_flag",

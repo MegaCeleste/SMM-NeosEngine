@@ -187,33 +187,41 @@ static func scr_marioduck(me: GMObject) -> Variant:
 		if G.jugador == 0.0:
 			match G.powerup:
 				Scr.cs_small:
-					return null  # ORIG-BUG: spr_SMB2_mario_small_duck is not a resource in the original project (undefined variable in GML)
+					# The optional SMB2 sprite is absent from the source assets.
+					return null
 				Scr.cs_big:
 					return A.spr_SMB2_mario_big_duck
 				Scr.cs_fire:
-					return null  # ORIG-BUG: spr_SMB2_mario_fire_duck is not a resource in the original project (undefined variable in GML)
+					# The optional SMB2 sprite is absent from the source assets.
+					return null
 		elif G.jugador == 1.0:
 			match G.powerup:
 				Scr.cs_small:
-					return null  # ORIG-BUG: spr_SMB2_luigi_small_duck is not a resource in the original project (undefined variable in GML)
+					# The optional SMB2 sprite is absent from the source assets.
+					return null
 				Scr.cs_big:
 					return A.spr_SMB2_luigi_big_duck
 				Scr.cs_fire:
-					return null  # ORIG-BUG: spr_SMB2_luigi_fire_duck is not a resource in the original project (undefined variable in GML)
+					# The optional SMB2 sprite is absent from the source assets.
+					return null
 		elif G.jugador == 2.0:
 			match G.powerup:
 				Scr.cs_small:
-					return null  # ORIG-BUG: spr_SMB2_toad_small_duck is not a resource in the original project (undefined variable in GML)
+					# The optional SMB2 sprite is absent from the source assets.
+					return null
 				Scr.cs_big:
 					return A.spr_SMB2_toad_big_duck
 				Scr.cs_fire:
-					return null  # ORIG-BUG: spr_SMB2_toad_fire_duck is not a resource in the original project (undefined variable in GML)
+					# The optional SMB2 sprite is absent from the source assets.
+					return null
 		elif G.jugador == 3.0:
 			match G.powerup:
 				Scr.cs_small:
-					return null  # ORIG-BUG: spr_SMB2_toadette_small_duck is not a resource in the original project (undefined variable in GML)
+					# The optional SMB2 sprite is absent from the source assets.
+					return null
 				Scr.cs_big:
 					return A.spr_SMB2_toadette_big_duck
 				Scr.cs_fire:
-					return null  # ORIG-BUG: spr_SMB2_toadette_fire_duck is not a resource in the original project (undefined variable in GML)
+					# The optional SMB2 sprite is absent from the source assets.
+					return null
 	return null  # GML 走到结尾返回 undefined

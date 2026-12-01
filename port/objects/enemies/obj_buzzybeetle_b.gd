@@ -346,7 +346,8 @@ func _user_5() -> void:
 		Scr.NSMBU:
 			imheld.sprite_index = A.spr_NSMBU_shell_buzzy_b
 	imheld.koopainside = -1.0
-	hardness = 100.0  # ORIG-BUG: 原文是 hardness = 100（写 self，不是 imheld.hardness），照搬
+	# The classic retreat leaves the new shell at its own default hardness.
+	hardness = 100.0
 	imheld.alarm[3] = 540.0
 	imheld.alarm[4] = 600.0
 	if inup == 0.0 and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_solidphy, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 1.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) == null):

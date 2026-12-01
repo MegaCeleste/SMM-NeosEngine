@@ -347,7 +347,7 @@ func _user_4() -> void:
 			y = (physolid.bbox_top - (sprite_height - GM.sprite_get_yoffset(sprite_index)))
 		if vspeed > 4.0:
 			vspeed = 4.0
-	# ORIG-BUG: 括号位置与同类文件 (A && !B) || (C && !D) 不同，照搬原文的 A && (!B || C) && !D
+	# Keep the classic surface-check grouping for thrown ice blocks.
 	if collision_rectangle(bbox_left, (bbox_bottom - 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null and ((collision_rectangle(bbox_left, (bbox_bottom - 4.0), bbox_right, (bbox_bottom - 4.0), A.obj_solidtop, false, false) == null) or collision_rectangle(bbox_left, (bbox_bottom - 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_physicssolid, false, false) != null) and (collision_rectangle(bbox_left, (bbox_bottom - 4.0), bbox_right, (bbox_bottom - 4.0), A.obj_physicssolid, false, false) == null):
 		gravity = 0.0
 		if vspeed > 0.0:

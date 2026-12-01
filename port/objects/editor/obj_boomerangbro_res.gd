@@ -63,7 +63,7 @@ func _user_1() -> void:
 			if GM.instance_exists(A.obj_card_item):
 				for inst in GM.with_list(A.obj_card_item):
 					if inst.obj == A.obj_boomerangbro_res:
-						inst.obj = A.obj_firebro_res  # ORIG-BUG: icebro transform leaves the card pointing to firebro
+						inst.obj = A.obj_icebro_res
 						inst.obj_draw = 223.0
 	instance_destroy()
 

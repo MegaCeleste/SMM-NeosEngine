@@ -10,7 +10,6 @@ var sprite_m_yoshi = null
 var index_m_yoshi = null
 var x_m_yoshi = null
 var y_m_yoshi = null
-var depth_capa = null  # ORIG-BUG: editor manager writes depth_capa; Draw reads depth_cap.
 
 
 # from objects/obj_player_trail/Create_0.gml

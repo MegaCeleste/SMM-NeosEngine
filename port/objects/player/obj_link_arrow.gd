@@ -57,8 +57,14 @@ func _step() -> void:
 				hspeed = 0.0
 	if (GM.instance_exists(A.obj_lava_water) and y > GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "castle") or (GM.instance_exists(A.obj_lava_water) and y > GM.instance_find(A.obj_lava_water, 0).y and G.bg_level == "forest" and G.modo_noche == 1.0):
 		instance_destroy()
-	# ORIG-BUG: 最后一项是 view_y + view_y + 128（应为 view_height），照搬
-	if x < (GM.camera_get_view_x(GM.view_get_camera(0)) - 128.0) or (x > ((GM.camera_get_view_x(GM.view_get_camera(0))) + GM.camera_get_view_width(GM.view_get_camera(0)) + 128.0) and y < (GM.camera_get_view_y(GM.view_get_camera(0))) or y > ((GM.camera_get_view_y(GM.view_get_camera(0))) + GM.camera_get_view_y(GM.view_get_camera(0))) + 128.0):
+	const OFFSCREEN_MARGIN: float = 128.0
+	var camera: int = GM.view_get_camera(0)
+	var view_x: float = GM.camera_get_view_x(camera)
+	var view_y: float = GM.camera_get_view_y(camera)
+	var view_right: float = view_x + GM.camera_get_view_width(camera)
+	var view_bottom: float = view_y + GM.camera_get_view_height(camera)
+	if x < view_x - OFFSCREEN_MARGIN or (x > view_right + OFFSCREEN_MARGIN and y < view_y) \
+			or y > view_bottom + OFFSCREEN_MARGIN:
 		instance_destroy()
 
 

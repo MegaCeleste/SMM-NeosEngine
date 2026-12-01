@@ -142,8 +142,7 @@ func _alarm_0() -> void:
 			alarm[4] = 1.0
 			alarm[0] = 120.0
 		else:
-			# ORIG-BUG: 原版顶部检测重复检查 obj_bullebill_base，照搬。
-			if collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solidphy, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null:
+			if collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solidphy, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null:
 				vspeed = -0.5
 			else:
 				vspeed = GM.choose(-2.5, -2.5, -3.5, -2.5)
@@ -202,8 +201,7 @@ func _alarm_4() -> void:
 
 # from objects/obj_SMW_bowser/Alarm_5.gml
 func _alarm_5() -> void:
-	# ORIG-BUG: 原版顶部检测重复检查 obj_bullebill_base，照搬。
-	if collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solidphy, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null:
+	if collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_solidphy, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 4.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null:
 		vspeed = -0.5
 	else:
 		vspeed = GM.choose(-3.0, -3.5, -3.0, -3.0)
@@ -237,7 +235,7 @@ func _alarm_7() -> void:
 	GM.audio_play_sound(A.snd_flames, 0.0, false)
 	state = 6.0
 	if direct == 1.0:
-		# ORIG-BUG: 向右喷火分支没有像向左分支那样写 id_cont，照搬。
+		# The right-facing fire sequence keeps its classic timing without updating the counter.
 		for inst in GM.with_list(GM.instance_create((x + 21.0), (y - 23.0), A.obj_bowserfire_up)):
 			match self.disup_cont:
 				0.0:

@@ -1,5 +1,4 @@
 extends "res://objects/hazards/obj_icicle.gd"
-# ORIG-BUG: obj_icicle2 / obj_mini_icicle2 没有 Alarm_1，继承 obj_icicle 的 Alarm_1，掉出屏幕后重生出来的是 obj_icicle（不是 icicle2 / mini_icicle2），原版如此，照搬
 
 
 # from objects/obj_icicle2/Create_0.gml

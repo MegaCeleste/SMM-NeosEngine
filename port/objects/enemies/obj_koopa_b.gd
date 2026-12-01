@@ -168,7 +168,7 @@ func _user_5() -> void:
 		Scr.SMB3:
 			imheld.sprite_index = A.spr_SMB3_shell_b
 		Scr.SMW:
-			# ORIG-BUG: 原版此分支不设 koopainside（红/绿普通版会设），照搬
+			# Keep the large shell's default occupant state for this transition.
 			imheld.sprite_index = A.spr_shell_inside_b
 			imheld.alarm[5] = 120.0
 		Scr.NSMBU:

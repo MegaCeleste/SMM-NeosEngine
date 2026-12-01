@@ -81,8 +81,8 @@ func _step() -> void:
 		var b = GM.instance_number(A.obj_bowser_res)
 		var bjr = GM.instance_number(A.obj_bowserjr_res)
 		var boss = (b + bjr)
-		# ORIG-BUG: tuberia limit checks the door-lock card rather than the tuberia card.
-		if (obj == A.obj_pink_coin_res and GM.instance_number(A.obj_pink_coin_res) > 4) or (obj == A.obj_angrysun_res and GM.instance_number(A.obj_angrysun_res) > 0) or (obj == A.obj_checkpoint_res and GM.instance_number(A.obj_checkpoint_res) > 0) or ((obj == A.obj_bowser_res or obj == A.obj_bowserjr_res) and boss > 2.0) or (obj == A.obj_boomboom_res and GM.instance_number(A.obj_boomboom_res) > 4) or (obj == A.obj_boomboom_b_res and GM.instance_number(A.obj_boomboom_b_res) > 4) or (obj == A.obj_door_res and GM.instance_number(A.obj_door_res) > 3) or (obj == A.obj_door_switch_res and GM.instance_number(A.obj_door_switch_res) > 3) or (obj == A.obj_door_lock_res and GM.instance_number(A.obj_door_lock_res) > 3) or (obj == A.obj_door_lock_res and GM.instance_number(A.obj_tuberia_res) > 10):
+		var pipe_limit_reached: bool = obj == A.obj_tuberia_res and GM.instance_number(A.obj_tuberia_res) > 10
+		if (obj == A.obj_pink_coin_res and GM.instance_number(A.obj_pink_coin_res) > 4) or (obj == A.obj_angrysun_res and GM.instance_number(A.obj_angrysun_res) > 0) or (obj == A.obj_checkpoint_res and GM.instance_number(A.obj_checkpoint_res) > 0) or ((obj == A.obj_bowser_res or obj == A.obj_bowserjr_res) and boss > 2.0) or (obj == A.obj_boomboom_res and GM.instance_number(A.obj_boomboom_res) > 4) or (obj == A.obj_boomboom_b_res and GM.instance_number(A.obj_boomboom_b_res) > 4) or (obj == A.obj_door_res and GM.instance_number(A.obj_door_res) > 3) or (obj == A.obj_door_switch_res and GM.instance_number(A.obj_door_switch_res) > 3) or (obj == A.obj_door_lock_res and GM.instance_number(A.obj_door_lock_res) > 3) or pipe_limit_reached:
 			if disabled == 0.0:
 				disabled = 1.0
 				G.select_resource = A.obj_resource_empty

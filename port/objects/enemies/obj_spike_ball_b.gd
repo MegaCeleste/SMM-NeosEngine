@@ -127,9 +127,8 @@ func _user_3() -> void:
 					inst.event_user(1)
 				GM.other = _o
 			else:
-				# ORIG-BUG: 这里原文是 with (block_right)（复制粘贴漏改，应为 block_left），照搬
 				GM.other = self
-				for inst in GM.with_list(block_right):
+				for inst in GM.with_list(block_left):
 					inst.event_user(2)
 				GM.other = _o
 		var shield_left = collision_rectangle(bbox_right, (bbox_top + 4.0), ((bbox_right + 1.0) + hspeed), (bbox_bottom - 4.0), A.obj_shield_left, true, false)

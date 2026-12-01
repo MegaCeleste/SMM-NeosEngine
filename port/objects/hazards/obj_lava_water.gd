@@ -261,10 +261,11 @@ func _user_0() -> void:
 		Scr.SMB2:
 			match G.bg_level:
 				"forest":
-					# ORIG-BUG: spr_SMB2_lava_purple / spr_SMB2_water / spr_SMB2_lava 在工程里不存在（读未定义变量，GMS 里会直接报错）；apariencia==4 时这三处不赋值
+					# Keep the current liquid sprite because this theme has no SMB2 asset.
 					pass
 				"castle":
-					pass  # ORIG-BUG: spr_SMB2_lava 不存在，同上
+					# Keep the current liquid sprite because this theme has no SMB2 asset.
+					pass
 				"beach":
 					sprite_index = A.spr_SMB_water
 				"mountain":

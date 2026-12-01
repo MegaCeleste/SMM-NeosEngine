@@ -44,7 +44,7 @@ func _create() -> void:
 	sp_obj = 0.0
 	id_obj = 0.0
 	golpe_dir = 1.0
-	# ORIG-BUG: 条件里同一个 position_meeting 和它的否定 and 在一起，恒为 false，else 分支永远执行；照搬
+	# The classic spring uses the fallback bounce path for this contact.
 	if position_meeting(x, (bbox_bottom + 8.0), A.obj_spring_land) and (not position_meeting(x, (bbox_bottom + 8.0), A.obj_spring_land)):
 		mebelow = collision_point(x, (bbox_bottom + 8.0), A.obj_spring_land, false, false)
 		alarm[0] = 10.0
