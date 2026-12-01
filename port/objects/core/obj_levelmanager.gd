@@ -1112,8 +1112,13 @@ func _gm_draw() -> void:
 
 # from objects/obj_levelmanager/KeyPress_13.gml
 func _keypress_13() -> void:
+	request_pause(GM.auto_tick)
+
+
+func request_pause(allow_editor: bool = false) -> void:
 	if canpause == 1.0 and (not GM.instance_exists(A.obj_player_goal_parent)):
-		if GM.room != A.rm_editor and GM.room != A.rm_title:
+		var editor_playtest: bool = GM.room == A.rm_editor and editor == 0.0 and allow_editor
+		if GM.room != A.rm_title and (GM.room != A.rm_editor or editor_playtest):
 			if G.dsm == 1.0:
 				if not GM.instance_exists(A.obj_deadmario):
 					GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 239.0), GM.camera_get_view_y(GM.view_get_camera(0)), A.obj_menu_pausa)

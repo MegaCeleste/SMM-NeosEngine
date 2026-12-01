@@ -27,7 +27,11 @@ func _mouse_4() -> void:
 		if image_index == 2.0:
 			GM.audio_stop_sound(A.snd_niveles_mundiales)
 			GM.audio_play_sound(A.snd_niveles_mundiales, 0.0, false)
-			GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), GM.camera_get_view_y(GM.view_get_camera(0)), A.obj_settings_panel)
+			if not NativeUI.show_settings():
+				GM.instance_create(
+					GM.camera_get_view_x(GM.view_get_camera(0)), GM.camera_get_view_y(GM.view_get_camera(0)),
+					A.obj_settings_panel
+				)
 			if GM.instance_exists(A.obj_edit_menu):
 				for inst in GM.with_list(A.obj_edit_menu):
 					inst.instance_destroy()

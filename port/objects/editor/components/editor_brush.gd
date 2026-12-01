@@ -59,3 +59,19 @@ static func _can_replace_sound(
 	if terrain:
 		return _cell_hit(cursor, grid, A.obj_parent_sounds)
 	return level.editor_sonidos == 0.0 and cursor.place_meeting(preview.x, preview.y, A.obj_parent_sounds)
+
+
+
+static func select_entity(manager: EditorManager, position: Vector2) -> GMObject:
+	var level: LevelManager = GM.instance_find(A.obj_levelmanager, 0) as LevelManager
+	if level == null or level.editor != 1.0 or manager.zoom != 0.0 or manager.expand_open != 0.0:
+		return null
+	if G.cursor != 0.0 or G.select_resource != A.obj_resource_empty:
+		return null
+	if manager.collision_point(position.x, position.y, A.obj_parent_layout, false, false) != null:
+		return null
+	var selected: GMObject = manager.collision_point(position.x, position.y, A.obj_parent_save, false, false)
+	if selected == null:
+		return null
+	var definition: EntityDef = EntityRegistry.by_editor_object(StringName(GM.object_get_name(selected.object_index)))
+	return selected if definition != null else null

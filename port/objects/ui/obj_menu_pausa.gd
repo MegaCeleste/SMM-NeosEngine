@@ -4,6 +4,7 @@ var rain: int = 0
 var music = null
 var back: int = -1
 var textcnd: Array = []
+var _has_native_panel: bool = false
 
 
 # from objects/obj_menu_pausa/Create_0.gml
@@ -72,6 +73,9 @@ func _create() -> void:
 	GM.audio_stop_sound(A.snd_NSMBU_squirrel_plan)
 	GM.audio_stop_sound(A.snd_NSMBU_vine_up)
 	GM.audio_play_sound(A.snd_pausa, 0.0, false)
+	_has_native_panel = NativeUI.show_pause(resume_level, restart_level, leave_level)
+	if _has_native_panel:
+		return
 	if G.postnivel == 0.0:
 		GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 255.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 81.0), A.obj_pausa_button)
 		for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 255.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 107.0), A.obj_pausa_button)):
@@ -126,7 +130,7 @@ func _user_0() -> void:
 	GM.instance_activate_all()
 	if GM.sprite_exists(back):
 		GM.sprite_delete(back)
-	if GM.instance_exists(A.obj_cursor):
+	if not (_has_native_panel and GM.room == A.rm_editor) and GM.instance_exists(A.obj_cursor):
 		for inst in GM.with_list(A.obj_cursor):
 			inst.instance_destroy()
 	if not GM.instance_exists(A.obj_deadmario):
@@ -162,7 +166,6 @@ func _user_0() -> void:
 		GM.audio_resume_sound(A.snd_pmeter)
 	if GM.audio_is_paused(A.snd_boomboom_ruleta):
 		GM.audio_resume_sound(A.snd_boomboom_ruleta)
-	# Android touch controls are outside the port's scope.
 	instance_destroy()
 
 
@@ -291,6 +294,8 @@ func _gm_draw() -> void:
 		var sx = 0.5
 		GM.draw_sprite_ext(back, 0.0, GM.camera_get_view_x(GM.view_get_camera(0)), GM.camera_get_view_y(GM.view_get_camera(0)), sx, sx, 0.0, GM.c_white, 1.0)
 		GM.gpu_set_blendenable(1.0)
+	if _has_native_panel:
+		return
 	GM.draw_sprite_stretched(A.spr_expand_bg, 1.0, GM.camera_get_view_x(GM.view_get_camera(0)), GM.camera_get_view_y(GM.view_get_camera(0)), 239.0, 216.0)
 	GM.draw_sprite_stretched(sprite_index, 0.0, x, y, 145.0, 216.0)
 	GM.draw_sprite(A.spr_pausa_text, G.idioma, (GM.camera_get_view_x(GM.view_get_camera(0)) + 260.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 9.0))
@@ -356,3 +361,30 @@ func _gm_draw() -> void:
 func _keypress_13() -> void:
 	if not GM.instance_exists(A.obj_settings_panel):
 		_user_0()
+
+
+
+func resume_level() -> void:
+	_user_0()
+
+
+func restart_level() -> void:
+	if GM.room == A.rm_editor:
+		_resume_editor(true)
+	else:
+		_user_1()
+
+
+func leave_level() -> void:
+	if GM.room == A.rm_editor:
+		_resume_editor(false)
+		return
+	_user_2()
+	GM.room_goto(A.rm_title)
+
+
+func _resume_editor(restart: bool) -> void:
+	_user_0()
+	var toggle: EditorPlaytestToggle = GM.instance_find(A.obj_creator_jugar_editar, 0) as EditorPlaytestToggle
+	if toggle != null:
+		toggle.return_to_editor(restart)

@@ -361,6 +361,7 @@ var _surface_masks: SurfaceMaskPass = SurfaceMaskPass.new()
 var _sprite_shadows: SpriteShadowPass = SpriteShadowPass.new()
 var _input_router: InputRouter = InputRouter.new()
 var _particles: ParticleSystem = ParticleSystem.new()
+var _tick_actions: Array[Callable] = []
 
 
 func _ready() -> void:
@@ -372,7 +373,10 @@ func _ready() -> void:
 	_audio.initialize(self, sound_defs)
 	_particles.initialize(_compatibility, renderer.draw_sprite_ext)
 	presentation.initialize(get_tree(), renderer, _layer_manager, _particles, _compatibility)
+	set_process_input(false)
 	_input_router.initialize(get_viewport(), presentation.output_to_view)
+	var observer: GMInputObserver = GMInputObserver.new(_input_router)
+	add_child(observer)
 	runtime.initialize(
 		self, _compatibility, col, _input_router, _particles, _layer_manager, renderer,
 		presentation, quit_cleanly
@@ -391,11 +395,22 @@ func _physics_process(_delta: float) -> void:
 		fps = Engine.get_frames_per_second()
 
 
+func run_at_next_tick(action: Callable) -> void:
+	_tick_actions.append(action)
+
+
 func tick() -> void:
+	var actions: Array[Callable] = _tick_actions
+	_tick_actions = []
+	for action: Callable in actions:
+		if action.is_valid():
+			action.call()
 	runtime.tick(auto_tick)
 
 
 func _reset_for_test() -> void:
+	_tick_actions.clear()
+	_input_router.clear_held_input()
 	_audio.audio_stop_all()
 	runtime.reset_for_test()
 
@@ -439,8 +454,21 @@ func _exit_tree() -> void:
 	renderer.dispose()
 
 
+## Compatibility entry point for callers that inject an event directly.
 func _input(event: InputEvent) -> void:
 	_input_router.handle_event(event)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	_input_router.handle_event(event)
+
+
+func set_ui_modal_blocked(blocked: bool) -> void:
+	_input_router.set_ui_modal_blocked(blocked)
+
+
+func set_virtual_key_state(source: int, key: int, pressed: bool) -> void:
+	_input_router.set_virtual_key_state(source, key, pressed)
 
 
 func _input_begin_step() -> void:

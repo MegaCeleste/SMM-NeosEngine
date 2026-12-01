@@ -26,6 +26,10 @@ func _create() -> void:
 	G.level_g = 1.0
 	c_cont = GM.make_colour_rgb(255.0, 215.0, 91.0)
 	active = 1.0
+	if NativeUI.show_library():
+		visible = false
+		GM.audio_play_sound(A.snd_guardabot, 99.0, true)
+		return
 	GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 361.0), GM.camera_get_view_y(GM.view_get_camera(0)) + 4.0, A.obj_menu_editor_ext)
 	GM.instance_create(376.0, 58.0, A.obj_scrollbar2)
 	can_anim = 1.0

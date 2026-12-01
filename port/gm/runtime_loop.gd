@@ -850,15 +850,21 @@ func _phase_keyboard() -> void:
 		return
 	var c: int = _phase_begin()
 	for inst: GMObject in _l_key:
+		if _input.is_ui_modal_blocked():
+			return
 		if inst._cc > c or inst._destroyed or not inst._active:
 			continue
 		var kp: Dictionary = inst._cls.keypress
 		for vk: int in kp:
 			if vk == GMCompatibility.vk_anykey or _input.keyboard_check_pressed(vk):
 				inst.call(kp[vk])
+				if _input.is_ui_modal_blocked():
+					return
 
 
 func _phase_mouse() -> void:
+	if _input.is_ui_modal_blocked():
+		return
 	if _l_mouse.is_empty() and not _lists_dirty:
 		return
 	var c: int = _phase_begin()
@@ -868,6 +874,8 @@ func _phase_mouse() -> void:
 	var list: Array[GMObject] = _l_mouse
 	_collision.flush()
 	for i: int in range(list.size() - 1, -1, -1):
+		if _input.is_ui_modal_blocked():
+			return
 		var inst: GMObject = list[i]
 		if inst._cc > c or inst._destroyed or not inst._active:
 			continue
@@ -884,6 +892,8 @@ func _phase_mouse() -> void:
 					inst.call(m[b + 3])
 				if _input.mouse_check_button_released(b) and m.has(b + 6):
 					inst.call(m[b + 6])
+			if _input.is_ui_modal_blocked():
+				return
 			if none_down and m.has(3):
 				inst.call(m[3])
 			if not inst._mouse_over:
@@ -895,6 +905,8 @@ func _phase_mouse() -> void:
 			if m.has(11):
 				inst.call(m[11])
 	for inst: GMObject in list:
+		if _input.is_ui_modal_blocked():
+			return
 		if inst._cc > c or inst._destroyed or not inst._active:
 			continue
 		var g: Dictionary = inst._cls.mouse_global

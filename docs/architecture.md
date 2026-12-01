@@ -141,9 +141,10 @@ OpenWE adopts a **two-layer hybrid UI/rendering architecture** to preserve gamep
    - Legacy GMS GUI objects continue rendering on `GMGui` (`CanvasLayer` layer `10`) during transition.
    - New menus, settings screens, level browsers, modal dialogs, and modern editor tool panels are built as native Godot `Control` scenes mounted on a dedicated `CanvasLayer` (above `GMGui`, e.g., layer `20`).
 3. **Unified Input Routing (`InputRouter`)**:
-   - Godot `Control` nodes process `_gui_input` / focus / touch events first.
-   - When a native `Control` consumes a mouse/touch event (or a modal panel is open), `InputRouter` suppresses forwarding that pointer press to legacy GMS `_mouse_*` handlers and `mouse_check_button*()` queries, preventing click-through onto editor tiles.
-   - P4 will move Android on-screen virtual controls to native `Control` widgets feeding `InputRouter`. Its GML virtual key methods currently preserve legacy handle behavior.
+   - The layer-20 `NativeUIShell` mounts Settings, Pause, the Guardabot local level browser, and the entity inspector. It fits interactive controls inside the Android display safe area.
+   - Real window input reaches `InputRouter` through `GM._unhandled_input()` after Control hit tests and focus handling. Direct `GM._input()` calls still feed the legacy test entry point. A release observed before GUI handling can clear a legacy held state without generating a legacy release event.
+   - Opening a modal clears held and pending gameplay input. The runtime suppresses legacy mouse events and gameplay queries while the modal is open. Pause continues to use the gameplay pause controller and schedules UI actions on the next deterministic tick.
+   - The Android controls track each touch index independently and map direction, run, jump, and spin through the current key bindings. Release, drag outside the controls, and focus loss clear the relevant virtual inputs.
 
 ---
 
@@ -172,7 +173,7 @@ Each content entity is defined once via a typed `EntityDef extends Resource` (`.
 ### P3 Integration
 
 - `PilotEntities.register_all()` registers the Green Koopa, Question Block, and Conveyor at gameplay bootstrap. Bootstrap uses the runtime alias to apply their presentation and shadow policies.
-- Existing palette tools place the pilot editor objects. `EntityDef.read_editor_props()`, `apply_editor_props()`, and `apply_runtime_props()` bind the descriptor to those objects. The generic inspector is planned for P4.
+- Existing palette tools place the pilot editor objects. With the brush cleared, select a registered object by clicking or tapping it. The native inspector uses `EntityDef.editable_props` to build controls and `read_editor_props()` and `apply_editor_props()` to keep the same editor values used by saves and playtest.
 - The play converter calls `EntityRegistry.spawn_for_play()` through the editor bridge. Pilot objects keep their positions in the legacy creation order. New registered editor objects use the generic conversion and cleanup path.
 - The level codec stores registered instances as `{ "id", "x", "y", "props" }`. Both source-format and 3.5.1 imports resolve editor aliases to canonical IDs. Legacy instances outside the pilot use the record format described below.
 

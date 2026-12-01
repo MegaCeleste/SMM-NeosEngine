@@ -1,3 +1,4 @@
+class_name EditorPlaytestToggle
 extends "res://objects/editor/obj_parent_layout.gd"
 
 var rot1: float = 0.0
@@ -8,6 +9,7 @@ var effect_hover: float = 0.0
 var anim: float = 0.0
 var anim2: float = 0.0
 var music_editor = null
+var _restart_after_restore: bool = false
 
 
 # from objects/obj_creator_jugar_editar/Create_0.gml
@@ -66,6 +68,14 @@ func _alarm_1() -> void:
 	for inst: EditorManager in GM.with_list(_with_target4):
 		inst.restore_editor_preview()
 	GM.other = _other3
+	if _restart_after_restore:
+		_restart_after_restore = false
+		_user_2()
+
+
+func return_to_editor(restart: bool = false) -> void:
+	_restart_after_restore = restart
+	_user_2()
 
 
 # from objects/obj_creator_jugar_editar/Alarm_2.gml

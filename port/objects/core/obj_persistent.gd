@@ -2,6 +2,7 @@
 # 唯一的 persistent object。设置文件改用 ConfigFile；Discord/NekoPresence
 #（Other_60、Other_70、np_* 调用）和 Android 分支不移植。
 # 触屏虚拟按键（Other_12–15）照翻，兼容层的 virtual_key_* 现在是空实现。
+class_name GamePersistence
 extends GMObject
 
 var airship: float = 0.0
@@ -706,6 +707,10 @@ func _user_6() -> void:
 
 # from objects/obj_persistent/Other_17.gml
 func _user_7() -> void:
+	save_settings()
+
+
+func save_settings() -> void:
 	var config: ConfigFile = ConfigFile.new()
 	config.set_value("settings", "fullscreen", fullscreen)
 	config.set_value("settings", "filter", filter)
@@ -762,6 +767,8 @@ func _gm_draw() -> void:
 		GM.draw_sprite_ext(back, 0.0, GM.camera_get_view_x(GM.view_get_camera(0)), GM.camera_get_view_y(GM.view_get_camera(0)), sx, sx, 0.0, GM.c_white, 1.0)
 		GM.gpu_set_blendenable(1.0)
 	GM.draw_set_font(G.font_google)
+	if OS.has_feature("android"):
+		return
 	if vk_movimientos == 1.0:
 		if G.sm4j_style == 1.0:
 			if GM.keyboard_check(G.arriba):

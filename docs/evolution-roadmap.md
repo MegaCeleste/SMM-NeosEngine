@@ -218,6 +218,12 @@ P2 + P3.
 - Behavioral tests cover Mario ground/swim/climb/powerup transitions, editor round-trip, settings persistence, and input blocking when `Control` menus are open.
 - Tier 0–3 passes, plus Android preset export succeeds without resource/script errors.
 
+### P4 Implementation
+
+- Shared player components handle surface probes, conveyor travel, acceleration, climbing, water transitions, overhead carryable-item contacts, and temporary invincibility. The two player scripts keep the style-specific movement and presentation events.
+- Editor components own camera zoom, brush checks, and playtest activation and cleanup. Level-manager components own camera target selection and bounds, audio mixing, the timer, clear-condition tracking, and HUD drawing. Helmet motion and detachment and the claw chain solver run through typed components on the same gameplay tick.
+- The native UI shell provides Settings, Pause, Guardabot, the registry inspector, and Android controls. Existing editor palettes continue to place objects. The local browser reads v1 and legacy levels through the same readers as gameplay. The editor writes imported levels as v1.
+
 ### Explicit Non-Goals
 - Do *not* rewrite every legacy menu button at once; migrate menus screen-by-screen using the hybrid UI bridge.
 

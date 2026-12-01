@@ -20,6 +20,7 @@ config/features=PackedStringArray("4.7")
 GM="*res://gm/gm.gd"
 G="*res://globals/g.gd"
 GameplayBootstrap="*res://gameplay/gameplay_bootstrap.gd"
+NativeUI="*res://ui/native_ui_shell.tscn"
 
 [display]
 
