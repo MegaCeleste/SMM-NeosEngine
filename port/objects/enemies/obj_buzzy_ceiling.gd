@@ -111,10 +111,9 @@ func _user_0() -> void:
 			imdead.sprite_index = A.spr_shell_deads
 	if dead_h == 0.0:
 		if GM.other.hspeed == 0.0:
-			# ORIG-BUG: other.bbox_left 与 self 的 bbox_right / 2 混用，照搬
-			if (GM.other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
+			if ((GM.other.bbox_left + GM.other.bbox_right) * 0.5) < ((bbox_left + bbox_right) * 0.5):
 				imdead.hspeed = 1.0
-			elif (GM.other.bbox_left + (bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
+			elif ((GM.other.bbox_left + GM.other.bbox_right) * 0.5) > ((bbox_left + bbox_right) * 0.5):
 				imdead.hspeed = -1.0
 		elif GM.other.hspeed > 0.0:
 			imdead.hspeed = 1.0

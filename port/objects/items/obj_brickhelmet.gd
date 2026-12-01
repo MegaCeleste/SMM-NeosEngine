@@ -205,10 +205,9 @@ func _user_5() -> void:
 	imdead.girar = 1.0
 	imdead.direct = direct
 	if _mario.hspeed == 0.0:
-		# ORIG-BUG: bbox_left + bbox_right / 2 少了括号，不是中心点（两边写法相同，照搬）
-		if (_mario.bbox_left + (_mario.bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
+		if ((_mario.bbox_left + _mario.bbox_right) * 0.5) < ((bbox_left + bbox_right) * 0.5):
 			imdead.hspeed = 1.0
-		elif (_mario.bbox_left + (_mario.bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
+		elif ((_mario.bbox_left + _mario.bbox_right) * 0.5) > ((bbox_left + bbox_right) * 0.5):
 			imdead.hspeed = -1.0
 	elif _mario.hspeed > 0.0:
 		imdead.hspeed = 1.0

@@ -150,10 +150,9 @@ func _collision_obj_bone(other: GMObject) -> void:
 	imdead.image_angle = image_angle
 	imdead.sprite_index = other.sprite_index
 	if other.hspeed == 0.0:
-		# ORIG-BUG: other.bbox_left 和自己的 bbox_right 混用（且 left + right/2 不是中点）
-		if (other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
+		if ((other.bbox_left + other.bbox_right) * 0.5) < ((bbox_left + bbox_right) * 0.5):
 			imdead.hspeed = 1.0
-		elif (other.bbox_left + (bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
+		elif ((other.bbox_left + other.bbox_right) * 0.5) > ((bbox_left + bbox_right) * 0.5):
 			imdead.hspeed = -1.0
 	elif other.hspeed > 0.0:
 		imdead.hspeed = 1.0
@@ -281,10 +280,9 @@ func _collision_obj_espina(other: GMObject) -> void:
 	imdead.sprite_index = other.sprite_index
 	imdead.image_index = other.image_index
 	if other.hspeed == 0.0:
-		# ORIG-BUG: other.bbox_left 和自己的 bbox_right 混用（且 left + right/2 不是中点）
-		if (other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
+		if ((other.bbox_left + other.bbox_right) * 0.5) < ((bbox_left + bbox_right) * 0.5):
 			imdead.hspeed = 1.0
-		elif (other.bbox_left + (bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
+		elif ((other.bbox_left + other.bbox_right) * 0.5) > ((bbox_left + bbox_right) * 0.5):
 			imdead.hspeed = -1.0
 	elif other.hspeed > 0.0:
 		imdead.hspeed = 1.0

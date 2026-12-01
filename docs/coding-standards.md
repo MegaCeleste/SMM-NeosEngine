@@ -79,7 +79,7 @@ When modifying an untouched legacy file in `port/objects/` or `port/scripts/`:
 
 ## 6. Technical Debt Markers Policy
 
-The legacy port contains explicit inline markers (`168` `ORIG-BUG`, `325` `PORT`, `47` `UNSURE`, `29` `UNVERIFIED`). Follow these rules going forward:
+The initial port used inline markers to record compatibility decisions and outstanding work. Follow these rules when maintaining legacy code.
 
 | Tag | Legacy Meaning | New Policy |
 |---|---|---|

@@ -118,11 +118,10 @@ func _collision_obj_mario(other: GMObject) -> void:
 		elif GM.instance_exists(A.obj_invincibility):
 			_user_0()
 		elif empujar == 1.0:
-			# ORIG-BUG: (other.bbox_left + (bbox_right / 2)) 疑为 (left + right) / 2 少了括号，照搬
-			if (other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)) and hspeed < 0.0:
+			if ((other.bbox_left + other.bbox_right) * 0.5) < ((bbox_left + bbox_right) * 0.5) and hspeed < 0.0:
 				other.hspeed = -2.5
 				_user_0()
-			elif (other.bbox_left + (bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)) and hspeed > 0.0:
+			elif ((other.bbox_left + other.bbox_right) * 0.5) > ((bbox_left + bbox_right) * 0.5) and hspeed > 0.0:
 				other.hspeed = 2.5
 				_user_0()
 

@@ -265,11 +265,10 @@ func _user_0() -> void:
 			imdead.image_index = 1.0
 		else:
 			imdead.image_index = 0.0
-	# ORIG-BUG: other.bbox_left + (bbox_right / 2) 中 bbox_right 是自身的而不是 other 的，other/self 混用，照搬
 	if GM.other.hspeed == 0.0:
-		if (GM.other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
+		if ((GM.other.bbox_left + GM.other.bbox_right) * 0.5) < ((bbox_left + bbox_right) * 0.5):
 			imdead.hspeed = 1.0
-		elif (GM.other.bbox_left + (bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
+		elif ((GM.other.bbox_left + GM.other.bbox_right) * 0.5) > ((bbox_left + bbox_right) * 0.5):
 			imdead.hspeed = -1.0
 	elif GM.other.hspeed > 0.0:
 		imdead.hspeed = 1.0

@@ -238,9 +238,9 @@ Systematically eliminate remaining technical debt while shipping new community-f
 P3 + P4 foundations established.
 
 ### Scope & Concrete Tasks
-1. **`ORIG-BUG` & `UNSURE` Burn-Down**:
-   - Triage the `168` `ORIG-BUG` markers across `106` files: fix clear defects (dead code, self/other bbox mixups, typo variables, wrong targets) alongside minimal behavioral regression tests; reclassify intentional quirks into documented mechanics and remove the `ORIG-BUG` tag.
-   - Resolve the `47` `UNSURE` markers across `31` files against the runtime contract and remove them.
+1. **Track 5B: Technical Debt Burn-Down (complete)**
+   - Resolve the 13 `UNVERIFIED`, 2 `TODO`, and 47 `UNSURE` markers in GDScript using contract references, documented legacy behavior, and focused fixes.
+   - Resolve all 168 `ORIG-BUG` markers, including the 49 hitbox midpoint sites. The [Track 5B inventory](track-5b-original-bug-inventory.md) records the resolution for each baseline location.
 2. **Track 5A-1: Global State Governance (complete)**
    - `G` forwards legacy properties to `GameConfig`, `LevelState`, `SessionState`, and `EditorState`. The Tier 1 state test covers bidirectional access and legacy sentinels.
 3. **Track 5A-2: Localization Tables (complete)**

@@ -253,10 +253,9 @@ func _user_0() -> void:
 			imdead.sprite_index = A.spr_NSMBU_shell_spiny_deads
 	if dead_h == 0.0:
 		if GM.other.hspeed == 0.0:
-			# ORIG-BUG: 括号位置错（other.bbox_left + bbox_right / 2，other/self 混用），照搬
-			if (GM.other.bbox_left + (bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
+			if ((GM.other.bbox_left + GM.other.bbox_right) * 0.5) < ((bbox_left + bbox_right) * 0.5):
 				imdead.hspeed = 1.0
-			elif (GM.other.bbox_left + (bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
+			elif ((GM.other.bbox_left + GM.other.bbox_right) * 0.5) > ((bbox_left + bbox_right) * 0.5):
 				imdead.hspeed = -1.0
 		elif GM.other.hspeed > 0.0:
 			imdead.hspeed = 1.0
@@ -290,10 +289,9 @@ func _user_5() -> void:
 			imheld.vspeed = -1.8
 		else:
 			imheld.vspeed = -3.0
-	# ORIG-BUG: 右侧 bbox_left + bbox_right / 2 的括号位置错，照搬
-	if (GM.other.bbox_left + (GM.other.bbox_right / 2.0)) <= (bbox_left + (bbox_right / 2.0)):
+	if ((GM.other.bbox_left + GM.other.bbox_right) * 0.5) <= ((bbox_left + bbox_right) * 0.5):
 		imheld.hspeed = 0.5
-	elif (GM.other.bbox_left + (GM.other.bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
+	elif ((GM.other.bbox_left + GM.other.bbox_right) * 0.5) > ((bbox_left + bbox_right) * 0.5):
 		imheld.hspeed = -0.5
 	instance_destroy()
 
