@@ -20,12 +20,13 @@ var imdead = null
 
 # from objects/obj_parcarry/Create_0.gml
 func _create() -> void:
-	instance_destroy()  # ORIG-BUG: 见文件头；Destroy 事件此时立即执行，held/cloud 尚未赋值（UNSURE: 原版读未赋值变量会报错，这里 held 是 null，比较结果为 false）
+	# ORIG-BUG: Create destroys the actor before held and cloud are initialized.
+	instance_destroy()
 	if G.bg_level == "snow":
 		sprite_index = A.spr_SMB_spike_ball
 		image_index = 2.0
 	elif (G.bg_level == "castle") or ((G.bg_level == "underground") or ((G.bg_level == "ghost") or (G.modo_noche == 1.0))):
-		# UNSURE: spr_SMB2_veggies_night 在原工程里没有这个资源（a.gd 无此常量），原版会当成未赋值的实例变量读取（报错）。用 asset_get_index 取，取不到得 -1
+		# Use the no-sprite sentinel when the optional night vegetable sprite is unavailable.
 		sprite_index = GM.asset_get_index("spr_SMB2_veggies_night")
 		image_index = GM.choose(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0)
 	else:
@@ -36,8 +37,10 @@ func _create() -> void:
 	enemy = 0.0
 	hold = 0.0
 	cloud = 0.0
-	obj = 25.0  # UNSURE: 25 是 GMS 运行时的 object 编号（原版 __objectNames[25] = obj_fallow_view），和 A. 的编号不同；照抄数值
-	sprite = 3579.0  # UNSURE: 3579 是 GMS 运行时的 sprite 编号，和 A. 的编号不同；照抄数值
+	# Legacy GameMaker asset index retained in the unreachable post-destroy setup.
+	obj = 25.0
+	# Legacy GameMaker asset index retained in the unreachable post-destroy setup.
+	sprite = 3579.0
 	swimming = 0.0
 	ready_v = 0.0
 	inmune = 1.0
@@ -399,7 +402,7 @@ func _user_0() -> void:
 			inst.isduckhold = 0.0
 	if (G.bg_level == "snow") and (snowball == 1.0):
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_smoke)):
-			# UNSURE: spr_SMB2_snow_ball_effect 在原工程里没有这个资源（a.gd 无此常量），原版会当成 obj_smoke 未赋值的实例变量读取（报错）。用 asset_get_index 取，取不到得 -1
+			# The optional SMB2 snow effect uses the no-sprite sentinel when absent.
 			inst.sprite_index = GM.asset_get_index("spr_SMB2_snow_ball_effect")
 			inst.image_speed = 0.25
 	else:

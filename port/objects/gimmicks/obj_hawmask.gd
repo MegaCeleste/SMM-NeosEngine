@@ -11,7 +11,7 @@ var index_cover: float = 0.0
 # from objects/obj_hawmask/Create_0.gml
 func _create() -> void:
 	if (G.bg_level == "castle") or ((G.bg_level == "underground") or ((G.bg_level == "ghost") or (G.modo_noche == 1.0))):
-		# UNSURE: 原工程（openwe-ref）里没有 spr_SMB2_hawmask_night 这个 sprite（obj_hawmask.yy 的 spriteId 也是 null），原版这里会因读未赋值的变量报错。用 asset_get_index 取，取不到（-1）时不改 sprite_index
+		# Keep the default sprite when the optional SMB2 night mask is unavailable.
 		var _spr_night: int = GM.asset_get_index("spr_SMB2_hawmask_night")
 		if _spr_night >= 0:
 			sprite_index = _spr_night
@@ -22,7 +22,7 @@ func _create() -> void:
 	solido = GM.instance_create((x + 16.0), y, A.obj_solid)
 	for inst in GM.with_list(solido):
 		inst.image_yscale = 4.0
-	# UNSURE: 原工程里没有 spr_SMB2_goal_ground(_night) 这两个 sprite，原版这里会因读未赋值的变量报错。用 asset_get_index 取，取不到时是 -1（_gm_draw 里跳过）
+	# The optional SMB2 goal ground uses -1 to suppress drawing when absent.
 	if G.modo_noche == 1.0:
 		sprite_cover = GM.asset_get_index("spr_SMB2_goal_ground_night")
 	else:
@@ -93,7 +93,7 @@ func _alarm_2() -> void:
 	elif GM.room == A.rm_title:
 		Scr.scr_restart(self)
 	elif (not GM.instance_exists(A.obj_editormanager)) and (GM.instance_find(A.obj_levelmanager, 0).editor == 0.0):
-		# UNSURE: obj_superado_bg 在原工程里没有 object 定义，a.gd 无此常量。照 obj_player_goal_smb1 的写法用 asset_get_index 取，取不到（-1）时跳过
+		# The legacy results overlay is optional because the source project omits its object.
 		var _superado_bg: int = GM.asset_get_index("obj_superado_bg")
 		if _superado_bg >= 0:
 			GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), GM.camera_get_view_y(GM.view_get_camera(0)), _superado_bg)

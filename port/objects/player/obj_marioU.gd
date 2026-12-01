@@ -766,7 +766,7 @@ func _step_end() -> void:
 				elif groundpount != 0.0:
 					# ORIG-BUG: 原版写的是 sprite_index != scr_NSMBU_groundpound_stop（脚本引用，没有加括号调用），
 					# 拿 sprite 编号和脚本函数编号比较，恒为真；照搬为 true
-					if true:  # UNSURE: 按 GMS 2.3 脚本函数编号（>= 100000）与 sprite 编号不可能相等推断恒为真
+					if true:
 						sprite_index = Scr.scr_NSMBU_groundpound(self)
 						if image_index >= 10.2:
 							if time_groundpount > 3.0:

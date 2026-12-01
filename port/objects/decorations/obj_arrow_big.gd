@@ -19,7 +19,7 @@ func _create() -> void:
 
 # from objects/obj_arrow_big/Step_0.gml
 func _step() -> void:
-	# UNSURE: scr_bg_snow() 返回的是 background 资源编号，却传给 layer_background_get_sprite（它要 layer 元素 id）；兼容层按 id 查 _bgs，查不到返回 -1（假）
+	# The classic frame check interprets a snow asset index as a background element ID.
 	if GM.layer_background_get_sprite(Scr.scr_bg_snow(self)) > 0.5:  # PORT: GML 真值 > 0.5
 		image_index = 1.0
 	else:

@@ -37,24 +37,33 @@ func _alarm_0() -> void:
 
 # from objects/obj_egg_hatch/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	var o = other  # 自定义变量经不带类型的局部变量访问
-	var yosh  # 局部变量提升（GML 的 var 是函数作用域）；UNSURE: color 不是 0/1/2 时原版 yosh 未赋值（报错），这里是 null
-	if o.state == 2.0 and o.holding == 0.0 and other.vspeed > 0.0 and other.visible == true and G.powerup != Scr.cs_pballoon and other.bbox_bottom < ((bbox_top - vspeed) + 5.0):
-		for inst in GM.with_list(A.obj_mario):
-			inst.x = (self.x - 1.0)
-			inst.y = self.y
-			inst.direct = self.direct
-			inst.holding = 3.0
-		if color == 0.0:
-			yosh = A.obj_yoshi2
-		elif color == 1.0:
-			yosh = A.obj_yoshi_red
-		elif color == 2.0:
-			yosh = A.obj_yoshi_blue
-		GM.instance_create((x - 1.0), (y + 16.0), yosh)
-		GM.audio_stop_sound(A.snd_yoshi)
-		GM.audio_play_sound(A.snd_yoshi, 0.0, false)
-		instance_destroy()
+	var player: PlayerBase = other as PlayerBase
+	if player == null or player.state != 2.0 or player.holding != 0.0:
+		return
+	if player.vspeed <= 0.0 or not player.visible or G.powerup == Scr.cs_pballoon:
+		return
+	if player.bbox_bottom >= bbox_top - vspeed + 5.0:
+		return
+	var yoshi_object: int
+	match color:
+		0.0:
+			yoshi_object = A.obj_yoshi2
+		1.0:
+			yoshi_object = A.obj_yoshi_red
+		2.0:
+			yoshi_object = A.obj_yoshi_blue
+		_:
+			# An unsupported color cannot mount a player.
+			return
+	for inst: PlayerBase in GM.with_list(A.obj_mario):
+		inst.x = x - 1.0
+		inst.y = y
+		inst.direct = direct
+		inst.holding = 3.0
+	GM.instance_create(x - 1.0, y + 16.0, yoshi_object)
+	GM.audio_stop_sound(A.snd_yoshi)
+	GM.audio_play_sound(A.snd_yoshi, 0.0, false)
+	instance_destroy()
 
 
 # from objects/obj_egg_hatch/Other_7.gml

@@ -28,7 +28,7 @@ func _gm_draw() -> void:
 	left += (15.0 * stagetwo)
 	GM.draw_rectangle(x1, y1, x2, y2, false)
 	# ORIG-BUG: "+ 50" 写在 view_get_camera(0) 的括号外面，变成 camera_get_view_width(相机号 + 50)
-	# UNSURE: GMS 里 camera_get_view_width(无效相机号) 的返回值不明；这里照字面写，GM._cam_w[50] 会越界。全工程没有任何地方调用 scr_sidefade，该 object 实际不会被创建
+	# The legacy transition helper has no callers in the supported room flow.
 	if right > GM.camera_get_view_width(GM.view_get_camera(0) + 50) and stagetwo <= 0.5:  # GML: !stagetwo
 		stagetwo = 1.0
 		GM.room_goto(int(goal))

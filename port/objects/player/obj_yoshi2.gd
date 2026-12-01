@@ -341,8 +341,11 @@ func _alarm_4() -> void:
 
 # from objects/obj_yoshi2/Other_10.gml
 func _user_0() -> void:
+	# Red Yoshi overrides this event and can spit fire with an empty mouth.
+	if mouthholder == null or mouthholder == GM.noone:
+		return
 	var vall: float
-	var mario = GM.instance_find(A.obj_mario, 0)
+	var mario: PlayerBase = GM.instance_find(A.obj_mario, 0) as PlayerBase
 	# mouthsprite 为 noone（null）时 sprite_index 取 -4（原版 sprite_index = noone）
 	var ms: int = GM.noone if mouthsprite == null else int(mouthsprite)
 	GM.audio_play_sound(A.snd_yoshi_spit, 0.0, false)
@@ -350,7 +353,6 @@ func _user_0() -> void:
 		if mouthholder == A.obj_podoboo:
 			mouthholder = A.obj_yoshifire
 		locked = 2.0
-		# UNSURE: mouthholder 为 noone（null）时走 default 分支，int(null) 会报错；原版 instance_create(…, noone) 的行为未知
 		match mouthholder:
 			A.obj_bones_yoshi_one:
 				for inst in GM.with_list(GM.instance_create((x + (10.0 * mario.direct)), (y - 12.0), A.obj_bones_yoshi_one)):

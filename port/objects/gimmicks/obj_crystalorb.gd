@@ -9,7 +9,7 @@ var soporte = null
 # from objects/obj_crystalorb/Create_0.gml
 func _create() -> void:
 	if (G.bg_level == "castle") or ((G.bg_level == "underground") or ((G.bg_level == "ghost") or (G.modo_noche == 1.0))):
-		# UNSURE: 原工程（openwe-ref）里没有 spr_SMB2_crystalorb_night 这个 sprite（obj_crystalorb.yy 的 spriteId 也是 null），原版这里会因读未赋值的变量报错。用 asset_get_index 取，取不到（-1）时不改 sprite_index
+		# Keep the default sprite when the optional SMB2 night orb is unavailable.
 		var _spr_night: int = GM.asset_get_index("spr_SMB2_crystalorb_night")
 		if _spr_night >= 0:
 			sprite_index = _spr_night
@@ -80,7 +80,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 func _gm_draw() -> void:
 	if show == 1.0:
 		draw_self()
-	# UNSURE: 原工程里没有 spr_SMB2_crystalorbplatform 这个 sprite，原版这里会因读未赋值的变量报错。用 asset_get_index 取，取不到（-1）时不画
+	# Draw the platform only when the optional SMB2 sprite is available.
 	var _spr_platform: int = GM.asset_get_index("spr_SMB2_crystalorbplatform")
 	if _spr_platform >= 0:
 		GM.draw_sprite(_spr_platform, index_soporte, (x - 16.0), (y + 16.0))

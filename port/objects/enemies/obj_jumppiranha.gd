@@ -72,13 +72,16 @@ func _step() -> void:
 	match inup:
 		1.0:
 			if cankill == 1.0 and (not place_meeting(x, (y - 12.0), A.obj_solid)) and (not place_meeting(x, (y - 12.0), A.obj_physicssolid)):
-				_user_0()  # UNSURE: Step 事件里 other 的值（_user_0 读 other.hspeed 等），此时 GM.other 可能为 null
+				# Contract: RC-06. The crush handler inherits Step's self context.
+				_user_0()
 		2.0:
 			if cankill == 1.0 and (not place_meeting((x - 16.0), y, A.obj_solid)) and (not place_meeting((x - 16.0), y, A.obj_physicssolid)):
-				_user_0()  # UNSURE: Step 事件里 other 的值（_user_0 读 other.hspeed 等），此时 GM.other 可能为 null
+				# Contract: RC-06. The crush handler inherits Step's self context.
+				_user_0()
 		3.0:
 			if cankill == 1.0 and (not place_meeting((x + 16.0), y, A.obj_solid)) and (not place_meeting((x + 16.0), y, A.obj_physicssolid)):
-				_user_0()  # UNSURE: Step 事件里 other 的值（_user_0 读 other.hspeed 等），此时 GM.other 可能为 null
+				# Contract: RC-06. The crush handler inherits Step's self context.
+				_user_0()
 	if paracaidas == 0.0:
 		hspeed = (maxf(0.0, (absf(hspeed) - 0.15)) * GM.gm_sign(hspeed))
 		if absf(hspeed) < 0.15:

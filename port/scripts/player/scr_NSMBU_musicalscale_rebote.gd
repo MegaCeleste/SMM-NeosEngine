@@ -8,7 +8,8 @@ static func scr_NSMBU_musicalscale_rebote(me: GMObject, argument0 = null, argume
 	var scoreobject
 	var _o: GMObject = GM.other
 	scoreobject = GM.instance_create(GM.gm_round((((argument1.bbox_left + argument1.bbox_right) / 2.0) - 8.0)), GM.gm_round(argument1.y), A.obj_score)
-	match argument0.hitpoint:  # UNSURE: hitpoint 由 obj_mario 声明，须为 float 才能匹配下面的浮点分支
+	# Player hit points are floats, including the fractional power-up states.
+	match argument0.hitpoint:
 		0.0:
 			if argument2 > 0.5:
 				GM.audio_play_sound(A.snd_NSMBU_rebote, 0.0, false)

@@ -113,7 +113,7 @@ func _alarm_2() -> void:
 				inst.event_user(2)
 			GM.other = _o1
 		elif (not GM.instance_exists(A.obj_editormanager)) and GM.instance_find(A.obj_levelmanager, 0).editor == 0.0:
-			# UNSURE: obj_superado_bg 在原工程（openwe-ref）里没有 object 定义，只出现在 __global_object_depths 里；a.gd 无此常量。用 asset_get_index 取，取不到（-1）时跳过以免崩溃
+			# The legacy results overlay is optional because the source project omits its object.
 			var _superado_bg: int = GM.asset_get_index("obj_superado_bg")
 			if _superado_bg >= 0:
 				GM.instance_create(GM.camera_get_view_x(GM.view_get_camera(0)), GM.camera_get_view_y(GM.view_get_camera(0)), _superado_bg)

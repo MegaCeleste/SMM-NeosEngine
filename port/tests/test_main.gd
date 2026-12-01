@@ -30,7 +30,7 @@ func _ready() -> void:
 		"round", "strings", "bbox", "rect_edges", "query_filters", "precise", "place",
 		"tick_order", "alarm", "spawn_mid_step", "with_list", "deactivate", "collision_events",
 		"speed", "path", "array_indices", "sound_asset_pitch", "animation", "rooms", "mouse", "keyboard",
-		"draw_smoke",
+		"draw_smoke", "yoshi_mount_and_spit",
 	]:
 		_cur = t
 		GM._reset_for_test()
@@ -160,6 +160,40 @@ func _test_array_indices() -> void:
 	GM.aset(values, 1.9, 7)
 	GM.aset(values, -0.9, 2)
 	eq(values, [2, 7, 0], "Fractional array indices truncate toward zero")
+
+
+func _test_yoshi_mount_and_spit() -> void:
+	var saved_style: float = G.apariencia
+	var saved_yoshi: float = G.yoshi
+	var saved_carried_item: Variant = G.carrieditem
+	var saved_powerup: float = G.powerup
+	G.apariencia = Scr.SMW
+	G.carrieditem = GM.noone
+	G.powerup = Scr.cs_small
+	var player: PlayerBase = GM.instance_create(40.0, 40.0, A.obj_mario) as PlayerBase
+	player.state = 2.0
+	player.holding = 0.0
+	player.vspeed = 1.0
+	var egg: GMObject = GM.instance_create(40.0, 80.0, A.obj_egg_hatch)
+	egg.color = 99.0
+	egg.call("_collision_obj_mario", player)
+	eq(player.holding, 0.0, "An unsupported egg color cannot put the player in the mounted state")
+	ok(GM.instance_exists(egg), "An unsupported egg color leaves the egg in place")
+	egg.color = 0.0
+	egg.call("_collision_obj_mario", player)
+	var yoshi: GMObject = GM.instance_find(A.obj_yoshi2, 0)
+	eq(player.holding, 3.0, "A green egg still mounts the player")
+	ok(is_instance_valid(yoshi), "A green egg spawns Yoshi")
+	if is_instance_valid(yoshi):
+		for ducking: float in [0.0, 1.0]:
+			player.isduck = ducking
+			yoshi.event_user(0)
+			eq(yoshi.licking, 0.0, "An empty mouth leaves green Yoshi out of the spit animation")
+			eq(yoshi.alarm[2], -1.0, "An empty mouth skips the spit recovery timer")
+	G.apariencia = saved_style
+	G.yoshi = saved_yoshi
+	G.carrieditem = saved_carried_item
+	G.powerup = saved_powerup
 
 
 func _test_sound_asset_pitch() -> void:

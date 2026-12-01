@@ -18,7 +18,7 @@ func _create() -> void:
 		Scr.NSMBU:
 			sprite_index = A.spr_NSMBU_spring
 		Scr.SMB2:
-			# UNSURE: 原文 sprite_index = spr_SMB2_spring，但工程里没有这个资源（原版读未定义变量会报错）；apariencia 取值 0-3，此分支应不可达，这里不赋值
+			# SMB2 has no spring sprite in the source assets. Keep the current sprite.
 			pass
 	image_speed = 0.0
 	image_index = 0.0

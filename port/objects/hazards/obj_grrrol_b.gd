@@ -162,7 +162,8 @@ func _user_0() -> void:
 func _user_2() -> void:
 	var overlap
 	overlap = collision_rectangle(bbox_left, bbox_top, bbox_right, (bbox_bottom - 4.0), A.obj_grrrol, false, true)
-	if overlap != null and overlap != self:  # UNSURE: GML 的 id > overlap.id（实例 id 比较），用创建序号 _uid 代替，同 obj_enemyparent
+	# Contract: RC-02. Creation order breaks ties between coincident masks.
+	if overlap != null and overlap != self:
 		if ((bbox_left + bbox_right) * 0.5) > ((overlap.bbox_left + overlap.bbox_right) * 0.5) or (((bbox_left + bbox_right) * 0.5) == ((overlap.bbox_left + overlap.bbox_right) * 0.5) and _uid > overlap._uid):
 			hspeed = absf(hspeed)
 		else:

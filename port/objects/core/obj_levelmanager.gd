@@ -1,5 +1,5 @@
 # from objects/obj_levelmanager/（第 3 批移植）
-# follow 存的是 object 编号（Other_16 里 follow = obj_mario），读 follow.y 等写成 GM.instance_find(follow, 0).y；见 UNSURE 清单
+# Contract: RC-02. Camera follow stores an object index and tracks its first active instance.
 class_name LevelManager
 extends GMObject
 

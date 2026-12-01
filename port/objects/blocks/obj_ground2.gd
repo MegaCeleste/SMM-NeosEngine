@@ -134,7 +134,8 @@ func _user_0() -> void:
 
 # from objects/obj_ground2/Draw_0.gml
 func _gm_draw() -> void:
-	var arrow: int = 0  # UNSURE: GML 里 apariencia 不在 0..3 时 arrow 未定义（会报错）；这里给初值 0
+	# Keep the default arrow frame when no style-specific frame is selected.
+	var arrow: int = 0
 	v = 0.0
 	while v < size_y:
 		h = 0.0

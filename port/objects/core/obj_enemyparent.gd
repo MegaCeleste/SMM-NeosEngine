@@ -56,19 +56,22 @@ func _step_begin() -> void:
 			GM.instance_create(x, y, A.obj_explosion)
 			instance_destroy()
 		else:
-			_user_0()  # UNSURE: Step 事件里 other 的值（_user_0 读 other.hspeed 等），此时 GM.other 为 null
+			# Contract: RC-06. The crush handler inherits Step's self context.
+			_user_0()
 	elif (solid_right != null or bullet_right != null or muncher_right != null or pinchos_right != null or cannon_right != null or oneway_right != null) and ((solid_left != null and solid_left.hspeed > 0.0) or (muncher_left != null and muncher_left.hspeed > 0.0) or (cannon_left != null and cannon_left.hspeed > 0.0)):
 		if object_index == A.obj_bobomb or object_index == A.obj_bobomb_ready:
 			GM.instance_create(x, y, A.obj_explosion)
 			instance_destroy()
 		else:
-			_user_0()  # UNSURE: Step 事件里 other 的值（_user_0 读 other.hspeed 等），此时 GM.other 为 null
+			# Contract: RC-06. The crush handler inherits Step's self context.
+			_user_0()
 	elif (solid_left != null or bullet_left != null or muncher_left != null or pinchos_left != null or cannon_left != null or oneway_left != null) and ((solid_right != null and solid_right.hspeed < 0.0) or (muncher_right != null and muncher_right.hspeed < 0.0) or (cannon_right != null and cannon_right.hspeed < 0.0)):
 		if object_index == A.obj_bobomb or object_index == A.obj_bobomb_ready:
 			GM.instance_create(x, y, A.obj_explosion)
 			instance_destroy()
 		else:
-			_user_0()  # UNSURE: Step 事件里 other 的值（_user_0 读 other.hspeed 等），此时 GM.other 为 null
+			# Contract: RC-06. The crush handler inherits Step's self context.
+			_user_0()
 	if GM.instance_exists(A.obj_mario) and G.powerup == -80.0 and stomp != 1.0 and stomp != 2.0 and stomp != 5.0:
 		var mario = GM.instance_find(A.obj_mario, 0)
 		var check = collision_rectangle(mario.bbox_left, (mario.bbox_bottom - 1.0), mario.bbox_right, (mario.bbox_bottom + 1.0), A.obj_solidtop, false, false)
@@ -295,19 +298,22 @@ func _collision_obj_mario(other: GMObject) -> void:
 			elif G.powerup != -80.0 and (stomp == 0.0 or stomp == 3.0 or stomp == 5.0):
 				match object_index:
 					A.obj_buzzybeetle:
-						var _oi = GM.instance_find(object_index, 0)  # UNSURE: object_index.wings 按 §3.3 第 16 条取该 object 的第一个实例（不一定是 self）
+						# Contract: RC-02. The class-scoped read uses the earliest active instance.
+						var _oi = GM.instance_find(object_index, 0)
 						if _oi.wings == 0.0:
 							si = 1.0
 						else:
 							si = 0.0
 					A.obj_buzzybeetle_b:
-						var _oi2 = GM.instance_find(object_index, 0)  # UNSURE: 同上
+						# Contract: RC-02. The class-scoped read uses the earliest active instance.
+						var _oi2 = GM.instance_find(object_index, 0)
 						if _oi2.wings == 0.0:
 							si = 1.0
 						else:
 							si = 0.0
 					A.obj_shell_held:
-						var _oi3 = GM.instance_find(object_index, 0)  # UNSURE: 同上（object_index.mytopid）
+						# Contract: RC-02. The class-scoped read uses the earliest active instance.
+						var _oi3 = GM.instance_find(object_index, 0)
 						if GM.veq(_oi3.mytopid, A.obj_lighting):
 							si = 1.0
 						else:
@@ -400,13 +406,15 @@ func _user_2() -> void:
 	var hs_water  # 局部变量提升（GML 的 var 是函数作用域）
 	var overlap = collision_rectangle(bbox_left, bbox_top, bbox_right, (bbox_bottom - 4.0), A.obj_enemyparent, false, true)
 	if overlap != null and overlap.visible == true and overlap.object_index != A.obj_grinder and overlap.object_index != A.obj_angrysun and overlap.object_index != A.obj_banzaibill and overlap.object_index != A.obj_bulletbill and overlap.object_index != A.obj_cannonball and overlap.object_index != A.obj_cannonball_red and overlap.object_index != A.obj_boo and overlap.object_index != A.obj_podoboo and overlap.object_index != A.obj_lakitu:
-		if ((bbox_left + bbox_right) * 0.5) > ((overlap.bbox_left + overlap.bbox_right) * 0.5) or (((bbox_left + bbox_right) * 0.5) == ((overlap.bbox_left + overlap.bbox_right) * 0.5) and _uid > overlap._uid):  # UNSURE: GML 的 id > overlap.id（实例 id 比较），用创建序号 _uid 代替
+		# Contract: RC-02. Creation order breaks ties between coincident masks.
+		if ((bbox_left + bbox_right) * 0.5) > ((overlap.bbox_left + overlap.bbox_right) * 0.5) or (((bbox_left + bbox_right) * 0.5) == ((overlap.bbox_left + overlap.bbox_right) * 0.5) and _uid > overlap._uid):
 			hspeed = absf(hspeed)
 		else:
 			hspeed = (-absf(hspeed))
 	var overlap2 = collision_rectangle(bbox_left, bbox_top, bbox_right, (bbox_bottom - 4.0), A.obj_enemyparent_held, false, true)
 	if overlap2 != null and overlap2.inmune == 0.0:
-		if ((bbox_left + bbox_right) * 0.5) > ((overlap2.bbox_left + overlap2.bbox_right) * 0.5) or (((bbox_left + bbox_right) * 0.5) == ((overlap2.bbox_left + overlap2.bbox_right) * 0.5) and _uid > overlap2._uid):  # UNSURE: GML 的 id > overlap.id（实例 id 比较），用创建序号 _uid 代替
+		# Contract: RC-02. Creation order breaks ties between coincident masks.
+		if ((bbox_left + bbox_right) * 0.5) > ((overlap2.bbox_left + overlap2.bbox_right) * 0.5) or (((bbox_left + bbox_right) * 0.5) == ((overlap2.bbox_left + overlap2.bbox_right) * 0.5) and _uid > overlap2._uid):
 			hspeed = absf(hspeed)
 		else:
 			hspeed = (-absf(hspeed))

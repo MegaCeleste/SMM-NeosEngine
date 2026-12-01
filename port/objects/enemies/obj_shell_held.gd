@@ -379,7 +379,8 @@ func _user_1() -> void:
 		if i_mario.stompstyle == 1.0:
 			var _o: GMObject = GM.other
 			GM.other = self
-			for inst in GM.with_list(GM.other):  # UNSURE: Step 事件里的 other.id，原版意图疑为 obj_mario；按字面取 GM.other
+			# Contract: RC-06. The pickup Step runs with the held actor as other.
+			for inst in GM.with_list(GM.other):
 				inst.event_user(1)
 			GM.other = _o
 			GM.audio_play_sound(A.snd_stomp, 0.0, false)

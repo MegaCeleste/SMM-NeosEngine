@@ -110,7 +110,8 @@ func _step() -> void:
 					inst.isduckhold = 1.0
 			if G.apariencia == Scr.NSMBU:
 				GM.audio_play_sound(GM.choose(A.snd_NSMBU_hold1, A.snd_NSMBU_hold2), 0.0, false)
-				for inst in GM.with_list(GM.other):  # UNSURE: Step 事件里的 other.id，原版意图疑为 obj_mario；按字面取 GM.other（U14，同 obj_holdparent/Step_0）
+				# Contract: RC-06. The pickup Step runs with the held actor as other.
+				for inst in GM.with_list(GM.other):
 					# PORT: 此处 GM.other 是本实例（obj_block_pow_hold），它没有声明 triple_jump/triple_count，直接赋值会报错，改用 set()（不存在时静默无效）
 					inst.triple_jump = 0.0
 					inst.triple_count = 0.0

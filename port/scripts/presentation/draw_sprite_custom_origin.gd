@@ -10,10 +10,7 @@ static func draw_sprite_custom_origin(me: GMObject, argument0 = null, argument1 
 		GM.draw_sprite_ext(int(argument0), float(argument1), float(argument2), float(argument3), float(argument6), float(argument7), float(argument8), int(argument9), float(argument10))
 	# Otherwise, draw from the given axis
 	else:
-		# NEED-GM: matrix_set / matrix_world / matrix_build / matrix_build_identity
-		# UNSURE: 兼容层没有矩阵函数。原版先 matrix_set(matrix_build(x - xoffset + axis_x, y - yoffset + axis_y, 0, 0, 0, rot * xscale, xscale, yscale, 1))，
-		# 再把 sprite 画在 (xoffset - axis_x, yoffset - axis_y)（xoffset/yoffset 是调用者自己 sprite_index 的，不是参数 sprite 的）。
-		# 这里用等价的 draw_sprite_ext 代替：世界位置 = pivot + R * S * (xoffset - axis_x, yoffset - axis_y)。旋转方向假定与 draw_sprite_ext 的 rot 一致。
+		# Compose the pivot translation with scale and rotation using the caller's sprite origin.
 		var xo: float = GM.sprite_get_xoffset(me.sprite_index)
 		var yo: float = GM.sprite_get_yoffset(me.sprite_index)
 		var pivot: Vector2 = Vector2(float(argument2) - xo + float(argument4), float(argument3) - yo + float(argument5))
