@@ -24,9 +24,16 @@ GAMEPLAY_REFERENCE = re.compile(r"\b(?:A\s*\.\s*(?:obj|rm)_\w+|G\s*\.\s*\w+)\b")
 GAMEPLAY_CLASS = re.compile(r"\b\w+\b")
 CLASS_NAME = re.compile(r"(?m)^class_name[ \t]+(\w+)")
 GAMEPLAY_PATH = re.compile(r"res://(?:objects|rooms)/[^'\"]*")
+ENGINE_CONSTRUCTOR = r"\b(Timer|AnimatedSprite2D)\s*\.\s*new\s*\("
 ENGINE_TICK = re.compile(
-    r"(?m)^[ \t]*func\s+(_(?:physics_)?process)\s*\(|\b(Timer|AnimatedSprite2D)\s*\.\s*new\s*\("
+    r"(?m)^[ \t]*func\s+(_(?:physics_)?process)\s*\(|" + ENGINE_CONSTRUCTOR
 )
+FROZEN_ZONES = {"objects", "scripts"}
+MODERN_ENGINE_TICK = re.compile(r"\b_(?:physics_)?process\b|" + ENGINE_CONSTRUCTOR)
+MODERN_LEGACY_EVENT = re.compile(r"\b(?:_user_\d+\b|event_user\s*\(|GM\s*\.\s*other\b)")
+MODERN_GLOBAL = re.compile(r"\bG\s*\.\s*(\w+)")
+MODERN_GLOBAL_DOMAINS = {"config", "level", "session", "editor"}
+MODERN_UNTYPED_NULL = re.compile(r"\bvar\s+\w+\s*(?::\s*)?=\s*null\b(?=[ \t]*(?:[;\n]|$))")
 
 
 def boundary_problems(path: Path, source: str, gameplay_classes: set[str]) -> list[Problem]:
@@ -44,7 +51,7 @@ def boundary_problems(path: Path, source: str, gameplay_classes: set[str]) -> li
                 report("runtime-gameplay-name", match[0][1:-1], match.start())
         return re.sub(r"[^\n]", " ", match[0])
 
-    if location[0] not in ("gm", "objects"):
+    if location[0] not in ("gm", "objects", "content"):
         return problems
     code = COMMENTS_AND_STRINGS.sub(mask, source)
     if location[0] == "gm":
@@ -54,9 +61,20 @@ def boundary_problems(path: Path, source: str, gameplay_classes: set[str]) -> li
             for hit in GAMEPLAY_CLASS.finditer(GAMEPLAY_REFERENCE.sub(mask, code)):
                 if hit[0] in gameplay_classes:
                     report("runtime-gameplay-class", hit[0], hit.start())
-    else:
+    elif location[0] == "objects":
         for hit in ENGINE_TICK.finditer(code):
             report("actor-engine-tick", hit[1] or hit[2], hit.start())
+    else:
+        for hit in MODERN_ENGINE_TICK.finditer(code):
+            report("modern-engine-tick", re.sub(r"\s+", "", hit[0]), hit.start())
+        if location[:2] != ("content", "base"):
+            for hit in MODERN_LEGACY_EVENT.finditer(code):
+                report("modern-legacy-event", re.sub(r"\s+", "", hit[0]), hit.start())
+        for hit in MODERN_GLOBAL.finditer(code):
+            if hit[1] not in MODERN_GLOBAL_DOMAINS:
+                report("modern-flat-global", f"G.{hit[1]}", hit.start())
+        for hit in MODERN_UNTYPED_NULL.finditer(code):
+            report("modern-untyped-null", "Declare an explicit type for null initialization", hit.start())
     return problems
 
 
@@ -84,9 +102,14 @@ def main() -> int:
     entries = {}
     checked = 0
     errors = 0
-    paths = sorted(path for path in PORT.rglob("*.gd") if not any(
-        part.startswith((".", "_draft")) for part in path.relative_to(PORT).parts[:-1]
-    ))
+    paths = []
+    for path in sorted(PORT.rglob("*.gd")):
+        directories = path.relative_to(PORT).parts[:-1]
+        if directories and directories[0] not in FROZEN_ZONES | {"content"} and any(
+            part.startswith((".", "_draft")) for part in directories
+        ):
+            continue
+        paths.append(path)
     object_paths = [path for path in paths if path.relative_to(PORT).parts[0] == "objects"]
     gameplay_classes = {path.stem for path in object_paths}
     for path in object_paths:
@@ -94,10 +117,16 @@ def main() -> int:
             gameplay_classes.add(declaration[1])
     for path in paths:
         name = path.relative_to(ROOT).as_posix()
+        zone = path.relative_to(PORT).parts[0]
+        if zone in FROZEN_ZONES and name not in baseline and not options.initialize_baseline:
+            print(f"{name}:1: New script in a frozen directory. Use port/content/ or a bridge directory"
+                  " (legacy-freeze-new-script)", file=sys.stderr)
+            errors += 1
         source = path.read_text(encoding="utf-8")
         digest = sha256(source.encode("utf-8")).hexdigest()
         known = baseline.get(name, {})
-        boundaries = boundary_problems(path, source, gameplay_classes) if name.startswith("port/gm/") else []
+        # Enforce hard boundaries before consulting hashes or baseline allowances.
+        boundaries = boundary_problems(path, source, gameplay_classes) if zone in ("gm", "content") else []
         for problem in boundaries:
             print(f"{name}:{problem.line}: {problem.description} ({problem.name})", file=sys.stderr)
             errors += 1
@@ -108,7 +137,7 @@ def main() -> int:
             problems = lint_code(source, CONFIG)
         except UnexpectedInput as error:
             problems = [Problem("gdtoolkit-parse", str(error).splitlines()[0], error.line, error.column)]
-        if name.startswith("port/objects/"):
+        if zone == "objects":
             problems.extend(boundary_problems(path, source, gameplay_classes))
         entries[name] = {"sha256": digest, "counts": dict(Counter(map(problem_key, problems)))}
         if options.initialize_baseline:

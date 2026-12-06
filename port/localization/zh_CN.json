@@ -221,6 +221,11 @@
     "common.back": "返回",
     "common.cancel": "取消",
     "common.done": "完成",
+    "main_menu.close": "关闭",
+    "main_menu.disclaimer_title": "免责声明",
+    "main_menu.guest_name": "游客",
+    "main_menu.help_body": "使用方向键或 WASD 移动，跳跃、旋转跳跃和奔跑按键可在设置中修改。打开关卡机器人浏览本地关卡，或点击创作进入关卡编辑器。",
+    "main_menu.help_title": "操作与帮助",
     "pause.continue": "继续",
     "pause.restart": "重新开始",
     "pause.return_editor": "返回编辑器",
@@ -238,6 +243,11 @@
     "settings.language": "语言",
     "settings.master_volume": "主音量",
     "settings.press_key": "请按一个键",
-    "settings.title": "设置"
+    "settings.title": "设置",
+    "title.make": "创作",
+    "title.menu_button": "菜单",
+    "title.offline_badge": "离线",
+    "title.offline_notice": "离线模式：仅可使用本地关卡机器人中的关卡。",
+    "title.play": "游玩"
   }
 }

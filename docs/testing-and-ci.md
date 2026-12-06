@@ -53,6 +53,17 @@ python tools/run_tests.py --suite test_enemies
   The single-suite command runs all five groups across all four styles in one
   process with a 30-minute timeout.
 
+### HD UI imports and input
+
+Import SVGs under `port/ui/assets/` as Texture2D resources. Set SVG scale to at
+least 2.0, enable mipmap generation, and commit the generated `.svg.import`
+sidecars. The shared SVGs use scale 4.0. Tier 0 checks these settings with
+`tools/check_hd_ui_imports.py`.
+
+Tier 1 runs `test_hd_ui_shell` to verify room gating, safe-area layout, and pointer
+routing through the actual viewport. Clicks and scrolls over buttons stay in the
+native UI, and clicks in open areas reach the legacy tick.
+
 ### GDScript lint baseline
 
 Tier 0 runs gdtoolkit's `gdlint` rules with the repository's 120-character line limit.

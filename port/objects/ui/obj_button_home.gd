@@ -52,6 +52,8 @@ func _alarm_1() -> void:
 
 # from objects/obj_button_home/Draw_0.gml
 func _gm_draw() -> void:
+	if GM.room == A.rm_title and NativeUI.has_hd_room_overlay(A.rm_title):
+		return
 	var posy
 	var text
 	var c_color
@@ -95,6 +97,8 @@ func _gm_draw() -> void:
 
 # from objects/obj_button_home/Mouse_4.gml
 func _mouse_4() -> void:
+	if GM.room == A.rm_title and NativeUI.has_hd_room_overlay(A.rm_title):
+		return
 	# Online course entries remain inert in the offline port.
 	if image_index == 1.0 or image_index == 2.0:
 		return

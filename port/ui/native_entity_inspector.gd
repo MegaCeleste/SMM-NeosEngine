@@ -34,11 +34,19 @@ func _make_field(property: EntityPropDef) -> Control:
 			return check
 		EntityPropDef.Kind.ENUM:
 			var choices: OptionButton = OptionButton.new()
-			for id: int in property.options:
-				choices.add_item(str(id))
+			for index: int in property.options.size():
+				var title: String = str(property.options[index])
+				if index < property.option_labels.size() and not property.option_labels[index].is_empty():
+					title = property.option_labels[index]
+				choices.add_item(title)
 			choices.selected = property.options.find(int(value))
 			choices.item_selected.connect(_update_option.bind(property))
 			return choices
+		EntityPropDef.Kind.STRING:
+			var text_field: LineEdit = LineEdit.new()
+			text_field.text = String(value)
+			text_field.text_changed.connect(_update.bind(property))
+			return text_field
 	var input: SpinBox = SpinBox.new()
 	input.min_value = property.minimum
 	input.max_value = property.maximum

@@ -26,6 +26,7 @@ func _ready() -> void:
 	_test_editor_round_trip()
 	_test_legacy_import()
 	_test_batch_round_trip()
+	_test_legacy_placements()
 	print("Entity registry tests: %d failed" % _failures)
 	await GM._quit_for_test(1 if _failures else 0)
 
@@ -137,6 +138,68 @@ func _test_legacy_import() -> void:
 	save.event_user(0)
 	_check(G.last_level == "registry-import.smmne.json", "Imported entities save as v1.")
 	_assert_canonical(LevelFiles.read(directory, G.last_level, G.drez))
+
+
+func _test_legacy_placements() -> void:
+	for placement: LegacyEntityDef in LegacyPlacementEntities.definitions():
+		_check(EntityRegistry.by_editor_object(placement.legacy_editor_object) != null,
+			"%s resolves from its old editor name." % placement.id)
+	var world: Dictionary = {"MAIN": {
+		"AJUSTES": [{}],
+		"NIVEL": [{"object": "obj_goomba_b_res", "x_pos": 176, "y_pos": 320, "paracaidas": 1}],
+		"CANNON": [{"object": "obj_cannon_res", "x_pos": 224, "y_pos": 320, "direct": 7}],
+		"PUERTAS": [{"object": "obj_door_res", "x_pos": 256, "y_pos": 320, "door_x": 288, "door_y": 320}],
+	}}
+	var document: Dictionary = LegacyLevelData.from_sections(world)
+	var old_door: Dictionary = document["links"][0]
+	_check(old_door["id"] == "smmne:door", "Legacy import assigns the canonical door link ID.")
+	old_door["id"] = "legacy:obj_door_res"
+	var decoded: LevelCodecV1.Result = LevelCodecV1.decode(JSON.stringify(document))
+	_check(decoded.succeeded(), "The legacy placement record decodes.")
+	if not decoded.succeeded():
+		return
+	G.last_level = ""
+	_enter_editor()
+	var sections: Dictionary = LegacyLevelData.to_sections(decoded.document)
+	_check(LevelSceneRecords.place(sections, false).is_empty(), "Canonical placements restore editor resources.")
+	var editor: GMObject = _find(A.obj_goomba_b_res)
+	var cannon: GMObject = _find(A.obj_cannon_res)
+	_check(editor != null and editor.paracaidas == 1.0, "The legacy parachute field restores.")
+	_check(cannon != null and cannon.direct == 7.0, "The cannon retains its full aim range.")
+	if editor == null:
+		return
+	var inspector: NativeEntityInspector = NativeEntityInspector.new()
+	inspector.set_entity(editor, EntityRegistry.by_editor_instance(editor))
+	add_child(inspector)
+	var key_control: CheckButton = inspector.find_child("has_key", true, false) as CheckButton
+	_check(key_control != null, "The new large Goomba definition exposes its key in the inspector.")
+	if key_control != null:
+		key_control.button_pressed = true
+	inspector.free()
+	var captured: Dictionary = LevelSceneRecords.capture({})
+	var captured_doc: Dictionary = LegacyLevelData.from_sections({"MAIN": captured})
+	var links: Array = captured_doc["links"]
+	var door_found: bool = false
+	for link: Dictionary in links:
+		var start: Array = link["a"]
+		var target: Array = link["b"]
+		if Vector2(start[0], start[1]) == Vector2(256, 320):
+			door_found = link["id"] == "smmne:door" and Vector2(target[0], target[1]) == Vector2(288, 320)
+	_check(door_found, "Door target survives round trip: %s" % str(links))
+	var entities: Array = captured_doc["entities"]
+	var goombas: Array = entities.filter(func(row: Dictionary) -> bool: return row["id"] == "smmne:big_goomba")
+	_check(goombas.size() == 1, "The new large Goomba is saved under a canonical ID.")
+	if not goombas.is_empty():
+		var props: Dictionary = goombas.front()["props"]
+		_check(props["has_key"] == true and props["parachute"] == true and not props.has("paracaidas"),
+			"Inspector values are stored under canonical property names.")
+	var toggle: GMObject = GM.instance_find(A.obj_creator_jugar_editar, 0)
+	GM.instance_activate_object(A.obj_parent_save)
+	toggle.event_user(3)
+	var actor: GMObject = _find_migrated_actor(A.obj_galoomba_b, Vector2(184, 320))
+	_check(actor != null and actor.key == 1.0 and actor.paracaidas == 1.0,
+		"The original playtest slot sees the inspector values at the original spawn position.")
+	_toggle_play(toggle, false)
 
 
 func _assert_canonical(result: LevelCodecV1.Result) -> void:
@@ -297,7 +360,7 @@ func _batch_definitions() -> Array[LegacyEntityDef]:
 	for category: EntityDef.Category in counts:
 		var before: int = definitions.size()
 		for definition: EntityDef in EntityRegistry.by_category(category):
-			if definition is LegacyEntityDef:
+			if definition is LegacyEntityDef and definition.runtime_object_id >= 0:
 				definitions.append(definition)
 		_check(definitions.size() - before == counts[category], "All migration definitions are registered.")
 	return definitions

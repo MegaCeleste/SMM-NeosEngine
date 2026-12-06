@@ -27,7 +27,7 @@ func _stream_for(snd: int, loop: bool) -> AudioStream:
 	var key: int = snd * 2 + (1 if loop else 0)
 	if _streams.has(key):
 		return _streams[key]
-	var path: String = "res://" + String(_sound_defs[snd][1])
+	var path: String = "res://" + String(_sound_defs[snd][1]).trim_prefix("res://")
 	var st: AudioStream = null
 	if ResourceLoader.exists(path):
 		st = load(path) as AudioStream

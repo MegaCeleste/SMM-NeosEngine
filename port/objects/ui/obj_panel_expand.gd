@@ -198,15 +198,9 @@ func _create() -> void:
 		img_hidden_block = 12.0
 	if G.modo_noche == 1.0 and G.bg_level == "ground":
 		img_1up = 123.0
-	value = (GM.instance_find(A.obj_editormanager, 0).panel_circle + 1.0)
-	if value == 1.0 or value == 2.0:
-		header = 0.0
-	elif value == 3.0:
-		header = 1.0
-	elif value == 4.0 or value == 5.0 or value == 6.0 or value == 7.0 or value == 8.0 or value == 9.0:
-		header = 2.0
-	else:
-		header = 3.0
+	var saved_page: int = int(GM.instance_find(A.obj_editormanager, 0).panel_circle) + 1
+	value = float(clampi(saved_page, 1, EditorPalettePages.total_pages()))
+	header = float(EditorPalettePages.header_for_page(int(value)))
 	GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 350.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 17.0), A.obj_button_close)
 	GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 133.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 13.0), A.obj_header)
 	if not GM.instance_exists(A.obj_btn_header_1):
@@ -508,7 +502,7 @@ func _destroy() -> void:
 		inst.instance_destroy()
 	GM.other = _other19
 	for _obj_write21 in GM.with_list(A.obj_editormanager):
-		_obj_write21.panel_circle = GM.instance_find(A.obj_panel_circle, 0).posicion
+		_obj_write21.panel_circle = value - 1.0
 	var _with_target23 = A.obj_panel_circle
 	var _other22: GMObject = GM.other
 	GM.other = self

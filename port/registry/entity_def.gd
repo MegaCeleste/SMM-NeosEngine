@@ -23,6 +23,8 @@ const EDITOR_PROPS: StringName = &"smmne_entity_props"
 
 ## Built-in migrations can keep their original position in the play conversion order.
 var uses_legacy_spawn_slot: bool = false
+## Let canvas controls receive the press before treating a stationary click as inspection.
+var inspect_on_release: bool = false
 
 
 func normalize_props(input: Dictionary) -> Dictionary:
@@ -57,6 +59,15 @@ func read_editor_props(inst: GMObject) -> Dictionary:
 ## Override to apply normalized values to a typed editor object and call super to retain extensions.
 func apply_editor_props(inst: GMObject, props: Dictionary) -> void:
 	inst.set_meta(EDITOR_PROPS, props.duplicate(true))
+
+
+## Override to draw a custom preview in the shared editor marker.
+func draw_editor_preview(inst: GMObject) -> void:
+	var marker: RegisteredEditorMarker = inst as RegisteredEditorMarker
+	if marker != null:
+		marker.draw_default_preview()
+	else:
+		inst.draw_self()
 
 
 ## Override for variants that select different runtime objects.

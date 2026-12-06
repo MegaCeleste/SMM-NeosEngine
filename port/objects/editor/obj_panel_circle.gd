@@ -1,6 +1,7 @@
 extends GMObject
 
 var sprite_selected: float = 0.0
+var custom_preview_sprite: int = -1
 var image_selected = null
 var type: float = 0.0
 var posicion: float = 0.0
@@ -38,23 +39,7 @@ func _create() -> void:
 	left = 0.0
 	right = 0.0
 	ready_v = 0.0
-	match float(GM.instance_find(A.obj_panel_expand, 0).value):
-		1.0:
-			image_index = 0.0
-		2.0:
-			image_index = 0.0
-		3.0:
-			image_index = 1.0
-		4.0:
-			image_index = 2.0
-		5.0:
-			image_index = 2.0
-		6.0:
-			image_index = 2.0
-		7.0:
-			image_index = 2.0
-		_:
-			image_index = 3.0
+	image_index = GM.instance_find(A.obj_panel_expand, 0).header
 
 
 # from objects/obj_panel_circle/Destroy_0.gml
@@ -70,8 +55,8 @@ func _step_end() -> void:
 		if anim < 1.0:
 			anim += 0.07
 		else:
-			event_user(int(GM.instance_find(A.obj_editormanager, 0).panel_circle))
-			ready_v = 1.0
+			var page: int = int(GM.instance_find(A.obj_panel_expand, 0).value)
+			EditorPalettePages.populate_circle(self, page)
 			anim = 1.0
 			can_anim = 0.0
 		image_xscale = anim
@@ -962,4 +947,10 @@ func _user_13() -> void:
 func _gm_draw() -> void:
 	draw_self()
 	if ready_v == 1.0:
-		GM.draw_sprite(sprite_selected, image_selected, (GM.camera_get_view_x(GM.view_get_camera(0)) + 181.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 107.0))
+		var view: int = GM.view_get_camera(0)
+		var preview_x: float = GM.camera_get_view_x(view) + 181.0
+		var preview_y: float = GM.camera_get_view_y(view) + 107.0
+		if custom_preview_sprite >= 0:
+			EditorPalettePages.draw_card_icon(custom_preview_sprite, preview_x, preview_y)
+		else:
+			GM.draw_sprite(sprite_selected, image_selected, preview_x, preview_y)

@@ -46,6 +46,7 @@ const RIGID_DRAW_SCRIPTS: Array[String] = [
 
 func _ready() -> void:
 	DefaultEntities.register_all()
+	ContentBootstrap.register_all()
 	GM.runtime.configure_objects(_load_object_script, _configure_presentation)
 	GM.presentation.configure(_select_tracked_actor, _sprite_shadows_enabled, 3)
 	EditorRoom.install()

@@ -7,6 +7,7 @@ const PAUSE = preload("res://ui/native_pause_panel.tscn")
 const BROWSER = preload("res://ui/native_level_browser.tscn")
 const INSPECTOR = preload("res://ui/native_entity_inspector.tscn")
 const TOUCH = preload("res://ui/touch_play_controls.tscn")
+const INSPECTOR_CLICK_DISTANCE: float = 6.0
 
 var enabled_for_tests: bool = false
 var touch_for_tests: bool = false
@@ -17,6 +18,10 @@ var _touch: TouchPlayControls
 var _panel: NativePanel
 var _settings: NativeSettingsPanel
 var _opened_in_room: int = -1
+var _pressed_entity: GMObject
+var _inspection_press_position: Vector2
+
+@onready var hd_ui: HdUiRoot = $HdUiRoot
 
 
 func _ready() -> void:
@@ -44,6 +49,11 @@ func _ready() -> void:
 
 func uses_native_ui() -> bool:
 	return GM.auto_tick or enabled_for_tests
+
+
+## Legacy room controls can suppress their drawing and input when a replacement is mounted.
+func has_hd_room_overlay(room: int) -> bool:
+	return uses_native_ui() and GM.room == room and hd_ui.has_room_overlay(room)
 
 
 func show_settings() -> bool:
@@ -88,7 +98,7 @@ func show_library() -> bool:
 func show_inspector(entity: GMObject) -> bool:
 	if not uses_native_ui() or _panel != null or _settings != null or entity == null or entity._destroyed:
 		return false
-	var definition: EntityDef = EntityRegistry.by_editor_object(StringName(GM.object_get_name(entity.object_index)))
+	var definition: EntityDef = EntityRegistry.by_editor_instance(entity)
 	if definition == null or definition.editable_props.is_empty():
 		return false
 	var panel: NativeEntityInspector = INSPECTOR.instantiate() as NativeEntityInspector
@@ -100,6 +110,7 @@ func show_inspector(entity: GMObject) -> bool:
 
 
 func close_panels() -> void:
+	_pressed_entity = null
 	if _settings != null:
 		_remove(_settings)
 		_settings = null
@@ -164,6 +175,7 @@ func _load_level(filename: String, editing: bool) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	hd_ui.sync_room(GM.room, uses_native_ui())
 	if (_panel != null or _settings != null) and GM.room != _opened_in_room:
 		close_panels()
 	_update_touch()
@@ -182,25 +194,69 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START and event.pressed:
 		_request_pause()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventScreenTouch and event.pressed:
-		_try_inspect(event.position)
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_try_inspect(event.position)
+	elif event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		if event.pressed:
+			_begin_inspection(event.position)
+		else:
+			_finish_inspection(event.position)
+	elif (event is InputEventMouseMotion or event is InputEventScreenDrag) and is_instance_valid(_pressed_entity):
+		if not _is_inspection_click(_editor_position(event.position)):
+			_pressed_entity = null
 
 
-func _try_inspect(position: Vector2) -> void:
+func _begin_inspection(position: Vector2) -> void:
+	var room_position: Vector2 = _editor_position(position)
+	var target: GMObject = _editor_entity_at(room_position)
+	var definition: EntityDef = EntityRegistry.by_editor_instance(target)
+	_pressed_entity = null
+	if definition == null or definition.editable_props.is_empty():
+		return
+	if target is RegisteredEditorMarker or definition.inspect_on_release:
+		_pressed_entity = target
+		_inspection_press_position = room_position
+	elif show_inspector(target):
+		get_viewport().set_input_as_handled()
+
+
+func _finish_inspection(position: Vector2) -> void:
+	if not is_instance_valid(_pressed_entity):
+		return
+	var entity: WeakRef = weakref(_pressed_entity)
+	_pressed_entity = null
+	var room_position: Vector2 = _editor_position(position)
+	if not _is_inspection_click(room_position):
+		return
+	# Let the legacy mouse release end the drag before a modal clears pending input.
+	GM.run_at_next_tick(func() -> void:
+		GM.run_at_next_tick(_inspect_clicked_entity.bind(entity, room_position))
+	)
+
+
+func _is_inspection_click(room_position: Vector2) -> bool:
+	return room_position.is_finite() and _inspection_press_position.distance_to(room_position) <= INSPECTOR_CLICK_DISTANCE
+
+
+func _inspect_clicked_entity(reference: WeakRef, room_position: Vector2) -> void:
+	var entity: GMObject = reference.get_ref() as GMObject
+	if entity != null and _editor_entity_at(room_position) == entity:
+		show_inspector(entity)
+
+
+func _editor_entity_at(room_position: Vector2) -> GMObject:
+	if GM.room != A.rm_editor or not room_position.is_finite():
+		return null
+	var manager: EditorManager = GM.instance_find(A.obj_editormanager, 0) as EditorManager
+	return EditorBrush.select_entity(manager, room_position) if manager != null else null
+
+
+func _editor_position(position: Vector2) -> Vector2:
 	var output: Rect2 = GM.output_rect()
 	if GM.room != A.rm_editor or not output.has_point(position):
-		return
-	var manager: EditorManager = GM.instance_find(A.obj_editormanager, 0) as EditorManager
-	if manager == null:
-		return
+		return Vector2.INF
 	var camera: int = GM.view_get_camera(0)
 	var origin: Vector2 = Vector2(GM.camera_get_view_x(camera), GM.camera_get_view_y(camera))
 	var extent: Vector2 = Vector2(GM.camera_get_view_width(camera), GM.camera_get_view_height(camera))
-	var room_position: Vector2 = origin + (position - output.position) * extent / output.size
-	if show_inspector(EditorBrush.select_entity(manager, room_position)):
-		get_viewport().set_input_as_handled()
+	return origin + (position - output.position) * extent / output.size
 
 
 func _request_pause() -> void:

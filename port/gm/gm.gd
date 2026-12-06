@@ -1502,6 +1502,17 @@ func track_actor(actor: GMObject) -> void:
 	presentation.track_actor(actor)
 
 
+func register_sprite(
+	asset_name: String, texture_path: String, frames: int = 1, origin: Vector2 = Vector2.ZERO,
+	bbox: Rect2i = Rect2i(), fps: float = 10.0, precise_mask: bool = false,
+) -> int:
+	return _compatibility.register_sprite(asset_name, texture_path, frames, origin, bbox, fps, precise_mask)
+
+
+func register_sound(asset_name: String, audio_path: String, volume: float = 1.0) -> int:
+	return _compatibility.register_sound(asset_name, audio_path, volume)
+
+
 func register_object(
 		obj_name: String,
 		script: GDScript,

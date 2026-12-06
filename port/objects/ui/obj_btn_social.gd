@@ -19,8 +19,16 @@ func _create() -> void:
 	link = url_fb
 
 
+func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_intro):
+		return
+	draw_self()
+
+
 # from objects/obj_btn_social/Mouse_4.gml
 func _mouse_4() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_intro):
+		return
 	GM.url_open(link)
 
 

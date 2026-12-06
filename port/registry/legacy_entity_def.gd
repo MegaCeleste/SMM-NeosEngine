@@ -12,12 +12,13 @@ func _init(
 	display_name = title
 	category = domain
 	legacy_editor_object = StringName(GM.object_get_name(editor_id))
-	legacy_object_name = StringName(GM.object_get_name(runtime_id))
 	editor_sprite = GM.classes[editor_id].sprite
-	runtime_object_id = runtime_id
 	spawn_offset = offset
-	casts_shadow = GM.classes[runtime_id].casts_sprite_shadow
 	uses_legacy_spawn_slot = true
+	if runtime_id >= 0:
+		legacy_object_name = StringName(GM.object_get_name(runtime_id))
+		runtime_object_id = runtime_id
+		casts_shadow = GM.classes[runtime_id].casts_sprite_shadow
 
 
 func bind(
@@ -45,8 +46,11 @@ func read_editor_props(inst: GMObject) -> Dictionary:
 func apply_editor_props(inst: GMObject, props: Dictionary) -> void:
 	super(inst, props)
 	for property: EntityPropDef in _bindings:
+		var key: String = String(property.name)
+		if not props.has(key):
+			continue
 		for field: StringName in property.editor_fields:
-			inst[field] = float(props[String(property.name)])
+			inst[field] = float(props[key])
 
 
 func apply_runtime_props(inst: GMObject, props: Dictionary) -> void:

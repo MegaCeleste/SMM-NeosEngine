@@ -122,6 +122,8 @@ func _room_start() -> void:
 
 # from objects/obj_intro_controller/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_intro):
+		return
 	if date == 1.0:
 		GM.draw_set_font(G.font_google)
 		GM.draw_set_color(GM.c_white)

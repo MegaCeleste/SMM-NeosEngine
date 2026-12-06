@@ -101,6 +101,13 @@ static func validate(value: Variant) -> Result:
 				entity["kind"] = definition.legacy_kind
 		entities.append(entity)
 	normalized["entities"] = entities
+	var links: Array[Dictionary] = []
+	for link: Dictionary in document["links"]:
+		if link["type"] == "door" and link.get("id") is String:
+			link = link.duplicate()
+			link["id"] = LegacyLevelData.canonical_door_id(link["id"])
+		links.append(link)
+	normalized["links"] = links
 	return Result.new(normalized)
 
 

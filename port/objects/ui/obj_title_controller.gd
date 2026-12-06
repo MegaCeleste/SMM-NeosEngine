@@ -56,6 +56,8 @@ func _alarm_1() -> void:
 
 # from objects/obj_title_controller/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_title):
+		return
 	GM.draw_sprite(A.spr_letters_super, dark, (GM.camera_get_view_x(GM.view_get_camera(0)) + 96.0), ((GM.camera_get_view_y(GM.view_get_camera(0)) + 36.0) + anim[11]))
 	GM.draw_sprite(sprite, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) + 96.0), ((GM.camera_get_view_y(GM.view_get_camera(0)) + 57.0) + anim[10]))
 	GM.draw_sprite(sprite, 1.0, (GM.camera_get_view_x(GM.view_get_camera(0)) + 119.0), ((GM.camera_get_view_y(GM.view_get_camera(0)) + 57.0) + anim[9]))

@@ -11,7 +11,7 @@ const TRANSIENT_OBJECTS: Array[int] = [
 	A.obj_boomerang, A.obj_claw, A.obj_efecto_sonido,
 	A.obj_efecto_musica, A.obj_efecto_musica_bonus, A.obj_bowser_fire_down,
 	A.obj_soplete_global, A.obj_soplete_invert_global, A.obj_bowser_dead,
-	A.obj_pipebase, A.obj_frozenmario, A.obj_firebar,
+	A.obj_pipebase, A.obj_frozenmario, A.obj_firebar, A.obj_platform_help,
 	A.obj_shard, A.obj_flipblock_anim, A.obj_soplete,
 	A.obj_cap_mario, A.obj_helmet, A.obj_brickhelmet,
 	A.obj_skewer, A.obj_skewertrunk, A.obj_parent_sound_o,
@@ -68,8 +68,9 @@ static func _destroy_group(manager: EditorManager, object_id: int) -> void:
 static func activate_actors(manager: EditorManager) -> void:
 	GM.instance_activate_all()
 	for inst: GMObject in GM.with_list(A.obj_enemyparent):
-		inst.image_speed = 0.15
-		inst.alarm[10] = 1.0
+		if not EntityRegistry.activate_playtest_actor(inst):
+			inst.image_speed = 0.15
+			inst.alarm[10] = 1.0
 	for inst: GMObject in GM.with_list(A.obj_monty_chase):
 		inst.image_speed = 0.2
 	for inst: GMObject in GM.with_list(A.obj_spike):

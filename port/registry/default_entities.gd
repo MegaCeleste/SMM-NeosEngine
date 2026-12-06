@@ -8,6 +8,7 @@ static func register_all() -> void:
 	register_domain(BlockEntities.definitions())
 	register_domain(ItemEntities.definitions())
 	register_domain(GimmickEntities.definitions())
+	register_domain(LegacyPlacementEntities.definitions())
 
 
 static func register_domain(definitions: Array[LegacyEntityDef]) -> void:

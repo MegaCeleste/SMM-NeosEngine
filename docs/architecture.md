@@ -139,7 +139,8 @@ SMMNE adopts a **two-layer hybrid UI/rendering architecture** to preserve gamepl
    - **Android Output**: Fills usable screen bounds while respecting `DisplayServer.get_display_cutouts()` / safe-area margins for interactive elements.
 2. **UI & Menu Layer (Native Godot `Control` Nodes)**:
    - Legacy GMS GUI objects continue rendering on `GMGui` (`CanvasLayer` layer `10`) during transition.
-   - New menus, settings screens, level browsers, modal dialogs, and modern editor tool panels are built as native Godot `Control` scenes mounted on a dedicated `CanvasLayer` (above `GMGui`, e.g., layer `20`).
+   - `HdUiRoot` (layer `18`) mounts registered room overlays inside the Android safe area while native UI is enabled. Room controls can query `NativeUI.has_hd_room_overlay(room)` before drawing or handling legacy UI input.
+   - `NativeUIShell` (layer `20`) owns modal panels and touch controls above room overlays.
 3. **Unified Input Routing (`InputRouter`)**:
    - The layer-20 `NativeUIShell` mounts Settings, Pause, the Guardabot local level browser, and the entity inspector. It fits interactive controls inside the Android display safe area.
    - Real window input reaches `InputRouter` through `GM._unhandled_input()` after Control hit tests and focus handling. Direct `GM._input()` calls still feed the legacy test entry point. A release observed before GUI handling can clear a legacy held state without generating a legacy release event.
@@ -224,14 +225,14 @@ P3 moves level I/O from `legacy_files.gd` and UI button scripts into a dedicated
     { "id": "smmne:koopa_green", "x": 320, "y": 336, "props": { "wings": true, "direction": -1 } }
   ],
   "links": [
-    { "type": "door", "a": [400, 336], "b": [960, 208], "props": { "variant": "locked" } }
+    { "type": "door", "id": "smmne:key_door", "a": [400, 336], "b": [960, 208], "props": {} }
   ]
 }
 ```
 - **Migrations**: `LevelMigrations` upgrades future `schema_version: N -> N+1` deterministically on load.
 - **Version checking**: `LevelMigrations` validates the version before record decoding. Version 1 is currently supported. Future upgrades belong at this boundary.
 - **Plain JSON**: `LevelCodecV1` writes indented UTF-8 JSON with sorted keys. `meta` contains the title, author, tags, description, and available timestamps. The `date` and `time` fields preserve the legacy display values. New levels also carry `created_utc`.
-- **Legacy records**: An unregistered entity has an ID such as `legacy:obj_cinta_on_res`, coordinates, a `kind`, and `props`. Kinds distinguish general entities, decorations, pipes, cannons, and platforms. Pipe warp coordinates and target properties live on the pipe record. Doors use `links` with two endpoints and a door ID when needed.
+- **Legacy records**: An unregistered entity uses a `legacy:<object_name>` ID, coordinates, a `kind`, and `props`. Kinds distinguish general entities, decorations, pipes, cannons, and platforms. Pipe warp coordinates and target properties live on the pipe record. Door pairs use `links` with two endpoints and a canonical door ID. The codec accepts old legacy door IDs and defaults a link without an ID to the standard door.
 - **Tiles and extra worlds**: `tiles` stores terrain frames as `variant`. Slope tiles add a legacy object ID and retain their sprite and transform properties. The `legacy_worlds` extension preserves legacy top-level worlds such as `SUB1`, and `legacy_sections` and `legacy_settings_rows` carry additional source data.
 
 ### `LegacySweImporter` (Read-Only)

@@ -7,7 +7,7 @@ var msy: float = 0.0
 var position_resource: float = 0.0
 var dont_move: float = 0.0
 var item_add: float = 0.0
-var item_add_temp = null
+var item_add_temp: int = -1
 var move: float = 0.0
 var move_view: float = 0.0
 var anim_touch: float = 0.0
@@ -48,7 +48,7 @@ func _create() -> void:
 	image_speed = 0.0
 	image_index = 0.0
 	item_add = 0.0
-	item_add_temp = 0.0
+	item_add_temp = -1
 	move = 0.0
 	move_view = 0.0
 	anim_touch = 0.0
@@ -199,12 +199,12 @@ func _step_begin() -> void:
 
 # from objects/obj_cursor/Alarm_0.gml
 func _alarm_0() -> void:
-	if item_add_temp != A.obj_angrysun:
+	if item_add_temp >= 0 and item_add_temp != A.obj_angrysun:
 		if item_add_temp == A.obj_pink_coin_res and GM.instance_number(A.obj_pink_coin_res) == 5:
 			pass
 		else:
 			G.select_resource = item_add_temp
-	item_add_temp = 0.0
+	item_add_temp = -1
 	for _obj_write1 in GM.with_list(A.obj_editormanager):
 		_obj_write1.expand_open = 0.0
 
@@ -237,6 +237,12 @@ func _user_0() -> void:
 # from objects/obj_cursor/Other_11.gml
 func _user_1() -> void:
 	if GM.instance_exists(A.obj_levelmanager) and G.resource_create == 1.0 and GM.mouse_y < (GM.room_height - 2.0) and GM.mouse_y > 0.0 and GM.mouse_x > 0.0 and GM.mouse_x < (GM.room_width - 2.0) and (not GM.instance_exists(A.obj_edit_menu)):
+		if not G.editor.selected_entity_id.is_empty():
+			var position: Vector2 = EditorBrush.grid_position()
+			EntityRegistry.place_editor_marker(G.editor.selected_entity_id, position)
+			GM.audio_stop_sound(A.snd_mario_add)
+			GM.audio_play_sound(A.snd_mario_add, 0.0, false)
+			return
 		GM.audio_stop_sound(A.snd_mario_add)
 		GM.audio_play_sound(A.snd_mario_add, 0.0, false)
 		if G.select_resource == A.obj_ground:

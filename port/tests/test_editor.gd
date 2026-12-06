@@ -201,6 +201,32 @@ func test_play() -> void:
 	ok(cursor.anim_top == 0.0 and cursor.cont_panel_top == 0.0, "the revealed palette settles at its exact endpoint")
 
 
+func _test_playtest_spawn_platform() -> void:
+	var marker: GMObject = first(A.obj_mario_editor)
+	var start: Vector2 = Vector2(marker.x, marker.y)
+	# Put the spawn beyond the starter terrain, in the empty part of the editor.
+	marker.x = 192.0
+	var toggle: EditorPlaytestToggle = first(A.obj_creator_jugar_editar) as EditorPlaytestToggle
+	toggle._user_2()
+	ticks(30)
+	var platform: GMObject = first(A.obj_platform_help)
+	var player: PlayerBase = first(A.obj_mario) as PlayerBase
+	ok(platform != null and player != null, "an unsupported playtest spawn creates a safety platform")
+	if platform != null and player != null:
+		ok(platform.image_xscale == 3.0, "the spawn platform spans three tiles")
+		ticks(30)
+		ok(GM.instance_exists(A.obj_platform_help), "the spawn platform stays while Mario stands on it")
+		player.x = platform.bbox_right + 16.0
+		ticks(1)
+		ok(not live_including_inactive(A.obj_platform_help), "the spawn platform disappears after Mario leaves")
+	toggle.return_to_editor()
+	ticks(100)
+	marker = first(A.obj_mario_editor)
+	if marker != null:
+		marker.x = start.x
+		marker.y = start.y
+
+
 func test_compat() -> void:
 	var old_style: float = G.apariencia
 	G.apariencia = 1.0
@@ -250,6 +276,7 @@ func _ready() -> void:
 	ok(first(A.obj_levelmanager).leveltime == 300.0, "new-level timer is 300")
 	ok(GM.camera_get_view_y(0) == 216.0, "editor starts at room view y=216")
 	ok(first(A.obj_mario_editor).y >= GM.camera_get_view_y(0) and first(A.obj_mario_editor).y < GM.camera_get_view_y(0) + GM.camera_get_view_height(0), "editor Mario starts inside the visible area")
+	_test_playtest_spawn_platform()
 	# Select a palette resource, then place through the global mouse event.
 	G.select_resource = A.obj_goomba_res
 	G.editor_activity = 1.0

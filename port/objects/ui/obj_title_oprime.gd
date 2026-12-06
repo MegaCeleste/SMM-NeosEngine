@@ -45,6 +45,8 @@ func _alarm_1() -> void:
 
 # from objects/obj_title_oprime/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_title):
+		return
 	if sprite_index == A.spr_back_button_white:
 		GM.draw_sprite(sprite_index, image_index, (GM.camera_get_view_x(GM.view_get_camera(0)) + 16.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 177.0))
 	else:
@@ -53,6 +55,8 @@ func _gm_draw() -> void:
 
 # from objects/obj_title_oprime/Mouse_4.gml
 func _mouse_4() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_title):
+		return
 	GM.audio_play_sound(A.snd_back, 0.0, false)
 	if sprite_index == A.spr_back_button_white:
 		if GM.instance_exists(A.obj_button_home):

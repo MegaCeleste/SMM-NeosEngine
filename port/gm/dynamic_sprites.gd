@@ -45,9 +45,7 @@ func add_dynamic_sprite(img: Image, xo: float, yo: float) -> int:
 	s.colcheck = GMSprite.COL_AABB
 	s.tick_speed = 1.0
 	s.set_texture(ImageTexture.create_from_image(img))
-	var ex: float = maxf(s.xo, float(s.width) - s.xo)
-	var ey: float = maxf(s.yo, float(s.height) - s.yo)
-	s.cull_r = sqrt(ex * ex + ey * ey) + 1.0
+	s.update_cull_radius()
 	_sprites.append(s)
 	_dynamic_sprites[s.index] = true
 	return s.index
@@ -57,7 +55,7 @@ func sprite_delete(spr: float) -> void:
 	var i: int = int(spr)
 	if i < 0 or i >= _sprites.size() or _sprites[i] == null:
 		return
-	if not _sprites[i].name.begins_with("__dynamic_"):
+	if not _dynamic_sprites.has(i):
 		push_warning("GM.sprite_delete: %s is not a dynamic sprite" % _sprites[i].name)
 		return
 	_sprites[i] = null

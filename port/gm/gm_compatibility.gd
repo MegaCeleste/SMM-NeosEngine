@@ -161,9 +161,7 @@ func load_tables() -> void:
 				s.mask_stride = (s.br - s.bl + 1 + 7) >> 3
 				for k: int in cnt:
 					s.masks.append(mask_blob.slice(off + k * sz, off + (k + 1) * sz))
-		var ex: float = maxf(s.xo, float(s.width) - s.xo)
-		var ey: float = maxf(s.yo, float(s.height) - s.yo)
-		s.cull_r = sqrt(ex * ex + ey * ey) + 1.0
+		s.update_cull_radius()
 		sprites[i] = s
 		sprite_name_to_id[s.name] = i
 
@@ -194,6 +192,74 @@ func load_tables() -> void:
 	room_defs = data["rooms"]
 	for i: int in room_defs.size():
 		room_name_to_id[room_defs[i]["name"]] = i
+
+
+func register_sprite(
+	asset_name: String, texture_path: String, frames: int = 1, origin: Vector2 = Vector2.ZERO,
+	bbox: Rect2i = Rect2i(), fps: float = 10.0, precise_mask: bool = false,
+) -> int:
+	if sprite_name_to_id.has(asset_name):
+		return sprite_name_to_id[asset_name]
+	if (
+		asset_name.is_empty() or asset_name.begins_with("__dynamic_") or frames < 1
+		or not origin.is_finite() or not is_finite(fps) or fps < 0.0
+		or not ResourceLoader.exists(texture_path, "Texture2D")
+	):
+		return -1
+	var texture: Texture2D = load(texture_path) as Texture2D
+	if texture == null or texture.get_width() < frames or texture.get_width() % frames != 0:
+		return -1
+	@warning_ignore("integer_division")
+	var frame_size: Vector2i = Vector2i(texture.get_width() / frames, texture.get_height())
+	var frame_rect: Rect2i = Rect2i(Vector2i.ZERO, frame_size)
+	var bounds: Rect2i = frame_rect if bbox == Rect2i() else bbox
+	if not bounds.has_area() or not frame_rect.encloses(bounds):
+		return -1
+
+	var sprite: GMSprite = GMSprite.new()
+	sprite.index = sprites.size()
+	sprite.name = asset_name
+	sprite.texture_path = texture_path
+	sprite.set_texture(texture)
+	sprite.frames = frames
+	sprite.width = frame_size.x
+	sprite.height = frame_size.y
+	sprite.xo = origin.x
+	sprite.yo = origin.y
+	sprite.bl = bounds.position.x
+	sprite.bt = bounds.position.y
+	sprite.br = bounds.end.x - 1
+	sprite.bb = bounds.end.y - 1
+	sprite.tick_speed = fps / room_speed
+	sprite.update_cull_radius()
+	if precise_mask:
+		sprite.masks = GMSprite.build_precise_masks(
+			texture.get_image(), frames, sprite.width, sprite.height, sprite.bl, sprite.bt, sprite.br, sprite.bb,
+		)
+		if sprite.masks.is_empty():
+			return -1
+		sprite.mask_stride = (bounds.size.x + 7) >> 3
+		sprite.colcheck = GMSprite.COL_PRECISE
+
+	sprites.append(sprite)
+	sprite_name_to_id[asset_name] = sprite.index
+	return sprite.index
+
+
+func register_sound(asset_name: String, audio_path: String, volume: float = 1.0) -> int:
+	if sound_name_to_id.has(asset_name):
+		return sound_name_to_id[asset_name]
+	var path: String = "res://" + audio_path.trim_prefix("res://")
+	if (
+		asset_name.is_empty() or not is_finite(volume) or volume < 0.0
+		or sound_defs.size() >= AudioManager.FIRST_HANDLE
+		or not ResourceLoader.exists(path, "AudioStream") or not (load(path) is AudioStream)
+	):
+		return -1
+	var id: int = sound_defs.size()
+	sound_defs.append([asset_name, path, volume])
+	sound_name_to_id[asset_name] = id
+	return id
 
 
 func rebuild_class_ancestry() -> void:

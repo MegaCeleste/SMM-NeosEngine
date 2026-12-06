@@ -1159,6 +1159,7 @@ func reset_for_test() -> void:
 		_mark_dead(inst)
 	_sweep()
 	_renderer.clear_surfaces()
+	_renderer.dynamic_sprites.dispose()
 	_collision.clear()
 	_presentation.clear_instances()
 	_particles.reset()

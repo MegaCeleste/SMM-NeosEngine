@@ -1,22 +1,15 @@
 extends GMObject
 
+const QuickCard = preload("res://objects/editor/obj_card_item.gd")
+const QUICK_BAR_SIZE: int = 12
+
 var obj = null
 var value: float = 0.0
 var disabled: float = 0.0
 var active: float = 0.0
 var draw_hover: float = 0.0
-var id_card_0 = null
-var id_card_1 = null
-var id_card_2 = null
-var id_card_3 = null
-var id_card_4 = null
-var id_card_5 = null
-var id_card_6 = null
-var id_card_7 = null
-var id_card_8 = null
-var id_card_9 = null
-var id_card_10 = null
-var id_card_11 = null
+var custom_entity_id: StringName = &""
+var custom_sprite: int = -1
 
 
 # from objects/obj_card_circle/Create_0.gml
@@ -86,121 +79,72 @@ func _user_0() -> void:
 func _gm_draw() -> void:
 	if active == 1.0 and disabled == 0.0:
 		GM.draw_sprite(draw_hover, value, GM.instance_find(A.obj_panel_circle, 0).x, GM.instance_find(A.obj_panel_circle, 0).y)
-	draw_self()
+	if custom_entity_id.is_empty():
+		draw_self()
+	else:
+		EditorPalettePages.draw_card_icon(custom_sprite, x, y)
 	if disabled == 1.0:
 		GM.draw_sprite(A.spr_card_circle_disabled, 0.0, x, (y + 6.0))
 
 
 # from objects/obj_card_circle/Mouse_4.gml
 func _mouse_4() -> void:
-	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0 and disabled == 0.0:
-		for inst in GM.with_list(A.obj_card_item):
-			if inst.value == 0.0:
-				self.id_card_0 = inst
-			if inst.value == 1.0:
-				self.id_card_1 = inst
-			if inst.value == 2.0:
-				self.id_card_2 = inst
-			if inst.value == 3.0:
-				self.id_card_3 = inst
-			if inst.value == 4.0:
-				self.id_card_4 = inst
-			if inst.value == 5.0:
-				self.id_card_5 = inst
-			if inst.value == 6.0:
-				self.id_card_6 = inst
-			if inst.value == 7.0:
-				self.id_card_7 = inst
-			if inst.value == 8.0:
-				self.id_card_8 = inst
-			if inst.value == 9.0:
-				self.id_card_9 = inst
-			if inst.value == 10.0:
-				self.id_card_10 = inst
-			if inst.value == 11.0:
-				self.id_card_11 = inst
-		if obj != id_card_0.obj and obj != id_card_1.obj and obj != id_card_2.obj and obj != id_card_3.obj and obj != id_card_4.obj and obj != id_card_5.obj and obj != id_card_6.obj and obj != id_card_7.obj and obj != id_card_8.obj and obj != id_card_9.obj and obj != id_card_10.obj and obj != id_card_11.obj:
-			for inst in GM.with_list(id_card_0):
-				inst.obj = self.id_card_1.obj
-				inst.obj_draw = self.id_card_1.obj_draw
-				inst.bg_color = self.id_card_1.bg_color
-			for inst in GM.with_list(id_card_1):
-				inst.obj = self.id_card_2.obj
-				inst.obj_draw = self.id_card_2.obj_draw
-				inst.bg_color = self.id_card_2.bg_color
-			for inst in GM.with_list(id_card_2):
-				inst.obj = self.id_card_3.obj
-				inst.obj_draw = self.id_card_3.obj_draw
-				inst.bg_color = self.id_card_3.bg_color
-			for inst in GM.with_list(id_card_3):
-				inst.obj = self.id_card_4.obj
-				inst.obj_draw = self.id_card_4.obj_draw
-				inst.bg_color = self.id_card_4.bg_color
-			for inst in GM.with_list(id_card_4):
-				inst.obj = self.id_card_5.obj
-				inst.obj_draw = self.id_card_5.obj_draw
-				inst.bg_color = self.id_card_5.bg_color
-			for inst in GM.with_list(id_card_5):
-				inst.obj = self.id_card_6.obj
-				inst.obj_draw = self.id_card_6.obj_draw
-				inst.bg_color = self.id_card_6.bg_color
-			for inst in GM.with_list(id_card_6):
-				inst.obj = self.id_card_7.obj
-				inst.obj_draw = self.id_card_7.obj_draw
-				inst.bg_color = self.id_card_7.bg_color
-			for inst in GM.with_list(id_card_7):
-				inst.obj = self.id_card_8.obj
-				inst.obj_draw = self.id_card_8.obj_draw
-				inst.bg_color = self.id_card_8.bg_color
-			for inst in GM.with_list(id_card_8):
-				inst.obj = self.id_card_9.obj
-				inst.obj_draw = self.id_card_9.obj_draw
-				inst.bg_color = self.id_card_9.bg_color
-			for inst in GM.with_list(id_card_9):
-				inst.obj = self.id_card_10.obj
-				inst.obj_draw = self.id_card_10.obj_draw
-				inst.bg_color = self.id_card_10.bg_color
-			for inst in GM.with_list(id_card_10):
-				inst.obj = self.id_card_11.obj
-				inst.obj_draw = self.id_card_11.obj_draw
-				inst.bg_color = self.id_card_11.bg_color
-			for inst in GM.with_list(A.obj_card_item):
-				inst.active = 0.0
-			for inst in GM.with_list(id_card_11):
-				inst.obj = self.obj
-				inst.obj_draw = self.image_index
-				if GM.instance_find(A.obj_panel_circle, 0).type == 0.0:
-					inst.bg_color = 0.0
-				elif GM.instance_find(A.obj_panel_circle, 0).type == 1.0:
-					inst.bg_color = 1.0
-				elif GM.instance_find(A.obj_panel_circle, 0).type == 2.0:
-					inst.bg_color = 2.0
-				elif GM.instance_find(A.obj_panel_circle, 0).type == 3.0:
-					inst.bg_color = 3.0
-				if self.obj == A.obj_pink_coin and GM.instance_number(A.obj_pink_coin) == 5:
-					pass
-				elif self.obj != A.obj_angrysun:
-					inst.active = 1.0
-			for inst in GM.with_list(A.obj_cursor):
-				inst.item_add_temp = self.obj
-				inst.alarm[0] = 15.0
-			GM.audio_play_sound(A.snd_select_tile, 0.0, false)
-			for inst in GM.with_list(A.obj_cursor):
-				if inst.cont_panel_right == 3.0:
-					inst.cont_panel_right = 2.0
-				if inst.cont_panel_left == 3.0:
-					inst.cont_panel_left = 2.0
-				if inst.cont_panel_top == 3.0:
-					inst.cont_panel_top = 2.0
-				inst.cont_panel_creator = 2.0
-			for inst in GM.with_list(A.obj_expand):
-				inst.visible = true
-			for inst in GM.with_list(A.obj_panel_expand):
-				inst.instance_destroy()
-		else:
-			GM.audio_play_sound(A.snd_wrong, 0.0, false)
-	else:
+	var level: LevelManager = GM.instance_find(A.obj_levelmanager, 0) as LevelManager
+	if level == null or level.editor != 1.0 or disabled != 0.0:
 		GM.audio_play_sound(A.snd_wrong, 0.0, false)
+		return
+	var quick_bar: Array[QuickCard] = []
+	quick_bar.resize(QUICK_BAR_SIZE)
+	var existing: QuickCard = null
+	for instance: GMObject in GM.with_list(A.obj_card_item):
+		var card: QuickCard = instance as QuickCard
+		quick_bar[int(card.value)] = card
+		if card.obj == obj and card.custom_entity_id == custom_entity_id:
+			existing = card
+	if existing != null and custom_entity_id.is_empty():
+		GM.audio_play_sound(A.snd_wrong, 0.0, false)
+		return
+	var selected: QuickCard = existing
+	if selected == null:
+		for index: int in QUICK_BAR_SIZE - 1:
+			var target: QuickCard = quick_bar[index]
+			var next: QuickCard = quick_bar[index + 1]
+			target.obj = next.obj
+			target.obj_draw = next.obj_draw
+			target.bg_color = next.bg_color
+			target.custom_entity_id = next.custom_entity_id
+			target.custom_sprite = next.custom_sprite
+		selected = quick_bar.back()
+		selected.obj = obj
+		selected.obj_draw = image_index
+		selected.bg_color = GM.instance_find(A.obj_panel_circle, 0).type
+		selected.custom_entity_id = custom_entity_id
+		selected.custom_sprite = custom_sprite
+	for card: QuickCard in quick_bar:
+		card.active = 0.0
+	var pink_coin_limit: bool = obj == A.obj_pink_coin and GM.instance_number(A.obj_pink_coin) == 5
+	if not pink_coin_limit and obj != A.obj_angrysun:
+		selected.active = 1.0
+	if not custom_entity_id.is_empty():
+		selected.select_brush()
+	elif not G.editor.selected_entity_id.is_empty():
+		G.select_resource = A.obj_resource_empty
+	GM.audio_play_sound(A.snd_select_tile, 0.0, false)
+	for instance: GMObject in GM.with_list(A.obj_cursor):
+		var cursor: EditorCursor = instance as EditorCursor
+		cursor.item_add_temp = int(obj) if custom_entity_id.is_empty() else -1
+		cursor.alarm[0] = 15.0
+		if cursor.cont_panel_right == 3.0:
+			cursor.cont_panel_right = 2.0
+		if cursor.cont_panel_left == 3.0:
+			cursor.cont_panel_left = 2.0
+		if cursor.cont_panel_top == 3.0:
+			cursor.cont_panel_top = 2.0
+		cursor.cont_panel_creator = 2.0
+	for instance: GMObject in GM.with_list(A.obj_expand):
+		instance.visible = true
+	for instance: GMObject in GM.with_list(A.obj_panel_expand):
+		instance.instance_destroy()
 
 
 # from objects/obj_card_circle/Mouse_10.gml
@@ -209,7 +153,8 @@ func _mouse_10() -> void:
 		_user_0()
 		active = 1.0
 		for inst in GM.with_list(A.obj_panel_circle):
-			inst.image_selected = self.image_index
+			inst.image_selected = image_index
+			inst.custom_preview_sprite = custom_sprite
 
 
 # from objects/obj_card_circle/Mouse_11.gml

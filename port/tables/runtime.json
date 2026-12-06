@@ -688,7 +688,7 @@
    1,
    0,
    -8,
-   ""
+   "gameplay/legacy_objects/obj_platform_help.gd"
   ],
   [
    "obj_title_controller",

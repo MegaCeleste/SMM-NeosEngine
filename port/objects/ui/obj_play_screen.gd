@@ -79,6 +79,8 @@ func _user_2() -> void:
 
 # from objects/obj_play_screen/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_title):
+		return
 	if object_index == A.obj_play_screen:
 		GM.draw_sprite_ext(A.spr_creator_top, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) + 197.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 130.0), image_xscale, image_yscale, rot2, GM.c_white, 1.0)
 		GM.draw_sprite_ext(sprite_index, G.idioma, (GM.camera_get_view_x(GM.view_get_camera(0)) + 197.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 130.0), image_xscale, image_yscale, rot1, GM.c_white, 1.0)
@@ -95,6 +97,8 @@ func _gm_draw() -> void:
 
 # from objects/obj_play_screen/Mouse_4.gml
 func _mouse_4() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_title):
+		return
 	var editor = GM.instance_find(A.obj_editor_screen, 0)
 	if visible == true and (not GM.instance_exists(A.obj_settings_panel)) and rot1 == 0.0 and rot2 == 0.0 and editor.rot1 == 0.0 and editor.rot2 == 0.0:
 		alarm[0] = 1.0

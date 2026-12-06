@@ -7,6 +7,8 @@ func _create() -> void:
 
 # from objects/obj_login_control/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_intro):
+		return
 	var vx: float = GM.camera_get_view_x(GM.view_get_camera(0))
 	var vy: float = GM.camera_get_view_y(GM.view_get_camera(0))
 	GM.draw_sprite(A.spr_letters_super, 1.0, vx + 96.0, vy + 36.0)

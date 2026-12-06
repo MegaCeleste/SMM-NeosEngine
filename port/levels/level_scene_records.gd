@@ -1,6 +1,6 @@
 class_name LevelSceneRecords
 extends RefCounted
-## Reads and writes the fields still owned by legacy editor objects.
+## Converts between level rows and live editor instances.
 
 const ResourceObject = preload("res://objects/ui/obj_parent_resource.gd")
 const CONVEYORS: Array[int] = [A.obj_cinta_res, A.obj_cinta_on_res]
@@ -20,6 +20,13 @@ static func capture(settings: Dictionary) -> Dictionary:
 	for section: String in PLACE_ORDER:
 		sections[section] = []
 	for inst: ResourceObject in GM.with_list(A.obj_parent_resource):
+		if inst is RegisteredEditorMarker:
+			var definition: EntityDef = EntityRegistry.by_editor_instance(inst)
+			if definition != null:
+				sections["NIVEL"].append({LegacyLevelData.ENTITY_RECORD: EntityRegistry.serialize(
+					definition.id, Vector2(inst.x, inst.y), definition.read_editor_props(inst)
+				)})
+			continue
 		var kind: String = _section(inst)
 		if not kind.is_empty():
 			sections[kind].append(_capture_row(inst, kind))
@@ -47,8 +54,8 @@ static func _capture_row(inst: GMObject, section: String) -> Dictionary:
 	var row: Dictionary = inst.get_meta(LegacyLevelData.RECORD_KEYS, {}).duplicate(true)
 	var object_name: String = GM.object_get_name(inst.object_index)
 	row.merge({"object": object_name, "x_pos": inst.x, "y_pos": inst.y}, true)
-	var definition: EntityDef = EntityRegistry.by_editor_object(StringName(object_name))
-	if definition != null:
+	var definition: EntityDef = EntityRegistry.by_editor_instance(inst)
+	if definition != null and section != "PUERTAS":
 		var props: Dictionary = row.get(LegacyLevelData.ENTITY_PROPS, {}).duplicate(true)
 		props.merge(definition.read_editor_props(inst), true)
 		if definition is LegacyEntityDef:
@@ -126,6 +133,16 @@ static func retile_ground() -> void:
 
 
 static func _place_row(section: String, row: Dictionary, play_mode: bool, door_counts: Dictionary) -> bool:
+	if section == "NIVEL" and not row.has("object") and row.get(LegacyLevelData.ENTITY_RECORD) is Dictionary:
+		var record: Dictionary = row[LegacyLevelData.ENTITY_RECORD]
+		var marker: RegisteredEditorMarker = EntityRegistry.place_editor_marker(
+			StringName(record["id"]), Vector2(record["x"], record["y"]), record.get("props", {})
+		)
+		if marker == null:
+			return false
+		# Loading can restore overlapping records without triggering placement replacement.
+		marker.pos_cal = 0.0
+		return true
 	var object_name: String = row["object"] if section != "TUBERIAS" else "obj_tuberia_res"
 	var object_id: int = GM.asset_get_index(object_name)
 	if not _can_place(object_id, object_name, section):
@@ -153,6 +170,8 @@ static func _place_row(section: String, row: Dictionary, play_mode: bool, door_c
 
 
 static func _can_place(object_id: int, object_name: String, section: String) -> bool:
+	if object_name == String(EntityRegistry.EDITOR_MARKER):
+		return false
 	if not GM.object_exists(object_id) or GM.object_get_name(object_id) != object_name:
 		return false
 	match section:

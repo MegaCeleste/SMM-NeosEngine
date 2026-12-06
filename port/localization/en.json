@@ -221,6 +221,11 @@
     "common.back": "Back",
     "common.cancel": "Cancel",
     "common.done": "Done",
+    "main_menu.close": "Close",
+    "main_menu.disclaimer_title": "Disclaimer",
+    "main_menu.guest_name": "Guest",
+    "main_menu.help_body": "Move with the arrow keys or WASD. Jump, spin and run keys can be changed in Settings. Open Coursebot to browse local courses, or Make to start the Course Maker.",
+    "main_menu.help_title": "Controls & Help",
     "pause.continue": "Continue",
     "pause.restart": "Restart",
     "pause.return_editor": "Return to editor",
@@ -238,6 +243,11 @@
     "settings.language": "Language",
     "settings.master_volume": "Master volume",
     "settings.press_key": "Press a key",
-    "settings.title": "Settings"
+    "settings.title": "Settings",
+    "title.make": "Make",
+    "title.menu_button": "Menu",
+    "title.offline_badge": "Offline",
+    "title.offline_notice": "Offline mode: only local Coursebot levels are available.",
+    "title.play": "Play"
   }
 }

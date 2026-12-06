@@ -24,6 +24,7 @@ func _ready() -> void:
 		await _browse_and_pause()
 		await _edit_and_delete()
 		await _inspect_and_playtest()
+		await _inspect_migrated_entity()
 	NativeUI.close_panels()
 	await get_tree().process_frame
 	print("Native UI tests: %d failed" % _failures)
@@ -258,6 +259,33 @@ func _inspect_and_playtest() -> void:
 			props[StringName(row["id"])] = row["props"]
 		_check(bool(props.get(KOOPA, {}).get("wings", false)), "The saved Koopa has the edited property")
 		_check(props.get(BELT, {}).get("width", 0) == 5, "The saved belt has the edited property")
+
+
+func _inspect_migrated_entity() -> void:
+	var entity: GMObject = GM.instance_create(240.0, 320.0, A.obj_goomba_b_res)
+	G.select_resource = A.obj_resource_empty
+	GM.camera_set_view_pos(0, 0.0, 216.0)
+	var center: Vector2 = Vector2(
+		(entity.bbox_left + entity.bbox_right) / 2.0, (entity.bbox_top + entity.bbox_bottom) / 2.0
+	)
+	var point: Vector2 = _room_to_output(center)
+	var drag_end: Vector2 = _room_to_output(center + Vector2(32.0, 0.0))
+	_click(point, true)
+	_check(_visible_panel() == null, "A newly migrated entity lets the canvas handle pointer press")
+	_click(drag_end, false)
+	GM.tick()
+	GM.tick()
+	_check(_visible_panel() == null, "Dragging a migrated entity does not open the inspector")
+	_click(point, true)
+	_click(point, false)
+	GM.tick()
+	GM.tick()
+	await get_tree().process_frame
+	var panel: NativeEntityInspector = _visible_panel() as NativeEntityInspector
+	_check(panel != null and panel.find_child("has_key", true, false) is CheckButton,
+		"A stationary click opens the migrated entity's inspector")
+	if panel != null:
+		_button(panel, "Done").pressed.emit()
 
 
 func _room_to_output(point: Vector2) -> Vector2:

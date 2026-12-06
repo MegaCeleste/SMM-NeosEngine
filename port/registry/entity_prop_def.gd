@@ -1,7 +1,7 @@
 class_name EntityPropDef
 extends Resource
 
-enum Kind { BOOL, INT, FLOAT, ENUM }
+enum Kind { BOOL, INT, FLOAT, ENUM, STRING }
 
 @export var name: StringName
 @export var label: String
@@ -9,6 +9,7 @@ enum Kind { BOOL, INT, FLOAT, ENUM }
 @export var minimum: float
 @export var maximum: float
 @export var options: Array[int] = []
+@export var option_labels: PackedStringArray
 @export var legacy_key: StringName
 var default_value: Variant
 var editor_fields: Array[StringName] = []
@@ -39,11 +40,17 @@ static func float_prop(
 
 
 static func enum_prop(
-	key: StringName, title: String, choices: Array[int], fallback: int, alias: StringName = &""
+	key: StringName, title: String, choices: Array[int], fallback: int, alias: StringName = &"",
+	labels: PackedStringArray = PackedStringArray()
 ) -> EntityPropDef:
 	var prop: EntityPropDef = _make(key, title, Kind.ENUM, fallback, alias)
 	prop.options = choices.duplicate()
+	prop.option_labels = labels
 	return prop
+
+
+static func string_prop(key: StringName, title: String, fallback: String, alias: StringName = &"") -> EntityPropDef:
+	return _make(key, title, Kind.STRING, fallback, alias)
 
 
 static func _make(key: StringName, title: String, type: Kind, fallback: Variant, alias: StringName) -> EntityPropDef:
@@ -57,6 +64,8 @@ static func _make(key: StringName, title: String, type: Kind, fallback: Variant,
 
 
 func normalize(value: Variant) -> Variant:
+	if kind == Kind.STRING:
+		return value if value is String else default_value
 	if kind == Kind.BOOL:
 		var result: Variant = value if value is bool else default_value
 		if _is_number(value) and (value == 0 or value == 1):
@@ -64,15 +73,16 @@ func normalize(value: Variant) -> Variant:
 		return result
 	if not _is_number(value):
 		return default_value
+	var normalized: Variant = default_value
 	match kind:
 		Kind.INT:
-			return int(clampf(float(value), minimum, maximum))
+			normalized = int(clampf(float(value), minimum, maximum))
 		Kind.FLOAT:
-			return clampf(float(value), minimum, maximum)
+			normalized = clampf(float(value), minimum, maximum)
 		Kind.ENUM:
 			if value == floorf(float(value)) and int(value) in options:
-				return int(value)
-	return default_value
+				normalized = int(value)
+	return normalized
 
 
 func _is_number(value: Variant) -> bool:

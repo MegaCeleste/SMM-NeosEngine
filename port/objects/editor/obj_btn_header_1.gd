@@ -33,20 +33,7 @@ func _gm_draw() -> void:
 # from objects/obj_btn_header_1/Mouse_4.gml
 func _mouse_4() -> void:
 	if visible == true:
-		for inst in GM.with_list(A.obj_panel_expand):
-			inst.value = 1.0
-		for inst in GM.with_list(A.obj_header):
-			inst.page = 0.0
-		for inst in GM.with_list(A.obj_btn_header_parent):
-			inst.alarm[0] = 1.0
-		for inst in GM.with_list(A.obj_panel_circle):
-			inst.instance_destroy()
-		var _o: GMObject = GM.other
-		GM.other = self
-		for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 192.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 125.0), A.obj_panel_circle)):
-			inst.event_user(0)
-			inst.ready_v = 1.0
-		GM.other = _o
+		EditorPalettePages.show_page(EditorPalettePages.header_start_page(0))
 		GM.audio_stop_sound(A.snd_palette_page2)
 		GM.audio_play_sound(A.snd_palette_page2, 0.0, false)
 

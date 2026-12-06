@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/native_ui_shell.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/hd/hd_ui_root.tscn" id="2"]
 
 [node name="NativeUiShell" type="CanvasLayer"]
 script = ExtResource("1")
+
+[node name="HdUiRoot" parent="." instance=ExtResource("2")]

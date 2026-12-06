@@ -29,7 +29,13 @@ def main() -> int:
     spr_idx = {n: i for i, n in enumerate(names["sprites"])}
     obj_idx = {n: i for i, n in enumerate(names["objects"])}
     script_paths: dict[str, str] = {}
-    for path in sorted((PORT / "objects").rglob("*.gd")):
+    # Component scripts live alongside legacy objects but have no runtime object ID.
+    object_scripts = [
+        path for path in (PORT / "objects").rglob("*.gd")
+        if path.stem in obj_idx or path.stem.startswith("obj_")
+    ]
+    object_scripts.extend((PORT / "gameplay" / "legacy_objects").rglob("*.gd"))
+    for path in sorted(object_scripts):
         relative_path = path.relative_to(PORT).as_posix()
         if path.stem in script_paths:
             raise SystemExit(f"gen_runtime: duplicate object scripts: {script_paths[path.stem]} and {relative_path}")

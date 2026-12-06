@@ -221,6 +221,11 @@
     "common.back": "Indietro",
     "common.cancel": "Annulla",
     "common.done": "Fatto",
+    "main_menu.close": "Chiudi",
+    "main_menu.disclaimer_title": "Dichiarazione",
+    "main_menu.guest_name": "Ospite",
+    "main_menu.help_body": "Muoviti con le frecce o WASD. I tasti di salto, rotazione e corsa si cambiano nelle Impostazioni. Apri Coursebot per i livelli locali oppure Crea per avviare l'editor.",
+    "main_menu.help_title": "Comandi e aiuto",
     "pause.continue": "Continua",
     "pause.restart": "Ricomincia",
     "pause.return_editor": "Torna all’editor",
@@ -238,6 +243,11 @@
     "settings.language": "Lingua",
     "settings.master_volume": "Volume generale",
     "settings.press_key": "Premi un tasto",
-    "settings.title": "Impostazioni"
+    "settings.title": "Impostazioni",
+    "title.make": "Crea",
+    "title.menu_button": "Menu",
+    "title.offline_badge": "Offline",
+    "title.offline_notice": "Modalità offline: sono disponibili solo i livelli locali di Coursebot.",
+    "title.play": "Gioca"
   }
 }

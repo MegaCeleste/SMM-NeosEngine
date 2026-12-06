@@ -5,6 +5,8 @@ var s_card_top: float = 0.0
 var disabled = null
 var active: float = 0.0
 var obj = null
+var custom_entity_id: StringName = &""
+var custom_sprite: int = -1
 var value: float = 0.0
 var x_pos: float = 0.0
 var pos: float = 0.0
@@ -85,10 +87,13 @@ func _step() -> void:
 		if (obj == A.obj_pink_coin_res and GM.instance_number(A.obj_pink_coin_res) > 4) or (obj == A.obj_angrysun_res and GM.instance_number(A.obj_angrysun_res) > 0) or (obj == A.obj_checkpoint_res and GM.instance_number(A.obj_checkpoint_res) > 0) or ((obj == A.obj_bowser_res or obj == A.obj_bowserjr_res) and boss > 2.0) or (obj == A.obj_boomboom_res and GM.instance_number(A.obj_boomboom_res) > 4) or (obj == A.obj_boomboom_b_res and GM.instance_number(A.obj_boomboom_b_res) > 4) or (obj == A.obj_door_res and GM.instance_number(A.obj_door_res) > 3) or (obj == A.obj_door_switch_res and GM.instance_number(A.obj_door_switch_res) > 3) or (obj == A.obj_door_lock_res and GM.instance_number(A.obj_door_lock_res) > 3) or pipe_limit_reached:
 			if disabled == 0.0:
 				disabled = 1.0
-				G.select_resource = A.obj_resource_empty
+				if G.editor.selected_entity_id.is_empty():
+					G.select_resource = A.obj_resource_empty
 			active = 0.0
 		else:
 			disabled = 0.0
+	if is_custom_card() and G.editor.selected_entity_id != custom_entity_id:
+		active = 0.0
 	if active == 0.0:
 		sprite_index = A.spr_card_item
 	else:
@@ -100,7 +105,10 @@ func _gm_draw() -> void:
 	if Scr.outside_view(self) > 0.5:
 		return
 	GM.draw_sprite_ext(sprite_index, image_index, (GM.camera_get_view_x(GM.view_get_camera(0)) + x_pos), ((GM.camera_get_view_y(GM.view_get_camera(0)) - etop) - GM.instance_find(A.obj_cursor, 0).anim_top), 1.0, 1.0, 0.0, GM.c_white, 1.0)
-	GM.draw_sprite(sprite_card, obj_draw, (GM.camera_get_view_x(GM.view_get_camera(0)) + x_pos), ((GM.camera_get_view_y(GM.view_get_camera(0)) - etop) - GM.instance_find(A.obj_cursor, 0).anim_top))
+	if is_custom_card():
+		EditorPalettePages.draw_card_icon(custom_sprite, x, y - etop)
+	else:
+		GM.draw_sprite(sprite_card, obj_draw, (GM.camera_get_view_x(GM.view_get_camera(0)) + x_pos), ((GM.camera_get_view_y(GM.view_get_camera(0)) - etop) - GM.instance_find(A.obj_cursor, 0).anim_top))
 	GM.draw_sprite(s_card_top, bg_color, (GM.camera_get_view_x(GM.view_get_camera(0)) + x_pos), ((GM.camera_get_view_y(GM.view_get_camera(0)) - etop) - GM.instance_find(A.obj_cursor, 0).anim_top))
 	if disabled == 1.0:
 		GM.draw_sprite(A.spr_card_disabled, 0.0, (GM.camera_get_view_x(GM.view_get_camera(0)) + x_pos), (GM.camera_get_view_y(GM.view_get_camera(0)) - GM.instance_find(A.obj_cursor, 0).anim_top))
@@ -131,7 +139,7 @@ func _mouse_4() -> void:
 				for inst in GM.with_list(A.obj_card_item):
 					inst.active = 0.0
 				active = 1.0
-				G.select_resource = obj
+				select_brush()
 				if obj != A.obj_angrysun:
 					cont = 1.0
 			elif active == 1.0:
@@ -143,6 +151,20 @@ func _mouse_4() -> void:
 				active = 0.0
 	else:
 		GM.audio_play_sound(A.snd_wrong, 0.0, false)
+
+
+func is_custom_card() -> bool:
+	# Sound mode temporarily swaps the underlying object while the quick-bar card is stored.
+	return not custom_entity_id.is_empty() and obj == EntityRegistry.editor_marker_object_id()
+
+
+func select_brush() -> void:
+	if is_custom_card():
+		if G.select_resource != obj:
+			G.select_resource = obj
+		G.editor.selected_entity_id = custom_entity_id
+	else:
+		G.select_resource = obj
 
 
 # from objects/obj_card_item/Mouse_10.gml

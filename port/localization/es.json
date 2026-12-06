@@ -221,6 +221,11 @@
     "common.back": "Atrás",
     "common.cancel": "Cancelar",
     "common.done": "Listo",
+    "main_menu.close": "Cerrar",
+    "main_menu.disclaimer_title": "Aviso legal",
+    "main_menu.guest_name": "Invitado",
+    "main_menu.help_body": "Muévete con las flechas o WASD. Las teclas de salto, giro y carrera se cambian en Ajustes. Abre Guardabot para ver niveles locales o Crear para iniciar el editor.",
+    "main_menu.help_title": "Controles y ayuda",
     "pause.continue": "Continuar",
     "pause.restart": "Reiniciar",
     "pause.return_editor": "Volver al editor",
@@ -238,6 +243,11 @@
     "settings.language": "Idioma",
     "settings.master_volume": "Volumen general",
     "settings.press_key": "Pulsa una tecla",
-    "settings.title": "Ajustes"
+    "settings.title": "Ajustes",
+    "title.make": "Crear",
+    "title.menu_button": "Menú",
+    "title.offline_badge": "Sin conexión",
+    "title.offline_notice": "Modo sin conexión: solo hay niveles locales de Guardabot.",
+    "title.play": "Jugar"
   }
 }

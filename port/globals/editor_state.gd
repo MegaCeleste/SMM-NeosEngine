@@ -2,6 +2,8 @@ class_name EditorState
 extends RefCounted
 ## Editor tools, local file paths, and Guardabot selection metadata.
 
+signal selected_entity_changed(entity_id: StringName)
+
 var author: String = ""
 var billbanzai: float = 0.0
 var bobomb: float = 0.0
@@ -19,7 +21,11 @@ var cintas: float = 0.0
 var clown: float = 0.0
 var challenge_completed: float = 0.0
 var completed_levels: float = 0.0
-var cursor: float = 0.0
+var cursor: float = 0.0:
+	set(value):
+		cursor = value
+		if cursor == 2.0 and not selected_entity_id.is_empty():
+			selected_resource = A.obj_resource_empty
 var cursor_draw: float = 0.0
 var data: Array = []
 var description: String = ""
@@ -78,7 +84,15 @@ var resource_move: float = 0.0
 var risas: float = 0.0
 var save_filename: String = ""
 var scroll_perc: float = 0.0
-var selected_resource: int = 0
+var selected_resource: int = 0:
+	set(value):
+		selected_resource = value
+		selected_entity_id = &""
+var selected_entity_id: StringName = &"":
+	set(value):
+		if selected_entity_id != value:
+			selected_entity_id = value
+			selected_entity_changed.emit(value)
 var semisolid_platform: float = 0.0
 var serpentina: float = 0.0
 var size: float = 0.0

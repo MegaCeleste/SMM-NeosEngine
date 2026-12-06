@@ -221,6 +221,11 @@
     "common.back": "Voltar",
     "common.cancel": "Cancelar",
     "common.done": "Concluir",
+    "main_menu.close": "Fechar",
+    "main_menu.disclaimer_title": "Aviso",
+    "main_menu.guest_name": "Convidado",
+    "main_menu.help_body": "Mova-se com as setas ou WASD. As teclas de pulo, giro e corrida podem ser mudadas nas Configurações. Abra o Coursebot para ver fases locais ou Criar para iniciar o editor.",
+    "main_menu.help_title": "Controles e ajuda",
     "pause.continue": "Continuar",
     "pause.restart": "Reiniciar",
     "pause.return_editor": "Voltar ao editor",
@@ -238,6 +243,11 @@
     "settings.language": "Idioma",
     "settings.master_volume": "Volume geral",
     "settings.press_key": "Pressione uma tecla",
-    "settings.title": "Configurações"
+    "settings.title": "Configurações",
+    "title.make": "Criar",
+    "title.menu_button": "Menu",
+    "title.offline_badge": "Offline",
+    "title.offline_notice": "Modo offline: apenas as fases locais do Coursebot estão disponíveis.",
+    "title.play": "Jogar"
   }
 }

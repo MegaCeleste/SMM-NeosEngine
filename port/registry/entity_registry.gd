@@ -2,6 +2,8 @@ class_name EntityRegistry
 extends RefCounted
 
 const PLAYTEST_INSTANCE: StringName = &"smmne_registry_playtest"
+const EDITOR_MARKER: StringName = &"smmne:editor_marker"
+const PLAYTEST_ACTIVATED: StringName = &"smmne_playtest_activated"
 
 static var _definitions: Dictionary[StringName, EntityDef] = {}
 static var _runtime_names: Dictionary[StringName, EntityDef] = {}
@@ -10,7 +12,7 @@ static var _editor_names: Dictionary[StringName, EntityDef] = {}
 
 
 static func register(definition: EntityDef) -> Error:
-	if definition == null or not _supports_id(definition.id):
+	if definition == null or not _supports_id(definition.id) or definition.id == EDITOR_MARKER:
 		return ERR_INVALID_PARAMETER
 	if _definitions.has(definition.id):
 		return ERR_ALREADY_EXISTS
@@ -55,6 +57,37 @@ static func by_editor_object(name: StringName) -> EntityDef:
 	return _editor_names.get(name)
 
 
+static func editor_marker_object_id() -> int:
+	var object_id: int = GM.asset_get_index(String(EDITOR_MARKER))
+	if GM.object_exists(object_id) and GM.object_get_name(object_id) == String(EDITOR_MARKER):
+		return object_id
+	# Keep canvas hit testing on the placement cell regardless of the preview artwork.
+	return GM.register_object(
+		String(EDITOR_MARKER), RegisteredEditorMarker, A.obj_parent_resource, A.spr_cursor_square, A.spr_cursor_square
+	)
+
+
+static func by_editor_instance(inst: GMObject) -> EntityDef:
+	if not is_instance_valid(inst) or inst._destroyed:
+		return null
+	if inst is RegisteredEditorMarker:
+		return by_id(inst.entity_id)
+	return by_editor_object(StringName(GM.object_get_name(inst.object_index)))
+
+
+static func place_editor_marker(
+	id: StringName, position: Vector2, props: Dictionary = {}
+) -> RegisteredEditorMarker:
+	var definition: EntityDef = by_id(id)
+	if definition == null or not definition.legacy_editor_object.is_empty():
+		return null
+	var marker: RegisteredEditorMarker = GM.instance_create(
+		position.x, position.y, editor_marker_object_id()
+	) as RegisteredEditorMarker
+	marker.configure(definition, props)
+	return marker
+
+
 static func by_runtime_class(cls: GMClass) -> EntityDef:
 	return _runtime_ids.get(cls.id, by_legacy_object(StringName(cls.name)))
 
@@ -65,6 +98,10 @@ static func by_category(category: EntityDef.Category) -> Array[EntityDef]:
 		if definition.category == category:
 			result.append(definition)
 	return result
+
+
+static func definition_count() -> int:
+	return _definitions.size()
 
 
 static func serialize(id: StringName, position: Vector2, props: Dictionary) -> Dictionary:
@@ -150,9 +187,47 @@ static func spawn_remaining_editor_entities() -> void:
 	for definition: EntityDef in _editor_names.values():
 		if not definition.uses_legacy_spawn_slot:
 			spawn_editor_group(GM.asset_get_index(String(definition.legacy_editor_object)))
+	var marker_id: int = GM.asset_get_index(String(EDITOR_MARKER))
+	if not GM.object_exists(marker_id) or GM.object_get_name(marker_id) != String(EDITOR_MARKER):
+		return
+	for marker: RegisteredEditorMarker in GM.with_list(marker_id):
+		var definition: EntityDef = by_editor_instance(marker)
+		if definition != null and not marker.in_playtest:
+			_spawn_marker_for_play(marker, definition)
+
+
+static func _spawn_marker_for_play(marker: RegisteredEditorMarker, definition: EntityDef) -> void:
+	var was_visible: bool = marker.visible
+	marker.visible = false
+	var actor: GMObject = spawn_for_play(
+		definition.id, Vector2(marker.x, marker.y), definition.read_editor_props(marker)
+	)
+	if actor == null:
+		marker.visible = was_visible
+		return
+	marker.in_playtest = true
+	marker.was_visible_before_playtest = was_visible
+	actor.set_meta(PLAYTEST_INSTANCE, true)
+	# The normal editor transition starts the player without the legacy reactivation event.
+	activate_playtest_actor(actor)
+
+
+## Report whether the actor owns its playtest setup. A later reactivation can revisit it.
+static func activate_playtest_actor(actor: GMObject) -> bool:
+	if not actor.has_method(&"_on_playtest_activate"):
+		return false
+	if not actor.has_meta(PLAYTEST_ACTIVATED):
+		actor.set_meta(PLAYTEST_ACTIVATED, true)
+		actor.call(&"_on_playtest_activate")
+	return true
 
 
 static func cleanup_playtest() -> void:
 	for inst: GMObject in GM.instances.duplicate():
-		if not inst._destroyed and inst.has_meta(PLAYTEST_INSTANCE):
+		if inst._destroyed:
+			continue
+		if inst.has_meta(PLAYTEST_INSTANCE):
 			inst.instance_destroy()
+		elif inst is RegisteredEditorMarker and inst.in_playtest:
+			inst.in_playtest = false
+			inst.visible = inst.was_visible_before_playtest

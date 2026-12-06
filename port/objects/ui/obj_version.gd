@@ -11,6 +11,8 @@ func _create() -> void:
 
 # from objects/obj_version/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_intro):
+		return
 	GM.draw_set_font(G.font_google_legacy)
 	GM.draw_set_color(color)
 	GM.draw_text(x, y, GM.string_hash_to_newline(G.ver))

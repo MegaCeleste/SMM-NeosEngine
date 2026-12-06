@@ -16,9 +16,11 @@ func _ready() -> void:
 	var paths: PackedStringArray = PackedStringArray()
 	for dir: String in [
 		"res://objects", "res://scripts", "res://levels", "res://registry",
-		"res://ui", "res://globals", "res://localization",
+		"res://ui", "res://globals", "res://localization", "res://gameplay/legacy_objects",
 	]:
 		_collect_scripts(dir, paths)
+	if DirAccess.dir_exists_absolute("res://content"):
+		_collect_scripts("res://content", paths)
 	if only.is_empty():
 		for path: String in EXTENSION_SCRIPTS:
 			if not paths.has(path):

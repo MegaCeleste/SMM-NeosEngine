@@ -47,11 +47,14 @@ TIERS = (
         "test_main", "test_track5b_entities", "test_midpoint_knockback", "test_boot", "test_level", "test_boss_damage",
         "test_output_layout", "test_interpolation_logic", "test_settings", "test_settings_ui",
         "test_level_codec", "test_global_state", "test_localization",
-        "test_theme_registry", "test_powerup_registry",
+        "test_theme_registry", "test_powerup_registry", "test_native_assets", "test_generic_editor_entity",
+        "test_modern_content",
     )) + (
         Suite("test_entity_registry", 180),
         Suite("test_player", 180, ("behavior",)),
         Suite("test_native_ui", 180),
+        Suite("test_hd_ui_shell", 180),
+        Suite("test_hd_title_menu", 180),
     ),
     (
         Suite("test_specials", 900),
@@ -186,6 +189,9 @@ def run_checks(godot: Path, tier: int | None, name: str | None, refresh_import: 
     else:
         results.append(run_check("gdscript lint", lambda: run_command(
             [sys.executable, str(ROOT / "tools/lint_gdscript.py")], 180, dict(os.environ), scan=False,
+        )))
+        results.append(run_check("HD UI SVG imports", lambda: run_command(
+            [sys.executable, str(ROOT / "tools/check_hd_ui_imports.py")], 30, dict(os.environ), scan=False,
         )))
         for group in TIERS[:min(tier + 1, 2)]:
             results.extend(map(check_suite, group))
