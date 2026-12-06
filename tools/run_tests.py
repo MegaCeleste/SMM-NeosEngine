@@ -57,6 +57,7 @@ TIERS = (
         Suite("test_hd_title_menu", 180),
         Suite("test_hd_coursebot", 180),
         Suite("test_hd_editor_overlay", 180),
+        Suite("test_hd_category_wheel", 180),
     ),
     (
         Suite("test_specials", 900),

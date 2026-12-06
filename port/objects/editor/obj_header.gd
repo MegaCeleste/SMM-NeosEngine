@@ -65,6 +65,8 @@ func _alarm_0() -> void:
 
 # from objects/obj_header/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_editor):
+		return
 	var index: float = GM.instance_find(A.obj_panel_expand, 0).header
 	var c_color = GM.make_colour_rgb(89.0, 15.0, 16.0)
 	var posy = 3.0

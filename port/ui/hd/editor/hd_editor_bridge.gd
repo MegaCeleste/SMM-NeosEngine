@@ -400,3 +400,152 @@ static func trigger_playtest_toggle() -> void:
 			return
 		toggle.event_user(2)
 	)
+
+
+static func wheel_panel() -> GMObject:
+	return GM.instance_find(A.obj_panel_expand, 0) if GM.instance_exists(A.obj_panel_expand) else null
+
+
+static func wheel_circle() -> GMObject:
+	return GM.instance_find(A.obj_panel_circle, 0) if GM.instance_exists(A.obj_panel_circle) else null
+
+
+static func wheel_cards() -> Array[GMObject]:
+	var cards: Array[GMObject] = []
+	for inst: GMObject in GM.with_list(A.obj_card_circle):
+		cards.append(inst)
+	cards.sort_custom(func(a: GMObject, b: GMObject) -> bool:
+		return int(a.value) < int(b.value)
+	)
+	return cards
+
+
+static func wheel_slot_count(circle: GMObject, cards: Array[GMObject]) -> int:
+	if circle != null and int(circle.sprite_index) == A.spr_panel_circle_7:
+		return 7
+	for card: GMObject in cards:
+		if int(card.value) >= 8:
+			return 10
+	if cards.size() > 8:
+		return 10
+	return 8
+
+
+static func wheel_select_category(header_index: int) -> void:
+	var target_header: int = clampi(header_index, 0, 3)
+	GM.run_at_next_tick(func() -> void:
+		if not is_editing() or not is_wheel_open():
+			return
+		var target_page: int = EditorPalettePages.header_start_page(target_header)
+		EditorPalettePages.show_page(target_page)
+		GM.audio_stop_sound(A.snd_palette_page2)
+		GM.audio_play_sound(A.snd_palette_page2, 0.0, false)
+	)
+
+
+static func wheel_step_page(delta: int) -> void:
+	GM.run_at_next_tick(func() -> void:
+		var panel: GMObject = wheel_panel()
+		if not is_editing() or panel == null:
+			return
+		var page: int = int(panel.value)
+		var next_page: int = page + delta
+		if next_page < 1 or next_page > EditorPalettePages.total_pages():
+			return
+		var sound: int = A.snd_page_enemies2 if delta < 0 else A.snd_page_enemies
+		if EditorPalettePages.header_for_page(page) != EditorPalettePages.header_for_page(next_page):
+			sound = A.snd_palette_page2
+		GM.audio_stop_sound(sound)
+		GM.audio_play_sound(sound, 0.0, false)
+		EditorPalettePages.show_page(next_page)
+	)
+
+
+static func wheel_pick_slot(slot_value: int) -> void:
+	GM.run_at_next_tick(func() -> void:
+		if not is_editing() or not is_wheel_open():
+			return
+		for card: GMObject in wheel_cards():
+			if int(card.value) == slot_value:
+				card._mouse_4()
+				return
+	)
+
+
+static func wheel_hover_slot(slot_value: int) -> void:
+	GM.run_at_next_tick(func() -> void:
+		if not is_editing() or not is_wheel_open():
+			return
+		for card: GMObject in wheel_cards():
+			if int(card.value) == slot_value:
+				if card.disabled == 0.0:
+					card._user_0()
+					var circle: GMObject = wheel_circle()
+					if circle != null:
+						circle.image_selected = card.image_index
+						circle.custom_preview_sprite = card.custom_sprite
+				return
+	)
+
+
+static func wheel_close() -> void:
+	GM.run_at_next_tick(func() -> void:
+		if not is_editing() or not is_wheel_open():
+			return
+		if GM.instance_exists(A.obj_button_close):
+			GM.instance_find(A.obj_button_close, 0)._mouse_4()
+			return
+		GM.audio_play_sound(A.snd_close_palette2, 0.0, false)
+		for inst: GMObject in GM.with_list(A.obj_cursor):
+			if inst.cont_panel_right == 3.0:
+				inst.cont_panel_right = 2.0
+			if inst.cont_panel_left == 3.0:
+				inst.cont_panel_left = 2.0
+			if inst.cont_panel_top == 3.0:
+				inst.cont_panel_top = 2.0
+			inst.cont_panel_creator = 2.0
+		for inst: GMObject in GM.with_list(A.obj_expand):
+			inst.visible = true
+		for inst: GMObject in GM.with_list(A.obj_panel_expand):
+			inst.instance_destroy()
+		for mgr: GMObject in GM.with_list(A.obj_editormanager):
+			mgr.alarm[0] = 15.0
+	)
+
+
+static func card_display_name(card: GMObject) -> String:
+	if card == null:
+		return ""
+	if not card.custom_entity_id.is_empty():
+		var custom_def: EntityDef = EntityRegistry.by_id(card.custom_entity_id)
+		if custom_def != null and not custom_def.display_name.is_empty():
+			return custom_def.display_name
+		return _prettify_object_name(String(card.custom_entity_id))
+	var panel: GMObject = wheel_panel()
+	if (
+		card.disabled == 1.0
+		and int(card.obj) == A.obj_ground
+		and panel != null
+		and int(card.image_index) != int(panel.img_ground)
+	):
+		return ""
+	var obj_id: int = int(card.obj)
+	if not GM.object_exists(obj_id):
+		return ""
+	var obj_name: String = GM.object_get_name(obj_id)
+	var def: EntityDef = EntityRegistry.by_editor_object(StringName(obj_name))
+	if def != null and not def.display_name.is_empty():
+		return def.display_name
+	return _prettify_object_name(obj_name)
+
+
+static func _prettify_object_name(raw_name: String) -> String:
+	var text: String = raw_name
+	if text.contains(":"):
+		text = text.get_slice(":", 1)
+	if text.begins_with("obj_"):
+		text = text.substr(4)
+	if text.ends_with("_res"):
+		text = text.substr(0, text.length() - 4)
+	text = text.replace("_", " ").strip_edges()
+	return text.capitalize() if not text.is_empty() else ""

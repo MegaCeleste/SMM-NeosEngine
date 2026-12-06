@@ -52,6 +52,8 @@ func _destroy() -> void:
 # from objects/obj_panel_circle/Step_2.gml
 func _step_end() -> void:
 	if can_anim == 1.0:
+		if NativeUI.has_hd_room_overlay(A.rm_editor):
+			anim = 1.0
 		if anim < 1.0:
 			anim += 0.07
 		else:
@@ -945,6 +947,8 @@ func _user_13() -> void:
 
 # from objects/obj_panel_circle/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_editor):
+		return
 	draw_self()
 	if ready_v == 1.0:
 		var view: int = GM.view_get_camera(0)

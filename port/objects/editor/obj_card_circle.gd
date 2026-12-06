@@ -77,6 +77,8 @@ func _user_0() -> void:
 
 # from objects/obj_card_circle/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_editor):
+		return
 	if active == 1.0 and disabled == 0.0:
 		GM.draw_sprite(draw_hover, value, GM.instance_find(A.obj_panel_circle, 0).x, GM.instance_find(A.obj_panel_circle, 0).y)
 	if custom_entity_id.is_empty():

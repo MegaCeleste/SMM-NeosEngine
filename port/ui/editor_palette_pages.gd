@@ -56,6 +56,26 @@ static func header_for_page(page_1based: int) -> int:
 	return pages[clampi(page_1based, 1, pages.size()) - 1].header
 
 
+static func pages_in_header(header_index: int) -> Array[int]:
+	var result: Array[int] = []
+	var pages: Array[Page] = _pages()
+	for index: int in pages.size():
+		if pages[index].header == header_index:
+			result.append(index + 1)
+	return result
+
+
+static func header_page_position(page_1based: int) -> Vector2i:
+	var pages: Array[Page] = _pages()
+	if pages.is_empty():
+		return Vector2i(0, 1)
+	var clamped: int = clampi(page_1based, 1, pages.size())
+	var header: int = pages[clamped - 1].header
+	var group: Array[int] = pages_in_header(header)
+	var local_idx: int = maxi(0, group.find(clamped))
+	return Vector2i(local_idx, maxi(1, group.size()))
+
+
 static func populate_circle(circle: GMObject, page_1based: int) -> void:
 	var wheel: Circle = circle as Circle
 	var pages: Array[Page] = _pages()

@@ -3,6 +3,7 @@ extends Control
 ## HD vector SMM2 editor overlay (left/right/top bars, popouts and playtest clapperboard).
 
 const MAIN_MENU_SCENE: PackedScene = preload("res://ui/hd/screens/hd_main_menu.tscn")
+const CATEGORY_WHEEL_SCENE: PackedScene = preload("res://ui/hd/editor/hd_category_wheel.tscn")
 
 const LEFT_PANEL_TEX: Texture2D = preload("res://ui/assets/editor/left_panel/left_panel.svg")
 const HANDLE_SIDE_TEX: Texture2D = preload("res://ui/assets/editor/panel_handle_side.svg")
@@ -97,6 +98,7 @@ var _liquid_close_btn: HdSvgButton
 var _liquid_hint: Label
 var _toast_label: Label
 var _popouts: HdEditorPopouts
+var _category_wheel: HdCategoryWheel
 var _main_menu: HdMainMenu
 
 var _style_textures: Dictionary[String, Texture2D] = {}
@@ -244,6 +246,10 @@ func _build_ui() -> void:
 	# Tile-wipe transition on style/theme switch is temporarily disabled.
 	#_popouts.visual_transition_requested.connect(play_grid_wipe)
 	add_child(_popouts)
+
+	_category_wheel = CATEGORY_WHEEL_SCENE.instantiate() as HdCategoryWheel
+	_category_wheel.name = "CategoryWheel"
+	add_child(_category_wheel)
 
 	_toast_label = Label.new()
 	_toast_label.name = "EditorToast"
@@ -536,6 +542,8 @@ func _refresh_localization() -> void:
 	_autoscroll_badge.add_theme_font_override("font", font)
 	_clear_badge.add_theme_font_override("font", font)
 	_popouts.refresh_contents()
+	if _category_wheel != null:
+		_category_wheel.refresh_localization()
 
 
 func _sync_from_backend(delta: float) -> void:
@@ -561,6 +569,8 @@ func _sync_from_backend(delta: float) -> void:
 
 	_clapperboard.is_playtesting = playtesting
 	_clapperboard.label_text = Locale.tr_key(&"editor.edit" if playtesting else &"editor.play")
+	if _category_wheel != null:
+		_category_wheel.sync_from_backend(editing and wheel_open)
 	if lm == null:
 		# Keep toolbar state frozen while obj_mario_transform2 temporarily deactivates instances.
 		return
@@ -810,6 +820,8 @@ func _layout_all() -> void:
 	_toast_label.position = Vector2(canvas.position.x + (canvas.size.x - _toast_label.size.x) * 0.5, canvas.end.y - 54.0 * s)
 
 	_update_active_highlights()
+	if _category_wheel != null:
+		_category_wheel.relayout()
 
 
 func _on_clapperboard_clapped() -> void:

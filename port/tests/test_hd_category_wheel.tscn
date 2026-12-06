@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/test_hd_category_wheel.gd" id="1"]
+
+[node name="TestHdCategoryWheel" type="Node"]
+script = ExtResource("1")

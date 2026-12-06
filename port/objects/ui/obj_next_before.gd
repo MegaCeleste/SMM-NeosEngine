@@ -9,6 +9,8 @@ func _create() -> void:
 
 # from objects/obj_next_before/Step_0.gml
 func _step() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_editor):
+		return
 	if GM.keyboard_check_pressed(G.izquierda) and image_index == 0.0:
 		_user_0()
 	if GM.keyboard_check_pressed(G.derecha) and image_index == 1.0:
@@ -36,6 +38,8 @@ func _user_0() -> void:
 
 # from objects/obj_next_before/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_editor):
+		return
 	if GM.instance_exists(A.obj_panel_expand):
 		if image_index == 0.0:
 			if GM.instance_find(A.obj_panel_expand, 0).value != 1.0:

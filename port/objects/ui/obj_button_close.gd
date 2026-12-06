@@ -7,6 +7,12 @@ func _create() -> void:
 	image_index = 0.0
 
 
+func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_editor):
+		return
+	draw_self()
+
+
 # from objects/obj_button_close/Mouse_4.gml
 func _mouse_4() -> void:
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:

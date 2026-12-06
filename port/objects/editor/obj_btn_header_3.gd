@@ -24,6 +24,8 @@ func _alarm_0() -> void:
 
 # from objects/obj_btn_header_3/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_editor):
+		return
 	draw_self()
 	if effect_hover == 1.0:
 		anim += 0.3
