@@ -24,6 +24,15 @@ func _ready() -> void:
 	G.config.language_changed.connect(_refresh_locale)
 
 
+func _exit_tree() -> void:
+	if G.config.language_changed.is_connected(_refresh_locale):
+		G.config.language_changed.disconnect(_refresh_locale)
+
+
+func is_full_viewport() -> bool:
+	return false
+
+
 func heading(title: String) -> Label:
 	var label: Label = Label.new()
 	label.text = title

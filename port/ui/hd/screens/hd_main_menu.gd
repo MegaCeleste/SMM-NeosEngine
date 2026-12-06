@@ -310,7 +310,10 @@ func _on_editor_pressed() -> void:
 
 
 func _on_coursebot_pressed() -> void:
+	var from_editor: bool = GM.room == A.rm_editor
 	_dismiss()
+	if from_editor:
+		G.editor.opened_from_editor = 1.0
 	HdNavigation.go_to_room(A.rm_guardabot)
 
 
@@ -320,9 +323,17 @@ func _on_settings_pressed() -> void:
 
 
 func _on_title_pressed() -> void:
+	var from_editor: bool = GM.room == A.rm_editor
 	_dismiss()
 	if GM.room != A.rm_title:
-		HdNavigation.go_to_room(A.rm_title)
+		if from_editor:
+			HdNavigation.stop_menu_music()
+			GM.run_at_next_tick(func() -> void:
+				Scr.scr_init_globals(null)
+				GM.room_goto(A.rm_title)
+			)
+		else:
+			HdNavigation.go_to_room(A.rm_title)
 
 
 func _toggle_info(mode: String) -> void:

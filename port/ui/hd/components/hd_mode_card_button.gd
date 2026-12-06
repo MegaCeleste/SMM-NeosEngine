@@ -67,7 +67,7 @@ func _draw() -> void:
 		draw_string(font, Vector2(pill.position.x, pill.position.y + small_middle), badge,
 			HORIZONTAL_ALIGNMENT_CENTER, pill.size.x, small, HdUiFonts.WHITE)
 
-	if hover_ring != null and not disabled and (is_hovered() or has_focus()):
+	if hover_ring != null and not disabled and is_hovered():
 		var extent: float = minf(RING_CORNER_SIZE * unit, minf(card_rect.size.x, card_rect.size.y) * 0.5)
 		var corners: Array[Vector2] = [
 			card_rect.position, Vector2(card_rect.end.x, card_rect.position.y),

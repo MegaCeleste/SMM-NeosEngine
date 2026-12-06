@@ -302,6 +302,8 @@ func _user_4() -> void:
 
 # from objects/obj_cursor/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_cursor():
+		return
 	GM.draw_sprite(cursor, i_index, (GM.mouse_x - 1.0), (GM.mouse_y - 1.0))
 
 

@@ -5,12 +5,53 @@ extends BaseButton
 const DEFAULT_HOVER_RING: Texture2D = preload("res://ui/assets/common/hover.svg")
 const RING_CORNER_SIZE: float = 18.0
 
-@export var texture_normal: Texture2D
-@export var texture_hover: Texture2D
-@export var texture_pressed: Texture2D
-@export var texture_disabled: Texture2D
+@export var texture_normal: Texture2D:
+	set(value):
+		if texture_normal != value:
+			texture_normal = value
+			queue_redraw()
+@export var texture_hover: Texture2D:
+	set(value):
+		if texture_hover != value:
+			texture_hover = value
+			queue_redraw()
+@export var texture_pressed: Texture2D:
+	set(value):
+		if texture_pressed != value:
+			texture_pressed = value
+			queue_redraw()
+@export var texture_disabled: Texture2D:
+	set(value):
+		if texture_disabled != value:
+			texture_disabled = value
+			queue_redraw()
+@export var texture_background: Texture2D:
+	set(value):
+		if texture_background != value:
+			texture_background = value
+			queue_redraw()
+@export var texture_background_hover: Texture2D:
+	set(value):
+		if texture_background_hover != value:
+			texture_background_hover = value
+			queue_redraw()
+@export var texture_background_pressed: Texture2D:
+	set(value):
+		if texture_background_pressed != value:
+			texture_background_pressed = value
+			queue_redraw()
 @export var hover_ring: Texture2D = DEFAULT_HOVER_RING
 @export var play_sounds: bool = true
+@export var flip_h: bool = false:
+	set(value):
+		if flip_h != value:
+			flip_h = value
+			queue_redraw()
+@export var flip_v: bool = false:
+	set(value):
+		if flip_v != value:
+			flip_v = value
+			queue_redraw()
 
 var _bounce: Tween
 var _visual_scale: float = 1.0:
@@ -33,6 +74,11 @@ func _ready() -> void:
 	pressed.connect(_on_pressed)
 
 
+func _exit_tree() -> void:
+	if _bounce != null:
+		_bounce.kill()
+
+
 func _draw() -> void:
 	var texture: Texture2D = texture_normal
 	match get_draw_mode():
@@ -47,9 +93,26 @@ func _draw() -> void:
 				texture = texture_hover
 	var visual_size: Vector2 = size * (_visual_scale if not disabled else 1.0)
 	var visual_rect: Rect2 = Rect2((size - visual_size) * 0.5, visual_size)
+	var is_pressed: bool = get_draw_mode() in [DRAW_PRESSED, DRAW_HOVER_PRESSED]
+	var bg_tex: Texture2D = texture_background
+	if is_pressed and texture_background_pressed != null:
+		bg_tex = texture_background_pressed
+	elif is_hovered() and not disabled and texture_background_hover != null:
+		bg_tex = texture_background_hover
+	if bg_tex != null:
+		draw_texture_rect(bg_tex, visual_rect, false)
 	if texture != null:
-		draw_texture_rect(texture, visual_rect, false)
-	if hover_ring != null and not disabled and (is_hovered() or has_focus()):
+		if flip_h or flip_v:
+			draw_set_transform(
+				visual_rect.get_center(),
+				0.0,
+				Vector2(-1.0 if flip_h else 1.0, -1.0 if flip_v else 1.0)
+			)
+			draw_texture_rect(texture, Rect2(-visual_rect.size * 0.5, visual_rect.size), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			draw_texture_rect(texture, visual_rect, false)
+	if hover_ring != null and not disabled and is_hovered():
 		_draw_hover_ring(visual_rect)
 
 
@@ -61,6 +124,7 @@ func _draw_hover_ring(rect: Rect2) -> void:
 	for index: int in corners.size():
 		draw_set_transform(corners[index], float(index) * PI * 0.5)
 		draw_texture_rect(hover_ring, Rect2(Vector2.ZERO, Vector2.ONE * extent), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _animate() -> void:

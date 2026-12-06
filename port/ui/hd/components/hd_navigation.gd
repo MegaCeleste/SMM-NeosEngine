@@ -11,6 +11,9 @@ static func stop_menu_music() -> void:
 	]
 	for sound: int in sounds:
 		GM.audio_stop_sound(sound)
+	for creator: GMObject in GM.with_list(A.obj_creator_jugar_editar):
+		if creator.music_editor != null:
+			GM.audio_stop_sound(creator.music_editor)
 	Scr.scr_stop_effect_sounds(null)
 
 

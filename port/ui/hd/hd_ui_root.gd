@@ -4,11 +4,13 @@ extends CanvasLayer
 
 const INTRO_OVERLAY: PackedScene = preload("res://ui/hd/screens/hd_intro_screen.tscn")
 const TITLE_OVERLAY: PackedScene = preload("res://ui/hd/screens/hd_title_screen.tscn")
+const EDITOR_OVERLAY: PackedScene = preload("res://ui/hd/editor/hd_editor_overlay.tscn")
 
 var _room_scenes: Dictionary[int, PackedScene] = {}
 var _overlay_scene: PackedScene
 var _overlay: Control
 var _overlay_room: int = -1
+var _cursor_overlay: HdCursorOverlay
 
 @onready var _root: Control = $Root
 @onready var _safe_area: Control = $Root/SafeArea
@@ -17,8 +19,12 @@ var _overlay_room: int = -1
 func _ready() -> void:
 	set_room_overlay(A.rm_intro, INTRO_OVERLAY)
 	set_room_overlay(A.rm_title, TITLE_OVERLAY)
+	set_room_overlay(A.rm_editor, EDITOR_OVERLAY)
 	_root.resized.connect(_update_layout)
 	_update_layout()
+	_cursor_overlay = HdCursorOverlay.new()
+	_cursor_overlay.name = "HdCursorOverlay"
+	add_child(_cursor_overlay)
 
 
 ## Register a Control scene, or pass null to remove its registration.
@@ -58,6 +64,10 @@ func sync_room(room: int, enabled: bool) -> void:
 
 func has_room_overlay(room: int) -> bool:
 	return room == _overlay_room and is_instance_valid(_overlay) and _overlay.is_visible_in_tree()
+
+
+func has_hd_cursor() -> bool:
+	return is_instance_valid(_cursor_overlay) and _cursor_overlay.is_cursor_active()
 
 
 func _update_layout() -> void:

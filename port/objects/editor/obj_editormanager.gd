@@ -105,6 +105,7 @@ func _create() -> void:
 
 # from objects/obj_editormanager/Step_1.gml
 func _step_begin() -> void:
+	_sync_hd_legacy_hud()
 	if G.instance_deactivate == 0.0:
 		if GM.instance_find(A.obj_levelmanager, 0).editor == 0.0:
 			GM.instance_activate_object(A.obj_levelmanager)
@@ -114,6 +115,28 @@ func _step_begin() -> void:
 		GM.instance_activate_object(A.obj_parent_save)
 		GM.instance_activate_object(A.obj_parent_sound_o)
 	EditorCamera.advance_zoom(self)
+
+
+func _step_end() -> void:
+	_sync_hd_legacy_hud()
+
+
+func _sync_hd_legacy_hud() -> void:
+	if not NativeUI.has_hd_room_overlay(A.rm_editor):
+		return
+	var legacy_hud_objects: Array[int] = [
+		A.obj_panel_left, A.obj_expand_panels, A.obj_expand_panels_left, A.obj_expand_paneles_top,
+		A.obj_logo_game, A.obj_card_bg, A.obj_card_autoavance, A.obj_panel_time,
+		A.obj_card_condiciones, A.obj_card_bout, A.obj_button_meteoritos, A.obj_button_sdog,
+		A.obj_button_trail, A.obj_card_item, A.obj_card_block_sounds, A.obj_expand,
+		A.obj_menu_editor, A.obj_robot, A.obj_erase, A.obj_dog, A.obj_card_rocket,
+		A.obj_creator_jugar_editar, A.obj_bt_close_water, A.obj_modo_sonidos_control,
+	]
+	for object_id: int in legacy_hud_objects:
+		for inst: GMObject in GM.with_list(object_id):
+			inst.x = -10000.0
+			inst.y = -10000.0
+			inst.visible = false
 
 
 # from objects/obj_editormanager/Step_0.gml
@@ -791,6 +814,8 @@ func _user_3() -> void:
 
 # from objects/obj_editormanager/Draw_0.gml
 func _gm_draw() -> void:
+	if NativeUI.has_hd_room_overlay(A.rm_editor):
+		return
 	var offsetx
 	if GM.instance_exists(A.obj_erase):
 		if GM.instance_find(A.obj_erase, 0).active == 1.0 and zoom == 0.0:

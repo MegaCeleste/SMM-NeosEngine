@@ -56,6 +56,10 @@ func has_hd_room_overlay(room: int) -> bool:
 	return uses_native_ui() and GM.room == room and hd_ui.has_room_overlay(room)
 
 
+func has_hd_cursor() -> bool:
+	return uses_native_ui() and hd_ui != null and hd_ui.has_hd_cursor()
+
+
 func show_settings() -> bool:
 	if not uses_native_ui() or _settings != null:
 		return false
@@ -141,10 +145,11 @@ func _close_settings() -> void:
 	_settings = null
 	if _panel != null:
 		_panel.show()
-		for child: Node in _panel.body.get_children():
-			if child is Button:
-				child.grab_focus()
-				break
+		if not _panel.is_full_viewport():
+			for child: Node in _panel.body.get_children():
+				if child is Button:
+					child.grab_focus()
+					break
 	else:
 		close_panels()
 
@@ -290,5 +295,9 @@ func _update_layout() -> void:
 
 
 func _fit_panel(panel: NativePanel) -> void:
+	if panel.is_full_viewport():
+		panel.position = Vector2.ZERO
+		panel.size = _safe.size
+		return
 	panel.size = Vector2(minf(536.0, _safe.size.x - 24.0), minf(490.0, _safe.size.y - 24.0))
 	panel.position = (_safe.size - panel.size) * 0.5

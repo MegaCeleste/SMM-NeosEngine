@@ -55,6 +55,8 @@ TIERS = (
         Suite("test_native_ui", 180),
         Suite("test_hd_ui_shell", 180),
         Suite("test_hd_title_menu", 180),
+        Suite("test_hd_coursebot", 180),
+        Suite("test_hd_editor_overlay", 180),
     ),
     (
         Suite("test_specials", 900),
