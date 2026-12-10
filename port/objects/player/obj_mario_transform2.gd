@@ -3,6 +3,8 @@
 # c_powerup、small、powerdown、cap、sprite_powerup；obj_mario / obj_levelmanager 读 m_hspeed、powerdown。
 extends GMObject
 
+const TransformVisual = preload("res://gameplay/player_transform_visual.gd")
+
 var powerup_actual: float = 0.0
 var powerup_nuevo: float = 0.0
 var damage_target: float = NAN
@@ -26,6 +28,10 @@ var bg_speed = null
 var back = null
 var timeline_running: float = 0.0  # NEED-GM: timeline_running（GMS 内置实例变量，原版只在这里写、没人读）
 
+var _player: PlayerBase
+var _source_pose: TransformVisual.Pose
+var _capture_frame: int
+
 
 # from objects/obj_mario_transform2/Create_0.gml
 func _create() -> void:
@@ -38,7 +44,10 @@ func _create() -> void:
 	powerdown = 0.0
 	ready_v = 0.0
 	if GM.instance_exists(A.obj_mario):
-		var mario = GM.instance_find(A.obj_mario, 0)
+		var mario: PlayerBase = GM.instance_find(A.obj_mario, 0) as PlayerBase
+		_player = mario
+		_source_pose = mario.capture_transform_pose()
+		_capture_frame = Engine.get_frames_drawn()
 		if mario.alarm[3] != -1.0:
 			invincible_restart = 1.0
 		else:
@@ -120,6 +129,11 @@ func _create() -> void:
 
 # from objects/obj_mario_transform2/Destroy_0.gml
 func _destroy() -> void:
+	if is_instance_valid(_player) and _player.transform_visual != null:
+		var target: TransformVisual.Pose = _player.transform_visual.target
+		_player.transform_visual = null
+		_player.sprite_index = target.sprite
+		_player.image_index = target.frame
 	if ready_v == 1.0:
 		GM.sprite_delete(back)
 	ready_v = 0.0
@@ -185,7 +199,11 @@ func _destroy() -> void:
 
 # from objects/obj_mario_transform2/Step_0.gml
 func _step() -> void:
-	if GM.instance_exists(A.obj_mario):
+	if is_instance_valid(_player) and _player.transform_visual != null:
+		if _player.transform_visual.is_finished(GM.tick_count):
+			instance_destroy()
+			return
+	elif GM.instance_exists(A.obj_mario):
 		for inst in GM.with_list(A.obj_mario):
 			inst.disablecontrols = 1.0
 			inst.gravity = 0.0
@@ -229,6 +247,11 @@ func _alarm_0() -> void:
 	if GM.instance_exists(A.obj_creator_jugar_editar) and c.alarm[0] != -1.0 and c.alarm[7] != -1.0:
 		instance_destroy()
 		return
+	_apply_target_powerup()
+	var has_visual: bool = _start_transform_visual()
+	# Catch-up ticks can reach this alarm before the hidden-player frame has rendered.
+	if has_visual and DisplayServer.get_name() != "headless" and Engine.get_frames_drawn() == _capture_frame:
+		RenderingServer.force_draw(false)
 	var sx: float = GM.instance_find(A.obj_persistent, 0).s
 	back = Scr.background_create_from_surface(self, GM.application_surface, 0.0, 0.0, (G.gw * sx), (G.gh * sx), false, false)
 	if GM.instance_exists(A.obj_lighting):
@@ -259,24 +282,41 @@ func _alarm_0() -> void:
 	if GM.instance_exists(A.obj_levelmanager):
 		for inst in GM.with_list(A.obj_levelmanager):
 			inst.alarm[2] = 0.0
-	if c_powerup == 1.0:
-		if is_finite(damage_target):
-			powerup_actual = G.powerup
-			powerup_nuevo = damage_target
-		elif small == 2.0:
-			powerup_actual = G.powerup
-			powerup_nuevo = 0.0
-		else:
-			powerup_actual = G.powerup
-			powerup_nuevo = Scr.scr_sprite_get_constant(self, sprite_powerup)
-		G.powerup = powerup_nuevo
 	if cap != 0.0:
 		GM.instance_activate_object(A.obj_cap_mario)
 		if GM.instance_exists(A.obj_cap_mario):
 			for inst in GM.with_list(A.obj_cap_mario):
 				inst.cap_invisible = 0.0
 				inst.visible = true
-	alarm[1] = 6.0
+	if not has_visual:
+		alarm[1] = 6.0
+
+
+func _apply_target_powerup() -> void:
+	if c_powerup != 1.0:
+		return
+	powerup_actual = G.powerup
+	if is_finite(damage_target):
+		powerup_nuevo = damage_target
+	elif small == 2.0:
+		powerup_nuevo = Scr.cs_small
+	else:
+		powerup_nuevo = Scr.scr_sprite_get_constant(self, sprite_powerup)
+	G.powerup = powerup_nuevo
+
+
+func _start_transform_visual() -> bool:
+	if not is_instance_valid(_player) or G.yoshi != 0.0 or cap != 0.0 or _player.link_transform != 0.0:
+		return false
+	if c_powerup != 1.0 or _source_pose == null or not GM.sprite_exists(_source_pose.sprite):
+		return false
+	var growth: bool = powerup_actual == Scr.cs_small and powerup_nuevo in [Scr.cs_big, Scr.cs_fire]
+	var fire_upgrade: bool = powerup_actual == Scr.cs_big and powerup_nuevo == Scr.cs_fire
+	var downgrade: bool = powerdown == 1.0 and (
+		(powerup_actual == Scr.cs_fire and powerup_nuevo == Scr.cs_big)
+		or (powerup_actual == Scr.cs_big and powerup_nuevo == Scr.cs_small)
+	)
+	return (growth or fire_upgrade or downgrade) and _player.begin_transform_visual(_source_pose, growth)
 
 
 # from objects/obj_mario_transform2/Alarm_1.gml
@@ -526,6 +566,12 @@ func _user_0() -> void:
 			inst.gravity = 0.0
 			inst.alarm[0] = -1.0
 			inst.image_speed = 0.0
+
+
+func _get_presentation_mode() -> GMClass.PresentationMode:
+	if is_instance_valid(_player) and _player.transform_visual != null:
+		return GMClass.PresentationMode.VIEW_ANCHORED
+	return super._get_presentation_mode()
 
 
 # from objects/obj_mario_transform2/Draw_0.gml

@@ -23,6 +23,7 @@ func _ready() -> void:
 	ok(not PowerupRegistry.register(PowerupDef.new(&"duplicate", CUSTOM_CODE)), "Rejects duplicate legacy code")
 	for style: int in [int(Scr.SMW), int(Scr.NSMBU)]:
 		_test_runtime(style)
+		_test_transform_visuals(style)
 	print("Powerup registry: %d checks, %d failed" % [_checks, _fails])
 	await GM._quit_for_test(1 if _fails else 0)
 
@@ -62,3 +63,67 @@ func _test_runtime(style: int) -> void:
 func _attack(player: PlayerBase) -> bool:
 	player.firing = 17.0
 	return true
+
+
+func _test_transform_visuals(style: int) -> void:
+	var player: PlayerBase = _start(style) as PlayerBase
+	if player == null:
+		ok(false, "Style %d starts the transformation course" % style)
+		return
+	G.powerup = Scr.cs_small
+	GM.tick()
+	var growth_ticks: Array[int] = [6, 5, 5, 6, 6]
+	var flash_ticks: Array[int] = [6, 7, 7, 7, 7]
+	var ceiling: GMObject = GM.instance_create(player.x - 8.0, player.bbox_top - 16.0, A.obj_solid)
+	_check_transform(player, A.obj_mushroom, Scr.cs_big, growth_ticks, true)
+	ok(player.isduck == 1.0 and player.mask_index == A.spr_smallmask, "The low ceiling keeps Mario crouched")
+	ceiling.instance_destroy()
+	GM.tick()
+	ok(player.isduck == 0.0 and player.mask_index == A.spr_bigmask, "Mario stands when the ceiling clears")
+	_check_transform(player, A.obj_fireflower, Scr.cs_fire, flash_ticks)
+	_check_transform(player, -1, Scr.cs_big, flash_ticks)
+	_check_transform(player, -1, Scr.cs_small, flash_ticks)
+	_check_transform(player, A.obj_fireflower, Scr.cs_fire, growth_ticks)
+
+
+func _check_transform(
+	player: PlayerBase, item: int, target: float, expected_ticks: Array[int], crouched: bool = false
+) -> void:
+	var source: PlayerBase.TransformVisual.Pose = player.capture_transform_pose()
+	if item >= 0:
+		var pickup: GMObject = GM.instance_create(player.x, player.y - 4.0, item)
+		pickup.call(&"_collision_obj_mario", player)
+	else:
+		player.invincible = 0.0
+		player.take_contact_damage()
+	GM.tick()
+	var visual: PlayerBase.TransformVisual = player.transform_visual
+	ok(
+		visual != null and G.powerup == target,
+		"Item %d starts the target form %s on the first animation tick (current form %s)" % [item, target, G.powerup]
+	)
+	if visual == null:
+		return
+	ok(visual.source == source, "The flash retains the last drawn pose")
+	ok(
+		is_equal_approx(visual.target.foot_offset(), source.foot_offset()) and visual.target.scale.x == source.scale.x,
+		"The target pose retains the foot anchor and facing"
+	)
+	if crouched:
+		var duck_sprite: int = int(
+			Scr.scr_NSMBU_crouch_idle(player) if G.apariencia == Scr.NSMBU else Scr.scr_marioduck(player)
+		)
+		ok(visual.target.sprite == duck_sprite, "Growth under a ceiling uses the target crouch sprite")
+	var origin: Vector2 = Vector2(player.x, player.y)
+	var phase_ticks: Array[int] = [0, 0, 0, 0, 0]
+	for tick: int in expected_ticks.reduce(func(total: int, count: int) -> int: return total + count, 0):
+		var phase: int = visual.phase_at(GM.tick_count)
+		if player.transform_visual != visual or phase >= phase_ticks.size():
+			break
+		phase_ticks[phase] += 1
+		if Vector2(player.x, player.y) != origin:
+			ok(false, "The player must remain at the transformation origin")
+			break
+		GM.tick()
+	ok(phase_ticks == expected_ticks, "Transformation phases last %s ticks" % [expected_ticks])
+	ok(player.transform_visual == null and G.powerup == target, "The transformation resumes the target form")

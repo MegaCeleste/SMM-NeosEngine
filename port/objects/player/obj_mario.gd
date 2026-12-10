@@ -3,6 +3,14 @@ extends GMObject
 
 enum ControllerProfile { CLASSIC, NSMBU }
 
+const TransformVisual = preload("res://gameplay/player_transform_visual.gd")
+const GROWTH_CEILING_TYPES: Array[int] = [
+	A.obj_solid, A.obj_physicssolid, A.obj_solidphy, A.obj_hurtsolid2,
+	A.obj_bullebill_base, A.obj_onewaygate_bottom,
+]
+
+var transform_visual: TransformVisual
+
 var pmeter: Variant = null
 var jumping: Variant = null  # Written by the spring collision event.
 var canjump: float = 0.0
@@ -128,6 +136,9 @@ var helice_temp: float = 0.0
 var helice_cont: float = 0.0
 var color: Array = []
 var jump_number: Variant = null
+
+var _last_drawn_pose: TransformVisual.Pose = TransformVisual.Pose.new()
+var _growth_needs_headroom: bool = false
 
 
 # from objects/obj_mario/Create_0.gml
@@ -309,6 +320,8 @@ func _destroy() -> void:
 
 # from objects/obj_mario/Step_0.gml
 func _step() -> void:
+	if transform_visual != null:
+		return
 	var nsmbu_profile: bool = _controller_profile() == ControllerProfile.NSMBU
 	if not nsmbu_profile and G.pp != 0.0:
 		return
@@ -337,6 +350,10 @@ func _step() -> void:
 		_finish_nsmbu_step()
 	else:
 		_finish_classic_step()
+	if _growth_needs_headroom:
+		_growth_needs_headroom = _growth_ceiling_blocked()
+		if _growth_needs_headroom:
+			isduck = 1.0
 
 
 func _resolve_landing(nsmbu_profile: bool) -> void:
@@ -827,6 +844,8 @@ func _finish_nsmbu_step() -> void:
 
 # from objects/obj_mario/Step_2.gml
 func _step_end() -> void:
+	if transform_visual != null:
+		return
 	if _controller_profile() == ControllerProfile.NSMBU:
 		_step_end_nsmbu()
 	else:
@@ -4352,8 +4371,58 @@ func _user_15() -> void:
 	disable_doublejump = 0.0
 
 
+func _growth_ceiling_blocked() -> bool:
+	var standing_top: float = GM.gm_round(
+		y + GM.sprite_get_bbox_top(A.spr_bigmask) - GM.sprite_get_yoffset(A.spr_bigmask)
+	)
+	if standing_top >= bbox_top:
+		return false
+	for ceiling_type: int in GROWTH_CEILING_TYPES:
+		if collision_rectangle(bbox_left, standing_top, bbox_right, bbox_top - 1.0, ceiling_type, true, true):
+			return true
+	return false
+
+
+## Resolve the new form after its powerup code has been applied.
+func begin_transform_visual(source: TransformVisual.Pose, growth: bool) -> bool:
+	var nsmbu: bool = _controller_profile() == ControllerProfile.NSMBU
+	var blocked: bool = growth and _growth_ceiling_blocked()
+	var crouched: bool = G.powerup != Scr.cs_small and (isduck == 1.0 or blocked)
+	var sprite: Variant
+	if nsmbu:
+		sprite = Scr.scr_NSMBU_crouch_idle(self) if crouched else Scr.scr_NSMBU_idle(self, isswim)
+	else:
+		sprite = Scr.scr_marioduck(self) if crouched else Scr.scr_marioidle(self)
+	if sprite == null or not GM.sprite_exists(int(sprite)):
+		return false
+	transform_visual = TransformVisual.new()
+	transform_visual.source = source
+	transform_visual.growth = growth
+	transform_visual.start_tick = GM.tick_count
+	var target: TransformVisual.Pose = transform_visual.target
+	target.set_from_draw(int(sprite), 0.0, source.offset, Vector2(source.scale.x, 1.0))
+	target.offset.y += source.foot_offset() - target.foot_offset()
+	_growth_needs_headroom = blocked
+	isduck = 1.0 if crouched else 0.0
+	PlayerMovement.apply_mask(self, crouched, nsmbu)
+	vspeed = 0.0
+	return true
+
+
+func capture_transform_pose() -> TransformVisual.Pose:
+	if _last_drawn_pose.sprite >= 0:
+		return _last_drawn_pose
+	var pose: TransformVisual.Pose = TransformVisual.Pose.new()
+	pose.set_from_draw(sprite_index, image_index, Vector2(shake, 1.0), Vector2(float(direct), 1.0))
+	return pose
+
+
 # from objects/obj_mario/Draw_0.gml
 func _gm_draw() -> void:
+	var origin: Vector2 = Vector2(GM.gm_round(x), GM.gm_round(y))
+	if transform_visual != null:
+		transform_visual.draw_at(origin, transform_visual.phase_at(GM.tick_count))
+		return
 	var draw_x: float = GM.gm_round(x) + shake
 	var draw_y: float = GM.gm_round(y) + 1.0
 	var scale_x: float = direct
@@ -4365,6 +4434,9 @@ func _gm_draw() -> void:
 		draw_x = x - 6.0 * direct
 		draw_y = y + 1.0
 		scale_y = image_yscale
+	_last_drawn_pose.set_from_draw(
+		sprite_index, image_index, Vector2(draw_x, draw_y) - origin, Vector2(scale_x, scale_y)
+	)
 	GM.draw_sprite_ext(sprite_index, image_index, draw_x, draw_y, scale_x, scale_y, 0.0, GM.c_white, image_alpha)
 	if GM.instance_exists(A.obj_invincibility) and G.effect_star == 1.0:
 		GM.shader_set(A.sha_blendreplace)
@@ -4444,6 +4516,10 @@ func _controller_profile() -> ControllerProfile:
 
 func _uses_raw_presentation_position() -> bool:
 	return _controller_profile() == ControllerProfile.CLASSIC and G.apariencia == Scr.SMB and float(state) == 3.0
+
+
+func _holds_presentation_camera() -> bool:
+	return transform_visual != null
 
 
 ## Applies player damage, transformations, and temporary protection.

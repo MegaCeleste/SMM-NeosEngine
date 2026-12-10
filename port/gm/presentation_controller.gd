@@ -229,13 +229,19 @@ func depth_changed(inst: GMObject, old: float) -> void:
 
 func draw_frame(tick_count: int, set_event_other: Callable) -> void:
 	var draw_start: int = Time.get_ticks_usec() if interpolation_profile and tracked_actor != null else 0
+	var hold_camera: bool = tracked_actor != null and tracked_actor._holds_presentation_camera()
 	if tracked_actor != null:
 		_tick_camera = Vector2(_renderer.camera.camera_get_view_x(0), _renderer.camera.camera_get_view_y(0))
-		var visual_camera: Vector2 = _smooth_presentation_camera(_presentation_camera_follow)
-		_camera_previous = _camera_current if _has_actor_sample else visual_camera
-		_camera_current = visual_camera
-		if _presentation_camera_snap or _camera_current.distance_to(_camera_previous) >= 32.0:
+		if hold_camera and _has_actor_sample:
+			_camera_current = _displayed_camera
 			_camera_previous = _camera_current
+			_presentation_camera_history.clear()
+		else:
+			var visual_camera: Vector2 = _smooth_presentation_camera(_presentation_camera_follow)
+			_camera_previous = _camera_current if _has_actor_sample else visual_camera
+			_camera_current = visual_camera
+			if _presentation_camera_snap or _camera_current.distance_to(_camera_previous) >= 32.0:
+				_camera_previous = _camera_current
 	_layer_manager.update_layers()
 	var particle_depths_changed: bool = _particles.take_depth_change()
 	var layer_depths_changed: bool = _layer_manager.take_depth_change()
@@ -374,7 +380,7 @@ func draw_frame(tick_count: int, set_event_other: Callable) -> void:
 					_actor_subpixel = (
 						position - Vector2(_compatibility.gm_round(position.x), _compatibility.gm_round(position.y))
 					)
-				if _actor_current.distance_to(_actor_previous) >= 32.0:
+				if hold_camera or _actor_current.distance_to(_actor_previous) >= 32.0:
 					_actor_previous = _actor_current
 				_has_actor_sample = true
 			elif rigid_actor and interpolated_instance and _renderer.captured_anchor() != null:

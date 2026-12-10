@@ -78,6 +78,9 @@ static func _select_tracked_actor() -> GMObject:
 	var manager: GMObject = GM.instance_find(A.obj_levelmanager, 0)
 	if manager != null and manager._allows_auto_presentation():
 		return GM.instance_find(A.obj_mario, 0)
+	var tracked: GMObject = GM.presentation.tracked_actor
+	if is_instance_valid(tracked) and not tracked._destroyed and tracked._active and tracked._holds_presentation_camera():
+		return tracked
 	return null
 
 

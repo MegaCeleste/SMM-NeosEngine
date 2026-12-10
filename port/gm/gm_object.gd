@@ -464,5 +464,9 @@ func _presentation_camera_bias(_tick: int) -> Vector2:
 	return Vector2.ZERO
 
 
+func _holds_presentation_camera() -> bool:
+	return false
+
+
 func _allows_auto_presentation() -> bool:
 	return true
