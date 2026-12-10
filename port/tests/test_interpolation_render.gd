@@ -93,6 +93,52 @@ func _check_sprite_shadows() -> void:
 	print("sprite shadows: %d checks, %d failed" % [_checks - start_checks, _fails - start_fails])
 
 
+func _check_transform_shadow(style: int) -> void:
+	var player: PlayerBase = _start(style) as PlayerBase
+	ok(player != null, "The transformation shadow test has a player")
+	if player == null:
+		return
+	G.powerup = Scr.cs_small
+	GM.tick()
+	for inst: GMObject in GM.instances:
+		inst.visible = inst == player
+	for layer: int in GM.layer_get_all():
+		GM.layer_set_visible(layer, false)
+	RenderingServer.set_default_clear_color(Color.WHITE)
+	var mushroom: GMObject = GM.instance_create(player.x, player.y - 4.0, A.obj_mushroom)
+	mushroom.call(&"_collision_obj_mario", player)
+	GM.runtime.draw_frame()
+	await RenderingServer.frame_post_draw
+	await get_tree().process_frame
+	GM.tick()
+	ok(player.transform_visual != null, "The mushroom starts the transformation")
+	var original_room: int = GM.room
+	GM.room = A.rm_editor
+	G.shadows = 1.0
+	ok(GM.presentation.sprite_shadows_enabled(), "The editor playtest keeps shadows during the pause")
+	GM.runtime.draw_frame()
+	await RenderingServer.frame_post_draw
+	var on: Image = GM.renderer.application_viewport.get_texture().get_image()
+	G.shadows = 0.0
+	GM.runtime.draw_frame()
+	await RenderingServer.frame_post_draw
+	var off: Image = GM.renderer.application_viewport.get_texture().get_image()
+	GM.room = original_room
+	RenderingServer.set_default_clear_color(Color.BLACK)
+	ok(_has_shadow_pixel(on, off), "Mario casts a visible shadow on the frozen backdrop")
+
+
+func _has_shadow_pixel(on: Image, off: Image) -> bool:
+	for y: int in on.get_height():
+		for x: int in on.get_width():
+			if off.get_pixel(x, y) != Color.WHITE:
+				continue
+			var pixel: Color = on.get_pixel(x, y)
+			if absf(pixel.r - 0.70) < 0.02 and pixel.r == pixel.g and pixel.g == pixel.b:
+				return true
+	return false
+
+
 func _ready() -> void:
 	GM.auto_tick = false
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -133,4 +179,5 @@ func _ready() -> void:
 	await _check_fixed_ui(player)
 	GM.presentation.track_actor(null)
 	await _check_sprite_shadows()
+	await _check_transform_shadow(style)
 	get_tree().quit(0 if different == 0 and _fails == 0 else 1)

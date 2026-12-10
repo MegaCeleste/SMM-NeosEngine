@@ -89,7 +89,10 @@ static func _sprite_shadows_enabled() -> bool:
 		return false
 	if GM.room == A.rm_editor:
 		var manager: GMObject = GM.instance_find(A.obj_levelmanager, 0)
-		return manager != null and manager._allows_auto_presentation()
+		if manager != null:
+			return manager._allows_auto_presentation()
+		# Transformations suspend the manager while the playtest player is still drawn.
+		return GM.instance_exists(A.obj_mario_transform2) and GM.instance_exists(A.obj_mario)
 	return GM.room == A.rm_guardabot_play or GM.room == A.rm_template
 
 

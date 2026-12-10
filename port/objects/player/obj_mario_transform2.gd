@@ -581,3 +581,6 @@ func _gm_draw() -> void:
 		var sx: float = 0.5
 		GM.draw_sprite_ext(int(back), 0.0, GM.camera_get_view_x(GM.view_get_camera(0)), GM.camera_get_view_y(GM.view_get_camera(0)), sx, sx, 0.0, GM.c_white, 1.0)
 		GM.gpu_set_blendenable(1.0)
+		# The opaque capture already contains the level shadows. Draw live shadows above it.
+		if GM.presentation.sprite_shadows_enabled():
+			GM.renderer.begin_sprite_shadow_pass()
