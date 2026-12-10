@@ -132,12 +132,10 @@ func _build_ui() -> void:
 	_play_modes_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_play_modes_box)
 
-	_endless_button = _make_mode_card("EndlessButton", ENDLESS_TEX, ENDLESS_PRESSED_TEX, _show_offline_notice)
-	_endless_button.muted = true
+	_endless_button = _make_mode_card("EndlessButton", ENDLESS_TEX, ENDLESS_PRESSED_TEX, _on_endless_pressed)
 	_play_modes_box.add_child(_endless_button)
 
-	_online_button = _make_mode_card("OnlineButton", ONLINE_TEX, ONLINE_PRESSED_TEX, _show_offline_notice)
-	_online_button.muted = true
+	_online_button = _make_mode_card("OnlineButton", ONLINE_TEX, ONLINE_PRESSED_TEX, _on_course_world_pressed)
 	_play_modes_box.add_child(_online_button)
 
 	_coursebot_button = _make_mode_card("CoursebotButton", COURSEBOT_TEX, COURSEBOT_PRESSED_TEX, _on_coursebot_pressed)
@@ -199,9 +197,9 @@ func _refresh_localization() -> void:
 	_make_button.label = Locale.tr_key(&"title.make")
 	_play_button.label = Locale.tr_key(&"title.play")
 	_endless_button.caption = str(Locale.by_legacy_id(13))
-	_endless_button.badge = Locale.tr_key(&"title.offline_badge")
+	_endless_button.badge = ""
 	_online_button.caption = str(Locale.by_legacy_id(14))
-	_online_button.badge = Locale.tr_key(&"title.offline_badge")
+	_online_button.badge = ""
 	_coursebot_button.caption = str(Locale.by_legacy_id(15))
 	_author_label.text = HdNavigation.profile_name()
 	_author_label.add_theme_font_override("font", font)
@@ -368,6 +366,16 @@ func _begin_editor_transition() -> void:
 func _on_coursebot_pressed() -> void:
 	GM.audio_play_sound(A.snd_modo_historia, 0.0, false)
 	HdNavigation.go_to_room(A.rm_guardabot)
+
+
+func _on_course_world_pressed() -> void:
+	GM.audio_play_sound(A.snd_modo_historia, 0.0, false)
+	NativeUI.show_course_world("hub")
+
+
+func _on_endless_pressed() -> void:
+	GM.audio_play_sound(A.snd_modo_historia, 0.0, false)
+	NativeUI.show_course_world("endless")
 
 
 func _close_main_menu() -> void:

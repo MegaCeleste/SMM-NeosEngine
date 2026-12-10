@@ -5,6 +5,7 @@ extends CanvasLayer
 const SETTINGS = preload("res://ui/native_settings_panel.tscn")
 const PAUSE = preload("res://ui/native_pause_panel.tscn")
 const BROWSER = preload("res://ui/native_level_browser.tscn")
+const COURSE_WORLD = preload("res://ui/hd/course_world/hd_course_world.tscn")
 const INSPECTOR = preload("res://ui/native_entity_inspector.tscn")
 const TOUCH = preload("res://ui/touch_play_controls.tscn")
 const INSPECTOR_CLICK_DISTANCE: float = 6.0
@@ -93,6 +94,19 @@ func show_library() -> bool:
 	var panel: NativeLevelBrowser = BROWSER.instantiate() as NativeLevelBrowser
 	panel.dismissed.connect(_close_library)
 	panel.open_level.connect(_load_level)
+	panel.settings_requested.connect(show_settings)
+	_panel = panel
+	_mount(panel)
+	return true
+
+
+func show_course_world(initial_section: String = "hub") -> bool:
+	if not uses_native_ui() or _panel != null or _settings != null:
+		return false
+	var panel: HdCourseWorld = COURSE_WORLD.instantiate() as HdCourseWorld
+	panel.open_initial_section(initial_section)
+	panel.dismissed.connect(close_panels)
+	panel.play_local_course.connect(func(filename: String) -> void: _load_level(filename, false))
 	panel.settings_requested.connect(show_settings)
 	_panel = panel
 	_mount(panel)

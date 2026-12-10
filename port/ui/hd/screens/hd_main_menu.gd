@@ -129,12 +129,10 @@ func _build_ui() -> void:
 	_coursebot_card.disabled = GM.room == A.rm_guardabot
 	_drawer_box.add_child(_coursebot_card)
 
-	_online_card = _make_card("OnlineCard", ONLINE_TEX, ONLINE_PRESSED_TEX, _show_offline_notice)
-	_online_card.muted = true
+	_online_card = _make_card("OnlineCard", ONLINE_TEX, ONLINE_PRESSED_TEX, _on_online_pressed)
 	_drawer_box.add_child(_online_card)
 
-	_endless_card = _make_card("EndlessCard", ENDLESS_TEX, ENDLESS_PRESSED_TEX, _show_offline_notice)
-	_endless_card.muted = true
+	_endless_card = _make_card("EndlessCard", ENDLESS_TEX, ENDLESS_PRESSED_TEX, _on_endless_pressed)
 	_drawer_box.add_child(_endless_card)
 
 	_notice_label = Label.new()
@@ -236,9 +234,9 @@ func _refresh_localization() -> void:
 	_editor_card.caption = str(Locale.by_legacy_id(12))
 	_coursebot_card.caption = str(Locale.by_legacy_id(15))
 	_online_card.caption = str(Locale.by_legacy_id(14))
-	_online_card.badge = Locale.tr_key(&"title.offline_badge")
+	_online_card.badge = ""
 	_endless_card.caption = str(Locale.by_legacy_id(13))
-	_endless_card.badge = Locale.tr_key(&"title.offline_badge")
+	_endless_card.badge = ""
 	_notice_label.text = Locale.tr_key(&"title.offline_notice")
 	_notice_label.add_theme_font_override("font", font)
 	_notice_label.add_theme_font_size_override("font_size", 14)
@@ -320,6 +318,16 @@ func _on_coursebot_pressed() -> void:
 func _on_settings_pressed() -> void:
 	_dismiss()
 	NativeUI.show_settings()
+
+
+func _on_online_pressed() -> void:
+	_dismiss()
+	NativeUI.show_course_world("hub")
+
+
+func _on_endless_pressed() -> void:
+	_dismiss()
+	NativeUI.show_course_world("endless")
 
 
 func _on_title_pressed() -> void:
