@@ -1,0 +1,862 @@
+class_name NetSessionManager
+extends RefCounted
+## Dual-role room lifecycle manager for Dedicated Server, Listen Server, and Client.
+
+signal state_changed(old_state: State, new_state: State)
+signal lobby_updated(snapshot: Dictionary)
+signal peer_joined(slot: PeerSlot)
+signal peer_left(slot_index: int, peer_id: int, reason: String)
+signal connection_rejected(reason: String)
+signal level_transfer_progress(peer_id: int, progress: float)
+signal level_ready_for_match(sha256: String, document: Dictionary, from_cache: bool)
+signal countdown_tick(remaining_sec: float)
+signal match_started(level_sha256: String)
+signal session_error(message: String)
+
+enum Role {
+	NONE,
+	DEDICATED_SERVER,
+	LISTEN_SERVER,
+	CLIENT,
+}
+
+enum State {
+	IDLE,
+	HOSTING,
+	CONNECTING,
+	LOBBY,
+	TRANSFERRING_LEVEL,
+	COUNTDOWN,
+	IN_MATCH,
+	POST_MATCH,
+	RECONNECTING,
+}
+
+enum ControlMsg {
+	HELLO = 1,
+	HELLO_ACK = 2,
+	LOBBY_STATE = 3,
+	CLIENT_UPDATE = 4,
+	STATE_TRANSITION = 5,
+	PING = 6,
+	PONG = 7,
+	DISCONNECT_NOTICE = 8,
+}
+
+const PROTOCOL_VERSION: int = 1
+const DEFAULT_PORT: int = 7777
+const DEFAULT_MAX_PLAYERS: int = 4
+const HEARTBEAT_INTERVAL_SEC: float = 1.0
+const SOFT_WARNING_TIMEOUT_SEC: float = 3.0
+const PEER_DROP_TIMEOUT_SEC: float = 10.0
+const RECONNECT_GRACE_SEC: float = 30.0
+const DEFAULT_COUNTDOWN_SEC: float = 3.0
+const REJECT_DISCONNECT_DELAY_MSEC: int = 80
+
+var role: Role = Role.NONE
+var state: State = State.IDLE
+var transport: TransportAdapter = null
+var level_transfer: LevelTransferManager = null
+var lan_discovery: LanDiscovery = null
+
+var room_name: String = "SMMNE Room"
+var game_mode: String = "smb1_versus"
+var rules_profile: String = "smb1_versus"
+var max_players: int = DEFAULT_MAX_PLAYERS
+var listen_port: int = DEFAULT_PORT
+var countdown_duration_sec: float = DEFAULT_COUNTDOWN_SEC
+var countdown_remaining_sec: float = 0.0
+var auto_start_countdown: bool = true
+
+var local_slot_index: int = -1
+var local_reconnect_token: String = ""
+var protocol_version_override: int = PROTOCOL_VERSION
+
+var active_level_document: Dictionary = {}
+var active_level_sha256: String = ""
+var active_level_title: String = ""
+
+var _slots: Array[PeerSlot] = []
+var _peer_to_slot: Dictionary[int, int] = {}
+var _pending_hello: Dictionary = {}
+var _pending_kicks: Dictionary[int, int] = {}
+var _heartbeat_elapsed: float = 0.0
+var _room_id: String = ""
+
+
+func _init(custom_transport: TransportAdapter = null) -> void:
+	transport = custom_transport if custom_transport != null else EnetTransport.new()
+	level_transfer = LevelTransferManager.new(transport)
+	lan_discovery = LanDiscovery.new()
+	_connect_internal_signals()
+
+
+func start_dedicated_server(config: Dictionary = {}) -> Error:
+	stop("restarting")
+	listen_port = clampi(int(config.get("port", DEFAULT_PORT)), 1, 65535)
+	max_players = clampi(int(config.get("max_players", DEFAULT_MAX_PLAYERS)), 2, 4)
+	room_name = str(config.get("room_name", "SMMNE Dedicated Server")).left(48)
+	game_mode = str(config.get("game_mode", "smb1_versus")).left(32)
+	rules_profile = str(config.get("rules_profile", "smb1_versus")).left(32)
+	_room_id = Crypto.new().generate_random_bytes(8).hex_encode()
+	role = Role.DEDICATED_SERVER
+	_set_state(State.HOSTING)
+
+	var err: Error = transport.host(listen_port, max_players)
+	if err != OK:
+		role = Role.NONE
+		_set_state(State.IDLE)
+		session_error.emit("Failed to bind dedicated server on port %d: %s" % [listen_port, error_string(err)])
+		return err
+
+	_init_empty_slots(max_players)
+	_set_state(State.LOBBY)
+	_maybe_start_lan_beacon(config, true)
+	lobby_updated.emit(get_lobby_snapshot())
+	return OK
+
+
+func start_listen_server(config: Dictionary = {}) -> Error:
+	stop("restarting")
+	listen_port = clampi(int(config.get("port", DEFAULT_PORT)), 1, 65535)
+	max_players = clampi(int(config.get("max_players", DEFAULT_MAX_PLAYERS)), 2, 4)
+	room_name = str(config.get("room_name", "SMMNE Listen Room")).left(48)
+	game_mode = str(config.get("game_mode", "smb1_versus")).left(32)
+	rules_profile = str(config.get("rules_profile", "smb1_versus")).left(32)
+	_room_id = Crypto.new().generate_random_bytes(8).hex_encode()
+	role = Role.LISTEN_SERVER
+	_set_state(State.HOSTING)
+
+	var remote_capacity: int = maxi(1, max_players - 1)
+	var err: Error = transport.host(listen_port, remote_capacity)
+	if err != OK:
+		role = Role.NONE
+		_set_state(State.IDLE)
+		session_error.emit("Failed to bind listen server on port %d: %s" % [listen_port, error_string(err)])
+		return err
+
+	_init_empty_slots(max_players)
+	var host_slot: PeerSlot = PeerSlot.new()
+	host_slot.peer_id = TransportAdapter.SERVER_PEER_ID
+	host_slot.slot_index = 0
+	host_slot.player_name = str(config.get("host_name", "Host")).left(24)
+	host_slot.character_id = clampi(int(config.get("host_character", 0)), 0, 3)
+	host_slot.is_host = true
+	host_slot.is_ready = true
+	host_slot.level_synced = true
+	host_slot.level_progress = 1.0
+	host_slot.connected = true
+	host_slot.last_heartbeat_msec = Time.get_ticks_msec()
+	_slots[0] = host_slot
+	_peer_to_slot[TransportAdapter.SERVER_PEER_ID] = 0
+	local_slot_index = 0
+
+	_set_state(State.LOBBY)
+	_maybe_start_lan_beacon(config, false)
+	lobby_updated.emit(get_lobby_snapshot())
+	return OK
+
+
+func connect_to_server(
+	address: String,
+	port: int,
+	player_name: String = "Player",
+	character_id: int = 0,
+	reconnect_token: String = ""
+) -> Error:
+	stop("reconnecting")
+	role = Role.CLIENT
+	listen_port = clampi(port, 1, 65535)
+	local_reconnect_token = reconnect_token
+	_pending_hello = {
+		"protocol_version": protocol_version_override,
+		"player_name": player_name.left(24),
+		"character_id": clampi(character_id, 0, 3),
+		"reconnect_token": reconnect_token,
+	}
+	_set_state(State.RECONNECTING if not reconnect_token.is_empty() else State.CONNECTING)
+	var err: Error = transport.connect_to(address, listen_port)
+	if err != OK:
+		role = Role.NONE
+		_set_state(State.IDLE)
+		session_error.emit("Failed to connect to %s:%d: %s" % [address, listen_port, error_string(err)])
+		return err
+	return OK
+
+
+func select_level_file(directory: String, filename: String, legacy_key: String = "") -> String:
+	if not is_authority():
+		return "Only host or dedicated server can select a level."
+	var err_msg: String = level_transfer.prepare_level_file(directory, filename, legacy_key)
+	if not err_msg.is_empty():
+		return err_msg
+	_on_hosted_level_prepared()
+	return ""
+
+
+func select_level_document(document: Dictionary, title_fallback: String = "") -> String:
+	if not is_authority():
+		return "Only host or dedicated server can select a level."
+	var err_msg: String = level_transfer.prepare_level_document(document, title_fallback)
+	if not err_msg.is_empty():
+		return err_msg
+	_on_hosted_level_prepared()
+	return ""
+
+
+func begin_level_transfer() -> Error:
+	if not is_authority():
+		return ERR_UNAUTHORIZED
+	if state != State.LOBBY:
+		return ERR_INVALID_PARAMETER
+	if not level_transfer.has_hosted_level():
+		return ERR_UNCONFIGURED
+
+	_set_state(State.TRANSFERRING_LEVEL)
+	_broadcast_state_transition(State.TRANSFERRING_LEVEL)
+
+	var remote_peers: PackedInt32Array = PackedInt32Array()
+	for slot: PeerSlot in _slots:
+		if slot == null or not slot.connected:
+			continue
+		if role == Role.LISTEN_SERVER and slot.slot_index == 0:
+			slot.level_synced = true
+			slot.level_progress = 1.0
+			continue
+		slot.level_synced = false
+		slot.level_progress = 0.0
+		remote_peers.append(slot.peer_id)
+	_broadcast_lobby_state()
+
+	if remote_peers.is_empty():
+		_check_all_peers_level_ready()
+		return OK
+	level_transfer.send_manifest_to_peers(remote_peers)
+	return OK
+
+
+func start_countdown() -> Error:
+	if not is_authority():
+		return ERR_UNAUTHORIZED
+	if state != State.TRANSFERRING_LEVEL and state != State.LOBBY:
+		return ERR_INVALID_PARAMETER
+	countdown_remaining_sec = countdown_duration_sec
+	_set_state(State.COUNTDOWN)
+	_broadcast_state_transition(State.COUNTDOWN, {"countdown_sec": countdown_remaining_sec})
+	if countdown_remaining_sec <= 0.0:
+		_enter_in_match()
+	return OK
+
+
+func finish_match() -> void:
+	if not is_authority() or state != State.IN_MATCH:
+		return
+	_set_state(State.POST_MATCH)
+	_broadcast_state_transition(State.POST_MATCH)
+
+
+func return_to_lobby() -> void:
+	if not is_authority():
+		return
+	if state != State.POST_MATCH and state != State.IN_MATCH and state != State.COUNTDOWN:
+		return
+	for slot: PeerSlot in _slots:
+		if slot != null:
+			slot.is_ready = (role == Role.LISTEN_SERVER and slot.slot_index == 0)
+			slot.level_synced = (role == Role.LISTEN_SERVER and slot.slot_index == 0)
+			slot.level_progress = 1.0 if slot.level_synced else 0.0
+	_set_state(State.LOBBY)
+	_broadcast_state_transition(State.LOBBY)
+	_broadcast_lobby_state()
+
+
+func update_local_profile(player_name: String, character_id: int, is_ready: bool) -> void:
+	var clean_name: String = player_name.left(24)
+	var clean_char: int = clampi(character_id, 0, 3)
+	if role == Role.LISTEN_SERVER and local_slot_index >= 0 and local_slot_index < _slots.size():
+		var slot: PeerSlot = _slots[local_slot_index]
+		if slot != null:
+			slot.player_name = clean_name
+			slot.character_id = clean_char
+			slot.is_ready = is_ready
+			_broadcast_lobby_state()
+	elif role == Role.CLIENT and transport.is_active():
+		_send_control(
+			TransportAdapter.SERVER_PEER_ID,
+			ControlMsg.CLIENT_UPDATE,
+			{
+				"player_name": clean_name,
+				"character_id": clean_char,
+				"is_ready": is_ready,
+			}
+		)
+
+
+func poll(delta: float) -> void:
+	if transport != null:
+		transport.poll()
+	if level_transfer != null:
+		level_transfer.poll(delta)
+	if lan_discovery != null:
+		lan_discovery.poll(delta)
+
+	if role == Role.NONE:
+		return
+
+	var now_msec: int = Time.get_ticks_msec()
+	if is_authority():
+		_process_pending_kicks(now_msec)
+		_poll_server_heartbeats(delta, now_msec)
+		if state == State.COUNTDOWN:
+			countdown_remaining_sec = maxf(0.0, countdown_remaining_sec - delta)
+			countdown_tick.emit(countdown_remaining_sec)
+			if countdown_remaining_sec <= 0.0:
+				_enter_in_match()
+	elif role == Role.CLIENT:
+		_poll_client_heartbeats(delta)
+
+
+func is_authority() -> bool:
+	return role == Role.DEDICATED_SERVER or role == Role.LISTEN_SERVER
+
+
+func get_slots() -> Array[PeerSlot]:
+	var out: Array[PeerSlot] = []
+	for slot: PeerSlot in _slots:
+		if slot != null:
+			out.append(slot)
+	return out
+
+
+func get_slot(slot_index: int) -> PeerSlot:
+	if slot_index < 0 or slot_index >= _slots.size():
+		return null
+	return _slots[slot_index]
+
+
+func get_connected_player_count() -> int:
+	var count: int = 0
+	for slot: PeerSlot in _slots:
+		if slot != null and slot.connected:
+			count += 1
+	return count
+
+
+func get_lobby_snapshot() -> Dictionary:
+	var slot_dicts: Array[Dictionary] = []
+	for slot: PeerSlot in _slots:
+		if slot != null:
+			slot_dicts.append(slot.to_public_dict())
+	return {
+		"protocol_version": PROTOCOL_VERSION,
+		"room_id": _room_id,
+		"room_name": room_name,
+		"game_mode": game_mode,
+		"rules_profile": rules_profile,
+		"max_players": max_players,
+		"state": state,
+		"level_title": active_level_title,
+		"level_sha256": active_level_sha256,
+		"slots": slot_dicts,
+	}
+
+
+func stop(reason: String = "closed") -> void:
+	if transport != null and transport.is_active():
+		if is_authority():
+			_broadcast_control(ControlMsg.DISCONNECT_NOTICE, {"reason": reason})
+		else:
+			_send_control(TransportAdapter.SERVER_PEER_ID, ControlMsg.DISCONNECT_NOTICE, {"reason": reason})
+		transport.disconnect_all()
+	if lan_discovery != null:
+		lan_discovery.stop_broadcasting()
+	if level_transfer != null:
+		level_transfer.reset_incoming()
+	_slots.clear()
+	_peer_to_slot.clear()
+	_pending_hello.clear()
+	_pending_kicks.clear()
+	local_slot_index = -1
+	countdown_remaining_sec = 0.0
+	_heartbeat_elapsed = 0.0
+	role = Role.NONE
+	_set_state(State.IDLE)
+
+
+func dispose() -> void:
+	stop("disposed")
+	if level_transfer != null:
+		level_transfer.dispose()
+		level_transfer = null
+	if lan_discovery != null:
+		lan_discovery.dispose()
+		lan_discovery = null
+	if transport != null:
+		_disconnect_transport_signals()
+		transport.dispose()
+		transport = null
+
+
+func _connect_internal_signals() -> void:
+	if transport != null:
+		if not transport.peer_connected.is_connected(_on_transport_peer_connected):
+			transport.peer_connected.connect(_on_transport_peer_connected)
+		if not transport.peer_disconnected.is_connected(_on_transport_peer_disconnected):
+			transport.peer_disconnected.connect(_on_transport_peer_disconnected)
+		if not transport.packet_received.is_connected(_on_transport_packet_received):
+			transport.packet_received.connect(_on_transport_packet_received)
+	if level_transfer != null:
+		level_transfer.progress_changed.connect(_on_level_transfer_progress)
+		level_transfer.level_ready.connect(_on_client_level_ready)
+		level_transfer.peer_level_ready.connect(_on_server_peer_level_ready)
+		level_transfer.transfer_failed.connect(_on_level_transfer_failed)
+
+
+func _disconnect_transport_signals() -> void:
+	if transport == null:
+		return
+	if transport.peer_connected.is_connected(_on_transport_peer_connected):
+		transport.peer_connected.disconnect(_on_transport_peer_connected)
+	if transport.peer_disconnected.is_connected(_on_transport_peer_disconnected):
+		transport.peer_disconnected.disconnect(_on_transport_peer_disconnected)
+	if transport.packet_received.is_connected(_on_transport_packet_received):
+		transport.packet_received.disconnect(_on_transport_packet_received)
+
+
+func _init_empty_slots(capacity: int) -> void:
+	_slots.clear()
+	_slots.resize(capacity)
+	_peer_to_slot.clear()
+
+
+func _set_state(next_state: State) -> void:
+	if state == next_state:
+		return
+	var previous: State = state
+	state = next_state
+	state_changed.emit(previous, next_state)
+
+
+func _maybe_start_lan_beacon(config: Dictionary, is_dedicated: bool) -> void:
+	if not bool(config.get("enable_lan_beacon", false)):
+		return
+	var discovery_port: int = int(config.get("discovery_port", listen_port + 1))
+	var broadcast_addr: String = str(config.get("broadcast_address", LanDiscovery.DEFAULT_BROADCAST_ADDRESS))
+	var interval: float = float(config.get("beacon_interval_sec", LanDiscovery.BEACON_INTERVAL_SEC))
+	lan_discovery.start_broadcasting(
+		{
+			"protocol_version": PROTOCOL_VERSION,
+			"room_id": _room_id,
+			"room_name": room_name,
+			"player_count": get_connected_player_count(),
+			"max_players": max_players,
+			"game_mode": game_mode,
+			"level_title": active_level_title,
+			"game_port": listen_port,
+			"is_dedicated": is_dedicated,
+		},
+		discovery_port,
+		broadcast_addr,
+		interval
+	)
+
+
+func _update_lan_beacon() -> void:
+	if lan_discovery == null or not lan_discovery.is_broadcasting():
+		return
+	lan_discovery.update_beacon({
+		"player_count": get_connected_player_count(),
+		"level_title": active_level_title,
+		"game_mode": game_mode,
+	})
+
+
+func _on_hosted_level_prepared() -> void:
+	active_level_document = level_transfer.get_hosted_document()
+	active_level_sha256 = level_transfer.get_hosted_sha256()
+	var meta: Dictionary = active_level_document.get("meta", {})
+	active_level_title = str(meta.get("title", ""))
+	for slot: PeerSlot in _slots:
+		if slot == null:
+			continue
+		if role == Role.LISTEN_SERVER and slot.slot_index == 0:
+			slot.level_synced = true
+			slot.level_progress = 1.0
+		else:
+			slot.level_synced = false
+			slot.level_progress = 0.0
+	_update_lan_beacon()
+	_broadcast_lobby_state()
+
+
+func _on_transport_peer_connected(peer_id: int) -> void:
+	if role == Role.CLIENT and peer_id == TransportAdapter.SERVER_PEER_ID:
+		_send_control(TransportAdapter.SERVER_PEER_ID, ControlMsg.HELLO, _pending_hello)
+
+
+func _on_transport_peer_disconnected(peer_id: int, _reason: int) -> void:
+	_pending_kicks.erase(peer_id)
+	if role == Role.CLIENT:
+		if peer_id == TransportAdapter.SERVER_PEER_ID and state != State.IDLE:
+			var was_in_match: bool = state == State.IN_MATCH
+			local_slot_index = -1
+			_set_state(State.IDLE)
+			peer_left.emit(-1, peer_id, "server_disconnected")
+			if was_in_match:
+				session_error.emit("Disconnected from server during match.")
+		return
+
+	if not _peer_to_slot.has(peer_id):
+		return
+	var slot_idx: int = _peer_to_slot[peer_id]
+	_peer_to_slot.erase(peer_id)
+	level_transfer.clear_peer_state(peer_id)
+	var slot: PeerSlot = _slots[slot_idx]
+	if slot == null:
+		return
+	var in_match_grace: bool = state in [State.TRANSFERRING_LEVEL, State.COUNTDOWN, State.IN_MATCH]
+	if in_match_grace and not slot.reconnect_token.is_empty():
+		slot.connected = false
+		slot.disconnected_at_msec = Time.get_ticks_msec()
+		slot.peer_id = 0
+	else:
+		var was_host: bool = slot.is_host
+		_slots[slot_idx] = null
+		if was_host and role == Role.DEDICATED_SERVER:
+			_promote_next_host()
+	peer_left.emit(slot_idx, peer_id, "disconnected")
+	_update_lan_beacon()
+	_broadcast_lobby_state()
+
+
+func _on_transport_packet_received(peer_id: int, channel: int, payload: PackedByteArray) -> void:
+	match channel:
+		TransportAdapter.CHANNEL_SESSION:
+			_handle_session_packet(peer_id, payload)
+		TransportAdapter.CHANNEL_LEVEL:
+			level_transfer.handle_packet(peer_id, payload)
+		_:
+			pass
+
+
+func _handle_session_packet(peer_id: int, payload: PackedByteArray) -> void:
+	if payload.is_empty():
+		return
+	var msg_type: int = int(payload[0])
+	var parsed: Variant = JSON.parse_string(payload.slice(1).get_string_from_utf8())
+	if not parsed is Dictionary:
+		return
+	var data: Dictionary = parsed
+	match msg_type:
+		ControlMsg.HELLO:
+			if is_authority():
+				_handle_server_hello(peer_id, data)
+		ControlMsg.HELLO_ACK:
+			if role == Role.CLIENT:
+				_handle_client_hello_ack(data)
+		ControlMsg.LOBBY_STATE:
+			if role == Role.CLIENT:
+				_handle_client_lobby_state(data)
+		ControlMsg.CLIENT_UPDATE:
+			if is_authority():
+				_handle_server_client_update(peer_id, data)
+		ControlMsg.STATE_TRANSITION:
+			if role == Role.CLIENT:
+				_handle_client_state_transition(data)
+		ControlMsg.PING:
+			_send_control(peer_id, ControlMsg.PONG, {"t": int(data.get("t", 0))})
+		ControlMsg.PONG:
+			_handle_pong(peer_id)
+		ControlMsg.DISCONNECT_NOTICE:
+			if role == Role.CLIENT:
+				connection_rejected.emit(str(data.get("reason", "disconnected")))
+
+
+func _handle_server_hello(peer_id: int, data: Dictionary) -> void:
+	var client_proto: int = int(data.get("protocol_version", -1))
+	if client_proto != PROTOCOL_VERSION:
+		_reject_peer(peer_id, "protocol_version_mismatch")
+		return
+	var req_token: String = str(data.get("reconnect_token", ""))
+	var slot_idx: int = -1
+	if not req_token.is_empty():
+		slot_idx = _find_reconnect_slot(req_token, Time.get_ticks_msec())
+	if slot_idx == -1:
+		if state != State.LOBBY:
+			_reject_peer(peer_id, "match_already_in_progress")
+			return
+		slot_idx = _find_free_slot()
+	if slot_idx == -1:
+		_reject_peer(peer_id, "room_full")
+		return
+
+	var slot: PeerSlot = _slots[slot_idx]
+	if slot == null:
+		slot = PeerSlot.new()
+		slot.slot_index = slot_idx
+		slot.reconnect_token = Crypto.new().generate_random_bytes(12).hex_encode()
+		if role == Role.DEDICATED_SERVER and not _has_connected_host():
+			slot.is_host = true
+	slot.peer_id = peer_id
+	slot.player_name = str(data.get("player_name", "Player %d" % (slot_idx + 1))).left(24)
+	slot.character_id = clampi(int(data.get("character_id", slot_idx)), 0, 3)
+	slot.connected = true
+	slot.disconnected_at_msec = 0
+	slot.last_heartbeat_msec = Time.get_ticks_msec()
+	slot.connection_warning = false
+	_slots[slot_idx] = slot
+	_peer_to_slot[peer_id] = slot_idx
+
+	_send_control(
+		peer_id,
+		ControlMsg.HELLO_ACK,
+		{
+			"accepted": true,
+			"slot_index": slot_idx,
+			"reconnect_token": slot.reconnect_token,
+			"lobby": get_lobby_snapshot(),
+		}
+	)
+	peer_joined.emit(slot)
+	_update_lan_beacon()
+	_broadcast_lobby_state()
+	if state == State.TRANSFERRING_LEVEL and level_transfer.has_hosted_level():
+		level_transfer.send_manifest_to_peer(peer_id)
+
+
+func _reject_peer(peer_id: int, reason: String) -> void:
+	_send_control(peer_id, ControlMsg.HELLO_ACK, {"accepted": false, "reason": reason})
+	_pending_kicks[peer_id] = Time.get_ticks_msec() + REJECT_DISCONNECT_DELAY_MSEC
+
+
+func _handle_client_hello_ack(data: Dictionary) -> void:
+	if not bool(data.get("accepted", false)):
+		var reason: String = str(data.get("reason", "rejected"))
+		connection_rejected.emit(reason)
+		stop(reason)
+		return
+	local_slot_index = int(data.get("slot_index", -1))
+	local_reconnect_token = str(data.get("reconnect_token", ""))
+	var lobby: Variant = data.get("lobby")
+	if lobby is Dictionary:
+		_apply_lobby_snapshot(lobby)
+	var target_state: State = int(lobby.get("state", State.LOBBY)) as State if lobby is Dictionary else State.LOBBY
+	_set_state(target_state)
+
+
+func _handle_client_lobby_state(data: Dictionary) -> void:
+	_apply_lobby_snapshot(data)
+
+
+func _handle_server_client_update(peer_id: int, data: Dictionary) -> void:
+	if not _peer_to_slot.has(peer_id):
+		return
+	var slot: PeerSlot = _slots[_peer_to_slot[peer_id]]
+	if slot == null:
+		return
+	if data.has("player_name"):
+		slot.player_name = str(data["player_name"]).left(24)
+	if data.has("character_id"):
+		slot.character_id = clampi(int(data["character_id"]), 0, 3)
+	if data.has("is_ready"):
+		slot.is_ready = bool(data["is_ready"])
+	_broadcast_lobby_state()
+
+
+func _handle_client_state_transition(data: Dictionary) -> void:
+	var next_state: State = int(data.get("state", state)) as State
+	if next_state == State.COUNTDOWN:
+		countdown_remaining_sec = float(data.get("countdown_sec", countdown_duration_sec))
+	_set_state(next_state)
+	if next_state == State.IN_MATCH:
+		match_started.emit(active_level_sha256)
+
+
+func _handle_pong(peer_id: int) -> void:
+	if not is_authority() or not _peer_to_slot.has(peer_id):
+		return
+	var slot: PeerSlot = _slots[_peer_to_slot[peer_id]]
+	if slot != null:
+		slot.last_heartbeat_msec = Time.get_ticks_msec()
+		slot.connection_warning = false
+
+
+func _apply_lobby_snapshot(snapshot: Dictionary) -> void:
+	_room_id = str(snapshot.get("room_id", _room_id))
+	room_name = str(snapshot.get("room_name", room_name))
+	game_mode = str(snapshot.get("game_mode", game_mode))
+	rules_profile = str(snapshot.get("rules_profile", rules_profile))
+	max_players = clampi(int(snapshot.get("max_players", max_players)), 2, 4)
+	active_level_title = str(snapshot.get("level_title", ""))
+	active_level_sha256 = str(snapshot.get("level_sha256", ""))
+	_slots.clear()
+	_slots.resize(max_players)
+	_peer_to_slot.clear()
+	var slot_rows: Variant = snapshot.get("slots", [])
+	if slot_rows is Array:
+		for row: Variant in slot_rows:
+			if not row is Dictionary:
+				continue
+			var slot: PeerSlot = PeerSlot.from_public_dict(row)
+			if slot.slot_index >= 0 and slot.slot_index < _slots.size():
+				_slots[slot.slot_index] = slot
+				if slot.peer_id > 0:
+					_peer_to_slot[slot.peer_id] = slot.slot_index
+	lobby_updated.emit(get_lobby_snapshot())
+
+
+func _broadcast_lobby_state() -> void:
+	var snapshot: Dictionary = get_lobby_snapshot()
+	lobby_updated.emit(snapshot)
+	if is_authority():
+		_broadcast_control(ControlMsg.LOBBY_STATE, snapshot)
+
+
+func _broadcast_state_transition(next_state: State, extra: Dictionary = {}) -> void:
+	var payload: Dictionary = extra.duplicate()
+	payload["state"] = next_state
+	_broadcast_control(ControlMsg.STATE_TRANSITION, payload)
+
+
+func _send_control(peer_id: int, msg_type: int, data: Dictionary) -> Error:
+	if transport == null or not transport.is_active():
+		return ERR_UNCONFIGURED
+	var payload: PackedByteArray = PackedByteArray([msg_type])
+	payload.append_array(JSON.stringify(data).to_utf8_buffer())
+	return transport.send_packet(
+		peer_id,
+		TransportAdapter.CHANNEL_SESSION,
+		payload,
+		TransportAdapter.TransferMode.RELIABLE_ORDERED
+	)
+
+
+func _broadcast_control(msg_type: int, data: Dictionary) -> void:
+	if transport == null or not transport.is_active():
+		return
+	var payload: PackedByteArray = PackedByteArray([msg_type])
+	payload.append_array(JSON.stringify(data).to_utf8_buffer())
+	transport.broadcast(TransportAdapter.CHANNEL_SESSION, payload, TransportAdapter.TransferMode.RELIABLE_ORDERED)
+
+
+func _on_level_transfer_progress(peer_id: int, received_chunks: int, total_chunks: int) -> void:
+	var progress: float = float(received_chunks) / float(maxi(1, total_chunks))
+	level_transfer_progress.emit(peer_id, progress)
+
+
+func _on_client_level_ready(sha256: String, _cache_path: String, document: Dictionary, from_cache: bool) -> void:
+	active_level_sha256 = sha256
+	active_level_document = document
+	level_ready_for_match.emit(sha256, document, from_cache)
+
+
+func _on_server_peer_level_ready(peer_id: int, sha256: String, _from_cache: bool) -> void:
+	if not is_authority() or sha256 != active_level_sha256:
+		return
+	if _peer_to_slot.has(peer_id):
+		var slot: PeerSlot = _slots[_peer_to_slot[peer_id]]
+		if slot != null:
+			slot.level_synced = true
+			slot.level_progress = 1.0
+	_broadcast_lobby_state()
+	_check_all_peers_level_ready()
+
+
+func _on_level_transfer_failed(peer_id: int, reason: String) -> void:
+	session_error.emit("Level transfer failed (peer %d): %s" % [peer_id, reason])
+
+
+func _check_all_peers_level_ready() -> void:
+	if not is_authority() or state != State.TRANSFERRING_LEVEL:
+		return
+	var connected_count: int = 0
+	for slot: PeerSlot in _slots:
+		if slot == null or not slot.connected:
+			continue
+		connected_count += 1
+		if not slot.level_synced:
+			return
+	if connected_count == 0:
+		return
+	if auto_start_countdown:
+		start_countdown()
+
+
+func _enter_in_match() -> void:
+	_set_state(State.IN_MATCH)
+	_broadcast_state_transition(State.IN_MATCH)
+	match_started.emit(active_level_sha256)
+
+
+func _process_pending_kicks(now_msec: int) -> void:
+	if _pending_kicks.is_empty():
+		return
+	var to_disconnect: Array[int] = []
+	for peer_id: int in _pending_kicks:
+		if now_msec >= _pending_kicks[peer_id]:
+			to_disconnect.append(peer_id)
+	for peer_id: int in to_disconnect:
+		_pending_kicks.erase(peer_id)
+		transport.disconnect_peer(peer_id, false)
+
+
+func _poll_server_heartbeats(delta: float, now_msec: int) -> void:
+	_heartbeat_elapsed += delta
+	var send_ping: bool = _heartbeat_elapsed >= HEARTBEAT_INTERVAL_SEC
+	if send_ping:
+		_heartbeat_elapsed = 0.0
+		_broadcast_control(ControlMsg.PING, {"t": now_msec})
+	for slot: PeerSlot in _slots:
+		if slot == null:
+			continue
+		if not slot.connected:
+			if now_msec - slot.disconnected_at_msec > int(RECONNECT_GRACE_SEC * 1000.0):
+				_slots[slot.slot_index] = null
+			continue
+		if role == Role.LISTEN_SERVER and slot.slot_index == 0:
+			continue
+		slot.rtt_ms = transport.get_peer_rtt_ms(slot.peer_id)
+		slot.packet_loss = transport.get_peer_packet_loss(slot.peer_id)
+		var elapsed_msec: int = now_msec - slot.last_heartbeat_msec
+		slot.connection_warning = elapsed_msec >= int(SOFT_WARNING_TIMEOUT_SEC * 1000.0)
+		if elapsed_msec >= int(PEER_DROP_TIMEOUT_SEC * 1000.0):
+			transport.disconnect_peer(slot.peer_id, true)
+
+
+func _poll_client_heartbeats(delta: float) -> void:
+	if state == State.IDLE or state == State.CONNECTING:
+		return
+	_heartbeat_elapsed += delta
+	if _heartbeat_elapsed >= HEARTBEAT_INTERVAL_SEC:
+		_heartbeat_elapsed = 0.0
+		_send_control(TransportAdapter.SERVER_PEER_ID, ControlMsg.PING, {"t": Time.get_ticks_msec()})
+
+
+func _find_free_slot() -> int:
+	for i: int in _slots.size():
+		if _slots[i] == null:
+			return i
+	return -1
+
+
+func _find_reconnect_slot(token: String, now_msec: int) -> int:
+	for i: int in _slots.size():
+		var slot: PeerSlot = _slots[i]
+		if slot != null and not slot.connected and slot.reconnect_token == token:
+			if now_msec - slot.disconnected_at_msec <= int(RECONNECT_GRACE_SEC * 1000.0):
+				return i
+	return -1
+
+
+func _has_connected_host() -> bool:
+	for slot: PeerSlot in _slots:
+		if slot != null and slot.connected and slot.is_host:
+			return true
+	return false
+
+
+func _promote_next_host() -> void:
+	for slot: PeerSlot in _slots:
+		if slot != null and slot.connected:
+			slot.is_host = true
+			return

@@ -21,6 +21,10 @@ func _ready() -> void:
 		_collect_scripts(dir, paths)
 	if DirAccess.dir_exists_absolute("res://content"):
 		_collect_scripts("res://content", paths)
+	if DirAccess.dir_exists_absolute("res://net"):
+		_collect_scripts("res://net", paths)
+	if DirAccess.dir_exists_absolute("res://tests/multiplayer"):
+		_collect_scripts("res://tests/multiplayer", paths)
 	if only.is_empty():
 		for path: String in EXTENSION_SCRIPTS:
 			if not paths.has(path):

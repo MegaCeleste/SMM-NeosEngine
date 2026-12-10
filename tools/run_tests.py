@@ -46,7 +46,8 @@ TIERS = (
     tuple(Suite(name, CORE_SUITE_TIMEOUT) for name in (
         "test_main", "test_track5b_entities", "test_midpoint_knockback", "test_boot", "test_level", "test_boss_damage",
         "test_output_layout", "test_interpolation_logic", "test_settings", "test_settings_ui",
-        "test_level_codec", "test_global_state", "test_localization",
+        "test_level_codec", "test_global_state", "test_local_player_slots", "test_m0_multiplayer_prereqs",
+        "test_mp_transfer", "test_localization",
         "test_theme_registry", "test_powerup_registry", "test_native_assets", "test_generic_editor_entity",
         "test_modern_content",
     )) + (
@@ -59,6 +60,7 @@ TIERS = (
         Suite("test_hd_editor_overlay", 180),
         Suite("test_hd_category_wheel", 180),
         Suite("test_hd_course_world", 180),
+        Suite("test_hd_ui_polish", 180),
     ),
     (
         Suite("test_specials", 900),

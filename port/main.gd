@@ -4,4 +4,7 @@ extends Node2D
 
 
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--dedicated-server") or OS.get_cmdline_args().has("--dedicated-server"):
+		get_tree().call_deferred("change_scene_to_file", "res://net/server/dedicated_server.tscn")
+		return
 	GM.game_start(A.rm_logo)

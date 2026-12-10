@@ -24,6 +24,7 @@ GAMEPLAY_REFERENCE = re.compile(r"\b(?:A\s*\.\s*(?:obj|rm)_\w+|G\s*\.\s*\w+)\b")
 GAMEPLAY_CLASS = re.compile(r"\b\w+\b")
 CLASS_NAME = re.compile(r"(?m)^class_name[ \t]+(\w+)")
 GAMEPLAY_PATH = re.compile(r"res://(?:objects|rooms)/[^'\"]*")
+NET_PATH = re.compile(r"res://net/[^'\"]*")
 ENGINE_CONSTRUCTOR = r"\b(Timer|AnimatedSprite2D)\s*\.\s*new\s*\("
 ENGINE_TICK = re.compile(
     r"(?m)^[ \t]*func\s+(_(?:physics_)?process)\s*\(|" + ENGINE_CONSTRUCTOR
@@ -36,8 +37,14 @@ MODERN_GLOBAL_DOMAINS = {"config", "level", "session", "editor"}
 MODERN_UNTYPED_NULL = re.compile(r"\bvar\s+\w+\s*(?::\s*)?=\s*null\b(?=[ \t]*(?:[;\n]|$))")
 
 
-def boundary_problems(path: Path, source: str, gameplay_classes: set[str]) -> list[Problem]:
+def boundary_problems(
+    path: Path,
+    source: str,
+    gameplay_classes: set[str],
+    net_classes: set[str] | None = None,
+) -> list[Problem]:
     location = path.relative_to(PORT).parts
+    net_set = net_classes or set()
     problems = []
 
     def report(rule: str, token: str, offset: int) -> None:
@@ -47,8 +54,13 @@ def boundary_problems(path: Path, source: str, gameplay_classes: set[str]) -> li
         if location[0] == "gm" and not match[0].startswith("#"):
             for hit in GAMEPLAY_PATH.finditer(match[0]):
                 report("runtime-gameplay-path", hit[0], match.start() + hit.start())
-            if match[0][1:-1] in gameplay_classes:
-                report("runtime-gameplay-name", match[0][1:-1], match.start())
+            for hit in NET_PATH.finditer(match[0]):
+                report("runtime-net-path", hit[0], match.start() + hit.start())
+            inner = match[0][1:-1]
+            if inner in gameplay_classes:
+                report("runtime-gameplay-name", inner, match.start())
+            if inner in net_set:
+                report("runtime-net-name", inner, match.start())
         return re.sub(r"[^\n]", " ", match[0])
 
     if location[0] not in ("gm", "objects", "content"):
@@ -61,6 +73,8 @@ def boundary_problems(path: Path, source: str, gameplay_classes: set[str]) -> li
             for hit in GAMEPLAY_CLASS.finditer(GAMEPLAY_REFERENCE.sub(mask, code)):
                 if hit[0] in gameplay_classes:
                     report("runtime-gameplay-class", hit[0], hit.start())
+                if hit[0] in net_set:
+                    report("runtime-net-class", hit[0], hit.start())
     elif location[0] == "objects":
         for hit in ENGINE_TICK.finditer(code):
             report("actor-engine-tick", hit[1] or hit[2], hit.start())
@@ -79,7 +93,7 @@ def boundary_problems(path: Path, source: str, gameplay_classes: set[str]) -> li
 
 
 def problem_key(problem: Problem) -> str:
-    if problem.name.startswith(("runtime-gameplay-", "actor-engine-")):
+    if problem.name.startswith(("runtime-gameplay-", "runtime-net-", "actor-engine-")):
         return f"{problem.name}: {problem.description}"
     return problem.name
 
@@ -115,6 +129,11 @@ def main() -> int:
     for path in object_paths:
         if declaration := CLASS_NAME.search(path.read_text(encoding="utf-8")):
             gameplay_classes.add(declaration[1])
+    net_paths = [path for path in paths if path.relative_to(PORT).parts[0] == "net"]
+    net_classes = {path.stem for path in net_paths}
+    for path in net_paths:
+        if declaration := CLASS_NAME.search(path.read_text(encoding="utf-8")):
+            net_classes.add(declaration[1])
     for path in paths:
         name = path.relative_to(ROOT).as_posix()
         zone = path.relative_to(PORT).parts[0]
@@ -126,7 +145,7 @@ def main() -> int:
         digest = sha256(source.encode("utf-8")).hexdigest()
         known = baseline.get(name, {})
         # Enforce hard boundaries before consulting hashes or baseline allowances.
-        boundaries = boundary_problems(path, source, gameplay_classes) if zone in ("gm", "content") else []
+        boundaries = boundary_problems(path, source, gameplay_classes, net_classes) if zone in ("gm", "content") else []
         for problem in boundaries:
             print(f"{name}:{problem.line}: {problem.description} ({problem.name})", file=sys.stderr)
             errors += 1
