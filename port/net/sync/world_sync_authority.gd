@@ -14,6 +14,11 @@ const EVENT_OWNERSHIP_UPDATE: int = 11
 const EVENT_GOAL_ADJUDICATION: int = 12
 const EVENT_ENTITY_SPAWN: int = 250
 const EVENT_ENTITY_DESPAWN: int = 251
+const INPUT_RATE_PER_TICK: float = 1.5
+const INPUT_BURST_CAPACITY: float = 8.0
+const MAX_INPUT_SEQ_JUMP: int = 256
+const MAX_CLIENT_TICK_JUMP: int = 600
+const MAX_CLIENT_TICK_REWIND: int = 120
 
 var registry: Registry = Registry.new()
 var aoi: Filter = Filter.new()
@@ -43,26 +48,75 @@ func add_peer(peer_id: int, slot: int) -> void:
 			return
 	if _slot_owner.is_valid():
 		_slot_owner.call(slot, true)
-	peers[peer_id] = {"slot": slot, "seq": 0, "processed": 0, "ack": 0, "history": {}, "visible": {}}
+	peers[peer_id] = {
+		"slot": slot,
+		"seq": 0,
+		"processed": 0,
+		"ack": 0,
+		"client_tick": 0,
+		"last_sent_tick": 0,
+		"tokens": INPUT_BURST_CAPACITY,
+		"force_full": true,
+		"history": {},
+		"visible": {},
+		"stats": {
+			"accepted": 0,
+			"rate_limited": 0,
+			"stale": 0,
+			"malformed": 0,
+			"sanity_rejected": 0,
+		},
+	}
 
 
 func _receive(peer_id: int, channel: int, packet: PackedByteArray) -> void:
-	if channel != TransportAdapter.CHANNEL_INPUT or not peers.has(peer_id) or packet.size() != 13:
+	if channel != TransportAdapter.CHANNEL_INPUT or not peers.has(peer_id):
+		return
+	var peer: Dictionary = peers[peer_id]
+	var stats: Dictionary = peer.stats
+	if packet.size() != 13:
+		stats["malformed"] = int(stats["malformed"]) + 1
+		return
+	if float(peer.tokens) < 1.0:
+		stats["rate_limited"] = int(stats["rate_limited"]) + 1
 		return
 	var seq: int = packet.decode_u32(0)
+	var client_tick: int = packet.decode_u32(4)
+	var raw_mask: int = int(packet[8])
 	var ack: int = packet.decode_u32(9)
-	var peer: Dictionary = peers[peer_id]
-	if seq <= int(peer.seq):
+	if seq == 0 or seq <= int(peer.seq):
+		stats["stale"] = int(stats["stale"]) + 1
 		return
+	if int(peer.seq) > 0 and (seq - int(peer.seq)) > MAX_INPUT_SEQ_JUMP:
+		stats["sanity_rejected"] = int(stats["sanity_rejected"]) + 1
+		return
+	if client_tick == 0:
+		stats["sanity_rejected"] = int(stats["sanity_rejected"]) + 1
+		return
+	var prev_client_tick: int = int(peer.client_tick)
+	if prev_client_tick > 0:
+		if client_tick > prev_client_tick + MAX_CLIENT_TICK_JUMP:
+			stats["sanity_rejected"] = int(stats["sanity_rejected"]) + 1
+			return
+		if client_tick + MAX_CLIENT_TICK_REWIND < prev_client_tick:
+			stats["sanity_rejected"] = int(stats["sanity_rejected"]) + 1
+			return
+	if ack != 0 and ack > int(peer.last_sent_tick):
+		stats["sanity_rejected"] = int(stats["sanity_rejected"]) + 1
+		return
+	peer.tokens = float(peer.tokens) - 1.0
 	peer.seq = seq
+	peer.client_tick = client_tick
 	peer.ack = ack if peer.history.has(ack) else 0
+	stats["accepted"] = int(stats["accepted"]) + 1
 	if _input_sink.is_valid():
-		_input_sink.call(int(peer.slot), int(packet[8]))
+		_input_sink.call(int(peer.slot), raw_mask & PlayerInputFrame.ACTION_MASK)
 
 
 func after_tick(tick: int, entities: Array[GMObject], centers: Dictionary,
 		clock: int = 0, flags: int = 0) -> void:
 	for peer: Dictionary in peers.values():
+		peer.tokens = minf(INPUT_BURST_CAPACITY, float(peer.tokens) + INPUT_RATE_PER_TICK)
 		peer.processed = peer.seq
 	if tick <= 0 or tick % (60 / snapshot_rate) != 0:
 		return
@@ -74,16 +128,36 @@ func after_tick(tick: int, entities: Array[GMObject], centers: Dictionary,
 		var current: Dictionary = aoi.filter(id, centers[id], world)
 		_send_lifecycle(id, peer, current, world)
 		var history: Dictionary = peer.history
-		var base: int = int(peer.ack) if history.has(peer.ack) else 0
+		var base: int = 0 if bool(peer.force_full) else (int(peer.ack) if history.has(peer.ack) else 0)
 		var payload: PackedByteArray = Codec.encode(
 			tick, base, peer.processed, clock, flags, current, history.get(base, {}), world)
 		if payload.is_empty():
 			continue
 		if transport.send_packet(id, TransportAdapter.CHANNEL_SNAPSHOT, payload,
 				TransportAdapter.TransferMode.UNRELIABLE_SEQUENCED) == OK:
+			peer.force_full = false
+			peer.last_sent_tick = tick
 			history[tick] = current
 			while history.size() > HISTORY_LIMIT:
 				history.erase(history.keys()[0])
+
+
+func force_full_snapshot(peer_id: int) -> void:
+	if peers.has(peer_id):
+		var peer: Dictionary = peers[peer_id]
+		peer.force_full = true
+		peer.ack = 0
+
+
+func clear_slot_input(slot: int) -> void:
+	if _input_sink.is_valid() and slot >= 0 and slot < InputRouter.SLOT_COUNT:
+		_input_sink.call(slot, 0)
+
+
+func get_peer_security_stats(peer_id: int) -> Dictionary:
+	if not peers.has(peer_id):
+		return {}
+	return (peers[peer_id].stats as Dictionary).duplicate()
 
 
 ## Event schema and adjudication belong to the gameplay layer, not the transport.

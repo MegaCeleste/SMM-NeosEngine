@@ -13,6 +13,10 @@ signal level_ready_for_match(sha256: String, document: Dictionary, from_cache: b
 signal countdown_tick(remaining_sec: float)
 signal match_started(level_sha256: String)
 signal session_error(message: String)
+signal peer_disconnected_grace(slot_index: int, peer_id: int, grace_sec: float)
+signal peer_reconnected(slot: PeerSlot)
+signal peer_forfeited(slot_index: int, reason: String)
+signal match_reconnected(slot_index: int, hydration: Dictionary)
 
 enum Role {
 	NONE,
@@ -75,10 +79,12 @@ var listen_port: int = DEFAULT_PORT
 var countdown_duration_sec: float = DEFAULT_COUNTDOWN_SEC
 var countdown_remaining_sec: float = 0.0
 var auto_start_countdown: bool = true
+var reconnect_grace_sec: float = RECONNECT_GRACE_SEC
 
 var local_slot_index: int = -1
 var local_reconnect_token: String = ""
 var protocol_version_override: int = PROTOCOL_VERSION
+var last_match_hydration: Dictionary = {}
 
 var active_level_document: Dictionary = {}
 var active_level_sha256: String = ""
@@ -90,6 +96,12 @@ var _pending_hello: Dictionary = {}
 var _pending_kicks: Dictionary[int, int] = {}
 var _heartbeat_elapsed: float = 0.0
 var _room_id: String = ""
+var _last_server_address: String = ""
+var _last_server_port: int = 0
+var _last_player_name: String = "Player"
+var _last_character_id: int = 0
+var _last_sync_controller: PresentationController = null
+var _last_sync_rate: int = 20
 
 
 func _init(custom_transport: TransportAdapter = null) -> void:
@@ -173,13 +185,17 @@ func connect_to_server(
 	reconnect_token: String = ""
 ) -> Error:
 	stop("reconnecting")
+	_last_server_address = address
+	_last_server_port = clampi(port, 1, 65535)
+	_last_player_name = player_name.left(24)
+	_last_character_id = clampi(character_id, 0, 3)
 	role = Role.CLIENT
-	listen_port = clampi(port, 1, 65535)
+	listen_port = _last_server_port
 	local_reconnect_token = reconnect_token
 	_pending_hello = {
 		"protocol_version": protocol_version_override,
-		"player_name": player_name.left(24),
-		"character_id": clampi(character_id, 0, 3),
+		"player_name": _last_player_name,
+		"character_id": _last_character_id,
 		"reconnect_token": reconnect_token,
 	}
 	_set_state(State.RECONNECTING if not reconnect_token.is_empty() else State.CONNECTING)
@@ -190,6 +206,17 @@ func connect_to_server(
 		session_error.emit("Failed to connect to %s:%d: %s" % [address, listen_port, error_string(err)])
 		return err
 	return OK
+
+
+func reconnect_to_last_server() -> Error:
+	if _last_server_address.is_empty() or _last_server_port <= 0 or local_reconnect_token.is_empty():
+		return ERR_UNCONFIGURED
+	var target_addr: String = _last_server_address
+	var target_port: int = _last_server_port
+	var target_name: String = _last_player_name
+	var target_char: int = _last_character_id
+	var token: String = local_reconnect_token
+	return connect_to_server(target_addr, target_port, target_name, target_char, token)
 
 
 func select_level_file(directory: String, filename: String, legacy_key: String = "") -> String:
@@ -389,11 +416,14 @@ func stop(reason: String = "closed") -> void:
 	countdown_remaining_sec = 0.0
 	_heartbeat_elapsed = 0.0
 	role = Role.NONE
+	if reason != "reconnecting":
+		_last_sync_controller = null
 	_set_state(State.IDLE)
 
 
 func dispose() -> void:
 	stop("disposed")
+	_last_sync_controller = null
 	if level_transfer != null:
 		level_transfer.dispose()
 		level_transfer = null
@@ -509,8 +539,10 @@ func _on_transport_peer_disconnected(peer_id: int, _reason: int) -> void:
 	_pending_kicks.erase(peer_id)
 	if role == Role.CLIENT:
 		if peer_id == TransportAdapter.SERVER_PEER_ID and state != State.IDLE:
-			var was_in_match: bool = state == State.IN_MATCH
+			var was_in_match: bool = state in [State.TRANSFERRING_LEVEL, State.COUNTDOWN, State.IN_MATCH]
 			local_slot_index = -1
+			if not was_in_match:
+				local_reconnect_token = ""
 			_set_state(State.IDLE)
 			peer_left.emit(-1, peer_id, "server_disconnected")
 			if was_in_match:
@@ -526,16 +558,46 @@ func _on_transport_peer_disconnected(peer_id: int, _reason: int) -> void:
 	if slot == null:
 		return
 	var in_match_grace: bool = state in [State.TRANSFERRING_LEVEL, State.COUNTDOWN, State.IN_MATCH]
-	if in_match_grace and not slot.reconnect_token.is_empty():
+	if in_match_grace and not slot.reconnect_token.is_empty() and reconnect_grace_sec > 0.0:
 		slot.connected = false
 		slot.disconnected_at_msec = Time.get_ticks_msec()
 		slot.peer_id = 0
-	else:
-		var was_host: bool = slot.is_host
-		_slots[slot_idx] = null
-		if was_host and role == Role.DEDICATED_SERVER:
-			_promote_next_host()
-	peer_left.emit(slot_idx, peer_id, "disconnected")
+		if sync_authority != null:
+			sync_authority.clear_slot_input(slot_idx)
+		if match_rules != null:
+			var ps: PlayerSessionState = match_rules.get_player(slot_idx)
+			if ps != null:
+				ps.connected = false
+		peer_left.emit(slot_idx, peer_id, "disconnected_grace")
+		peer_disconnected_grace.emit(slot_idx, peer_id, reconnect_grace_sec)
+		_update_lan_beacon()
+		_broadcast_lobby_state()
+		return
+	forfeit_slot(slot_idx, "disconnected")
+
+
+func forfeit_slot(slot_index: int, reason: String = "forfeited") -> void:
+	if not is_authority() or slot_index < 0 or slot_index >= _slots.size():
+		return
+	var slot: PeerSlot = _slots[slot_index]
+	if slot == null:
+		return
+	var peer_id: int = slot.peer_id
+	var was_host: bool = slot.is_host
+	_slots[slot_index] = null
+	if peer_id > 0:
+		_peer_to_slot.erase(peer_id)
+		level_transfer.clear_peer_state(peer_id)
+		if transport != null and transport.is_active():
+			transport.disconnect_peer(peer_id, true)
+	if sync_authority != null:
+		sync_authority.clear_slot_input(slot_index)
+	if match_rules != null:
+		match_rules.on_player_leave_or_forfeit(slot_index, true)
+	if was_host and role == Role.DEDICATED_SERVER:
+		_promote_next_host()
+	peer_left.emit(slot_index, peer_id, reason)
+	peer_forfeited.emit(slot_index, reason)
 	_update_lan_beacon()
 	_broadcast_lobby_state()
 
@@ -602,6 +664,7 @@ func _handle_server_hello(peer_id: int, data: Dictionary) -> void:
 		return
 
 	var slot: PeerSlot = _slots[slot_idx]
+	var is_reconnect: bool = slot != null
 	if slot == null:
 		slot = PeerSlot.new()
 		slot.slot_index = slot_idx
@@ -618,17 +681,29 @@ func _handle_server_hello(peer_id: int, data: Dictionary) -> void:
 	_slots[slot_idx] = slot
 	_peer_to_slot[peer_id] = slot_idx
 
-	_send_control(
-		peer_id,
-		ControlMsg.HELLO_ACK,
-		{
-			"accepted": true,
-			"slot_index": slot_idx,
-			"reconnect_token": slot.reconnect_token,
-			"lobby": get_lobby_snapshot(),
-		}
-	)
-	peer_joined.emit(slot)
+	var ack_payload: Dictionary = {
+		"accepted": true,
+		"slot_index": slot_idx,
+		"reconnect_token": slot.reconnect_token,
+		"reconnected": is_reconnect,
+		"lobby": get_lobby_snapshot(),
+	}
+	if is_reconnect and state == State.IN_MATCH:
+		if match_rules != null:
+			var ps: PlayerSessionState = match_rules.get_player(slot_idx)
+			if ps != null:
+				ps.connected = true
+				ps.peer_id = peer_id
+		if sync_authority != null:
+			sync_authority.sync_session_slots(get_slots())
+			sync_authority.force_full_snapshot(peer_id)
+		ack_payload["hydration"] = _build_match_hydration(slot_idx)
+
+	_send_control(peer_id, ControlMsg.HELLO_ACK, ack_payload)
+	if is_reconnect:
+		peer_reconnected.emit(slot)
+	else:
+		peer_joined.emit(slot)
 	_update_lan_beacon()
 	_broadcast_lobby_state()
 	if state == State.TRANSFERRING_LEVEL and level_transfer.has_hosted_level():
@@ -653,6 +728,15 @@ func _handle_client_hello_ack(data: Dictionary) -> void:
 		_apply_lobby_snapshot(lobby)
 	var target_state: State = int(lobby.get("state", State.LOBBY)) as State if lobby is Dictionary else State.LOBBY
 	_set_state(target_state)
+	if bool(data.get("reconnected", false)):
+		var raw_hydration: Variant = data.get("hydration", {})
+		last_match_hydration = (raw_hydration as Dictionary).duplicate(true) if raw_hydration is Dictionary else {}
+		if sync_client != null:
+			sync_client.local_slot = local_slot_index
+			sync_client.reset_for_reconnect()
+		elif target_state == State.IN_MATCH and _last_sync_controller != null:
+			start_world_sync(Callable(), Callable(), _last_sync_controller, _last_sync_rate)
+		match_reconnected.emit(local_slot_index, last_match_hydration)
 
 
 func _handle_client_lobby_state(data: Dictionary) -> void:
@@ -821,8 +905,8 @@ func _poll_server_heartbeats(delta: float, now_msec: int) -> void:
 		if slot == null:
 			continue
 		if not slot.connected:
-			if now_msec - slot.disconnected_at_msec > int(RECONNECT_GRACE_SEC * 1000.0):
-				_slots[slot.slot_index] = null
+			if now_msec - slot.disconnected_at_msec > int(reconnect_grace_sec * 1000.0):
+				forfeit_slot(slot.slot_index, "reconnect_grace_expired")
 			continue
 		if role == Role.LISTEN_SERVER and slot.slot_index == 0:
 			continue
@@ -854,9 +938,52 @@ func _find_reconnect_slot(token: String, now_msec: int) -> int:
 	for i: int in _slots.size():
 		var slot: PeerSlot = _slots[i]
 		if slot != null and not slot.connected and slot.reconnect_token == token:
-			if now_msec - slot.disconnected_at_msec <= int(RECONNECT_GRACE_SEC * 1000.0):
+			if now_msec - slot.disconnected_at_msec <= int(reconnect_grace_sec * 1000.0):
 				return i
 	return -1
+
+
+func _build_match_hydration(slot_idx: int) -> Dictionary:
+	var hydration: Dictionary = {
+		"slot_index": slot_idx,
+		"server_tick": GM.tick_count,
+		"level_sha256": active_level_sha256,
+		"level_title": active_level_title,
+	}
+	if match_rules == null:
+		return hydration
+	var broken: Array[String] = []
+	for coord_key: Variant in match_rules.zones.broken_tiles:
+		if coord_key is Vector2i:
+			var c: Vector2i = coord_key as Vector2i
+			broken.append("%d,%d" % [c.x, c.y])
+		else:
+			broken.append(str(coord_key))
+	var unlocked: Array[String] = []
+	for door_id: Variant in match_rules.ownership.unlocked_doors:
+		unlocked.append(str(door_id))
+	var slots_summary: Dictionary = {}
+	for ps_slot: Variant in match_rules.players:
+		var ps: PlayerSessionState = match_rules.players[ps_slot]
+		if ps == null:
+			continue
+		slots_summary[str(ps.slot_index)] = {
+			"keys": match_rules.ownership.key_count_for_slot(ps.slot_index),
+			"lives_active": ps.lives_active,
+			"lives_remaining": ps.lives_remaining,
+			"forfeited": ps.forfeited,
+			"zone_id": ps.zone_id,
+		}
+	hydration["remaining_ticks"] = match_rules.remaining_ticks
+	hydration["phase"] = match_rules.phase
+	hydration["winner_slot"] = match_rules.winner_slot
+	hydration["warps_locked"] = match_rules.warps_locked
+	hydration["broken_tiles"] = broken
+	hydration["unlocked_doors"] = unlocked
+	hydration["onoff_state"] = match_rules.zones.get_onoff("MAIN", match_rules.rules)
+	hydration["black_flag_slot"] = match_rules.ownership.goal_qualified_slot
+	hydration["slots"] = slots_summary
+	return hydration
 
 
 func _has_connected_host() -> bool:
@@ -884,6 +1011,8 @@ func start_world_sync(input_sink: Callable = Callable(), slot_owner: Callable = 
 		sync_authority = SyncAuthority.new(transport, input_sink, rate, slot_owner)
 		sync_authority.sync_session_slots(get_slots())
 	elif role == Role.CLIENT and controller != null:
+		_last_sync_controller = controller
+		_last_sync_rate = rate
 		sync_client = SyncClient.new(transport, controller)
 		sync_client.local_slot = local_slot_index
 	else:

@@ -7,12 +7,16 @@ signal entity_removed(id: int, reason: int)
 signal snapshot_applied(tick: int)
 signal actor_presented(id: int, sample: Dictionary)
 signal authoritative_event(kind: int, payload: PackedByteArray)
+signal local_reconciled(result: Dictionary)
 
 const Codec = preload("res://net/sync/snapshot_codec.gd")
+const Predictor = preload("res://net/sync/local_player_predictor.gd")
 const HISTORY_LIMIT: int = 64
 
 var transport: TransportAdapter
 var presentation: PresentationController
+var jitter_buffer: JitterBuffer = JitterBuffer.new(20)
+var predictor: Predictor = null
 var states: Dictionary = {}
 var latest_tick: int = 0
 var ack_input_seq: int = 0
@@ -31,16 +35,57 @@ func _init(adapter: TransportAdapter, controller: PresentationController) -> voi
 	transport.packet_received.connect(_receive)
 
 
+func enable_local_prediction(use_world_collision: bool = false, custom_step: Callable = Callable()) -> Predictor:
+	if predictor == null:
+		predictor = Predictor.new()
+	predictor.use_world_collision = use_world_collision
+	predictor.custom_step_fn = custom_step
+	if local_player_net_id > 0 and states.has(local_player_net_id):
+		var st: Dictionary = states[local_player_net_id]
+		predictor.seed_from_authoritative(
+			Vector2(st.x, st.y) / 4.0,
+			Vector2(st.vx, st.vy) / 16.0,
+			int(st.flags),
+			int(st.extra),
+			ack_input_seq
+		)
+	return predictor
+
+
+func disable_local_prediction() -> void:
+	if local_player_net_id > 0 and presentation != null:
+		presentation.clear_actor_track_override(local_player_net_id)
+		presentation.set_actor_track_offset(local_player_net_id, Vector2.ZERO, 1)
+	if predictor != null:
+		predictor.dispose()
+		predictor = null
+
+
 func send_input(frame: PlayerInputFrame, client_tick: int) -> Error:
 	_seq += 1
+	var mask: int = frame.held & PlayerInputFrame.ACTION_MASK
 	var packet: PackedByteArray = PackedByteArray()
 	packet.resize(13)
 	packet.encode_u32(0, _seq)
 	packet.encode_u32(4, client_tick)
-	packet[8] = frame.held & PlayerInputFrame.ACTION_MASK
+	packet[8] = mask
 	packet.encode_u32(9, latest_tick)
-	return transport.send_packet(TransportAdapter.SERVER_PEER_ID, TransportAdapter.CHANNEL_INPUT,
+	var err: Error = transport.send_packet(TransportAdapter.SERVER_PEER_ID, TransportAdapter.CHANNEL_INPUT,
 		packet, TransportAdapter.TransferMode.UNRELIABLE_SEQUENCED)
+	if predictor != null and predictor.initialized and local_player_net_id > 0 and states.has(local_player_net_id):
+		var predicted: Predictor.State = predictor.predict_input(_seq, client_tick, mask)
+		var st: Dictionary = states[local_player_net_id]
+		var sx: float = float(absi(int(st.sx))) / 256.0 * float(predicted.facing)
+		if presentation != null:
+			presentation.set_actor_track_override(
+				local_player_net_id,
+				predicted.position,
+				int(st.sprite),
+				float(st.frame) / 16.0,
+				Vector2(sx, float(st.sy) / 256.0),
+				(int(predicted.flags) & 1) != 0
+			)
+	return err
 
 
 func _receive(peer_id: int, channel: int, packet: PackedByteArray) -> void:
@@ -63,6 +108,8 @@ func apply_snapshot(packet: PackedByteArray) -> bool:
 			presentation.remove_actor_track(id)
 			if id == local_player_net_id:
 				local_player_net_id = 0
+				if predictor != null:
+					predictor.reset()
 			entity_removed.emit(id, int(decoded.reasons.get(id, 0)))
 	for id: int in next:
 		var state: Dictionary = next[id]
@@ -83,11 +130,38 @@ func apply_snapshot(packet: PackedByteArray) -> bool:
 		)
 	states = next
 	latest_tick = decoded.tick
-	if _render_tick < 0.0:
+	if jitter_buffer != null:
+		jitter_buffer.push_snapshot(latest_tick)
+		_render_tick = jitter_buffer.render_tick
+	elif _render_tick < 0.0:
 		_render_tick = float(latest_tick) - 6.0
 	ack_input_seq = decoded.ack
 	clock_tenths = decoded.clock
 	room_flags = decoded.flags
+	if predictor != null and local_player_net_id > 0 and states.has(local_player_net_id):
+		var local_st: Dictionary = states[local_player_net_id]
+		var auth_pos: Vector2 = Vector2(local_st.x, local_st.y) / 4.0
+		var auth_vel: Vector2 = Vector2(local_st.vx, local_st.vy) / 16.0
+		var rec: Dictionary = predictor.reconcile(
+			ack_input_seq,
+			auth_pos,
+			auth_vel,
+			int(local_st.flags),
+			int(local_st.extra),
+			presentation,
+			local_player_net_id
+		)
+		var sx: float = float(absi(int(local_st.sx))) / 256.0 * float(predictor.current_state.facing)
+		if presentation != null:
+			presentation.set_actor_track_override(
+				local_player_net_id,
+				predictor.current_state.position,
+				int(local_st.sprite),
+				float(local_st.frame) / 16.0,
+				Vector2(sx, float(local_st.sy) / 256.0),
+				(int(predictor.current_state.flags) & 1) != 0
+			)
+		local_reconciled.emit(rec)
 	_history[latest_tick] = states.duplicate(true)
 	while _history.size() > HISTORY_LIMIT:
 		_history.erase(_history.keys()[0])
@@ -95,14 +169,40 @@ func apply_snapshot(packet: PackedByteArray) -> bool:
 	return true
 
 
+func reset_for_reconnect() -> void:
+	for id: int in states:
+		if presentation != null:
+			presentation.remove_actor_track(id)
+		entity_removed.emit(id, 1)
+	states.clear()
+	_history.clear()
+	latest_tick = 0
+	ack_input_seq = 0
+	clock_tenths = 0
+	room_flags = 0
+	local_player_net_id = 0
+	_render_tick = -1.0
+	if jitter_buffer != null:
+		jitter_buffer.reset()
+	if predictor != null:
+		predictor.reset()
+
+
 func dispose() -> void:
 	if transport != null:
 		transport.packet_received.disconnect(_receive)
 	for id: int in states:
-		presentation.remove_actor_track(id)
+		if presentation != null:
+			presentation.remove_actor_track(id)
 		entity_removed.emit(id, 1)
 	states.clear()
 	_history.clear()
+	if jitter_buffer != null:
+		jitter_buffer.dispose()
+		jitter_buffer = null
+	if predictor != null:
+		predictor.dispose()
+		predictor = null
 	transport = null
 	presentation = null
 
@@ -110,8 +210,16 @@ func dispose() -> void:
 func present(delta: float, render_to_presentation: bool = false) -> void:
 	if latest_tick == 0:
 		return
-	_render_tick = minf(_render_tick + maxf(delta, 0.0) * 60.0, float(latest_tick))
-	_render_tick = maxf(_render_tick, float(latest_tick) - 6.0)
+	var dt: float = maxf(delta, 0.0)
+	if jitter_buffer != null:
+		_render_tick = jitter_buffer.advance(dt)
+	else:
+		_render_tick = minf(_render_tick + dt * 60.0, float(latest_tick))
+		_render_tick = maxf(_render_tick, float(latest_tick) - 6.0)
+	if presentation != null:
+		presentation.step_actor_track_offsets(dt * 60.0)
+	if predictor != null:
+		predictor.step_visual_decay(dt * 60.0)
 	var cam_pos: Vector2 = Vector2.INF
 	for id: int in states:
 		var sample: Dictionary = presentation.sample_actor_track(id, _render_tick)

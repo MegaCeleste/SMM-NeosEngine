@@ -51,6 +51,8 @@ var _tracked_actor_provider: Callable
 var _shadows_provider: Callable
 var _camera_smoothing_samples: int = 1
 var _actor_tracks: Dictionary = {}
+var _actor_track_offsets: Dictionary = {}
+var _actor_track_overrides: Dictionary = {}
 
 
 func initialize(
@@ -516,39 +518,59 @@ func push_actor_sample(
 
 
 func sample_actor_track(track_id: int, render_tick: float) -> Dictionary:
-	var samples: Array = _actor_tracks.get(track_id, [])
-	if samples.is_empty():
-		return {}
-	var previous: Dictionary = samples[0]
-	for current: Dictionary in samples:
-		if float(current.tick) >= render_tick:
-			if current.tick == previous.tick:
-				return current.duplicate()
-			var prev_pos: Vector2 = previous.position as Vector2
-			var curr_pos: Vector2 = current.position as Vector2
-			if prev_pos.distance_to(curr_pos) >= 64.0:
-				return current.duplicate()
-			var fraction: float = clampf(
-				(render_tick - float(previous.tick)) / float(current.tick - previous.tick), 0.0, 1.0
-			)
-			var prev_scale: Vector2 = previous.get("scale", Vector2.ONE) as Vector2
-			var curr_scale: Vector2 = current.get("scale", Vector2.ONE) as Vector2
-			return {
-				"tick": render_tick,
-				"position": prev_pos.lerp(curr_pos, fraction),
-				"sprite": previous.sprite if fraction < 1.0 else current.sprite,
-				"frame": previous.frame if fraction < 1.0 else current.frame,
-				"scale": prev_scale if fraction < 1.0 else curr_scale,
-				"visible": previous.get("visible", true) if fraction < 1.0 else current.get("visible", true),
-			}
-		previous = current
-	return previous.duplicate()
+	var sample: Dictionary = {}
+	if _actor_track_overrides.has(track_id):
+		sample = (_actor_track_overrides[track_id] as Dictionary).duplicate()
+		sample["tick"] = render_tick
+	else:
+		var samples: Array = _actor_tracks.get(track_id, [])
+		if samples.is_empty():
+			return {}
+		var previous: Dictionary = samples[0]
+		var found: bool = false
+		for current: Dictionary in samples:
+			if float(current.tick) >= render_tick:
+				if current.tick == previous.tick:
+					sample = current.duplicate()
+				else:
+					var prev_pos: Vector2 = previous.position as Vector2
+					var curr_pos: Vector2 = current.position as Vector2
+					if prev_pos.distance_to(curr_pos) >= 64.0:
+						sample = current.duplicate()
+					else:
+						var fraction: float = clampf(
+							(render_tick - float(previous.tick)) / float(current.tick - previous.tick), 0.0, 1.0
+						)
+						var prev_scale: Vector2 = previous.get("scale", Vector2.ONE) as Vector2
+						var curr_scale: Vector2 = current.get("scale", Vector2.ONE) as Vector2
+						sample = {
+							"tick": render_tick,
+							"position": prev_pos.lerp(curr_pos, fraction),
+							"sprite": previous.sprite if fraction < 1.0 else current.sprite,
+							"frame": previous.frame if fraction < 1.0 else current.frame,
+							"scale": prev_scale if fraction < 1.0 else curr_scale,
+							"visible": previous.get("visible", true) if fraction < 1.0 else current.get("visible", true),
+						}
+				found = true
+				break
+			previous = current
+		if not found:
+			sample = previous.duplicate()
+	if not sample.is_empty() and _actor_track_offsets.has(track_id):
+		var offset_entry: Dictionary = _actor_track_offsets[track_id]
+		sample["position"] = (sample["position"] as Vector2) + (offset_entry["offset"] as Vector2)
+	return sample
 
 
 func present_actor_tracks(render_tick: float, camera_position: Vector2 = Vector2.INF) -> int:
+	var track_ids: Dictionary = {}
+	for track_id: int in _actor_tracks:
+		track_ids[track_id] = true
+	for track_id: int in _actor_track_overrides:
+		track_ids[track_id] = true
 	var drawn: int = 0
 	if _renderer == null:
-		for track_id: int in _actor_tracks:
+		for track_id: int in track_ids:
 			if not sample_actor_track(track_id, render_tick).is_empty():
 				drawn += 1
 		return drawn
@@ -556,7 +578,7 @@ func present_actor_tracks(render_tick: float, camera_position: Vector2 = Vector2
 	_renderer.begin_world_draw()
 	if camera_position != Vector2.INF:
 		_renderer.apply_world_transform(camera_position)
-	for track_id: int in _actor_tracks:
+	for track_id: int in track_ids:
 		var sample: Dictionary = sample_actor_track(track_id, render_tick)
 		if sample.is_empty() or not bool(sample.get("visible", true)):
 			continue
@@ -574,9 +596,66 @@ func present_actor_tracks(render_tick: float, camera_position: Vector2 = Vector2
 	return drawn
 
 
+func set_actor_track_offset(track_id: int, offset: Vector2, decay_frames: int = 5) -> void:
+	if offset.length_squared() <= 0.0001:
+		_actor_track_offsets.erase(track_id)
+		return
+	var frames: int = clampi(decay_frames, 1, 12)
+	_actor_track_offsets[track_id] = {
+		"offset": offset,
+		"step": offset / float(frames),
+		"remaining": frames,
+	}
+
+
+func step_actor_track_offsets(steps: float = 1.0) -> void:
+	if _actor_track_offsets.is_empty() or steps <= 0.0:
+		return
+	for track_id: int in _actor_track_offsets.keys():
+		var entry: Dictionary = _actor_track_offsets[track_id]
+		var next_offset: Vector2 = (entry["offset"] as Vector2) - (entry["step"] as Vector2) * steps
+		var remaining: float = float(entry["remaining"]) - steps
+		if remaining <= 0.0 or next_offset.dot(entry["offset"] as Vector2) <= 0.0:
+			_actor_track_offsets.erase(track_id)
+		else:
+			entry["offset"] = next_offset
+			entry["remaining"] = ceili(remaining)
+
+
+func get_actor_track_offset(track_id: int) -> Vector2:
+	if not _actor_track_offsets.has(track_id):
+		return Vector2.ZERO
+	return (_actor_track_offsets[track_id] as Dictionary)["offset"] as Vector2
+
+
+func set_actor_track_override(
+	track_id: int,
+	position: Vector2,
+	sprite: int,
+	frame: float,
+	scale: Vector2 = Vector2.ONE,
+	is_visible: bool = true
+) -> void:
+	_actor_track_overrides[track_id] = {
+		"position": position,
+		"sprite": sprite,
+		"frame": frame,
+		"scale": scale,
+		"visible": is_visible,
+	}
+
+
+func clear_actor_track_override(track_id: int) -> void:
+	_actor_track_overrides.erase(track_id)
+
+
 func remove_actor_track(track_id: int) -> void:
 	_actor_tracks.erase(track_id)
+	_actor_track_offsets.erase(track_id)
+	_actor_track_overrides.erase(track_id)
 
 
 func clear_actor_tracks() -> void:
 	_actor_tracks.clear()
+	_actor_track_offsets.clear()
+	_actor_track_overrides.clear()
