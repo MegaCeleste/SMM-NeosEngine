@@ -5,6 +5,7 @@ var sparkles: float = 0.0
 var ready_v: float = 0.0
 var followers: float = 0.0
 var imdead = null
+var target_slot: int = -1
 
 
 # from objects/obj_key_appear/Create_0.gml
@@ -40,6 +41,12 @@ func _step() -> void:
 		else:
 			_user_0()  # Contract: RC-06. The nested user event inherits Step's self context.
 	if ready_v == 2.0:
+		if PlayerRegistry.is_multi_player_active() and target_slot >= 0:
+			var tp: PlayerBase = PlayerRegistry.by_slot(target_slot)
+			if tp != null:
+				speed = 10.0
+				move_towards_point(tp.x, tp.y + 16.0, speed)
+			return
 		if GM.instance_exists(A.obj_doormario):
 			x = GM.instance_find(A.obj_doormario, 0).x
 			y = (GM.instance_find(A.obj_doormario, 0).y + 16.0)
@@ -121,6 +128,13 @@ func _user_0() -> void:
 
 # from objects/obj_key_appear/Other_11.gml
 func _user_1() -> void:
+	if PlayerRegistry.is_multi_player_active() and target_slot >= 0:
+		if G.apariencia == Scr.NSMBU:
+			GM.audio_play_sound(A.snd_NSMBU_getkey, 0.0, false)
+		else:
+			GM.audio_play_sound(A.snd_SMB3_getkey, 0.0, false)
+		instance_destroy()
+		return
 	if G.keys < GM.instance_number(A.obj_door_lock):
 		if GM.instance_exists(A.obj_mario):
 			if G.apariencia == Scr.NSMBU:

@@ -6,6 +6,8 @@ var s_sprout: float = 0.0
 var type: float = 0.0
 var wings: float = 0.0
 var swimming: float = 0.0
+var net_pickup_id: int = 0
+var net_source_block: String = ""
 
 
 # from objects/obj_powerupsprout/Create_0.gml
@@ -87,6 +89,9 @@ func _alarm_1() -> void:
 				inst.wings = 1.0
 			if GM.variable_instance_exists(inst, "direct"):
 				inst.direct = 1.0
+			if net_pickup_id > 0:
+				inst.set("net_pickup_id", net_pickup_id)
+				inst.set("net_source_block", net_source_block)
 		instance_destroy()
 
 
@@ -121,6 +126,9 @@ func _alarm_2() -> void:
 						inst.wings = 1.0
 					if GM.variable_instance_exists(inst, "direct"):
 						inst.direct = 1.0
+					if net_pickup_id > 0:
+						inst.set("net_pickup_id", net_pickup_id)
+						inst.set("net_source_block", net_source_block)
 					inst.vspeed = (-spd)
 			instance_destroy()
 	else:

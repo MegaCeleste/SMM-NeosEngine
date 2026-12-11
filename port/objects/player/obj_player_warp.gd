@@ -79,7 +79,9 @@ func _step() -> void:
 	var altura: float = 0.0
 	var mario2: int = 0
 	if destruir == 1.0:
-		if G.powerup == Scr.cs_small:
+		if PlayerRegistry.is_multi_player_active():
+			altura = 24.0
+		elif G.powerup == Scr.cs_small:
 			altura = 17.0
 		else:
 			altura = 27.0
@@ -103,6 +105,8 @@ func _step() -> void:
 				inst.walljump = 2.0
 				if G.apariencia == Scr.NSMBU:
 					inst.alarm[11] = 10.0
+			if PlayerRegistry.is_multi_player_active() and PlayerRegistry.warp_complete_handler.is_valid():
+				PlayerRegistry.warp_complete_handler.call(player_slot, Vector2(x, y), false)
 			instance_destroy()
 	if canmove == 1.0:
 		if direction == 90.0 or direction == 270.0:

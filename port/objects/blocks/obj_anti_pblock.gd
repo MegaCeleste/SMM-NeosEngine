@@ -28,7 +28,12 @@ func _destroy() -> void:
 
 # from objects/obj_anti_pblock/Step_0.gml
 func _step() -> void:
-	if not GM.audio_is_playing(Scr.scr_snd_switchsong(self)):
+	var p_active: bool = (
+		bool(PlayerRegistry.pswitch_active_query.call(x, y))
+		if PlayerRegistry.is_multi_player_active() and PlayerRegistry.pswitch_active_query.is_valid()
+		else GM.audio_is_playing(Scr.scr_snd_switchsong(self))
+	)
+	if not p_active:
 		if is_same(mysolid, A.obj_lighting):
 			mysolid = GM.instance_create(x, y, A.obj_enabledsolid)
 		image_index = 0.0

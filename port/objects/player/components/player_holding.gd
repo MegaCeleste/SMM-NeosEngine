@@ -45,3 +45,22 @@ static func can_hold_for(player: PlayerBase) -> bool:
 
 static func can_pull() -> bool:
 	return PowerupRegistry.current().can_pull
+
+
+## M6 style-gated player grab/throw/struggle interface (disabled in SMB1).
+static func can_grab_player(style: float) -> bool:
+	return style != Scr.SMB
+
+
+static func begin_player_grab(_holder: PlayerBase, _target: PlayerBase, style: float) -> bool:
+	if not can_grab_player(style):
+		return false
+	return false
+
+
+static func release_throw(_holder: PlayerBase, _dir: float) -> void:
+	pass
+
+
+static func apply_struggle_input(_held: PlayerBase, _dir_flip: bool, _jump_pressed: bool) -> bool:
+	return false

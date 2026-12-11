@@ -2,6 +2,8 @@
 extends "res://objects/core/obj_deactivation.gd"
 
 var lock: float = 0.0
+var collector_slot: int = 0
+var _mp_spawned_key: bool = false
 
 
 # from objects/obj_pink_coin/Create_0.gml
@@ -29,9 +31,11 @@ func _create() -> void:
 # from objects/obj_pink_coin/Step_0.gml
 func _step() -> void:
 	if y > (ystart - 8.0) and vspeed > 0.0:
-		if G.pink_coins == G.pink_coins_total and lock == 0.0:
+		if (_mp_spawned_key or G.pink_coins == G.pink_coins_total) and lock == 0.0:
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_key_appear)):
 				inst.vspeed = -3.0
+				if PlayerRegistry.is_multi_player_active():
+					inst.set("target_slot", collector_slot)
 			if GM.instance_exists(A.obj_levelmanager):
 				for inst in GM.with_list(A.obj_levelmanager):
 					inst.pink_coins_draw = 0.0
@@ -62,6 +66,11 @@ func _collision_obj_link_arrow(other: GMObject) -> void:
 # from objects/obj_pink_coin/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
 	if GM.eq(image_speed, 0.15) or GM.eq(image_speed, 0.3):
+		if other is PlayerBase:
+			collector_slot = (other as PlayerBase).player_slot
+			if PlayerRegistry.is_multi_player_active() and PlayerRegistry.pink_coin_handler.is_valid():
+				var res: Dictionary = PlayerRegistry.pink_coin_handler.call(other as PlayerBase, Vector2(x, y))
+				_mp_spawned_key = int(res.get("spawned_key_id", 0)) > 0
 		_user_0()
 
 

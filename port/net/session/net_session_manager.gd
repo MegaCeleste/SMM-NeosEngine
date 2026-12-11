@@ -55,6 +55,7 @@ const DEFAULT_COUNTDOWN_SEC: float = 3.0
 const REJECT_DISCONNECT_DELAY_MSEC: int = 80
 const SyncAuthority = preload("res://net/sync/world_sync_authority.gd")
 const SyncClient = preload("res://net/sync/world_sync_client.gd")
+const MatchDriver = preload("res://net/rules/multiplayer_match_driver.gd")
 
 var role: Role = Role.NONE
 var state: State = State.IDLE
@@ -63,6 +64,8 @@ var level_transfer: LevelTransferManager = null
 var lan_discovery: LanDiscovery = null
 var sync_authority: SyncAuthority = null
 var sync_client: SyncClient = null
+var match_rules: MatchRoomState = null
+var _match_driver: MatchDriver = null
 
 var room_name: String = "SMMNE Room"
 var game_mode: String = "smb1_versus"
@@ -910,9 +913,36 @@ func advance_authority_sync(tick: int, entities: Array[GMObject], centers: Dicti
 
 
 func stop_world_sync() -> void:
+	stop_match_rules()
 	if sync_authority != null:
 		sync_authority.dispose()
 		sync_authority = null
 	if sync_client != null:
 		sync_client.dispose()
 		sync_client = null
+
+
+func start_match_rules(config: MultiplayerRulesConfig = null, time_limit_sec: int = 300) -> MatchRoomState:
+	stop_match_rules()
+	match_rules = MatchRoomState.new(config)
+	var slot_configs: Array[Dictionary] = []
+	for slot: PeerSlot in _slots:
+		if slot != null and slot.connected:
+			slot_configs.append({
+				"slot": slot.slot_index,
+				"peer_id": slot.peer_id,
+				"join_order": slot.slot_index,
+				"character": slot.character_id,
+			})
+	match_rules.initialize_match(slot_configs, time_limit_sec)
+	if is_authority():
+		_match_driver = MatchDriver.new()
+		_match_driver.bind_world_hooks(match_rules, sync_authority)
+	return match_rules
+
+
+func stop_match_rules() -> void:
+	if _match_driver != null:
+		_match_driver.unbind_world_hooks()
+		_match_driver = null
+	match_rules = null

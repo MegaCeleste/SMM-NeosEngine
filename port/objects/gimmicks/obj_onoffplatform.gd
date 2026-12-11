@@ -30,7 +30,12 @@ func _destroy() -> void:
 
 # from objects/obj_onoffplatform/Step_0.gml
 func _step() -> void:
-	if G.onoffblock == 0.0:
+	var sw: float = (
+		float(PlayerRegistry.onoff_state_query.call(x, y))
+		if PlayerRegistry.is_multi_player_active() and PlayerRegistry.onoff_state_query.is_valid()
+		else G.onoffblock
+	)
+	if sw == 0.0:
 		if GM.veq(mysolid, A.obj_lighting):
 			mysolid = GM.instance_create(x, y, A.obj_enabledsolid)
 		image_index = 1.0

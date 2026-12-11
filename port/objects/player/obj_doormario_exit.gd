@@ -50,6 +50,8 @@ func _alarm_0() -> void:
 			inst.direct = 1.0
 			inst.helmet = self.helmet
 			inst.holding = self.holding
+		if PlayerRegistry.is_multi_player_active() and PlayerRegistry.warp_complete_handler.is_valid():
+			PlayerRegistry.warp_complete_handler.call(player_slot, Vector2(x, y), false)
 		instance_destroy()
 
 

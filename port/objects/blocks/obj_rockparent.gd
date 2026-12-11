@@ -56,6 +56,8 @@ func _alarm_0() -> void:
 		inst.sprite_index = shard
 		inst.image_index = image_index
 		inst.dir = 0.0
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.tile_broken_handler.is_valid():
+		PlayerRegistry.tile_broken_handler.call(x, y, "rock")
 	instance_destroy()
 
 

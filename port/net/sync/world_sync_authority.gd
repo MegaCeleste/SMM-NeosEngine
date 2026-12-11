@@ -9,6 +9,9 @@ const HISTORY_LIMIT: int = 64
 const EVENT_BLOCK_BUMP: int = 1
 const EVENT_SOUND_CUE: int = 2
 const EVENT_FX_CUE: int = 3
+const EVENT_VOTE_RESTART: int = 10
+const EVENT_OWNERSHIP_UPDATE: int = 11
+const EVENT_GOAL_ADJUDICATION: int = 12
 const EVENT_ENTITY_SPAWN: int = 250
 const EVENT_ENTITY_DESPAWN: int = 251
 
@@ -120,6 +123,21 @@ func broadcast_fx_cue(fx_kind: int, pos: Vector2, param: int = 0) -> void:
 	payload.encode_s32(6, roundi(pos.y * 4.0))
 	payload.encode_u16(10, param & 0xFFFF)
 	broadcast_event(EVENT_FX_CUE, payload)
+
+
+func broadcast_ownership_update(slot: int, key_count: int, black_flag_slot: int) -> void:
+	var payload: PackedByteArray = PackedByteArray([slot & 0xFF, key_count & 0xFF, black_flag_slot & 0xFF])
+	broadcast_event(EVENT_OWNERSHIP_UPDATE, payload)
+
+
+func broadcast_goal_adjudication(slot: int, outcome: int, winner_slot: int) -> void:
+	var payload: PackedByteArray = PackedByteArray([slot & 0xFF, outcome & 0xFF, winner_slot & 0xFF])
+	broadcast_event(EVENT_GOAL_ADJUDICATION, payload)
+
+
+func broadcast_vote_restart(yes_count: int, required_count: int, triggered: bool) -> void:
+	var payload: PackedByteArray = PackedByteArray([yes_count & 0xFF, required_count & 0xFF, int(triggered)])
+	broadcast_event(EVENT_VOTE_RESTART, payload)
 
 
 static func decode_block_bump(payload: PackedByteArray) -> Dictionary:

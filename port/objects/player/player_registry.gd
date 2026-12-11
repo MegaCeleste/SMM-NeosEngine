@@ -4,11 +4,43 @@ extends RefCounted
 
 static var multi_player_mode: bool = false
 static var respawn_handler: Callable = Callable()
+static var damage_filter_handler: Callable = Callable()
+static var player_stomp_handler: Callable = Callable()
+static var player_death_handler: Callable = Callable()
+static var warp_gate_handler: Callable = Callable()
+static var warp_complete_handler: Callable = Callable()
+static var goal_touch_handler: Callable = Callable()
+static var checkpoint_handler: Callable = Callable()
+static var pink_coin_handler: Callable = Callable()
+static var key_pickup_handler: Callable = Callable()
+static var onoff_state_query: Callable = Callable()
+static var onoff_toggle_handler: Callable = Callable()
+static var pswitch_active_query: Callable = Callable()
+static var pswitch_trigger_handler: Callable = Callable()
+static var tile_broken_handler: Callable = Callable()
+static var block_dispense_handler: Callable = Callable()
+static var powerup_collect_handler: Callable = Callable()
 
 
 static func reset_multiplayer_state() -> void:
 	multi_player_mode = false
 	respawn_handler = Callable()
+	damage_filter_handler = Callable()
+	player_stomp_handler = Callable()
+	player_death_handler = Callable()
+	warp_gate_handler = Callable()
+	warp_complete_handler = Callable()
+	goal_touch_handler = Callable()
+	checkpoint_handler = Callable()
+	pink_coin_handler = Callable()
+	key_pickup_handler = Callable()
+	onoff_state_query = Callable()
+	onoff_toggle_handler = Callable()
+	pswitch_active_query = Callable()
+	pswitch_trigger_handler = Callable()
+	tile_broken_handler = Callable()
+	block_dispense_handler = Callable()
+	powerup_collect_handler = Callable()
 	G.session.clear_active_player_stack()
 
 

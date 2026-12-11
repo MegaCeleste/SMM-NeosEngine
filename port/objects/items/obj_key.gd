@@ -52,6 +52,14 @@ func _collision_obj_link_arrow(other: GMObject) -> void:
 # from objects/obj_key/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
 	if ready_v == 0.0:
+		if PlayerRegistry.is_multi_player_active() and PlayerRegistry.key_pickup_handler.is_valid():
+			if other is PlayerBase and bool(PlayerRegistry.key_pickup_handler.call(other as PlayerBase)):
+				if G.apariencia == Scr.NSMBU:
+					GM.audio_play_sound(A.snd_NSMBU_getkey, 0.0, false)
+				else:
+					GM.audio_play_sound(A.snd_SMB3_getkey, 0.0, false)
+				instance_destroy()
+				return
 		if G.keys < GM.instance_number(A.obj_door_lock):
 			if G.apariencia == Scr.NSMBU:
 				GM.audio_play_sound(A.snd_NSMBU_getkey, 0.0, false)

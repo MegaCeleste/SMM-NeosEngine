@@ -43,6 +43,12 @@ func _step() -> void:
 			triggering_player = p
 			break
 	if triggering_player != null:
+		if PlayerRegistry.is_multi_player_active() and PlayerRegistry.warp_gate_handler.is_valid():
+			var gate: Dictionary = PlayerRegistry.warp_gate_handler.call(
+				triggering_player.player_slot, "door", "door_%d_%d" % [roundi(x), roundi(y)]
+			)
+			if not bool(gate.get("allowed", true)):
+				return
 		active_player_slot = triggering_player.player_slot
 		isolate_warp = PlayerRegistry.is_multi_player_active()
 		if not isolate_warp and GM.instance_exists(A.obj_levelmanager):

@@ -31,6 +31,8 @@ func _create() -> void:
 	respawn_y = owner_p.ystart if owner_p != null else y
 	isolated_death = PlayerRegistry.is_multi_player_active()
 	G.session.state_for_slot(owner_slot).life_gen += 1
+	if isolated_death and PlayerRegistry.player_death_handler.is_valid():
+		PlayerRegistry.player_death_handler.call(owner_slot, Vector2(x, y))
 	sprite_index = Scr.scr_mariodead(self)
 	image_speed = 0.0
 	dead_lava = 0.0

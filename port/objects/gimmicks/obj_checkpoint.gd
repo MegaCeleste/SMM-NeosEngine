@@ -93,6 +93,9 @@ func _create() -> void:
 
 # from objects/obj_checkpoint/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.checkpoint_handler.is_valid():
+		if other is PlayerBase:
+			PlayerRegistry.checkpoint_handler.call(other as PlayerBase, Vector2(x, y))
 	if (sprite_index == A.spr_flag_bowser or sprite_index == A.spr_SMB3_checkpoint_bowser or sprite_index == A.spr_SMB_checkpoint_bowser or sprite_index == A.spr_NSMBU_checkpoint) and (not GM.audio_is_playing(Scr.scr_snd_getcheckpoint(self))):
 		match G.apariencia:
 			Scr.SMB:

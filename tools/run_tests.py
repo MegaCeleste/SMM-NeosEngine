@@ -35,6 +35,7 @@ class Suite:
     name: str
     timeout: int = 60
     args: tuple[str, ...] = ()
+    scene_path: str = ""
 
     @property
     def label(self) -> str:
@@ -72,6 +73,9 @@ TIERS = (
         *(Suite(name, 180) for name in (
             "test_editor", "test_editor_resources", "test_batch10_flow", "test_batch11",
             "test_guardabot_capacity", "test_guest", "test_pause", "test_end_screens", "test_gb_detail",
+        )),
+        *(Suite(name, 180, scene_path=f"multiplayer/{name}") for name in (
+            "test_mp_alea_blocks", "test_mp_alea_warps", "test_mp_alea_ownership", "test_mp_alea_endgame",
         )),
     ),
 )
@@ -158,7 +162,8 @@ def run_godot(godot: Path, args: list[str], timeout: int) -> str:
 
 
 def run_suite(godot: Path, suite: Suite) -> str:
-    args = [f"res://tests/{suite.name}.tscn"]
+    rel_scene = suite.scene_path or suite.name
+    args = [f"res://tests/{rel_scene}.tscn"]
     if suite.args:
         args.extend(("--", *suite.args))
     return run_godot(godot, args, suite.timeout)

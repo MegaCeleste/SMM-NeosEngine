@@ -3,6 +3,10 @@ extends "res://objects/core/obj_blockparent.gd"
 var sprout: float = 0.0
 var progresivo: float = 0.0
 var new_index: float = 0.0
+var _mp_block_denied: bool = false
+var _mp_pickup_id: int = 0
+var _mp_block_id: String = ""
+var _mp_show_empty: bool = true
 
 
 # from objects/obj_block/Create_0.gml
@@ -70,7 +74,12 @@ func _create() -> void:
 func _alarm_1() -> void:
 	vspeed = 0.0
 	y = ystart
+	if _mp_block_denied:
+		_mp_block_denied = false
+		ready_v = 0.0
+		return
 	if sprout != -1.0:
+		var spawned_sprout: GMObject = null
 		if progresivo == 1.0:
 			if not PowerupRegistry.current().break_bricks:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_powerupsprout)):
@@ -78,18 +87,28 @@ func _alarm_1() -> void:
 					inst.downwards = downwards
 					inst.wings = wings
 					inst.s_sprout = 1.0
+					spawned_sprout = inst
 			else:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_powerupsprout)):
 					inst.sprite_index = Scr.scr_constant_get_sprite(inst, sprout)
 					inst.downwards = downwards
 					inst.wings = wings
 					inst.s_sprout = sprout
+					spawned_sprout = inst
 		else:
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_powerupsprout)):
 				inst.sprite_index = Scr.scr_constant_get_sprite(inst, sprout)
 				inst.downwards = downwards
 				inst.wings = wings
 				inst.s_sprout = sprout
+				spawned_sprout = inst
+		if spawned_sprout != null and _mp_pickup_id > 0:
+			spawned_sprout.set("net_pickup_id", _mp_pickup_id)
+			spawned_sprout.set("net_source_block", _mp_block_id)
+			_mp_pickup_id = 0
+	if PlayerRegistry.is_multi_player_active() and not _mp_show_empty:
+		ready_v = 0.0
+		return
 	match G.apariencia:
 		Scr.SMB:
 			sprite_index = A.spr_SMB_empty_block
@@ -167,6 +186,17 @@ func _alarm_1() -> void:
 
 # from objects/obj_block/Other_10.gml
 func _user_0() -> void:
+	_mp_block_denied = false
+	_mp_pickup_id = 0
+	_mp_show_empty = true
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.block_dispense_handler.is_valid():
+		var res: Dictionary = PlayerRegistry.block_dispense_handler.call(self, GM.other)
+		_mp_show_empty = bool(res.get("show_empty", true))
+		_mp_pickup_id = int(res.get("pickup_id", 0))
+		_mp_block_id = str(res.get("block_id", ""))
+		if not bool(res.get("dispensed", true)):
+			_mp_block_denied = true
+			return
 	if sprout == -1.0:
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_blockcoin)):
 			inst.downwards = downwards

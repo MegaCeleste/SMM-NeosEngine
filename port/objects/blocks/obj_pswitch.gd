@@ -406,6 +406,8 @@ func _user_6() -> void:
 		image_speed = 0.0
 		var _o9: GMObject = GM.other
 		GM.other = self
+		if PlayerRegistry.is_multi_player_active() and PlayerRegistry.pswitch_trigger_handler.is_valid():
+			PlayerRegistry.pswitch_trigger_handler.call(x, y)
 		for inst: LevelManager in GM.with_list(A.obj_levelmanager):
 			inst.pwarning = 0.0
 			inst.alarm[10] = 600.0
@@ -424,6 +426,8 @@ func _user_7() -> void:
 	GM.instance_create(x, y, A.obj_pswitch_press)
 	var _o10: GMObject = GM.other
 	GM.other = self
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.pswitch_trigger_handler.is_valid():
+		PlayerRegistry.pswitch_trigger_handler.call(x, y)
 	for inst: LevelManager in GM.with_list(A.obj_levelmanager):
 		inst.pwarning = 0.0
 		inst.alarm[10] = 600.0

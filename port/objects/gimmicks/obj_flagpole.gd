@@ -165,6 +165,13 @@ func _alarm_2() -> void:
 
 # from objects/obj_flagpole/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.goal_touch_handler.is_valid():
+		if other is PlayerBase:
+			var allowed: bool = bool(PlayerRegistry.goal_touch_handler.call(other as PlayerBase, 0))
+			if not allowed:
+				return
+			other.instance_destroy()
+			return
 	if (G.condiciones == 0.0) or ((G.condiciones == 1.0) and ((G.condiciones_clear == 1.0) and (check == 1.0))):
 		if (other.x > x) and (other.hspeed < 0.0):
 			if other.y < (y - 2.0):

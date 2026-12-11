@@ -82,6 +82,17 @@ func _step() -> void:
 	else:
 		rotacion = rot_angle
 	if get_v == 0.0 and visible and GM.instance_exists(A.obj_mario):
+		if lock == 1.0 and PlayerRegistry.is_multi_player_active() and PlayerRegistry.warp_gate_handler.is_valid():
+			var door_key: String = "door_lock_%d_%d" % [roundi(x), roundi(y)]
+			for p: PlayerBase in PlayerRegistry.overlapping_players(bbox_left, bbox_top, bbox_right, bbox_bottom):
+				if p.input_down(PlayerInputFrame.Action.UP) and p.player_state.keys == 0.0:
+					var gate_chk: Dictionary = PlayerRegistry.warp_gate_handler.call(
+						p.player_slot, "door_lock", door_key
+					)
+					if bool(gate_chk.get("already_unlocked", false)):
+						lock = 0.0
+						sprite_index = s_doorlock_unlock
+						break
 		var locked_tap_player: PlayerBase = null
 		var unlock_player: PlayerBase = null
 		var open_player: PlayerBase = null
@@ -105,6 +116,12 @@ func _step() -> void:
 			elif not GM.audio_is_playing(A.snd_oneway):
 				GM.audio_play_sound(A.snd_oneway, 0.0, false)
 		elif unlock_player != null:
+			if PlayerRegistry.is_multi_player_active() and PlayerRegistry.warp_gate_handler.is_valid():
+				var gate_u: Dictionary = PlayerRegistry.warp_gate_handler.call(
+					unlock_player.player_slot, "door_lock", "door_lock_%d_%d" % [roundi(x), roundi(y)]
+				)
+				if not bool(gate_u.get("allowed", true)):
+					return
 			active_player_slot = unlock_player.player_slot
 			isolate_warp = PlayerRegistry.is_multi_player_active()
 			if not isolate_warp and GM.instance_exists(A.obj_levelmanager):
@@ -178,6 +195,12 @@ func _step() -> void:
 				for inst in GM.with_list(A.obj_autoscroll):
 					inst.hspeed = 0.0
 		elif open_player != null:
+			if PlayerRegistry.is_multi_player_active() and PlayerRegistry.warp_gate_handler.is_valid():
+				var gate_o: Dictionary = PlayerRegistry.warp_gate_handler.call(
+					open_player.player_slot, "door_lock", "door_lock_%d_%d" % [roundi(x), roundi(y)]
+				)
+				if not bool(gate_o.get("allowed", true)):
+					return
 			active_player_slot = open_player.player_slot
 			isolate_warp = PlayerRegistry.is_multi_player_active()
 			if not isolate_warp and GM.instance_exists(A.obj_levelmanager):

@@ -264,6 +264,8 @@ func _alarm_2() -> void:
 		inst.sprite_index = int(tipo)
 		inst.image_index = subimagen
 		inst.dir = 0.0
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.tile_broken_handler.is_valid():
+		PlayerRegistry.tile_broken_handler.call(x, y, "brick")
 	instance_destroy()
 
 
@@ -475,6 +477,8 @@ func _user_15() -> void:
 				inst.sprite_index = A.spr_NSMBU_shard
 		inst.motion_set(135.0, 6.0)
 		inst.dir = 0.0
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.tile_broken_handler.is_valid():
+		PlayerRegistry.tile_broken_handler.call(x, y, "brick")
 	instance_destroy()
 
 

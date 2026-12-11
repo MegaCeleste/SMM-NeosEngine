@@ -84,6 +84,8 @@ func _user_0() -> void:
 		Scr.NSMBU:
 			GM.audio_play_sound(A.snd_NSMBU_switch, 0.0, false)
 	if enable == 0.0:
+		if PlayerRegistry.is_multi_player_active() and PlayerRegistry.onoff_toggle_handler.is_valid():
+			PlayerRegistry.onoff_toggle_handler.call(x, y)
 		if G.onoffblock == 0.0:
 			G.onoffblock = 1.0
 			match G.apariencia:

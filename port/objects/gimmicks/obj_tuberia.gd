@@ -92,6 +92,10 @@ func _step() -> void:
 					break
 			player = p0
 			if p0 != null:
+				if PlayerRegistry.is_multi_player_active() and PlayerRegistry.warp_gate_handler.is_valid():
+					var gate0: Dictionary = PlayerRegistry.warp_gate_handler.call(p0.player_slot, "pipe", "")
+					if not bool(gate0.get("allowed", true)):
+						return
 				active_player_slot = p0.player_slot
 				isolate_warp = PlayerRegistry.is_multi_player_active()
 				G.session.push_active_player_slot(active_player_slot)
@@ -121,6 +125,10 @@ func _step() -> void:
 					break
 			player = p1
 			if p1 != null:
+				if PlayerRegistry.is_multi_player_active() and PlayerRegistry.warp_gate_handler.is_valid():
+					var gate1: Dictionary = PlayerRegistry.warp_gate_handler.call(p1.player_slot, "pipe", "")
+					if not bool(gate1.get("allowed", true)):
+						return
 				active_player_slot = p1.player_slot
 				isolate_warp = PlayerRegistry.is_multi_player_active()
 				G.session.push_active_player_slot(active_player_slot)
@@ -149,6 +157,10 @@ func _step() -> void:
 					break
 			player = p2
 			if p2 != null:
+				if PlayerRegistry.is_multi_player_active() and PlayerRegistry.warp_gate_handler.is_valid():
+					var gate2: Dictionary = PlayerRegistry.warp_gate_handler.call(p2.player_slot, "pipe", "")
+					if not bool(gate2.get("allowed", true)):
+						return
 				active_player_slot = p2.player_slot
 				isolate_warp = PlayerRegistry.is_multi_player_active()
 				G.session.push_active_player_slot(active_player_slot)
@@ -178,6 +190,10 @@ func _step() -> void:
 					break
 			player = p3
 			if p3 != null:
+				if PlayerRegistry.is_multi_player_active() and PlayerRegistry.warp_gate_handler.is_valid():
+					var gate3: Dictionary = PlayerRegistry.warp_gate_handler.call(p3.player_slot, "pipe", "")
+					if not bool(gate3.get("allowed", true)):
+						return
 				active_player_slot = p3.player_slot
 				isolate_warp = PlayerRegistry.is_multi_player_active()
 				G.session.push_active_player_slot(active_player_slot)

@@ -411,6 +411,8 @@ func _step() -> void:
 		_growth_needs_headroom = _growth_ceiling_blocked()
 		if _growth_needs_headroom:
 			isduck = 1.0
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.player_stomp_handler.is_valid():
+		_check_multiplayer_player_stomp()
 
 
 func _resolve_landing(nsmbu_profile: bool) -> void:
@@ -2566,6 +2568,16 @@ func _user_0() -> void:
 	var yoshis  # 局部变量提升（GML 的 var 是函数作用域）
 	# / @description Hurt Mario
 	# If Mario is not invincible
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.damage_filter_handler.is_valid():
+		var hazard_bit: int = 1
+		if GM.other != null:
+			var other_idx: int = GM.other.object_index
+			if other_idx == A.obj_fireball or other_idx == A.obj_hammer or other_idx == A.obj_link_arrow:
+				hazard_bit = 2
+			elif other_idx == A.obj_pinchos:
+				hazard_bit = 4
+		if bool(PlayerRegistry.damage_filter_handler.call(self, hazard_bit)):
+			return
 	if invincible == 0.0:
 		if G.yoshi > 0.0:
 			if G.yoshi == 1.0:
@@ -4637,6 +4649,20 @@ func stop_player_sounds() -> void:
 ## Resets the player's flight, spin, and jump state on landing.
 func reset_landing_state() -> void:
 	_user_15()
+
+
+func _check_multiplayer_player_stomp() -> void:
+	if vspeed <= 0.0 or _has_active_death() or _has_active_transform():
+		return
+	for other_p: PlayerBase in PlayerRegistry.overlapping_players(bbox_left, bbox_bottom - 4.0, bbox_right, bbox_bottom + 2.0):
+		if other_p == self or other_p.player_slot == player_slot:
+			continue
+		if bbox_bottom <= other_p.bbox_top + 10.0:
+			if bool(PlayerRegistry.player_stomp_handler.call(self, other_p)):
+				bounce_after_stomp()
+				vspeed = -3.5
+				y = other_p.bbox_top - (bbox_bottom - y) - 1.0
+				break
 
 
 func _legacy_input_key(action: PlayerInputFrame.Action) -> int:
