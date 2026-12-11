@@ -4,6 +4,7 @@ extends RefCounted
 ## Layer 1 authoritative multiplayer room state integrating rules, zones, and ownership.
 
 enum Phase { COUNTDOWN, PLAYING, POST_WIN_WINDOW, FINISHED }
+enum CoopRespawnOption { START, CHECKPOINT, TEAMMATE }
 enum GoalOutcome {
 	NONE,
 	WINNER,
@@ -12,6 +13,7 @@ enum GoalOutcome {
 	DENIED_UNQUALIFIED,
 	DENIED_FATAL_SAME_TICK,
 	DENIED_FINISHED,
+	COOP_CLEAR,
 }
 
 var rules: MultiplayerRulesConfig = MultiplayerRulesConfig.smb1_versus_default()
@@ -31,6 +33,10 @@ var post_win_ticks_remaining: int = 0
 var finish_records: Array[Dictionary] = []
 var restart_votes: Dictionary = {}
 var match_seed: int = 1
+var coop_checkpoint_active: bool = false
+var coop_checkpoint_pos: Vector2 = Vector2.ZERO
+var coop_checkpoint_zone: String = "MAIN"
+var coop_team_cleared: bool = false
 
 var _random_slot_order: Array[int] = []
 var _pending_goal_touches: Array[Dictionary] = []
@@ -59,6 +65,10 @@ func initialize_match(
 	warps_locked = false
 	winner_slot = -1
 	post_win_ticks_remaining = 0
+	coop_checkpoint_active = false
+	coop_checkpoint_pos = Vector2.ZERO
+	coop_checkpoint_zone = "MAIN"
+	coop_team_cleared = false
 	match_seed = seed_val
 	initial_player_count = slot_configs.size()
 	phase = Phase.PLAYING
@@ -93,6 +103,10 @@ func step_tick() -> Dictionary:
 	for slot: int in players:
 		var ps: PlayerSessionState = players[slot]
 		ps.step_tick()
+	for slot: int in players:
+		var ps: PlayerSessionState = players[slot]
+		if ps.swallowed_by_yoshi_slot >= 0 and ps.yoshi_swallow_ticks <= 0:
+			StyleInteractionRules.spit_swallowed_player(self, ps.swallowed_by_yoshi_slot, 1.0)
 	var resolved_goals: Array[Dictionary] = finalize_tick_goal_touches()
 	return {"world_tick": world_tick, "remaining_ticks": remaining_ticks, "resolved_goals": resolved_goals}
 
@@ -176,15 +190,30 @@ func resolve_player_stomp(attacker_slot: int, victim_slot: int, from_above: bool
 			"bounced": false,
 			"stolen_keys": [],
 			"stole_black_flag": false,
+			"knocked_off_mount": false,
 			"blocked_reason": str(hazard.get("reason", "")),
+		}
+	if rules.mode == MultiplayerRulesConfig.Mode.COOP and not rules.coop_stomp_steals_items:
+		return {
+			"stomped": true,
+			"bounced": true,
+			"stolen_keys": [],
+			"stole_black_flag": false,
+			"knocked_off_mount": false,
+			"blocked_reason": "",
 		}
 	var stolen_keys: Array[int] = ownership.transfer_keys(victim_slot, attacker_slot, rules.stomp_steals_all_keys)
 	var stole_flag: bool = ownership.transfer_black_flag(victim_slot, attacker_slot)
+	var knocked_off: bool = false
+	if victim.mount != PlayerSessionState.MountType.NONE and rules.mount_knockoff_on_stomp:
+		var dismount: Dictionary = StyleInteractionRules.dismount_or_knockoff(self, victim_slot, true)
+		knocked_off = bool(dismount.get("dismounted", false))
 	return {
 		"stomped": true,
 		"bounced": true,
 		"stolen_keys": stolen_keys,
 		"stole_black_flag": stole_flag,
+		"knocked_off_mount": knocked_off,
 		"blocked_reason": "",
 	}
 
@@ -265,6 +294,10 @@ func execute_full_match_restart(from_vote: bool = true) -> void:
 	warps_locked = false
 	winner_slot = -1
 	post_win_ticks_remaining = 0
+	coop_checkpoint_active = false
+	coop_checkpoint_pos = Vector2.ZERO
+	coop_checkpoint_zone = "MAIN"
+	coop_team_cleared = false
 	phase = Phase.PLAYING
 	if from_vote and rules.vote_restart_resets_clock:
 		remaining_ticks = initial_time_ticks
@@ -283,6 +316,10 @@ func on_player_leave_or_forfeit(slot: int, is_forfeit: bool = true, drop_pos: Ve
 		ps.forfeited = true
 	else:
 		ps.connected = false
+	StyleInteractionRules.cancel_player_grab(self, slot)
+	StyleInteractionRules.dismount_or_knockoff(self, slot, false)
+	if ps.swallowed_by_yoshi_slot >= 0:
+		StyleInteractionRules.spit_swallowed_player(self, ps.swallowed_by_yoshi_slot, 1.0)
 	withdraw_restart_vote(slot)
 	zones.remove_player(slot)
 	ownership.drop_keys_to_bubble(slot, drop_pos, ps.zone_id)
@@ -305,13 +342,19 @@ func on_player_leave_or_forfeit(slot: int, is_forfeit: bool = true, drop_pos: Ve
 func record_player_death(slot: int, drop_pos: Vector2) -> Dictionary:
 	var ps: PlayerSessionState = get_player(slot)
 	if ps == null:
-		return {"life_gen": 0, "forfeited": false}
+		return {"life_gen": 0, "forfeited": false, "team_wipe": false}
+	StyleInteractionRules.cancel_player_grab(self, slot)
+	StyleInteractionRules.dismount_or_knockoff(self, slot, false)
+	if ps.swallowed_by_yoshi_slot >= 0:
+		StyleInteractionRules.spit_swallowed_player(self, ps.swallowed_by_yoshi_slot, 1.0)
 	ps.life_gen += 1
 	ps.powerup = Scr.cs_small
 	ps.mount = PlayerSessionState.MountType.NONE
 	ps.damage_blink_ticks = 0
 	ps.star_invincible_ticks = 0
 	ps.exit_protection_ticks = 0
+	if rules.mode == MultiplayerRulesConfig.Mode.COOP:
+		ps.alive = false
 	ownership.drop_keys_to_bubble(slot, drop_pos, ps.zone_id)
 	ownership.clear_black_flag_on_death(slot)
 	if ps.lives_active:
@@ -321,7 +364,12 @@ func record_player_death(slot: int, drop_pos: Vector2) -> Dictionary:
 			ps.alive = false
 			if active_non_forfeited_count() == 0:
 				phase = Phase.FINISHED
-	return {"life_gen": ps.life_gen, "forfeited": ps.forfeited, "lives_remaining": ps.lives_remaining}
+	return {
+		"life_gen": ps.life_gen,
+		"forfeited": ps.forfeited,
+		"lives_remaining": ps.lives_remaining,
+		"team_wipe": is_coop_team_wipe(),
+	}
 
 
 func record_coin_or_1up(slot: int, _is_one_up: bool) -> int:
@@ -363,13 +411,30 @@ func finalize_tick_goal_touches() -> Array[Dictionary]:
 			results.append(_record_goal_result(slot, piece, GoalOutcome.DENIED_FATAL_SAME_TICK))
 			continue
 		var ps: PlayerSessionState = get_player(slot)
-		if not ownership.is_slot_goal_qualified(slot, ps):
+		if not ownership.is_slot_goal_qualified(slot, ps, rules):
 			results.append(_record_goal_result(slot, piece, GoalOutcome.DENIED_UNQUALIFIED))
 			continue
 		valid_candidates.append(slot)
 		piece_by_slot[slot] = piece
 
 	if valid_candidates.is_empty():
+		return results
+	if rules.mode == MultiplayerRulesConfig.Mode.COOP:
+		var coop_chosen: int = resolve_tie_breaker(valid_candidates)
+		var coop_piece: MultiplayerRulesConfig.EndPiece = int(
+			piece_by_slot[coop_chosen]
+		) as MultiplayerRulesConfig.EndPiece
+		winner_slot = coop_chosen
+		coop_team_cleared = true
+		warps_locked = rules.lock_warps_after_first_win
+		phase = Phase.FINISHED
+		results.append(_record_goal_result(coop_chosen, coop_piece, GoalOutcome.COOP_CLEAR))
+		for other_slot: int in valid_candidates:
+			if other_slot != coop_chosen:
+				var op: MultiplayerRulesConfig.EndPiece = int(
+					piece_by_slot[other_slot]
+				) as MultiplayerRulesConfig.EndPiece
+				results.append(_record_goal_result(other_slot, op, GoalOutcome.COOP_CLEAR))
 		return results
 	if winner_slot < 0:
 		var chosen: int = resolve_tie_breaker(valid_candidates)
@@ -429,6 +494,128 @@ func _evaluate_restart_votes() -> Dictionary:
 		execute_full_match_restart(true)
 		return {"triggered": true, "votes": yes_count, "required": required, "clock_reset": rules.vote_restart_resets_clock}
 	return {"triggered": false, "votes": yes_count, "required": required}
+
+
+func activate_checkpoint(slot: int, pos: Vector2) -> Dictionary:
+	var ps: PlayerSessionState = get_player(slot)
+	if ps == null:
+		return {"activated": false}
+	var zone_id: String = zones.resolve_zone_for_pos(pos)
+	ps.has_personal_checkpoint = true
+	ps.personal_checkpoint_pos = pos
+	ps.personal_checkpoint_zone = zone_id
+	if rules.mode == MultiplayerRulesConfig.Mode.COOP:
+		coop_checkpoint_active = true
+		coop_checkpoint_pos = pos
+		coop_checkpoint_zone = zone_id
+	return {"activated": true, "zone_id": zone_id, "shared": rules.mode == MultiplayerRulesConfig.Mode.COOP}
+
+
+func is_coop_team_wipe() -> bool:
+	if rules.mode != MultiplayerRulesConfig.Mode.COOP:
+		return false
+	var has_active: bool = false
+	for slot: int in players:
+		var ps: PlayerSessionState = players[slot]
+		if ps != null and ps.connected and not ps.forfeited:
+			has_active = true
+			if ps.alive:
+				return false
+	return has_active
+
+
+func get_coop_respawn_options(slot: int, teammate_positions: Dictionary = {}) -> Array[Dictionary]:
+	var options: Array[Dictionary] = [{"option": CoopRespawnOption.START, "zone_id": "MAIN"}]
+	var ps: PlayerSessionState = get_player(slot)
+	var has_cp: bool = coop_checkpoint_active or (ps != null and ps.has_personal_checkpoint)
+	if has_cp:
+		var cp_zone: String = coop_checkpoint_zone if coop_checkpoint_active else ps.personal_checkpoint_zone
+		var cp_pos: Vector2 = coop_checkpoint_pos if coop_checkpoint_active else ps.personal_checkpoint_pos
+		options.append({"option": CoopRespawnOption.CHECKPOINT, "zone_id": cp_zone, "pos": cp_pos})
+	for other_slot: int in players:
+		if int(other_slot) == slot:
+			continue
+		var mate: PlayerSessionState = players[other_slot]
+		if mate != null and mate.connected and not mate.forfeited and mate.alive and mate.swallowed_by_yoshi_slot < 0:
+			var mpos: Vector2 = teammate_positions.get(int(other_slot), Vector2.ZERO) as Vector2
+			options.append({
+				"option": CoopRespawnOption.TEAMMATE,
+				"teammate_slot": int(other_slot),
+				"zone_id": mate.zone_id,
+				"pos": mpos,
+			})
+	return options
+
+
+func resolve_coop_respawn(
+	slot: int,
+	option: CoopRespawnOption,
+	target_teammate_slot: int = -1,
+	start_pos: Vector2 = Vector2.ZERO,
+	teammate_positions: Dictionary = {},
+) -> Dictionary:
+	var ps: PlayerSessionState = get_player(slot)
+	if ps == null or ps.forfeited:
+		return {"respawned": false}
+	var dest_zone: String = "MAIN"
+	var dest_pos: Vector2 = start_pos
+	var resolved_opt: CoopRespawnOption = option
+	var fallback: bool = false
+
+	if option == CoopRespawnOption.TEAMMATE:
+		var mate: PlayerSessionState = get_player(target_teammate_slot)
+		if mate != null and mate.connected and not mate.forfeited and mate.alive and mate.swallowed_by_yoshi_slot < 0:
+			dest_zone = mate.zone_id
+			var base_pos: Vector2 = teammate_positions.get(target_teammate_slot, start_pos) as Vector2
+			dest_pos = base_pos + Vector2(0.0, -16.0)
+			ps.grant_coop_warp_protection(rules)
+		else:
+			fallback = true
+			resolved_opt = CoopRespawnOption.CHECKPOINT if coop_checkpoint_active else CoopRespawnOption.START
+	if resolved_opt == CoopRespawnOption.CHECKPOINT:
+		if coop_checkpoint_active:
+			dest_zone = coop_checkpoint_zone
+			dest_pos = coop_checkpoint_pos
+		elif ps.has_personal_checkpoint:
+			dest_zone = ps.personal_checkpoint_zone
+			dest_pos = ps.personal_checkpoint_pos
+		else:
+			resolved_opt = CoopRespawnOption.START
+		ps.grant_respawn_protection(rules)
+	elif resolved_opt == CoopRespawnOption.START:
+		dest_zone = "MAIN"
+		dest_pos = start_pos
+		ps.grant_respawn_protection(rules)
+
+	ps.alive = true
+	ps.powerup = Scr.cs_small
+	ps.mount = PlayerSessionState.MountType.NONE
+	ps.warp_phase = PlayerSessionState.WarpPhase.NONE
+	ps.input_lock_mask = PlayerSessionState.LOCK_NONE
+	ps.zone_id = dest_zone
+	var zone_res: Dictionary = zones.set_player_zone(slot, dest_zone)
+	return {
+		"respawned": true,
+		"option": resolved_opt,
+		"fallback": fallback,
+		"zone_id": dest_zone,
+		"pos": dest_pos,
+		"zone_result": zone_res,
+	}
+
+
+func resolve_coop_team_wipe(start_pos: Vector2 = Vector2.ZERO) -> Dictionary:
+	var opt: CoopRespawnOption = (
+		CoopRespawnOption.CHECKPOINT if coop_checkpoint_active else CoopRespawnOption.START
+	)
+	var respawned_slots: Array[int] = []
+	for slot: int in players:
+		var ps: PlayerSessionState = players[slot]
+		if ps != null and ps.connected and not ps.forfeited:
+			var res: Dictionary = resolve_coop_respawn(int(slot), opt, -1, start_pos)
+			if bool(res.get("respawned", false)):
+				respawned_slots.append(int(slot))
+	return {"respawned_slots": respawned_slots, "option": opt}
 
 
 func _build_random_slot_order(seed_val: int) -> void:

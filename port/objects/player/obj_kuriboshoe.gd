@@ -54,6 +54,12 @@ func _create() -> void:
 	golpe_count = 0.0
 	count_audio = 0.0
 	jump = 0.0
+	if owner_player != null and PlayerRegistry.mount_change_handler.is_valid():
+		var m_kind: PlayerSessionState.MountType = (
+			PlayerSessionState.MountType.DRY_BONES if object_index == A.obj_kuribo_drybones
+			else PlayerSessionState.MountType.SHOE
+		)
+		PlayerRegistry.mount_change_handler.call(owner_player, m_kind, true, false)
 
 
 # from objects/obj_kuriboshoe/Destroy_0.gml
@@ -63,6 +69,12 @@ func _destroy() -> void:
 	if m != null:
 		m.holding = 0.0
 		m.visible = true
+		if PlayerRegistry.mount_change_handler.is_valid():
+			var m_kind: PlayerSessionState.MountType = (
+				PlayerSessionState.MountType.DRY_BONES if object_index == A.obj_kuribo_drybones
+				else PlayerSessionState.MountType.SHOE
+			)
+			PlayerRegistry.mount_change_handler.call(m, m_kind, false, false)
 
 
 # from objects/obj_kuriboshoe/Step_2.gml
@@ -252,7 +264,8 @@ func _alarm_1() -> void:
 
 # from objects/obj_kuriboshoe/Alarm_2.gml
 func _alarm_2() -> void:
-	if GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).state == 1.0:
+	var m: PlayerBase = _resolve_owner()
+	if m != null and m.state == 1.0:
 		GM.audio_play_sound(A.snd_kuriboshoe_steps, 0.0, false)
 		alarm[0] = 30.0
 	else:
@@ -270,8 +283,9 @@ func _user_0() -> void:
 	for inst in GM.with_list(GM.instance_create(x, y, A.obj_getshoe)):
 		if self.object_index == A.obj_kuriboshoe2:
 			inst.bota = 2.0
-		if GM.instance_exists(A.obj_mario):
-			inst.dir = GM.instance_find(A.obj_mario, 0).direct
+		var owner_m: PlayerBase = _resolve_owner()
+		if owner_m != null:
+			inst.dir = owner_m.direct
 		elif GM.instance_exists(A.obj_frozenmario):
 			inst.dir = GM.instance_find(A.obj_frozenmario, 0).direct
 		while inst.collision_rectangle(inst.bbox_right, (inst.bbox_top + 4.0), inst.bbox_right, (inst.bbox_bottom - 4.0), A.obj_solid, true, false) != null:
@@ -282,8 +296,9 @@ func _user_0() -> void:
 			inst.x -= 1.0
 		while inst.collision_rectangle(inst.bbox_left, (inst.bbox_top + 4.0), inst.bbox_left, (inst.bbox_bottom - 4.0), A.obj_physicssolid, true, false) != null:
 			inst.x += 1.0
-	for inst in GM.with_list(A.obj_mario):
-		inst.visible = true
+	var owner_m2: PlayerBase = _resolve_owner()
+	if owner_m2 != null:
+		owner_m2.visible = true
 	instance_destroy()
 
 
@@ -302,16 +317,17 @@ func _user_5() -> void:
 	else:
 		imdead.sprite_index = A.spr_bota_deads
 	imdead.image_index = 0.0
-	var m = GM.instance_find(A.obj_mario, 0)
-	if m.hspeed == 0.0:
-		if (m.bbox_left + (m.bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
+	var m: PlayerBase = _resolve_owner()
+	if m != null:
+		if m.hspeed == 0.0:
+			if (m.bbox_left + (m.bbox_right / 2.0)) < (bbox_left + (bbox_right / 2.0)):
+				imdead.hspeed = 1.0
+			elif (m.bbox_left + (m.bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
+				imdead.hspeed = -1.0
+		elif m.hspeed > 0.0:
 			imdead.hspeed = 1.0
-		elif (m.bbox_left + (m.bbox_right / 2.0)) > (bbox_left + (bbox_right / 2.0)):
+		elif m.hspeed < 0.0:
 			imdead.hspeed = -1.0
-	elif m.hspeed > 0.0:
-		imdead.hspeed = 1.0
-	elif m.hspeed < 0.0:
-		imdead.hspeed = -1.0
 	instance_destroy()
 
 
@@ -319,8 +335,8 @@ func _user_5() -> void:
 func _gm_draw() -> void:
 	var sprite_mega  # 局部变量提升（GML 的 var 是函数作用域）
 	var valor  # 局部变量提升（GML 的 var 是函数作用域）
-	if GM.instance_exists(A.obj_mario):
-		var m = GM.instance_find(A.obj_mario, 0)
+	var m: PlayerBase = _resolve_owner()
+	if m != null:
 		direct = m.direct
 		if G.powerup == Scr.cs_mega:
 			valor = 32.0
@@ -333,11 +349,10 @@ func _gm_draw() -> void:
 			sprite_mega = sprite_index
 		GM.draw_sprite_ext(m_sprite, m_subimagen, x, ((y - valor) - offset), m.direct, 1.0, 0.0, GM.c_white, m.image_alpha)
 		GM.draw_sprite_ext(sprite_mega, image_index, x, (y - offset), m.direct, 1.0, 0.0, GM.c_white, 1.0)
-		if GM.instance_exists(A.obj_invincibility) and G.effect_star == 1.0:
-			var inv = GM.instance_find(A.obj_invincibility, 0)
+		if m.has_star() and G.effect_star == 1.0:
 			GM.shader_set(A.sha_blendreplace)
-			GM.draw_sprite_ext(m_sprite, m_subimagen, x, ((y - valor) - offset), m.direct, 1.0, 0.0, m.blend_star, inv.flashAlpha)
-			GM.draw_sprite_ext(sprite_mega, image_index, x, (y - offset), m.direct, 1.0, 0.0, m.blend_star, inv.flashAlpha)
+			GM.draw_sprite_ext(m_sprite, m_subimagen, x, ((y - valor) - offset), m.direct, 1.0, 0.0, m.blend_star, 1.0)
+			GM.draw_sprite_ext(sprite_mega, image_index, x, (y - offset), m.direct, 1.0, 0.0, m.blend_star, 1.0)
 			GM.shader_reset()
 	elif GM.instance_exists(A.obj_player_goal_smb3):
 		var g3 = GM.instance_find(A.obj_player_goal_smb3, 0)

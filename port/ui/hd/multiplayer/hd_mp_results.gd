@@ -39,7 +39,9 @@ func set_results(results: Dictionary, is_authority: bool) -> void:
 	var font: Font = HdUiFonts.for_locale()
 	var winner_slot: int = int(results.get("winner_slot", -1))
 	var slots_meta: Dictionary = results.get("slots", {})
-	if winner_slot >= 0:
+	if bool(results.get("coop_team_cleared", false)):
+		_winner_lbl.text = Locale.tr_key(&"mp.results.coop_clear_banner")
+	elif winner_slot >= 0:
 		var w_info: Dictionary = slots_meta.get(str(winner_slot), {})
 		var w_name: String = "P%d %s" % [winner_slot + 1, str(w_info.get("player_name", "Player"))]
 		_winner_lbl.text = Locale.tr_key(&"mp.results.winner_banner") % w_name
@@ -251,5 +253,7 @@ func _outcome_text(outcome: int, forfeited: bool) -> String:
 			return Locale.tr_key(&"mp.results.outcome_late_touch")
 		MatchRoomState.GoalOutcome.EARLY_SETTLEMENT:
 			return Locale.tr_key(&"mp.results.outcome_early")
+		MatchRoomState.GoalOutcome.COOP_CLEAR:
+			return Locale.tr_key(&"mp.results.outcome_coop_clear")
 		_:
 			return Locale.tr_key(&"mp.results.outcome_dnf")

@@ -8,6 +8,7 @@ enum ClearConditionKind {
 	COUNT_COLLECT_COINS,
 	STATE_POWERUP,
 	STATE_HOLDING_ITEM,
+	STATE_MOUNT,
 }
 
 var keys: Array[Dictionary] = []
@@ -20,7 +21,9 @@ var condition_target_count: int = 0
 var condition_current_count: int = 0
 var condition_required_powerup: float = Scr.cs_small
 var condition_required_item: String = ""
+var condition_required_mount: PlayerSessionState.MountType = PlayerSessionState.MountType.NONE
 var goal_qualified_slot: int = -1
+var coop_condition_completed: bool = false
 
 var _next_key_id: int = 1
 
@@ -155,6 +158,14 @@ func configure_state_condition(kind: ClearConditionKind, req_powerup: float, req
 	condition_required_powerup = req_powerup
 	condition_required_item = req_item
 	goal_qualified_slot = -1
+	coop_condition_completed = false
+
+
+func configure_mount_condition(req_mount: PlayerSessionState.MountType) -> void:
+	condition_kind = ClearConditionKind.STATE_MOUNT
+	condition_required_mount = req_mount
+	goal_qualified_slot = -1
+	coop_condition_completed = false
 
 
 func record_condition_progress(
@@ -171,7 +182,12 @@ func record_condition_progress(
 		return {"qualified_slot": goal_qualified_slot, "awarded_now": false}
 	condition_current_count = mini(condition_target_count, condition_current_count + maxi(0, delta))
 	var awarded_now: bool = false
-	if condition_current_count >= condition_target_count and goal_qualified_slot == -1:
+	var coop_now: bool = false
+	if rules.mode == MultiplayerRulesConfig.Mode.COOP:
+		if condition_current_count >= condition_target_count and not coop_condition_completed:
+			coop_condition_completed = true
+			coop_now = true
+	elif condition_current_count >= condition_target_count and goal_qualified_slot == -1:
 		if not is_environment or rules.env_kill_awards_clear_condition:
 			if actor_slot >= 0:
 				goal_qualified_slot = actor_slot
@@ -181,6 +197,8 @@ func record_condition_progress(
 		"target_count": condition_target_count,
 		"qualified_slot": goal_qualified_slot,
 		"awarded_now": awarded_now,
+		"coop_completed": coop_condition_completed,
+		"coop_completed_now": coop_now,
 	}
 
 
@@ -198,16 +216,22 @@ func clear_black_flag_on_death(slot: int) -> bool:
 	return false
 
 
-func is_slot_goal_qualified(slot: int, session: PlayerSessionState) -> bool:
+func is_slot_goal_qualified(
+	slot: int, session: PlayerSessionState, rules: MultiplayerRulesConfig = null
+) -> bool:
 	match condition_kind:
 		ClearConditionKind.NONE:
 			return true
 		ClearConditionKind.COUNT_DEFEAT_ENEMIES, ClearConditionKind.COUNT_COLLECT_COINS:
+			if (rules != null and rules.mode == MultiplayerRulesConfig.Mode.COOP) or coop_condition_completed:
+				return coop_condition_completed
 			return goal_qualified_slot == slot
 		ClearConditionKind.STATE_POWERUP:
 			return session != null and session.powerup == condition_required_powerup
 		ClearConditionKind.STATE_HOLDING_ITEM:
 			return session != null and session.held_item_kind == condition_required_item
+		ClearConditionKind.STATE_MOUNT:
+			return session != null and session.mount == condition_required_mount
 	return false
 
 
@@ -217,6 +241,7 @@ func reset_full_match() -> void:
 	pink_coins_collected_mask = 0
 	condition_current_count = 0
 	goal_qualified_slot = -1
+	coop_condition_completed = false
 
 
 func _pink_coin_count() -> int:

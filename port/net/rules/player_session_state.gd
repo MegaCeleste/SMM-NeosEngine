@@ -10,6 +10,8 @@ const LOCK_TRANSFORM: int = 1 << 0
 const LOCK_WARP: int = 1 << 1
 const LOCK_COUNTDOWN: int = 1 << 2
 const LOCK_POST_WIN: int = 1 << 3
+const LOCK_GRABBED: int = 1 << 4
+const LOCK_SWALLOWED: int = 1 << 5
 
 var slot_index: int = 0
 var peer_id: int = 0
@@ -49,6 +51,12 @@ var mount_owner_slot: int = -1
 var grabbed_by_slot: int = -1
 var holding_player_slot: int = -1
 var held_item_kind: String = ""
+var grab_struggle_flips: int = 0
+var grab_struggle_last_dir: int = 0
+var grab_cooldown_ticks: int = 0
+var swallowed_by_yoshi_slot: int = -1
+var yoshi_swallowed_slot: int = -1
+var yoshi_swallow_ticks: int = 0
 
 
 func step_tick() -> void:
@@ -64,6 +72,10 @@ func step_tick() -> void:
 		coop_warp_protection_ticks -= 1
 	if warp_ticks_remaining > 0:
 		warp_ticks_remaining -= 1
+	if grab_cooldown_ticks > 0:
+		grab_cooldown_ticks -= 1
+	if yoshi_swallow_ticks > 0:
+		yoshi_swallow_ticks -= 1
 
 
 func grant_exit_protection(
@@ -81,6 +93,10 @@ func grant_respawn_protection(rules: MultiplayerRulesConfig) -> void:
 	respawn_protection_ticks = rules.respawn_protection_ticks
 
 
+func grant_coop_warp_protection(rules: MultiplayerRulesConfig) -> void:
+	coop_warp_protection_ticks = rules.coop_warp_protection_ticks
+
+
 func evaluate_hazard(hazard_bit: int, rules: MultiplayerRulesConfig) -> Dictionary:
 	if star_invincible_ticks > 0 and hazard_bit != MultiplayerRulesConfig.HAZARD_LAVA:
 		if hazard_bit != MultiplayerRulesConfig.HAZARD_CRUSH:
@@ -94,6 +110,8 @@ func evaluate_hazard(hazard_bit: int, rules: MultiplayerRulesConfig) -> Dictiona
 			return {"blocked": true, "reason": "damage_blink"}
 	if respawn_protection_ticks > 0 and (rules.respawn_protection_hazard_mask & hazard_bit) != 0:
 		return {"blocked": true, "reason": "respawn_protection"}
+	if coop_warp_protection_ticks > 0 and (rules.coop_warp_protection_hazard_mask & hazard_bit) != 0:
+		return {"blocked": true, "reason": "coop_warp_protection"}
 	if exit_protection_ticks > 0 and (rules.exit_protection_hazard_mask & hazard_bit) != 0:
 		return {"blocked": true, "reason": "exit_protection"}
 	return {"blocked": false, "reason": "vulnerable"}
@@ -122,3 +140,9 @@ func reset_for_full_match(spawn_zone: String = "MAIN") -> void:
 	grabbed_by_slot = -1
 	holding_player_slot = -1
 	held_item_kind = ""
+	grab_struggle_flips = 0
+	grab_struggle_last_dir = 0
+	grab_cooldown_ticks = 0
+	swallowed_by_yoshi_slot = -1
+	yoshi_swallowed_slot = -1
+	yoshi_swallow_ticks = 0

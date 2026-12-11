@@ -18,7 +18,9 @@ func _create() -> void:
 
 # from objects/obj_yoshi_red/Other_10.gml
 func _user_0() -> void:
-	var mario = GM.instance_find(A.obj_mario, 0)
+	var mario: PlayerBase = _resolve_owner()
+	if mario == null:
+		return
 	if mario.isduck == 1.0:
 		locked = 2.0
 		if G.powerup != Scr.cs_fire:

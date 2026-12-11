@@ -39,6 +39,7 @@ var follow = null
 var sprite_wings = null  # 仅子类（obj_yoshi_blue / obj_yoshi_red）赋值
 var owner_player: PlayerBase = null
 var owner_slot: int = 0
+var swallowed_player: PlayerBase = null
 
 
 func _init() -> void:
@@ -106,6 +107,8 @@ func _create() -> void:
 	s_yoshi_fm = A.spr_yoshi_fm
 	s_yoshi = A.spr_yoshi
 	s_yoshi_fm_jump = A.spr_yoshi_fm_jump
+	if owner_player != null and PlayerRegistry.mount_change_handler.is_valid():
+		PlayerRegistry.mount_change_handler.call(owner_player, PlayerSessionState.MountType.YOSHI, true, false)
 
 
 # from objects/obj_yoshi2/Destroy_0.gml
@@ -113,11 +116,15 @@ func _destroy() -> void:
 	G.yoshi = 0.0
 	GM.audio_stop_sound(A.snd_yoshi_lick)
 	for inst in GM.with_list(A.obj_tongue):
-		inst.instance_destroy()
+		if int(inst.get("owner_slot")) == owner_slot:
+			inst.instance_destroy()
+	spit_swallowed_player()
 	var mario: PlayerBase = _resolve_owner()
 	if mario != null:
 		mario.holding = 0.0
 		mario.visible = true
+		if PlayerRegistry.mount_change_handler.is_valid():
+			PlayerRegistry.mount_change_handler.call(mario, PlayerSessionState.MountType.YOSHI, false, false)
 
 
 # from objects/obj_yoshi2/Step_2.gml
@@ -138,8 +145,19 @@ func _step_end() -> void:
 		y = (mario.y + 16.0)
 		mario.visible = false
 		mario.holding = 3.0
+		if swallowed_player != null:
+			if not is_instance_valid(swallowed_player) or swallowed_player._destroyed:
+				swallowed_player = null
+			else:
+				swallowed_player.x = x
+				swallowed_player.y = y - 8.0
+				swallowed_player.hspeed = 0.0
+				swallowed_player.vspeed = 0.0
+				swallowed_player.visible = false
 		if mario.input_pressed(PlayerInputFrame.Action.RUN_GRAB) and licking == 0.0 and mario.disablecontrols == 0.0 and turning == 0.0:
-			if mouthholder == null and color != 1.0:
+			if swallowed_player != null:
+				spit_swallowed_player()
+			elif mouthholder == null and color != 1.0:
 				if not GM.audio_is_playing(A.snd_yoshi_lick):
 					GM.audio_play_sound(A.snd_yoshi_lick, 0.0, false)
 				licking = 1.0
@@ -285,8 +303,7 @@ func _step_end() -> void:
 						image_index = 0.0
 					else:
 						image_index = 1.0
-	if GM.instance_exists(A.obj_mario):
-		mario = GM.instance_find(A.obj_mario, 0)
+	if mario != null:
 		x = mario.x
 		y = (mario.y + 16.0)
 		if licking > 0.5:
@@ -311,23 +328,24 @@ func _step_end() -> void:
 			myy = 0.0
 	else:
 		myy = 0.0
-	if color == 2.0:
-		if GM.instance_exists(A.obj_mario):
-			mario = GM.instance_find(A.obj_mario, 0)
-			if mario.state == 1.0 or mario.state == 2.0 or flutter == 1.0:
-				if GM.instance_exists(A.obj_levelmanager):
-					flyanim = GM.instance_find(A.obj_levelmanager, 0).anim
-				else:
-					flyanim = -1.0
+	if color == 2.0 and mario != null:
+		if mario.state == 1.0 or mario.state == 2.0 or flutter == 1.0:
+			if GM.instance_exists(A.obj_levelmanager):
+				flyanim = GM.instance_find(A.obj_levelmanager, 0).anim
 			else:
 				flyanim = -1.0
+		else:
+			flyanim = -1.0
 	# endregion
 
 
 # from objects/obj_yoshi2/Alarm_0.gml
 func _alarm_0() -> void:
 	anim = 1.0
-	GM.instance_create(x, y, A.obj_tongue)
+	var tongue: GMObject = GM.instance_create(x, y, A.obj_tongue_blue if color == 2.0 else A.obj_tongue)
+	if tongue != null:
+		tongue.set("owner_yoshi", self)
+		tongue.set("owner_slot", owner_slot)
 
 
 # from objects/obj_yoshi2/Alarm_1.gml
@@ -359,7 +377,9 @@ func _user_0() -> void:
 	if mouthholder == null or mouthholder == GM.noone:
 		return
 	var vall: float
-	var mario: PlayerBase = GM.instance_find(A.obj_mario, 0) as PlayerBase
+	var mario: PlayerBase = _resolve_owner()
+	if mario == null:
+		return
 	# mouthsprite 为 noone（null）时 sprite_index 取 -4（原版 sprite_index = noone）
 	var ms: int = GM.noone if mouthsprite == null else int(mouthsprite)
 	GM.audio_play_sound(A.snd_yoshi_spit, 0.0, false)
@@ -542,8 +562,8 @@ func _user_1() -> void:
 
 # from objects/obj_yoshi2/Other_12.gml
 func _user_2() -> void:
-	if GM.instance_exists(A.obj_mario):
-		var mario = GM.instance_find(A.obj_mario, 0)
+	var mario: PlayerBase = _resolve_owner()
+	if mario != null:
 		if licking == 1.0:
 			sprite_mario = Scr.scr_mario_yoshi_atack(self)
 			index_mario = image_index
@@ -559,16 +579,18 @@ func _user_2() -> void:
 			index_mario = image_index
 			x_mario = (GM.gm_round(x) + mario.shake)
 			y_mario = (GM.gm_round(y) - f)
-		GM.draw_sprite_ext(sprite_mario, index_mario, x_mario, y_mario, GM.instance_find(A.obj_yoshi2, 0).direct, 1.0, 0.0, GM.c_white, mario.image_alpha)
-		if GM.instance_exists(A.obj_invincibility) and G.effect_star == 1.0:
+		GM.draw_sprite_ext(sprite_mario, index_mario, x_mario, y_mario, direct, 1.0, 0.0, GM.c_white, mario.image_alpha)
+		if mario.has_star() and G.effect_star == 1.0:
 			GM.shader_set(A.sha_blendreplace)
-			GM.draw_sprite_ext(sprite_mario, index_mario, x_mario, y_mario, GM.instance_find(A.obj_yoshi2, 0).direct, 1.0, 0.0, mario.blend_star, GM.instance_find(A.obj_invincibility, 0).flashAlpha)
+			GM.draw_sprite_ext(sprite_mario, index_mario, x_mario, y_mario, direct, 1.0, 0.0, mario.blend_star, 1.0)
 			GM.shader_reset()
 
 
 # from objects/obj_yoshi2/Other_13.gml
 func _user_3() -> void:
-	stateprev = GM.instance_find(A.obj_mario, 0).state
+	var mario: PlayerBase = _resolve_owner()
+	if mario != null:
+		stateprev = mario.state
 
 
 # from objects/obj_yoshi2/Other_25.gml
@@ -578,8 +600,8 @@ func _user_15() -> void:
 
 # from objects/obj_yoshi2/Draw_0.gml
 func _gm_draw() -> void:
-	if GM.instance_exists(A.obj_mario):
-		var mario = GM.instance_find(A.obj_mario, 0)
+	var mario: PlayerBase = _resolve_owner()
+	if mario != null:
 		var offsety: float
 		if turning != 0.0:
 			_user_2()
@@ -593,3 +615,29 @@ func _gm_draw() -> void:
 			offsety = 0.0
 		if color == 2.0:
 			GM.draw_sprite_ext(sprite_wings, flyanim, (GM.gm_round(x) + mario.shake - 6.0 * direct), GM.gm_round(y) - 22.0 + offsety, direct, 1.0, 0.0, GM.c_white, 1.0)
+
+
+func spit_swallowed_player() -> void:
+	if swallowed_player == null:
+		return
+	var victim: PlayerBase = swallowed_player
+	swallowed_player = null
+	var dir_x: float = float(direct) if direct != null else 1.0
+	var vel: Vector2 = Vector2(dir_x * 4.0, -1.5)
+	var owner: PlayerBase = _resolve_owner()
+	if owner != null and PlayerRegistry.yoshi_spit_handler.is_valid():
+		var auth_res: Dictionary = PlayerRegistry.yoshi_spit_handler.call(owner, dir_x)
+		if bool(auth_res.get("spit", false)):
+			vel = auth_res.get("velocity", vel) as Vector2
+	if is_instance_valid(victim) and not victim._destroyed:
+		victim.swallowed_by_yoshi = null
+		victim.visible = true
+		victim.x = x + dir_x * 12.0
+		victim.y = y - 16.0
+		victim.hspeed = vel.x
+		victim.vspeed = vel.y
+		victim.grab_cooldown = 20
+	licking = 1.0
+	alarm[2] = 5.0
+	anim = 0.0
+	GM.audio_play_sound(A.snd_yoshi_spit, 0.0, false)

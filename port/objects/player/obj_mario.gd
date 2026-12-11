@@ -17,6 +17,12 @@ var player_state: PlayerState:
 	get: return G.session.state_for_slot(player_slot)
 
 var transform_visual: TransformVisual
+var held_player: PlayerBase = null
+var grabbed_by_player: PlayerBase = null
+var swallowed_by_yoshi: GMObject = null
+var grab_cooldown: int = 0
+var struggle_flips: int = 0
+var struggle_last_dir: int = 0
 
 var pmeter: Variant = null
 var jumping: Variant = null  # Written by the spring collision event.
@@ -369,6 +375,7 @@ func _initialize_nsmbu() -> void:
 
 # from objects/obj_mario/Destroy_0.gml
 func _destroy() -> void:
+	PlayerHolding.release_all_for(self)
 	stop_player_sounds()
 	if GM.instance_exists(A.obj_shake_mario):
 		for inst in GM.with_list(A.obj_shake_mario):
@@ -379,6 +386,19 @@ func _destroy() -> void:
 func _step() -> void:
 	if transform_visual != null:
 		return
+	if grab_cooldown > 0:
+		grab_cooldown -= 1
+	if grabbed_by_player != null:
+		if not is_instance_valid(grabbed_by_player) or grabbed_by_player._destroyed:
+			grabbed_by_player = null
+		else:
+			return
+	if swallowed_by_yoshi != null:
+		if not is_instance_valid(swallowed_by_yoshi) or swallowed_by_yoshi._destroyed:
+			swallowed_by_yoshi = null
+			visible = true
+		else:
+			return
 	var nsmbu_profile: bool = _controller_profile() == ControllerProfile.NSMBU
 	if not nsmbu_profile and G.pp != 0.0:
 		return
@@ -411,6 +431,8 @@ func _step() -> void:
 		_growth_needs_headroom = _growth_ceiling_blocked()
 		if _growth_needs_headroom:
 			isduck = 1.0
+	if PlayerRegistry.is_multi_player_active():
+		_step_multiplayer_player_interactions()
 	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.player_stomp_handler.is_valid():
 		_check_multiplayer_player_stomp()
 
@@ -4510,7 +4532,14 @@ func _gm_draw() -> void:
 	_last_drawn_pose.set_from_draw(
 		sprite_index, image_index, Vector2(draw_x, draw_y) - origin, Vector2(scale_x, scale_y)
 	)
+	var nsmbu_tinted: bool = false
+	if _controller_profile() == ControllerProfile.NSMBU:
+		nsmbu_tinted = NsmbuCharacterVisuals.apply_character_tint(int(player_state.character))
 	GM.draw_sprite_ext(sprite_index, image_index, draw_x, draw_y, scale_x, scale_y, 0.0, GM.c_white, image_alpha)
+	if nsmbu_tinted:
+		GM.reset_palette_tint()
+	if PlayerRegistry.is_multi_player_active():
+		NsmbuCharacterVisuals.draw_overhead_badge(draw_x, bbox_top, player_slot)
 	var star_inst: GMObject = _owned_star()
 	if star_inst != null and G.effect_star == 1.0:
 		GM.shader_set(A.sha_blendreplace)
@@ -4659,10 +4688,41 @@ func _check_multiplayer_player_stomp() -> void:
 			continue
 		if bbox_bottom <= other_p.bbox_top + 10.0:
 			if bool(PlayerRegistry.player_stomp_handler.call(self, other_p)):
+				_knockoff_player_mount(other_p)
 				bounce_after_stomp()
 				vspeed = -3.5
 				y = other_p.bbox_top - (bbox_bottom - y) - 1.0
 				break
+
+
+func _step_multiplayer_player_interactions() -> void:
+	if held_player != null:
+		PlayerHolding.step_held_player(self)
+		return
+	if G.apariencia == Scr.SMB or disablecontrols != 0.0 or holding != 0.0:
+		return
+	if not (input_down(InputAction.RUN_GRAB) and input_pressed(InputAction.SECONDARY_JUMP)):
+		return
+	for other_p: PlayerBase in PlayerRegistry.overlapping_players(
+		bbox_left - 6.0, bbox_top, bbox_right + 6.0, bbox_bottom
+	):
+		if other_p == self or other_p.player_slot == player_slot:
+			continue
+		if PlayerHolding.begin_player_grab(self, other_p, G.apariencia):
+			break
+
+
+func _knockoff_player_mount(target: PlayerBase) -> void:
+	if target == null:
+		return
+	for yoshi_inst: GMObject in GM.with_list(A.obj_yoshi2):
+		if int(yoshi_inst.get("owner_slot")) == target.player_slot:
+			yoshi_inst.event_user(1)
+			return
+	for shoe_inst: GMObject in GM.with_list(A.obj_kuriboshoe):
+		if int(shoe_inst.get("owner_slot")) == target.player_slot:
+			shoe_inst.event_user(0)
+			return
 
 
 func _legacy_input_key(action: PlayerInputFrame.Action) -> int:

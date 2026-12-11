@@ -20,6 +20,12 @@ static var pswitch_trigger_handler: Callable = Callable()
 static var tile_broken_handler: Callable = Callable()
 static var block_dispense_handler: Callable = Callable()
 static var powerup_collect_handler: Callable = Callable()
+static var player_grab_handler: Callable = Callable()
+static var player_throw_handler: Callable = Callable()
+static var player_struggle_handler: Callable = Callable()
+static var yoshi_swallow_handler: Callable = Callable()
+static var yoshi_spit_handler: Callable = Callable()
+static var mount_change_handler: Callable = Callable()
 
 
 static func reset_multiplayer_state() -> void:
@@ -41,6 +47,12 @@ static func reset_multiplayer_state() -> void:
 	tile_broken_handler = Callable()
 	block_dispense_handler = Callable()
 	powerup_collect_handler = Callable()
+	player_grab_handler = Callable()
+	player_throw_handler = Callable()
+	player_struggle_handler = Callable()
+	yoshi_swallow_handler = Callable()
+	yoshi_spit_handler = Callable()
+	mount_change_handler = Callable()
 	G.session.clear_active_player_stack()
 
 

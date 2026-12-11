@@ -1206,6 +1206,14 @@ func shader_reset() -> void:
 	renderer.shader_reset()
 
 
+func set_palette_tint(primary: Color, secondary: Color, strength: float) -> void:
+	renderer.set_palette_tint(primary, secondary, strength)
+
+
+func reset_palette_tint() -> void:
+	renderer.reset_palette_tint()
+
+
 func shader_is_compiled(sh: float) -> bool:
 	return renderer.shader_is_compiled(sh)
 

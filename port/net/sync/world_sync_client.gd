@@ -77,6 +77,7 @@ func send_input(frame: PlayerInputFrame, client_tick: int) -> Error:
 		var predicted: Predictor.State = predictor.predict_input(_seq, client_tick, mask)
 		var st: Dictionary = states[local_player_net_id]
 		var sx: float = float(absi(int(st.sx))) / 256.0 * float(predicted.facing)
+		var visual: Dictionary = _player_visual_params(int(st.type), int(st.extra))
 		if presentation != null:
 			presentation.set_actor_track_override(
 				local_player_net_id,
@@ -84,7 +85,11 @@ func send_input(frame: PlayerInputFrame, client_tick: int) -> Error:
 				int(st.sprite),
 				float(st.frame) / 16.0,
 				Vector2(sx, float(st.sy) / 256.0),
-				(int(predicted.flags) & 1) != 0
+				(int(predicted.flags) & 1) != 0,
+				visual["tint_primary"] as Color,
+				visual["tint_secondary"] as Color,
+				float(visual["tint_strength"]),
+				visual["badge_color"] as Color
 			)
 	return err
 
@@ -120,6 +125,7 @@ func apply_snapshot(packet: PackedByteArray) -> bool:
 			var info: Dictionary = Codec.decode_player_extra(int(state.extra))
 			if int(info.slot) == local_slot:
 				local_player_net_id = id
+		var visual: Dictionary = _player_visual_params(int(state.type), int(state.extra))
 		presentation.push_actor_sample(
 			id,
 			decoded.tick,
@@ -127,7 +133,11 @@ func apply_snapshot(packet: PackedByteArray) -> bool:
 			state.sprite,
 			float(state.frame) / 16.0,
 			Vector2(float(state.sx) / 256.0, float(state.sy) / 256.0),
-			(int(state.flags) & 1) != 0
+			(int(state.flags) & 1) != 0,
+			visual["tint_primary"] as Color,
+			visual["tint_secondary"] as Color,
+			float(visual["tint_strength"]),
+			visual["badge_color"] as Color
 		)
 	states = next
 	latest_tick = decoded.tick
@@ -153,6 +163,7 @@ func apply_snapshot(packet: PackedByteArray) -> bool:
 			local_player_net_id
 		)
 		var sx: float = float(absi(int(local_st.sx))) / 256.0 * float(predictor.current_state.facing)
+		var local_vis: Dictionary = _player_visual_params(int(local_st.type), int(local_st.extra))
 		if presentation != null:
 			presentation.set_actor_track_override(
 				local_player_net_id,
@@ -160,7 +171,11 @@ func apply_snapshot(packet: PackedByteArray) -> bool:
 				int(local_st.sprite),
 				float(local_st.frame) / 16.0,
 				Vector2(sx, float(local_st.sy) / 256.0),
-				(int(predictor.current_state.flags) & 1) != 0
+				(int(predictor.current_state.flags) & 1) != 0,
+				local_vis["tint_primary"] as Color,
+				local_vis["tint_secondary"] as Color,
+				float(local_vis["tint_strength"]),
+				local_vis["badge_color"] as Color
 			)
 		local_reconciled.emit(rec)
 	_history[latest_tick] = states.duplicate(true)
@@ -255,3 +270,25 @@ static func sample_local_input_mask() -> int:
 	if GM.keyboard_check(int(G.lanzar_agarrar)):
 		mask |= 1 << PlayerInputFrame.Action.RUN_GRAB
 	return mask
+
+
+static func _player_visual_params(obj_type: int, extra: int) -> Dictionary:
+	if obj_type != A.obj_mario and obj_type != A.obj_marioU:
+		return {
+			"tint_primary": Color.WHITE,
+			"tint_secondary": Color.WHITE,
+			"tint_strength": 0.0,
+			"badge_color": Color.TRANSPARENT,
+		}
+	var info: Dictionary = Codec.decode_player_extra(extra)
+	var slot_idx: int = int(info.get("slot", 0))
+	var char_id: int = int(info.get("character", slot_idx))
+	var badge: Dictionary = NsmbuCharacterVisuals.badge_for_slot(slot_idx)
+	var pal: Dictionary = NsmbuCharacterVisuals.palette_for_character(char_id)
+	var strength: float = float(pal.get("strength", 0.0)) if obj_type == A.obj_marioU else 0.0
+	return {
+		"tint_primary": pal.get("primary", Color.WHITE) as Color,
+		"tint_secondary": pal.get("secondary", Color.WHITE) as Color,
+		"tint_strength": strength,
+		"badge_color": badge.get("color", Color.TRANSPARENT) as Color,
+	}

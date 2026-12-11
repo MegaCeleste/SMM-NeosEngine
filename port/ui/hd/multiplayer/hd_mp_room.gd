@@ -239,8 +239,9 @@ func _build_room_ui() -> void:
 	_rules_option.name = "RulesOption"
 	_rules_option.add_item("", 0)
 	_rules_option.add_item("", 1)
-	_rules_option.set_item_disabled(1, true)
-	_rules_option.item_selected.connect(func(_idx: int) -> void: rules_changed.emit("smb1_versus"))
+	_rules_option.item_selected.connect(func(idx: int) -> void:
+		rules_changed.emit("online_coop" if idx == 1 else "smb1_versus")
+	)
 	right_vbox.add_child(_rules_option)
 
 	_status_lbl = Label.new()
@@ -387,6 +388,8 @@ func _sync_authority_controls(snapshot: Dictionary, st: int) -> void:
 	)
 	_level_list.visible = _is_authority
 	_level_refresh_btn.visible = _is_authority
+	var active_profile: String = str(snapshot.get("rules_profile", "smb1_versus")).to_lower()
+	_rules_option.selected = 1 if active_profile.ends_with("coop") else 0
 	_rules_option.disabled = not _is_authority or st != NetSessionManager.State.LOBBY
 	_start_btn.visible = _is_authority
 	_start_btn.disabled = (
@@ -424,7 +427,7 @@ func _refresh_room_locale() -> void:
 	HdMpStyle.apply_font(_rules_lbl, font, 15)
 	_rules_option.add_theme_font_override("font", font)
 	_rules_option.set_item_text(0, Locale.tr_key(&"mp.mode.smb1_versus"))
-	_rules_option.set_item_text(1, Locale.tr_key(&"mp.mode.coop_m6_locked"))
+	_rules_option.set_item_text(1, Locale.tr_key(&"mp.mode.online_coop"))
 	HdMpStyle.apply_font(_status_lbl, font, 13, Color("#6b4a42"))
 	_start_btn.text = Locale.tr_key(&"mp.room.start_match")
 	HdMpStyle.style_button(_start_btn, true, font, 16)

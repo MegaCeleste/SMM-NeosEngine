@@ -17,6 +17,46 @@ var tongue1x: float = 0.0  # PORT: 原版只在 Step_2 赋值，没人用 variab
 var tongue2x: float = 0.0
 var tongue3x: float = 0.0
 var tongue4x: float = 0.0
+var owner_yoshi: GMObject = null
+var owner_slot: int = 0
+
+
+func _resolve_yoshi() -> GMObject:
+	if is_instance_valid(owner_yoshi) and not owner_yoshi._destroyed:
+		return owner_yoshi
+	for inst: GMObject in GM.with_list(A.obj_yoshi_blue):
+		if int(inst.get("owner_slot")) == owner_slot:
+			owner_yoshi = inst
+			return inst
+	return null
+
+
+func _try_swallow_multiplayer_player(y2: GMObject) -> bool:
+	if not PlayerRegistry.is_multi_player_active() or hunger > 0.5 or y2 == null:
+		return false
+	if y2.get("swallowed_player") != null:
+		return false
+	var rider: PlayerBase = PlayerRegistry.by_slot(owner_slot)
+	for victim: PlayerBase in PlayerRegistry.overlapping_players(x - 8.0, y - 10.0, x + 8.0, y + 10.0):
+		if victim == rider or victim.player_slot == owner_slot or victim.swallowed_by_yoshi != null:
+			continue
+		if PlayerRegistry.yoshi_swallow_handler.is_valid() and rider != null:
+			var auth_res: Dictionary = PlayerRegistry.yoshi_swallow_handler.call(rider, victim)
+			if not bool(auth_res.get("swallowed", false)):
+				continue
+		PlayerHolding.release_all_for(victim)
+		y2.set("swallowed_player", victim)
+		victim.swallowed_by_yoshi = y2
+		victim.visible = false
+		foodsprite = victim.sprite_index
+		foodindex = victim.image_index
+		direct_sprite = victim.direct if victim.direct != null else 1.0
+		foodoffset = 0.0
+		hunger = 1.0
+		ready_v = 1.0
+		alarm[0] = 8.0
+		return true
+	return false
 
 
 # from objects/obj_tongue_blue/Create_0.gml
@@ -37,8 +77,8 @@ func _create() -> void:
 
 # from objects/obj_tongue_blue/Step_2.gml
 func _step_end() -> void:
-	var y2 = GM.instance_find(A.obj_yoshi_blue, 0)  # PORT: obj_yoshi_blue.xxx 读取 → 第一个实例（第 16 条），先取到不带类型的局部变量
-	if GM.instance_exists(A.obj_mario) and GM.instance_exists(A.obj_yoshi_blue):
+	var y2: GMObject = _resolve_yoshi()
+	if y2 != null and PlayerRegistry.by_slot(owner_slot) != null:
 		if y2.sprite_index == A.spr_yoshi_lick:
 			tongue1x = ((y2.x - 3.0) + (19.0 * y2.direct))
 			tongue2x = ((t2 * y2.direct) + tongue1x)
@@ -66,6 +106,7 @@ func _step_end() -> void:
 			elif ready_v != 1.0:
 				ready_v = 1.0
 				alarm[0] = 8.0
+			_try_swallow_multiplayer_player(y2)
 		elif ready_v == 2.0:
 			if t2 != 0.0:
 				t2 -= 4.0
@@ -76,28 +117,25 @@ func _step_end() -> void:
 			if t5 != 0.0:
 				t5 -= 4.0
 			else:
-				for inst in GM.with_list(A.obj_yoshi_blue):
-					inst.alarm[1] = 5.0
+				y2.alarm[1] = 5.0
 				if hunger > 0.5:
 					if powerup != null:
 						GM.audio_play_sound(A.snd_yoshi_eat, 0.0, false)
-						for inst in GM.with_list(A.obj_yoshi_blue):
-							inst.powerup = powerup
+						y2.powerup = powerup
 						powerup = null
 					elif berry != null:
 						GM.audio_play_sound(A.snd_yoshi_eat, 0.0, false)
-						for inst in GM.with_list(A.obj_yoshi_blue):
-							inst.berry = berry
+						y2.berry = berry
 						berry = null
-					elif y2.mouthholder == null:
+					elif y2.mouthholder == null and y2.get("swallowed_player") == null:
 						GM.audio_play_sound(A.snd_yoshi_eat, 0.0, false)
 						GM.audio_play_sound(A.snd_coin, 0.0, false)
 						G.coins += 1.0
 				instance_destroy()
 	else:
-		for inst in GM.with_list(A.obj_yoshi_blue):
-			inst.licking = 0.0
-			inst.locked = 0.0
+		if y2 != null:
+			y2.licking = 0.0
+			y2.locked = 0.0
 		instance_destroy()
 
 
@@ -403,8 +441,10 @@ func _collision_obj_spring_land(other: GMObject) -> void:
 
 # from objects/obj_tongue_blue/Draw_0.gml
 func _gm_draw() -> void:
-	var y2 = GM.instance_find(A.obj_yoshi_blue, 0)  # PORT: 同 Step_2
-	if hunger > 0.5:
+	var y2: GMObject = _resolve_yoshi()
+	if y2 == null:
+		return
+	if hunger > 0.5 and foodsprite != null:
 		GM.draw_sprite_ext(foodsprite, foodindex, (((x + 3.0) + (3.0 * y2.direct)) - foodoffset), (y - 4.0), direct_sprite, 1.0, 0.0, GM.c_white, 1.0)
 	GM.draw_sprite_ext(A.spr_tongue, 1.0, ((tongue1x + 3.0) - (3.0 * y2.direct)), y, y2.direct, 1.0, 0.0, GM.c_white, 1.0)
 	GM.draw_sprite_ext(A.spr_tongue, 1.0, ((tongue2x + 3.0) - (3.0 * y2.direct)), y, y2.direct, 1.0, 0.0, GM.c_white, 1.0)

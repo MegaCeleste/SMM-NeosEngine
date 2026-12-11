@@ -19,6 +19,26 @@ void fragment() {
 	COLOR = vec4(v_col.rgb, v_col.a * texture(TEXTURE, UV).a);
 }
 """
+const _PALETTE_TINT_CODE: String = """shader_type canvas_item;
+uniform vec4 target_primary = vec4(1.0, 1.0, 1.0, 1.0);
+uniform vec4 target_secondary = vec4(1.0, 1.0, 1.0, 1.0);
+uniform float swap_strength = 0.0;
+void fragment() {
+	vec4 tex = texture(TEXTURE, UV) * COLOR;
+	if (swap_strength > 0.001 && tex.a > 0.01) {
+		if (tex.r > 0.42 && tex.r > tex.g * 1.35 && tex.r > tex.b * 1.35) {
+			float lum = clamp(tex.r, 0.25, 1.0);
+			vec3 swapped = target_primary.rgb * lum;
+			tex.rgb = mix(tex.rgb, swapped, swap_strength);
+		} else if (tex.b > 0.40 && tex.b > tex.r * 1.35 && tex.b > tex.g * 1.2) {
+			float lum = clamp(tex.b, 0.25, 1.0);
+			vec3 swapped = target_secondary.rgb * lum;
+			tex.rgb = mix(tex.rgb, swapped, swap_strength);
+		}
+	}
+	COLOR = tex;
+}
+"""
 const _SHOCKWAVE: Shader = preload("res://gm/shaders/shd_shockwave.gdshader")
 const _BLUR: Shader = preload("res://gm/shaders/Shader3.gdshader")
 const _SHOCK_UNIFORMS: Array[StringName] = [
@@ -75,6 +95,8 @@ var _ci_root: RID = RID()
 var _shader_on: bool = false
 var _shader_id: int = -1
 var _shader_materials: Dictionary[int, ShaderMaterial] = {}
+var _palette_tint_on: bool = false
+var _palette_tint_material: ShaderMaterial = null
 var _world_draw_order: int = 0
 
 
@@ -127,6 +149,8 @@ func dispose() -> void:
 			node.queue_free()
 	fonts.clear()
 	_shader_materials.clear()
+	_palette_tint_material = null
+	_palette_tint_on = false
 	_mat_blend.clear()
 	_compatibility = null
 	if _ci_world.is_valid():
@@ -742,6 +766,8 @@ func _current_material() -> RID:
 		return (_mat_blend[_blend_mode] as CanvasItemMaterial).get_rid()
 	if _shader_on:
 		return _shader_materials[_shader_id].get_rid()
+	if _palette_tint_on and _palette_tint_material != null:
+		return _palette_tint_material.get_rid()
 	return RID()
 
 
@@ -794,6 +820,29 @@ func shader_set(sh: float) -> void:
 func shader_reset() -> void:
 	if _shader_on:
 		_shader_on = false
+		_new_segment(_current_material())
+
+
+func set_palette_tint(primary: Color, secondary: Color, strength: float) -> void:
+	if strength <= 0.001:
+		reset_palette_tint()
+		return
+	if _palette_tint_material == null:
+		var shader: Shader = Shader.new()
+		shader.code = _PALETTE_TINT_CODE
+		var material: ShaderMaterial = ShaderMaterial.new()
+		material.shader = shader
+		_palette_tint_material = material
+	_palette_tint_material.set_shader_parameter(&"target_primary", primary)
+	_palette_tint_material.set_shader_parameter(&"target_secondary", secondary)
+	_palette_tint_material.set_shader_parameter(&"swap_strength", clampf(strength, 0.0, 1.0))
+	_palette_tint_on = true
+	_new_segment(_current_material())
+
+
+func reset_palette_tint() -> void:
+	if _palette_tint_on:
+		_palette_tint_on = false
 		_new_segment(_current_material())
 
 

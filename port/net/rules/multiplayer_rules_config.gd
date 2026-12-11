@@ -54,6 +54,20 @@ var stomp_steals_all_keys: bool = false
 var progressive_block_forces_flower: bool = false
 var star_block_single_dispense: bool = true
 var env_kill_awards_clear_condition: bool = false
+var grab_struggle_flips_required: int = 4
+var grab_struggle_requires_jump: bool = true
+var grab_release_cooldown_ticks: int = 20
+var grab_throw_speed_x: float = 3.8
+var grab_throw_speed_y: float = -2.2
+var allow_gentle_drop_in_coop: bool = true
+var yoshi_swallow_steals_keys: bool = true
+var yoshi_swallow_steals_black_flag: bool = false
+var yoshi_swallow_spit_speed_x: float = 4.0
+var yoshi_swallow_max_ticks: int = 180
+var yoshi_swallow_struggle_flips: int = 3
+var mount_knockoff_on_stomp: bool = true
+var coop_stomp_steals_items: bool = false
+var coop_warp_protection_hazard_mask: int = HAZARD_ENEMY_BODY | HAZARD_PROJECTILE
 var source_respawn_policy: Dictionary = {
 	ItemSource.LOOSE: {
 		"respawns_on_zone_reenter": true,
@@ -91,6 +105,23 @@ static func coop_default() -> MultiplayerRulesConfig:
 	var cfg: MultiplayerRulesConfig = MultiplayerRulesConfig.new()
 	cfg.mode = Mode.COOP
 	cfg.vote_restart_resets_clock = true
+	return cfg
+
+
+static func from_profile(profile_id: String, style_override: float = -1.0) -> MultiplayerRulesConfig:
+	var key: String = profile_id.strip_edges().to_lower()
+	var is_coop: bool = key.ends_with("coop") or key == "online_coop"
+	var cfg: MultiplayerRulesConfig = coop_default() if is_coop else smb1_versus_default()
+	if key.begins_with("smb3"):
+		cfg.game_style = Scr.SMB3
+	elif key.begins_with("smw"):
+		cfg.game_style = Scr.SMW
+	elif key.begins_with("nsmbu"):
+		cfg.game_style = Scr.NSMBU
+	elif key.begins_with("smb1"):
+		cfg.game_style = Scr.SMB
+	elif style_override >= 0.0:
+		cfg.game_style = style_override
 	return cfg
 
 
@@ -133,4 +164,7 @@ func get_rule_metadata() -> Dictionary:
 		},
 		"quit_triggered_lives": {"evidence": EvidenceTag.OBSERVED, "source": "v0.4"},
 		"zone_vs_broken_tiles": {"evidence": EvidenceTag.OBSERVED, "source": "v0.4"},
+		"player_grab_throw_struggle": {"evidence": EvidenceTag.OBSERVED, "source": "v0.3 [E1][E9]"},
+		"yoshi_swallow_and_mounts": {"evidence": EvidenceTag.OBSERVED, "source": "v0.3 [E2][E7]"},
+		"coop_shared_clear_and_respawn": {"evidence": EvidenceTag.OBSERVED, "source": "v0.3 [J1][J4] / F-03"},
 	}

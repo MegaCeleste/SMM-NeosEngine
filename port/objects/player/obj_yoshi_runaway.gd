@@ -15,11 +15,11 @@ func _create() -> void:
 	color = 0.0
 	swimming = 0.0
 	image_speed = 0.3
-	if GM.instance_exists(A.obj_mario):
-		direct = GM.instance_find(A.obj_mario, 0).direct
-		for inst in GM.with_list(A.obj_mario):
-			inst.vspeed = -4.0
-			inst.visible = true
+	var owner: PlayerBase = PlayerRegistry.active_context_player()
+	if owner != null:
+		direct = owner.direct
+		owner.vspeed = -4.0
+		owner.visible = true
 	else:
 		direct = 1.0
 	hspeed = (direct * 2.0)
@@ -67,16 +67,22 @@ func _alarm_0() -> void:
 
 # from objects/obj_yoshi_runaway/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	var o = other
+	var o: PlayerBase = other as PlayerBase
+	if o == null:
+		return
 	if ready_v > 0.5 and o.state == 2.0 and o.holding == 0.0 and o.visible == true and o.bbox_bottom < ((bbox_top - vspeed) + 5.0):
-		for inst in GM.with_list(A.obj_mario):
-			inst.x = self.x
-			inst.y = (self.y - 18.0)
-			inst.direct = self.direct
-			inst.holding = 3.0
-		for inst in GM.with_list(GM.instance_create(x, y, A.obj_yoshi2)):
-			inst.mouthholder = self.mouthholder
-			inst.mouthsprite = self.mouthsprite
+		o.x = x
+		o.y = y - 18.0
+		o.direct = direct
+		o.holding = 3.0
+		G.session.push_active_player_slot(o.player_slot)
+		var spawned: GMObject = GM.instance_create(x, y, A.obj_yoshi2)
+		G.session.pop_active_player_slot()
+		if spawned != null:
+			spawned.set("owner_player", o)
+			spawned.set("owner_slot", o.player_slot)
+			spawned.set("mouthholder", mouthholder)
+			spawned.set("mouthsprite", mouthsprite)
 		GM.audio_play_sound(A.snd_yoshi, 0.0, false)
 		instance_destroy()
 

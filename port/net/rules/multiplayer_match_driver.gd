@@ -27,6 +27,12 @@ func bind_world_hooks(state: MatchRoomState, sync_auth: WorldSyncAuthority = nul
 	PlayerRegistry.tile_broken_handler = _on_tile_broken
 	PlayerRegistry.block_dispense_handler = _on_block_dispense
 	PlayerRegistry.powerup_collect_handler = _on_powerup_collect
+	PlayerRegistry.player_grab_handler = _on_player_grab
+	PlayerRegistry.player_throw_handler = _on_player_throw
+	PlayerRegistry.player_struggle_handler = _on_player_struggle
+	PlayerRegistry.yoshi_swallow_handler = _on_yoshi_swallow
+	PlayerRegistry.yoshi_spit_handler = _on_yoshi_spit
+	PlayerRegistry.mount_change_handler = _on_mount_change
 
 
 func unbind_world_hooks() -> void:
@@ -46,6 +52,12 @@ func unbind_world_hooks() -> void:
 	PlayerRegistry.tile_broken_handler = Callable()
 	PlayerRegistry.block_dispense_handler = Callable()
 	PlayerRegistry.powerup_collect_handler = Callable()
+	PlayerRegistry.player_grab_handler = Callable()
+	PlayerRegistry.player_throw_handler = Callable()
+	PlayerRegistry.player_struggle_handler = Callable()
+	PlayerRegistry.yoshi_swallow_handler = Callable()
+	PlayerRegistry.yoshi_spit_handler = Callable()
+	PlayerRegistry.mount_change_handler = Callable()
 	match_state = null
 	authority = null
 
@@ -129,6 +141,7 @@ func _on_goal_touch(player: PlayerBase, end_piece_id: int) -> bool:
 			return (
 				outcome == MatchRoomState.GoalOutcome.WINNER
 				or outcome == MatchRoomState.GoalOutcome.LATE_TOUCH_LOSES
+				or outcome == MatchRoomState.GoalOutcome.COOP_CLEAR
 			)
 	return false
 
@@ -136,13 +149,8 @@ func _on_goal_touch(player: PlayerBase, end_piece_id: int) -> bool:
 func _on_checkpoint(player: PlayerBase, pos: Vector2) -> bool:
 	if match_state == null or player == null:
 		return false
-	var ps: PlayerSessionState = match_state.get_player(player.player_slot)
-	if ps == null:
-		return false
-	ps.has_personal_checkpoint = true
-	ps.personal_checkpoint_pos = pos
-	ps.personal_checkpoint_zone = match_state.zones.resolve_zone_for_pos(pos)
-	return true
+	var res: Dictionary = match_state.activate_checkpoint(player.player_slot, pos)
+	return bool(res.get("activated", false))
 
 
 func _on_pink_coin(player: PlayerBase, coin_pos: Vector2) -> Dictionary:
@@ -239,3 +247,69 @@ func _on_powerup_collect(powerup: GMObject, player: PlayerBase) -> void:
 		var ps: PlayerSessionState = match_state.get_player(player.player_slot)
 		var life_gen: int = ps.life_gen if ps != null else 0
 		match_state.blocks.record_pickup_collected(int(pickup_id), player.player_slot, life_gen)
+
+
+func _on_player_grab(holder: PlayerBase, target: PlayerBase, style: float) -> Dictionary:
+	if match_state == null or holder == null or target == null:
+		return {"grabbed": false, "reason": "no_match"}
+	var same_level: bool = absf(holder.y - target.y) <= 12.0 and holder.vspeed == 0.0 and target.vspeed == 0.0
+	var facing: bool = float(holder.direct) * (target.x - holder.x) >= -4.0
+	var holder_busy: bool = holder.holding != 0.0
+	var target_busy: bool = target.holding != 0.0
+	return StyleInteractionRules.try_begin_player_grab(
+		match_state, holder.player_slot, target.player_slot, style, same_level, facing, holder_busy, target_busy
+	)
+
+
+func _on_player_throw(holder: PlayerBase, dir_x: float, down_held: bool) -> Dictionary:
+	if match_state == null or holder == null:
+		return {"released": false}
+	return StyleInteractionRules.release_or_throw_player(match_state, holder.player_slot, dir_x, down_held)
+
+
+func _on_player_struggle(held: PlayerBase, dir_x: int, jump_pressed: bool) -> Dictionary:
+	if match_state == null or held == null:
+		return {"escaped": false}
+	return StyleInteractionRules.apply_struggle_input(match_state, held.player_slot, dir_x, jump_pressed)
+
+
+func _on_yoshi_swallow(rider: PlayerBase, victim: PlayerBase) -> Dictionary:
+	if match_state == null or rider == null or victim == null:
+		return {"swallowed": false}
+	var res: Dictionary = StyleInteractionRules.try_yoshi_swallow_player(
+		match_state, rider.player_slot, victim.player_slot
+	)
+	if not bool(res.get("swallowed", false)):
+		return res
+	G.session.state_for_slot(rider.player_slot).keys = float(
+		match_state.ownership.key_count_for_slot(rider.player_slot)
+	)
+	G.session.state_for_slot(victim.player_slot).keys = float(
+		match_state.ownership.key_count_for_slot(victim.player_slot)
+	)
+	if authority != null and (not (res["stolen_keys"] as Array).is_empty() or bool(res["stole_black_flag"])):
+		authority.broadcast_ownership_update(
+			rider.player_slot,
+			match_state.ownership.key_count_for_slot(rider.player_slot),
+			match_state.ownership.goal_qualified_slot
+		)
+	return res
+
+
+func _on_yoshi_spit(rider: PlayerBase, dir_x: float) -> Dictionary:
+	if match_state == null or rider == null:
+		return {"spit": false}
+	return StyleInteractionRules.spit_swallowed_player(match_state, rider.player_slot, dir_x)
+
+
+func _on_mount_change(
+	player: PlayerBase,
+	mount_type: PlayerSessionState.MountType,
+	active: bool,
+	is_knockoff: bool = false,
+) -> Dictionary:
+	if match_state == null or player == null:
+		return {}
+	if active:
+		return StyleInteractionRules.assign_mount(match_state, player.player_slot, mount_type)
+	return StyleInteractionRules.dismount_or_knockoff(match_state, player.player_slot, is_knockoff)

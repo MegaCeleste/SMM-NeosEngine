@@ -499,7 +499,11 @@ func push_actor_sample(
 	sprite: int,
 	frame: float,
 	scale: Vector2 = Vector2.ONE,
-	is_visible: bool = true
+	is_visible: bool = true,
+	tint_primary: Color = Color.WHITE,
+	tint_secondary: Color = Color.WHITE,
+	tint_strength: float = 0.0,
+	badge_color: Color = Color.TRANSPARENT
 ) -> void:
 	var samples: Array = _actor_tracks.get(track_id, [])
 	if not samples.is_empty() and tick <= int(samples[-1].tick):
@@ -511,6 +515,10 @@ func push_actor_sample(
 		"frame": frame,
 		"scale": scale,
 		"visible": is_visible,
+		"tint_primary": tint_primary,
+		"tint_secondary": tint_secondary,
+		"tint_strength": tint_strength,
+		"badge_color": badge_color,
 	})
 	if samples.size() > 8:
 		samples.pop_front()
@@ -550,6 +558,10 @@ func sample_actor_track(track_id: int, render_tick: float) -> Dictionary:
 							"frame": previous.frame if fraction < 1.0 else current.frame,
 							"scale": prev_scale if fraction < 1.0 else curr_scale,
 							"visible": previous.get("visible", true) if fraction < 1.0 else current.get("visible", true),
+							"tint_primary": current.get("tint_primary", Color.WHITE),
+							"tint_secondary": current.get("tint_secondary", Color.WHITE),
+							"tint_strength": current.get("tint_strength", 0.0),
+							"badge_color": current.get("badge_color", Color.TRANSPARENT),
 						}
 				found = true
 				break
@@ -587,10 +599,25 @@ func present_actor_tracks(render_tick: float, camera_position: Vector2 = Vector2
 			continue
 		var pos: Vector2 = sample.position as Vector2
 		var scale: Vector2 = sample.get("scale", Vector2.ONE) as Vector2
+		var tint_strength: float = float(sample.get("tint_strength", 0.0))
+		if tint_strength > 0.001:
+			_renderer.set_palette_tint(
+				sample.get("tint_primary", Color.WHITE) as Color,
+				sample.get("tint_secondary", Color.WHITE) as Color,
+				tint_strength
+			)
 		_renderer.draw_sprite_ext(
 			sprite, float(sample.get("frame", 0.0)), pos.x, pos.y,
 			scale.x, scale.y, 0.0, GMCompatibility.c_white, 1.0
 		)
+		if tint_strength > 0.001:
+			_renderer.reset_palette_tint()
+		var badge_color: Color = sample.get("badge_color", Color.TRANSPARENT) as Color
+		if badge_color.a > 0.0:
+			var bx: float = roundf(pos.x) - 5.0
+			var by: float = roundf(pos.y) - 36.0
+			_renderer.draw_solid_rect(Rect2(bx - 1.0, by - 1.0, 12.0, 6.0), Color(0.06, 0.08, 0.12, 0.9))
+			_renderer.draw_solid_rect(Rect2(bx, by, 10.0, 4.0), badge_color)
 		drawn += 1
 	_renderer.reset_draw_transform()
 	return drawn
@@ -634,7 +661,11 @@ func set_actor_track_override(
 	sprite: int,
 	frame: float,
 	scale: Vector2 = Vector2.ONE,
-	is_visible: bool = true
+	is_visible: bool = true,
+	tint_primary: Color = Color.WHITE,
+	tint_secondary: Color = Color.WHITE,
+	tint_strength: float = 0.0,
+	badge_color: Color = Color.TRANSPARENT
 ) -> void:
 	_actor_track_overrides[track_id] = {
 		"position": position,
@@ -642,6 +673,10 @@ func set_actor_track_override(
 		"frame": frame,
 		"scale": scale,
 		"visible": is_visible,
+		"tint_primary": tint_primary,
+		"tint_secondary": tint_secondary,
+		"tint_strength": tint_strength,
+		"badge_color": badge_color,
 	}
 
 

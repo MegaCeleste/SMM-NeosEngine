@@ -77,7 +77,7 @@ TIERS = (
         )),
         *(Suite(name, 180, scene_path=f"multiplayer/{name}") for name in (
             "test_mp_alea_blocks", "test_mp_alea_warps", "test_mp_alea_ownership", "test_mp_alea_endgame",
-            "test_mp_m4_weak_net",
+            "test_mp_m4_weak_net", "test_mp_style_interactions", "test_mp_coop_flow",
         )),
     ),
 )

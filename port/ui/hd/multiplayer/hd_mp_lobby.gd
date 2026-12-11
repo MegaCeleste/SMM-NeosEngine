@@ -239,7 +239,6 @@ func _build_columns(parent: VBoxContainer) -> void:
 	_mode_option.name = "ModeOption"
 	_mode_option.add_item("", 0)
 	_mode_option.add_item("", 1)
-	_mode_option.set_item_disabled(1, true)
 	_add_field(host_vbox, _mode_lbl, _mode_option)
 
 	_lan_broadcast_check = CheckBox.new()
@@ -345,7 +344,7 @@ func _refresh_lobby_locale() -> void:
 	_max_players_lbl.text = Locale.tr_key(&"mp.lobby.max_players")
 	_mode_lbl.text = Locale.tr_key(&"mp.lobby.mode")
 	_mode_option.set_item_text(0, Locale.tr_key(&"mp.mode.smb1_versus"))
-	_mode_option.set_item_text(1, Locale.tr_key(&"mp.mode.coop_m6_locked"))
+	_mode_option.set_item_text(1, Locale.tr_key(&"mp.mode.online_coop"))
 	_lan_broadcast_check.text = Locale.tr_key(&"mp.lobby.lan_broadcast")
 	_lan_broadcast_check.add_theme_font_override("font", font)
 	_lan_broadcast_check.add_theme_color_override("font_color", HdUiFonts.MAROON)
@@ -444,12 +443,13 @@ func _on_host_pressed() -> void:
 	var rname: String = _room_name_input.text.strip_edges()
 	if rname.is_empty():
 		rname = Locale.tr_key(&"mp.lobby.room_name_placeholder")
+	var profile_id: String = "online_coop" if _mode_option.selected == 1 else "smb1_versus"
 	host_requested.emit({
 		"room_name": rname,
 		"port": port_num,
 		"max_players": _max_players_option.get_selected_id(),
-		"game_mode": "smb1_versus",
-		"rules_profile": "smb1_versus",
+		"game_mode": profile_id,
+		"rules_profile": profile_id,
 		"host_name": _player_name(),
 		"host_character": _char_option.selected,
 		"enable_lan_beacon": _lan_broadcast_check.button_pressed,

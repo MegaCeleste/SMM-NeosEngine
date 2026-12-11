@@ -374,11 +374,14 @@ func build_match_hud_snapshot() -> Dictionary:
 			"connected": ps.connected,
 		}
 	return {
+		"mode": "coop" if match_rules.rules.mode == MultiplayerRulesConfig.Mode.COOP else "versus",
 		"remaining_ticks": match_rules.remaining_ticks,
 		"vote_yes": vote_yes,
 		"vote_required": match_rules.active_non_forfeited_count(),
 		"voted_slots": voted_slots,
 		"black_flag_slot": match_rules.ownership.goal_qualified_slot,
+		"coop_checkpoint_active": match_rules.coop_checkpoint_active,
+		"coop_condition_completed": match_rules.ownership.coop_condition_completed,
 		"condition_kind": int(match_rules.ownership.condition_kind),
 		"condition_current": match_rules.ownership.condition_current_count,
 		"condition_target": match_rules.ownership.condition_target_count,
@@ -406,6 +409,8 @@ func build_match_results_summary() -> Dictionary:
 			summary["slots"][str(slot.slot_index)] = slot.to_public_dict()
 	if match_rules == null:
 		return summary
+	summary["mode"] = "coop" if match_rules.rules.mode == MultiplayerRulesConfig.Mode.COOP else "versus"
+	summary["coop_team_cleared"] = match_rules.coop_team_cleared
 	summary["winner_slot"] = match_rules.winner_slot
 	summary["finish_records"] = match_rules.finish_records.duplicate(true)
 	for ps_key: Variant in match_rules.players:
@@ -1013,6 +1018,13 @@ func _handle_server_match_action(peer_id: int, data: Dictionary) -> void:
 	elif action == "withdraw_vote":
 		match_rules.withdraw_restart_vote(slot_idx)
 		sync_match_hud_state()
+	elif action == "coop_respawn":
+		var opt: MatchRoomState.CoopRespawnOption = clampi(
+			int(data.get("option", MatchRoomState.CoopRespawnOption.START)), 0, 2
+		) as MatchRoomState.CoopRespawnOption
+		var mate: int = int(data.get("teammate_slot", -1))
+		match_rules.resolve_coop_respawn(slot_idx, opt, mate)
+		sync_match_hud_state()
 
 
 func _on_client_level_ready(sha256: String, _cache_path: String, document: Dictionary, from_cache: bool) -> void:
@@ -1229,9 +1241,30 @@ func stop_world_sync() -> void:
 		sync_client = null
 
 
+func request_coop_respawn(option: int, target_teammate_slot: int = -1) -> Dictionary:
+	if state != State.IN_MATCH:
+		return {}
+	if is_authority():
+		if match_rules == null or local_slot_index < 0:
+			return {}
+		var opt: MatchRoomState.CoopRespawnOption = clampi(option, 0, 2) as MatchRoomState.CoopRespawnOption
+		var res: Dictionary = match_rules.resolve_coop_respawn(local_slot_index, opt, target_teammate_slot)
+		sync_match_hud_state()
+		return res
+	_send_control(
+		TransportAdapter.SERVER_PEER_ID,
+		ControlMsg.MATCH_ACTION,
+		{"action": "coop_respawn", "option": option, "teammate_slot": target_teammate_slot}
+	)
+	return {"pending": true}
+
+
 func start_match_rules(config: MultiplayerRulesConfig = null, time_limit_sec: int = 300) -> MatchRoomState:
 	stop_match_rules()
-	match_rules = MatchRoomState.new(config)
+	var resolved_cfg: MultiplayerRulesConfig = (
+		config if config != null else MultiplayerRulesConfig.from_profile(rules_profile, G.apariencia)
+	)
+	match_rules = MatchRoomState.new(resolved_cfg)
 	var slot_configs: Array[Dictionary] = []
 	for slot: PeerSlot in _slots:
 		if slot != null and slot.connected:

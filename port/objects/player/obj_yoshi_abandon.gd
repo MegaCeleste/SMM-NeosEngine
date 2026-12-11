@@ -120,23 +120,28 @@ func _alarm_2() -> void:
 
 # from objects/obj_yoshi_abandon/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	var yosh: int
-	var o = other
-	if o.state == 2.0 and o.holding == 0.0 and o.vspeed > 0.0 and o.visible == true and G.powerup != Scr.cs_pballoon and o.bbox_bottom < ((bbox_top - vspeed) + 5.0):
-		for inst in GM.with_list(A.obj_mario):
-			inst.x = self.x
-			inst.y = (self.y - 16.0)
-			inst.direct = self.direct
-			inst.holding = 3.0
-		if color == 0.0:
-			yosh = A.obj_yoshi2
-		elif color == 1.0:
+	var o: PlayerBase = other as PlayerBase
+	if o == null:
+		return
+	var rider_powerup: float = o.player_state.powerup
+	if o.state == 2.0 and o.holding == 0.0 and o.vspeed > 0.0 and o.visible == true and rider_powerup != Scr.cs_pballoon and o.bbox_bottom < ((bbox_top - vspeed) + 5.0):
+		o.x = x
+		o.y = y - 16.0
+		o.direct = direct
+		o.holding = 3.0
+		var yosh: int = A.obj_yoshi2
+		if color == 1.0:
 			yosh = A.obj_yoshi_red
 		elif color == 2.0:
 			yosh = A.obj_yoshi_blue
-		for inst in GM.with_list(GM.instance_create(x, y, yosh)):
-			inst.mouthholder = self.mouthholder
-			inst.mouthsprite = self.mouthsprite
+		G.session.push_active_player_slot(o.player_slot)
+		var spawned: GMObject = GM.instance_create(x, y, yosh)
+		G.session.pop_active_player_slot()
+		if spawned != null:
+			spawned.set("owner_player", o)
+			spawned.set("owner_slot", o.player_slot)
+			spawned.set("mouthholder", mouthholder)
+			spawned.set("mouthsprite", mouthsprite)
 		GM.audio_stop_sound(A.snd_yoshi)
 		GM.audio_play_sound(A.snd_yoshi, 0.0, false)
 		instance_destroy()
