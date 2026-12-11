@@ -177,6 +177,7 @@ static func _sanitize_beacon(info: Dictionary) -> Dictionary:
 		"level_title": str(info.get("level_title", "")).left(64),
 		"game_port": clampi(int(info.get("game_port", 7777)), 1, 65535),
 		"is_dedicated": bool(info.get("is_dedicated", false)),
+		"host_name": str(info.get("host_name", "")).left(24),
 	}
 
 
@@ -202,5 +203,6 @@ static func _parse_beacon(data: Dictionary, sender_ip: String, now_msec: int) ->
 		"game_mode": str(data.get("game_mode", "smb1_versus")),
 		"level_title": str(data.get("level_title", "")),
 		"is_dedicated": bool(data.get("is_dedicated", false)),
+		"host_name": str(data.get("host_name", "")).left(24),
 		"last_seen_msec": now_msec,
 	}

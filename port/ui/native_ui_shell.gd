@@ -8,10 +8,12 @@ const BROWSER = preload("res://ui/native_level_browser.tscn")
 const COURSE_WORLD = preload("res://ui/hd/course_world/hd_course_world.tscn")
 const INSPECTOR = preload("res://ui/native_entity_inspector.tscn")
 const TOUCH = preload("res://ui/touch_play_controls.tscn")
+const MP_CONTROLLER = preload("res://ui/hd/multiplayer/mp_ui_controller.gd")
 const INSPECTOR_CLICK_DISTANCE: float = 6.0
 
 var enabled_for_tests: bool = false
 var touch_for_tests: bool = false
+var mp_controller: MP_CONTROLLER
 var _root: Control
 var _shade: ColorRect
 var _safe: Control
@@ -44,6 +46,10 @@ func _ready() -> void:
 	_touch.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_touch.pause_requested.connect(_request_pause)
 	_touch.hide()
+	mp_controller = MP_CONTROLLER.new()
+	mp_controller.name = "MpUiController"
+	add_child(mp_controller)
+	mp_controller.setup(self)
 	_root.resized.connect(_update_layout)
 	_update_layout()
 
@@ -127,6 +133,58 @@ func show_inspector(entity: GMObject) -> bool:
 	return true
 
 
+func show_multiplayer_lobby() -> bool:
+	if not uses_native_ui() or _panel != null or _settings != null or mp_controller == null:
+		return false
+	var panel: NativePanel = mp_controller.open_lobby()
+	if panel == null:
+		return false
+	_panel = panel
+	_mount(panel)
+	return true
+
+
+func show_multiplayer_room() -> bool:
+	if not uses_native_ui() or _panel != null or _settings != null or mp_controller == null:
+		return false
+	var panel: NativePanel = mp_controller.open_room()
+	if panel == null:
+		return false
+	_panel = panel
+	_mount(panel)
+	return true
+
+
+func show_multiplayer_pause() -> bool:
+	if not uses_native_ui() or _panel != null or _settings != null or mp_controller == null:
+		return false
+	var panel: NativePanel = mp_controller.open_pause()
+	if panel == null:
+		return false
+	_panel = panel
+	_mount(panel)
+	return true
+
+
+func show_multiplayer_results(results: Dictionary = {}) -> bool:
+	if not uses_native_ui() or _panel != null or _settings != null or mp_controller == null:
+		return false
+	var panel: NativePanel = mp_controller.open_results(results)
+	if panel == null:
+		return false
+	_panel = panel
+	_mount(panel)
+	return true
+
+
+func is_multiplayer_match_active() -> bool:
+	return mp_controller != null and mp_controller.is_match_active()
+
+
+func is_touch_controls_visible() -> bool:
+	return _touch != null and _touch.visible
+
+
 func close_panels() -> void:
 	_pressed_entity = null
 	if _settings != null:
@@ -196,7 +254,11 @@ func _load_level(filename: String, editing: bool) -> void:
 func _physics_process(_delta: float) -> void:
 	hd_ui.sync_room(GM.room, uses_native_ui())
 	if (_panel != null or _settings != null) and GM.room != _opened_in_room:
-		close_panels()
+		var keep_mp: bool = _panel != null and _panel.get_script() != null and (
+			str(_panel.get_script().resource_path).begins_with("res://ui/hd/multiplayer/")
+		)
+		if not keep_mp:
+			close_panels()
 	_update_touch()
 
 
@@ -210,6 +272,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _panel != null or _settings != null:
 		return
+	if is_multiplayer_match_active():
+		if event.is_action_pressed("ui_cancel"):
+			show_multiplayer_pause()
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START and event.pressed:
+			show_multiplayer_pause()
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START and event.pressed:
 		_request_pause()
 		get_viewport().set_input_as_handled()
@@ -279,6 +350,9 @@ func _editor_position(position: Vector2) -> Vector2:
 
 
 func _request_pause() -> void:
+	if is_multiplayer_match_active():
+		show_multiplayer_pause()
+		return
 	var manager: LevelManager = GM.instance_find(A.obj_levelmanager, 0) as LevelManager
 	if manager != null and manager.editor == 0.0:
 		GM.run_at_next_tick(manager.request_pause.bind(true))
@@ -288,18 +362,21 @@ func _update_touch() -> void:
 	var active: bool = touch_for_tests or (OS.has_feature("android") and G.config.touch_controls == 1.0)
 	var level: LevelManager = GM.instance_find(A.obj_levelmanager, 0) as LevelManager if active else null
 	var playable: bool = GM.room in [A.rm_guardabot_play, A.rm_template, A.rm_editor]
-	_touch.visible = playable and level != null and level.editor == 0.0 and _panel == null and _settings == null
+	var single_ok: bool = playable and level != null and level.editor == 0.0
+	var mp_ok: bool = active and is_multiplayer_match_active()
+	_touch.visible = (single_ok or mp_ok) and _panel == null and _settings == null
 
 
 func _update_layout() -> void:
 	var area: Rect2 = Rect2(Vector2.ZERO, _root.size)
 	if OS.has_feature("android"):
+		var origin: Vector2 = Vector2(DisplayServer.window_get_position())
 		var safe: Rect2 = Rect2(DisplayServer.get_display_safe_area())
-		if safe.has_area():
-			safe.position -= Vector2(DisplayServer.window_get_position())
-			var clipped: Rect2 = area.intersection(safe)
-			if clipped.has_area():
-				area = clipped
+		safe.position -= origin
+		var cutouts: Array[Rect2] = DisplayServer.get_display_cutouts()
+		for index: int in cutouts.size():
+			cutouts[index].position -= origin
+		area = HdUiRoot.fit_safe_area(area, safe, cutouts)
 	_safe.position = area.position
 	_safe.size = area.size
 	if _panel != null:
@@ -313,5 +390,5 @@ func _fit_panel(panel: NativePanel) -> void:
 		panel.position = Vector2.ZERO
 		panel.size = _safe.size
 		return
-	panel.size = Vector2(minf(536.0, _safe.size.x - 24.0), minf(490.0, _safe.size.y - 24.0))
+	panel.size = panel.preferred_panel_size(_safe.size)
 	panel.position = (_safe.size - panel.size) * 0.5

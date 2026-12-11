@@ -1029,6 +1029,9 @@ func _keypress_13() -> void:
 
 
 func request_pause(allow_editor: bool = false) -> void:
+	if NativeUI != null and NativeUI.is_multiplayer_match_active():
+		NativeUI.show_multiplayer_pause()
+		return
 	if canpause == 1.0 and (not GM.instance_exists(A.obj_player_goal_parent)):
 		var editor_playtest: bool = GM.room == A.rm_editor and editor == 0.0 and allow_editor
 		if GM.room != A.rm_title and (GM.room != A.rm_editor or editor_playtest):

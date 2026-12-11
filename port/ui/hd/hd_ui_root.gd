@@ -10,6 +10,7 @@ var _room_scenes: Dictionary[int, PackedScene] = {}
 var _overlay_scene: PackedScene
 var _overlay: Control
 var _overlay_room: int = -1
+var _mp_overlay: Control
 var _cursor_overlay: HdCursorOverlay
 
 @onready var _root: Control = $Root
@@ -60,6 +61,30 @@ func sync_room(room: int, enabled: bool) -> void:
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_safe_area.add_child(_overlay)
+	if is_instance_valid(_mp_overlay) and _mp_overlay.get_parent() == _safe_area:
+		_safe_area.move_child(_mp_overlay, _safe_area.get_child_count() - 1)
+
+
+func set_multiplayer_overlay(overlay: Control) -> void:
+	clear_multiplayer_overlay()
+	if overlay == null:
+		return
+	_mp_overlay = overlay
+	_mp_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mp_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_safe_area.add_child(_mp_overlay)
+
+
+func clear_multiplayer_overlay() -> void:
+	if is_instance_valid(_mp_overlay):
+		if _mp_overlay.get_parent() == _safe_area:
+			_safe_area.remove_child(_mp_overlay)
+		_mp_overlay.queue_free()
+	_mp_overlay = null
+
+
+func get_multiplayer_overlay() -> Control:
+	return _mp_overlay if is_instance_valid(_mp_overlay) else null
 
 
 func has_room_overlay(room: int) -> bool:

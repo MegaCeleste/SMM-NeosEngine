@@ -24,6 +24,7 @@ var clock_tenths: int = 0
 var room_flags: int = 0
 var local_slot: int = -1
 var local_player_net_id: int = 0
+var camera_position: Vector2 = Vector2.ZERO
 var _history: Dictionary = {}
 var _seq: int = 0
 var _render_tick: float = -1.0
@@ -231,6 +232,7 @@ func present(delta: float, render_to_presentation: bool = false) -> void:
 				clampf(pos.x - CameraState.VIEW_W * 0.5, 0.0, max_x),
 				clampf(pos.y - CameraState.VIEW_H * 0.5, 0.0, max_y)
 			)
+			camera_position = cam_pos
 		actor_presented.emit(id, sample)
 	if render_to_presentation and presentation != null:
 		presentation.present_actor_tracks(_render_tick, cam_pos)

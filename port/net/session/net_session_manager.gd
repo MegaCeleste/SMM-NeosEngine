@@ -17,6 +17,8 @@ signal peer_disconnected_grace(slot_index: int, peer_id: int, grace_sec: float)
 signal peer_reconnected(slot: PeerSlot)
 signal peer_forfeited(slot_index: int, reason: String)
 signal match_reconnected(slot_index: int, hydration: Dictionary)
+signal match_hud_updated(hud_state: Dictionary)
+signal match_results_received(results: Dictionary)
 
 enum Role {
 	NONE,
@@ -46,6 +48,8 @@ enum ControlMsg {
 	PING = 6,
 	PONG = 7,
 	DISCONNECT_NOTICE = 8,
+	MATCH_ACTION = 9,
+	MATCH_HUD_SYNC = 10,
 }
 
 const PROTOCOL_VERSION: int = 1
@@ -85,6 +89,8 @@ var local_slot_index: int = -1
 var local_reconnect_token: String = ""
 var protocol_version_override: int = PROTOCOL_VERSION
 var last_match_hydration: Dictionary = {}
+var last_match_results: Dictionary = {}
+var client_hud_state: Dictionary = {}
 
 var active_level_document: Dictionary = {}
 var active_level_sha256: String = ""
@@ -283,11 +289,137 @@ func start_countdown() -> Error:
 	return OK
 
 
-func finish_match() -> void:
+func finish_match(summary: Dictionary = {}) -> void:
 	if not is_authority() or state != State.IN_MATCH:
 		return
+	last_match_results = summary.duplicate(true) if not summary.is_empty() else build_match_results_summary()
 	_set_state(State.POST_MATCH)
-	_broadcast_state_transition(State.POST_MATCH)
+	_broadcast_state_transition(State.POST_MATCH, {"results": last_match_results})
+	match_results_received.emit(last_match_results)
+
+
+func set_rules_profile(profile: String, mode: String = "") -> void:
+	if not is_authority():
+		return
+	rules_profile = profile.left(32)
+	if not mode.is_empty():
+		game_mode = mode.left(32)
+	_update_lan_beacon()
+	_broadcast_lobby_state()
+
+
+func rematch() -> Error:
+	if not is_authority():
+		return ERR_UNAUTHORIZED
+	if state != State.POST_MATCH:
+		return ERR_INVALID_PARAMETER
+	return_to_lobby()
+	return begin_level_transfer()
+
+
+func request_restart_self() -> Dictionary:
+	if state != State.IN_MATCH:
+		return {}
+	if is_authority():
+		if match_rules == null or local_slot_index < 0:
+			return {}
+		var res: Dictionary = match_rules.request_individual_restart(local_slot_index)
+		sync_match_hud_state()
+		return res
+	_send_control(TransportAdapter.SERVER_PEER_ID, ControlMsg.MATCH_ACTION, {"action": "restart_self"})
+	return {"pending": true}
+
+
+func toggle_vote_restart(cast: bool = true) -> Dictionary:
+	if state != State.IN_MATCH:
+		return {}
+	if is_authority():
+		if match_rules == null or local_slot_index < 0:
+			return {}
+		var res: Dictionary = {}
+		if cast:
+			res = match_rules.cast_restart_vote(local_slot_index)
+		else:
+			match_rules.withdraw_restart_vote(local_slot_index)
+			res = {"triggered": false}
+		sync_match_hud_state()
+		return res
+	var action_name: String = "vote_restart" if cast else "withdraw_vote"
+	_send_control(TransportAdapter.SERVER_PEER_ID, ControlMsg.MATCH_ACTION, {"action": action_name})
+	return {"pending": true}
+
+
+func build_match_hud_snapshot() -> Dictionary:
+	if not is_authority() or match_rules == null:
+		return client_hud_state.duplicate(true)
+	var voted_slots: Array[int] = []
+	var vote_yes: int = 0
+	for s_key: Variant in match_rules.restart_votes:
+		var slot_idx: int = int(s_key)
+		if bool(match_rules.restart_votes[s_key]):
+			var ps_vote: PlayerSessionState = match_rules.get_player(slot_idx)
+			if ps_vote != null and ps_vote.connected and not ps_vote.forfeited:
+				vote_yes += 1
+				voted_slots.append(slot_idx)
+	var slots_summary: Dictionary = {}
+	for ps_key: Variant in match_rules.players:
+		var ps: PlayerSessionState = match_rules.players[ps_key]
+		if ps == null:
+			continue
+		slots_summary[str(ps.slot_index)] = {
+			"keys": match_rules.ownership.key_count_for_slot(ps.slot_index),
+			"lives_active": ps.lives_active,
+			"lives_remaining": ps.lives_remaining,
+			"forfeited": ps.forfeited,
+			"connected": ps.connected,
+		}
+	return {
+		"remaining_ticks": match_rules.remaining_ticks,
+		"vote_yes": vote_yes,
+		"vote_required": match_rules.active_non_forfeited_count(),
+		"voted_slots": voted_slots,
+		"black_flag_slot": match_rules.ownership.goal_qualified_slot,
+		"condition_kind": int(match_rules.ownership.condition_kind),
+		"condition_current": match_rules.ownership.condition_current_count,
+		"condition_target": match_rules.ownership.condition_target_count,
+		"slots": slots_summary,
+	}
+
+
+func sync_match_hud_state() -> void:
+	if not is_authority():
+		return
+	var hud: Dictionary = build_match_hud_snapshot()
+	client_hud_state = hud
+	match_hud_updated.emit(hud)
+	_broadcast_control(ControlMsg.MATCH_HUD_SYNC, hud)
+
+
+func build_match_results_summary() -> Dictionary:
+	var summary: Dictionary = {
+		"winner_slot": -1,
+		"finish_records": [],
+		"slots": {},
+	}
+	for slot: PeerSlot in _slots:
+		if slot != null:
+			summary["slots"][str(slot.slot_index)] = slot.to_public_dict()
+	if match_rules == null:
+		return summary
+	summary["winner_slot"] = match_rules.winner_slot
+	summary["finish_records"] = match_rules.finish_records.duplicate(true)
+	for ps_key: Variant in match_rules.players:
+		var ps: PlayerSessionState = match_rules.players[ps_key]
+		if ps == null:
+			continue
+		var k: String = str(ps.slot_index)
+		var slot_info: Dictionary = summary["slots"].get(k, {"slot_index": ps.slot_index})
+		slot_info["keys"] = match_rules.ownership.key_count_for_slot(ps.slot_index)
+		slot_info["lives_active"] = ps.lives_active
+		slot_info["lives_remaining"] = ps.lives_remaining
+		slot_info["forfeited"] = ps.forfeited
+		summary["slots"][k] = slot_info
+	return summary
 
 
 func return_to_lobby() -> void:
@@ -349,6 +481,9 @@ func poll(delta: float) -> void:
 				_enter_in_match()
 	elif role == Role.CLIENT:
 		_poll_client_heartbeats(delta)
+		if state == State.COUNTDOWN:
+			countdown_remaining_sec = maxf(0.0, countdown_remaining_sec - delta)
+			countdown_tick.emit(countdown_remaining_sec)
 
 
 func is_authority() -> bool:
@@ -446,6 +581,7 @@ func _connect_internal_signals() -> void:
 			transport.packet_received.connect(_on_transport_packet_received)
 	if level_transfer != null:
 		level_transfer.progress_changed.connect(_on_level_transfer_progress)
+		level_transfer.peer_upload_progress.connect(_on_server_peer_upload_progress)
 		level_transfer.level_ready.connect(_on_client_level_ready)
 		level_transfer.peer_level_ready.connect(_on_server_peer_level_ready)
 		level_transfer.transfer_failed.connect(_on_level_transfer_failed)
@@ -495,6 +631,7 @@ func _maybe_start_lan_beacon(config: Dictionary, is_dedicated: bool) -> void:
 			"level_title": active_level_title,
 			"game_port": listen_port,
 			"is_dedicated": is_dedicated,
+			"host_name": str(config.get("host_name", "Dedicated" if is_dedicated else "Host")).left(24),
 		},
 		discovery_port,
 		broadcast_addr,
@@ -643,6 +780,13 @@ func _handle_session_packet(peer_id: int, payload: PackedByteArray) -> void:
 		ControlMsg.DISCONNECT_NOTICE:
 			if role == Role.CLIENT:
 				connection_rejected.emit(str(data.get("reason", "disconnected")))
+		ControlMsg.MATCH_ACTION:
+			if is_authority():
+				_handle_server_match_action(peer_id, data)
+		ControlMsg.MATCH_HUD_SYNC:
+			if role == Role.CLIENT:
+				client_hud_state = data.duplicate(true)
+				match_hud_updated.emit(client_hud_state)
 
 
 func _handle_server_hello(peer_id: int, data: Dictionary) -> void:
@@ -762,9 +906,14 @@ func _handle_client_state_transition(data: Dictionary) -> void:
 	var next_state: State = int(data.get("state", state)) as State
 	if next_state == State.COUNTDOWN:
 		countdown_remaining_sec = float(data.get("countdown_sec", countdown_duration_sec))
+	elif next_state == State.POST_MATCH:
+		var raw_res: Variant = data.get("results", {})
+		last_match_results = (raw_res as Dictionary).duplicate(true) if raw_res is Dictionary else {}
 	_set_state(next_state)
 	if next_state == State.IN_MATCH:
 		match_started.emit(active_level_sha256)
+	elif next_state == State.POST_MATCH:
+		match_results_received.emit(last_match_results)
 
 
 func _handle_pong(peer_id: int) -> void:
@@ -837,6 +986,33 @@ func _broadcast_control(msg_type: int, data: Dictionary) -> void:
 func _on_level_transfer_progress(peer_id: int, received_chunks: int, total_chunks: int) -> void:
 	var progress: float = float(received_chunks) / float(maxi(1, total_chunks))
 	level_transfer_progress.emit(peer_id, progress)
+
+
+func _on_server_peer_upload_progress(peer_id: int, sent_chunks: int, total_chunks: int) -> void:
+	if not is_authority() or not _peer_to_slot.has(peer_id):
+		return
+	var slot: PeerSlot = _slots[_peer_to_slot[peer_id]]
+	if slot == null:
+		return
+	slot.level_progress = clampf(float(sent_chunks) / float(maxi(1, total_chunks)), 0.0, 1.0)
+	level_transfer_progress.emit(peer_id, slot.level_progress)
+	_broadcast_lobby_state()
+
+
+func _handle_server_match_action(peer_id: int, data: Dictionary) -> void:
+	if match_rules == null or state != State.IN_MATCH or not _peer_to_slot.has(peer_id):
+		return
+	var slot_idx: int = _peer_to_slot[peer_id]
+	var action: String = str(data.get("action", ""))
+	if action == "restart_self":
+		match_rules.request_individual_restart(slot_idx)
+		sync_match_hud_state()
+	elif action == "vote_restart":
+		match_rules.cast_restart_vote(slot_idx)
+		sync_match_hud_state()
+	elif action == "withdraw_vote":
+		match_rules.withdraw_restart_vote(slot_idx)
+		sync_match_hud_state()
 
 
 func _on_client_level_ready(sha256: String, _cache_path: String, document: Dictionary, from_cache: bool) -> void:
@@ -916,6 +1092,8 @@ func _poll_server_heartbeats(delta: float, now_msec: int) -> void:
 		slot.connection_warning = elapsed_msec >= int(SOFT_WARNING_TIMEOUT_SEC * 1000.0)
 		if elapsed_msec >= int(PEER_DROP_TIMEOUT_SEC * 1000.0):
 			transport.disconnect_peer(slot.peer_id, true)
+	if send_ping and state == State.LOBBY:
+		_broadcast_lobby_state()
 
 
 func _poll_client_heartbeats(delta: float) -> void:

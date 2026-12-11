@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/multiplayer/test_mp_m5_ui.gd" id="1"]
+
+[node name="TestMpM5Ui" type="Node"]
+script = ExtResource("1")

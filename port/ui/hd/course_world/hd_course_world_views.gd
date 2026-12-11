@@ -143,6 +143,7 @@ var _versus_rank_badge: Label
 var _mp_table_btn: HdSvgButton
 var _mp_chat_btn: HdSvgButton
 var _mp_help_btn: HdSvgButton
+var _open_lan_lobby_btn: Button
 var _mp_friends_panel: Panel
 var _mp_friends_title: Label
 var _room_mode_option: OptionButton
@@ -333,6 +334,8 @@ func refresh_localization() -> void:
 	_room_code_input.add_theme_font_override("font", font)
 	_join_room_btn.text = Locale.tr_key(&"course_world.mp_join_room")
 	_join_room_btn.add_theme_font_override("font", font)
+	_open_lan_lobby_btn.text = Locale.tr_key(&"course_world.mp_lan_lobby")
+	_open_lan_lobby_btn.add_theme_font_override("font", font)
 	_mp_status_label.add_theme_font_override("font", font)
 
 	_endless_tabs["easy"].text = Locale.tr_key(&"course_world.endless_easy")
@@ -778,6 +781,15 @@ func _build_multiplayer_view() -> void:
 	_mp_help_btn.hover_ring = null
 	_mp_help_btn.pressed.connect(func() -> void: status_notice.emit(Locale.tr_key(&"course_world.mp_versus_desc")))
 	_multiplayer_view.add_child(_mp_help_btn)
+
+	_open_lan_lobby_btn = _make_yellow_button("OpenLanLobbyButton")
+	_open_lan_lobby_btn.icon = ICON_MP_GROUP_TEX
+	_open_lan_lobby_btn.expand_icon = true
+	_open_lan_lobby_btn.pressed.connect(func() -> void:
+		NativeUI.close_panels()
+		NativeUI.show_multiplayer_lobby()
+	)
+	_multiplayer_view.add_child(_open_lan_lobby_btn)
 
 	_mp_friends_panel = Panel.new()
 	var friends_st: StyleBoxFlat = StyleBoxFlat.new()
@@ -1480,8 +1492,12 @@ func _layout_multiplayer(body_size: Vector2, s: float) -> void:
 	_mp_help_btn.position = Vector2(pad_x + 128.0 * s, util_y)
 	_mp_help_btn.size = util_sz
 
-	var friends_y: float = util_y + 64.0 * s
 	var inner_w: float = body_size.x - pad_x * 2.0
+	_open_lan_lobby_btn.position = Vector2(pad_x + inner_w - 240.0 * s, util_y)
+	_open_lan_lobby_btn.size = Vector2(240.0 * s, util_sz.y)
+	_open_lan_lobby_btn.add_theme_font_size_override("font_size", maxi(13, int(round(16.0 * s))))
+
+	var friends_y: float = util_y + 64.0 * s
 	_mp_friends_panel.position = Vector2(pad_x - 16.0 * s, friends_y - 10.0 * s)
 	_mp_friends_panel.size = Vector2(inner_w + 32.0 * s, body_size.y - friends_y - 6.0 * s)
 

@@ -4,6 +4,7 @@ extends RefCounted
 
 signal manifest_received(manifest: Dictionary)
 signal progress_changed(peer_id: int, received_chunks: int, total_chunks: int)
+signal peer_upload_progress(peer_id: int, sent_chunks: int, total_chunks: int)
 signal level_ready(sha256: String, cache_path: String, document: Dictionary, from_cache: bool)
 signal peer_level_ready(peer_id: int, sha256: String, from_cache: bool)
 signal transfer_failed(peer_id: int, reason: String)
@@ -133,6 +134,14 @@ func clear_peer_state(peer_id: int) -> void:
 	_peer_uploads.erase(peer_id)
 
 
+func get_peer_upload_progress(peer_id: int) -> float:
+	if not _peer_uploads.has(peer_id):
+		return 0.0
+	var chunk_count: int = maxi(1, int(_hosted_manifest.get("chunk_count", 1)))
+	var next_chunk: int = int(_peer_uploads[peer_id].get("next_chunk", 0))
+	return clampf(float(next_chunk) / float(chunk_count), 0.0, 1.0)
+
+
 func poll(_delta: float) -> void:
 	if _transport == null or _peer_uploads.is_empty() or not has_hosted_level():
 		return
@@ -160,6 +169,8 @@ func poll(_delta: float) -> void:
 			next_chunk += 1
 			sent_this_poll += 1
 		upload["next_chunk"] = next_chunk
+		if sent_this_poll > 0:
+			peer_upload_progress.emit(peer_id, next_chunk, chunk_count)
 		if next_chunk >= chunk_count:
 			finished_peers.append(peer_id)
 	for peer_id: int in finished_peers:

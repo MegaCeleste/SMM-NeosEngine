@@ -62,6 +62,7 @@ TIERS = (
         Suite("test_hd_category_wheel", 180),
         Suite("test_hd_course_world", 180),
         Suite("test_hd_ui_polish", 180),
+        Suite("test_mp_m5_ui", 180, scene_path="multiplayer/test_mp_m5_ui"),
     ),
     (
         Suite("test_specials", 900),
