@@ -13,20 +13,38 @@ var color: Array[int] = [
 var direct: float = 0.0
 var yview: float = 0.0
 var swimming: float = 0.0
+var owner_slot: int = 0
+
+
+func _init() -> void:
+	_has_actor_context = true
+
+
+func _enter_actor_context() -> void:
+	G.session.push_active_player_slot(owner_slot)
+
+
+func _exit_actor_context() -> void:
+	G.session.pop_active_player_slot()
 
 
 # from objects/obj_player_goal_parent/Create_0.gml
 func _create() -> void:
-	for inst in GM.with_list(A.obj_levelmanager):
-		inst.temp_ready = 0.0
-	for inst in GM.with_list(A.obj_holdparent):
-		inst.held = 0.0
+	owner_slot = G.session.active_player_slot
+	var isolate_goal: bool = PlayerRegistry.is_multi_player_active()
+	if not isolate_goal:
+		for inst in GM.with_list(A.obj_levelmanager):
+			inst.temp_ready = 0.0
+		for inst in GM.with_list(A.obj_holdparent):
+			inst.held = 0.0
 	blend_star = GM.c_white
 	flashAlpha = 1.0
 	cp = 0.0
 	cp_cont = 0.0
 	direct = 1.0
 	yview = (y + 32.0)
+	if isolate_goal:
+		return
 	G.checkpoint = -4.0
 	G.checkpointroom = -4.0
 	G.pinkcoins_count = 0.0

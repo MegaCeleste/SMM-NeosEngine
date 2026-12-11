@@ -7,10 +7,38 @@ var flashAlpha: float = 0.0
 var color: Array = []
 var hitpoint: float = 0.0
 var blend_star = null  # 只在 Step 里赋值；玩家侧读的是 obj_mario.blend_star，这个是 object 自己的
+var owner_player: PlayerBase = null
+var owner_slot: int = 0
+
+
+func _init() -> void:
+	_has_actor_context = true
+
+
+func _enter_actor_context() -> void:
+	G.session.push_active_player_slot(owner_slot)
+
+
+func _exit_actor_context() -> void:
+	G.session.pop_active_player_slot()
+
+
+func bind_owner(player: PlayerBase) -> void:
+	if player != null and not player._destroyed:
+		owner_player = player
+		owner_slot = player.player_slot
+		G.session.state_for_slot(owner_slot).star = 1.0
+
+
+func _resolve_owner() -> PlayerBase:
+	if is_instance_valid(owner_player) and not owner_player._destroyed:
+		return owner_player
+	return PlayerRegistry.by_slot(owner_slot)
 
 
 # from objects/obj_invincibility/Create_0.gml
 func _create() -> void:
+	bind_owner(PlayerRegistry.active_context_player())
 	cp = 0.0
 	cp_cont = 0.0
 	flashAlpha = 1.0
@@ -74,17 +102,12 @@ func _step() -> void:
 				if flashAlpha > 0.9:
 					cp_cont = 0.0
 	blend_star = color[int(cp)]
-	# If Mario exists
-	if GM.instance_exists(A.obj_mario):
-		# Snap to position
-		x = GM.instance_find(A.obj_mario, 0).x
-		y = GM.instance_find(A.obj_mario, 0).y
-		# Set depth
+	var p: PlayerBase = _resolve_owner()
+	if p != null:
+		x = p.x
+		y = p.y
 		depth = -6.0
-		# Make sure Mario is fully invincible
-		for inst in GM.with_list(A.obj_mario):
-			inst.invincible = -1.0
-	# Be invisible if neither exists
+		p.invincible = -1.0
 	else:
 		visible = false
 		return
@@ -94,17 +117,20 @@ func _step() -> void:
 
 # from objects/obj_invincibility/Alarm_0.gml
 func _alarm_0() -> void:
-	GM.audio_stop_sound(Scr.scr_snd_starman(self))
-	for inst in GM.with_list(A.obj_levelmanager):
-		inst.alarm[0] = 1.0
-	# Give Mario temporary invincibility + disable flashing effects
-	var _o: GMObject = GM.other
-	GM.other = self
-	for inst in GM.with_list(A.obj_mario):
-		inst.isflashing = 0.0
-		inst.invincible = 1.0
-		inst.event_user(6)
-	GM.other = _o
+	G.session.state_for_slot(owner_slot).star = 0.0
+	if GM.instance_number(A.obj_invincibility) <= 1:
+		GM.audio_stop_sound(Scr.scr_snd_starman(self))
+		for inst in GM.with_list(A.obj_levelmanager):
+			inst.alarm[0] = 1.0
+	# Give owner temporary invincibility + disable flashing effects
+	var p: PlayerBase = _resolve_owner()
+	if p != null:
+		var _o: GMObject = GM.other
+		GM.other = self
+		p.isflashing = 0.0
+		p.invincible = 1.0
+		p.event_user(6)
+		GM.other = _o
 	# Destroy
 	instance_destroy()
 
@@ -121,11 +147,9 @@ func _alarm_1() -> void:
 func _alarm_2() -> void:
 	# /Handle Mario's invincibility flashing
 	# Make Mario flash
-	for inst in GM.with_list(A.obj_mario):
-		if inst.isflashing == 0.0:
-			inst.isflashing = 1.0
-		else:
-			inst.isflashing = 0.0
+	var p: PlayerBase = _resolve_owner()
+	if p != null:
+		p.isflashing = 1.0 if p.isflashing == 0.0 else 0.0
 	# Keep flashing
 	alarm[2] = 4.0
 
@@ -138,10 +162,10 @@ func _alarm_3() -> void:
 	else:
 		cp = 0.0
 	blend = color[int(cp)]
-	if GM.instance_exists(A.obj_mario):
-		if GM.instance_find(A.obj_mario, 0).visible == true:
-			for inst in GM.with_list(A.obj_mario):
-				inst.blend_star = blend
+	var p: PlayerBase = _resolve_owner()
+	if p != null:
+		if p.visible == true:
+			p.blend_star = blend
 		alarm[3] = 5.0
 	else:
 		return

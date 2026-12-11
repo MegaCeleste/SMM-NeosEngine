@@ -50,7 +50,7 @@ static func _find_vine(player: PlayerBase) -> GMObject:
 		return null
 	if player.holding != 0.0 or player.disablecontrols != 0.0:
 		return null
-	var wants_climb: bool = GM.keyboard_check(G.arriba) or (GM.keyboard_check(G.abajo) and player.state == 2.0)
+	var wants_climb: bool = player.input_down(PlayerBase.InputAction.UP) or (player.input_down(PlayerBase.InputAction.DOWN) and player.state == 2.0)
 	return vine if wants_climb else null
 
 
@@ -70,7 +70,7 @@ static func advance(player: PlayerBase) -> void:
 	else:
 		_move_sideways(player)
 	_move_vertically(player, fixed_vine)
-	if GM.keyboard_check_pressed(G.saltar) or GM.keyboard_check_pressed(G.saltar_spin):
+	if player.input_pressed(PlayerBase.InputAction.JUMP) or player.input_pressed(PlayerBase.InputAction.SECONDARY_JUMP):
 		player.vspeed = -1.8 if player.isswim == 1.0 else -3.75
 		GM.audio_play_sound(Scr.scr_jump(player), 0.0, false)
 		player.jumpnow = 1.0
@@ -85,9 +85,9 @@ static func advance(player: PlayerBase) -> void:
 static func _switch_vine(player: PlayerBase) -> void:
 	player.jumpnow = 0.0
 	var direction: float
-	if GM.keyboard_check_pressed(G.derecha):
+	if player.input_pressed(PlayerBase.InputAction.RIGHT):
 		direction = 1.0
-	elif GM.keyboard_check_pressed(G.izquierda):
+	elif player.input_pressed(PlayerBase.InputAction.LEFT):
 		direction = -1.0
 	else:
 		return
@@ -111,12 +111,12 @@ static func _side_is_open(player: PlayerBase, side_x: float, side_y: float, gate
 
 
 static func _move_sideways(player: PlayerBase) -> void:
-	var right: bool = GM.keyboard_check(G.derecha)
-	var left: bool = GM.keyboard_check(G.izquierda)
+	var right: bool = player.input_down(PlayerBase.InputAction.RIGHT)
+	var left: bool = player.input_down(PlayerBase.InputAction.LEFT)
 	if left == right:
 		player.hspeed = 0.0
 		return
-	var limit: float = 1.5 if GM.keyboard_check(G.lanzar_agarrar) else 1.0
+	var limit: float = 1.5 if player.input_down(PlayerBase.InputAction.RUN_GRAB) else 1.0
 	if right:
 		player.hspeed = minf(player.hspeed + 0.15, limit)
 		player.direct = 1.0
@@ -126,9 +126,9 @@ static func _move_sideways(player: PlayerBase) -> void:
 
 
 static func _move_vertically(player: PlayerBase, fixed_vine: bool) -> void:
-	var up: bool = GM.keyboard_check(G.arriba)
-	var down: bool = GM.keyboard_check(G.abajo)
-	var limit: float = 1.5 if GM.keyboard_check(G.lanzar_agarrar) else 1.0
+	var up: bool = player.input_down(PlayerBase.InputAction.UP)
+	var down: bool = player.input_down(PlayerBase.InputAction.DOWN)
+	var limit: float = 1.5 if player.input_down(PlayerBase.InputAction.RUN_GRAB) else 1.0
 	if up == down:
 		player.vspeed = 0.0
 	elif up:

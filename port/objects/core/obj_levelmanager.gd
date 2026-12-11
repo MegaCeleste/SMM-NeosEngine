@@ -118,6 +118,8 @@ func _create() -> void:
 	angrysun = 0.0
 	leveltime = 0.0
 	levelmusic = A.snd_SMB_music_ground
+	if not GM.runtime.activation_region_provider.is_valid():
+		GM.runtime.activation_region_provider = PlayerRegistry.activation_windows_for_players
 	levelmusic_original = A.snd_music_sky
 	levelmusic_temp = A.snd_music_mario_land
 	mchange = 0.0
@@ -258,12 +260,12 @@ func _step_end() -> void:
 			if loop_m == 0.0:
 				GM.instance_deactivate_object(A.obj_ground2)
 				GM.instance_deactivate_object(A.obj_solidtop)
-				GM.instance_activate_region((GM.camera_get_view_x(GM.view_get_camera(0)) - 128.0), -96.0, ((GM.camera_get_view_width(GM.view_get_camera(0)) + 128.0) + 128.0), (GM.room_height + 192.0), true)
+				GM.runtime.activate_for_regions((GM.camera_get_view_x(GM.view_get_camera(0)) - 128.0), -96.0, ((GM.camera_get_view_width(GM.view_get_camera(0)) + 128.0) + 128.0), (GM.room_height + 192.0))
 				GM.instance_deactivate_object(A.obj_deactivation)
-				GM.instance_activate_region((GM.camera_get_view_x(GM.view_get_camera(0)) - 128.0), -96.0, ((GM.camera_get_view_width(GM.view_get_camera(0)) + 128.0) + 128.0), (GM.room_height + 192.0), true)
+				GM.runtime.activate_for_regions((GM.camera_get_view_x(GM.view_get_camera(0)) - 128.0), -96.0, ((GM.camera_get_view_width(GM.view_get_camera(0)) + 128.0) + 128.0), (GM.room_height + 192.0))
 				GM.instance_deactivate_object(A.obj_modelbgo)
 				GM.instance_deactivate_object(A.obj_parent_sound_o)
-				GM.instance_activate_region((GM.camera_get_view_x(GM.view_get_camera(0)) - 32.0), (GM.camera_get_view_y(GM.view_get_camera(0)) - 32.0), ((GM.camera_get_view_width(GM.view_get_camera(0)) + 32.0) + 32.0), ((GM.camera_get_view_height(GM.view_get_camera(0)) + 32.0) + 32.0), true)
+				GM.runtime.activate_for_regions((GM.camera_get_view_x(GM.view_get_camera(0)) - 32.0), (GM.camera_get_view_y(GM.view_get_camera(0)) - 32.0), ((GM.camera_get_view_width(GM.view_get_camera(0)) + 32.0) + 32.0), ((GM.camera_get_view_height(GM.view_get_camera(0)) + 32.0) + 32.0))
 				loop_m = 2.0
 			loop_m -= 1.0
 	else:
@@ -274,24 +276,36 @@ func _step_end() -> void:
 		GM.instance_activate_object(A.obj_parent_save)
 		GM.instance_activate_object(A.obj_parent_sound_o)
 	if barrier == 0.0 and GM.instance_exists(A.obj_mario):
-		if GM.instance_find(A.obj_mario, 0).x < (GM.camera_get_view_x(GM.view_get_camera(0)) + 5.0):
-			for inst in GM.with_list(A.obj_mario):
-				inst.x = (GM.camera_get_view_x(GM.view_get_camera(0)) + 5.0)
-			if GM.instance_find(A.obj_mario, 0).hspeed < 0.0:
+		if PlayerRegistry.count() <= 1:
+			if GM.instance_find(A.obj_mario, 0).x < (GM.camera_get_view_x(GM.view_get_camera(0)) + 5.0):
 				for inst in GM.with_list(A.obj_mario):
-					inst.hspeed = 0.0
-			if GM.instance_exists(A.obj_slider):
-				for inst in GM.with_list(A.obj_slider):
 					inst.x = (GM.camera_get_view_x(GM.view_get_camera(0)) + 5.0)
-		elif GM.instance_find(A.obj_mario, 0).x > ((GM.camera_get_view_x(GM.view_get_camera(0)) + GM.camera_get_view_width(GM.view_get_camera(0))) - 5.0):
-			for inst in GM.with_list(A.obj_mario):
-				inst.x = ((GM.camera_get_view_x(GM.view_get_camera(0)) + GM.camera_get_view_width(GM.view_get_camera(0))) - 5.0)
-			if GM.instance_find(A.obj_mario, 0).hspeed > 0.0:
+				if GM.instance_find(A.obj_mario, 0).hspeed < 0.0:
+					for inst in GM.with_list(A.obj_mario):
+						inst.hspeed = 0.0
+				if GM.instance_exists(A.obj_slider):
+					for inst in GM.with_list(A.obj_slider):
+						inst.x = (GM.camera_get_view_x(GM.view_get_camera(0)) + 5.0)
+			elif GM.instance_find(A.obj_mario, 0).x > ((GM.camera_get_view_x(GM.view_get_camera(0)) + GM.camera_get_view_width(GM.view_get_camera(0))) - 5.0):
 				for inst in GM.with_list(A.obj_mario):
-					inst.hspeed = 0.0
-			if GM.instance_exists(A.obj_slider):
-				for inst in GM.with_list(A.obj_slider):
 					inst.x = ((GM.camera_get_view_x(GM.view_get_camera(0)) + GM.camera_get_view_width(GM.view_get_camera(0))) - 5.0)
+				if GM.instance_find(A.obj_mario, 0).hspeed > 0.0:
+					for inst in GM.with_list(A.obj_mario):
+						inst.hspeed = 0.0
+				if GM.instance_exists(A.obj_slider):
+					for inst in GM.with_list(A.obj_slider):
+						inst.x = ((GM.camera_get_view_x(GM.view_get_camera(0)) + GM.camera_get_view_width(GM.view_get_camera(0))) - 5.0)
+		else:
+			var max_x: float = maxf(5.0, GM.room_width - 5.0)
+			for p: PlayerBase in PlayerRegistry.all_active_players():
+				if p.x < 5.0:
+					p.x = 5.0
+					if p.hspeed < 0.0:
+						p.hspeed = 0.0
+				elif p.x > max_x:
+					p.x = max_x
+					if p.hspeed > 0.0:
+						p.hspeed = 0.0
 	if barrier == 0.0 and GM.instance_exists(A.obj_mario_pballon):
 		if GM.instance_find(A.obj_mario_pballon, 0).x < (GM.camera_get_view_x(GM.view_get_camera(0)) + 5.0):
 			for inst in GM.with_list(A.obj_mario_pballon):
@@ -324,9 +338,12 @@ func _step_end() -> void:
 		return
 	LevelConditions.advance(self)
 	if GM.instance_number(A.obj_mario) > 1:
-		for inst in GM.with_list(A.obj_mario):
-			inst.instance_destroy()
-			return
+		var seen_slots: Dictionary = {}
+		for p: PlayerBase in PlayerRegistry.all_active_players():
+			if seen_slots.has(p.player_slot):
+				p.instance_destroy()
+				break
+			seen_slots[p.player_slot] = true
 	if pwarning == 0.0 and editor == 0.0:
 		if alarm[10] > 100.0 and alarm[10] < 120.0:
 			GM.audio_play_sound(Scr.scr_snd_switchalert(self), 0.0, false)
@@ -542,28 +559,29 @@ func _alarm_6() -> void:
 
 # from objects/obj_levelmanager/Alarm_7.gml
 func _alarm_7() -> void:
-	if GM.instance_exists(A.obj_mario):
-		var player: PlayerBase = GM.instance_find(A.obj_mario, 0) as PlayerBase
+	var primary: PlayerBase = PlayerRegistry.by_slot(0)
+	if primary != null:
+		var star_bonus: float = 1.0 if primary.has_star() else 0.0
 		if (
 			(
-				absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
-				and player.state == 1.0
+				absf(primary.hspeed) > (2.1 + star_bonus)
+				and primary.state == 1.0
 				and G.apariencia != Scr.NSMBU
 			)
 			or (
-				absf(player.hspeed) > (1.5 + absf(1 * GM.instance_number(A.obj_invincibility)))
-				and player.state == 1.0
+				absf(primary.hspeed) > (1.5 + star_bonus)
+				and primary.state == 1.0
 				and G.apariencia == Scr.NSMBU
 			)
 			or (
-				player.stompstyle == 1.0
-				and player.canfly == 1.0
-				and absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
+				primary.stompstyle == 1.0
+				and primary.canfly == 1.0
+				and absf(primary.hspeed) > (2.1 + star_bonus)
 			)
 			or (
 				G.apariencia == Scr.NSMBU
-				and absf(player.hspeed) > (1.8 + absf(1 * GM.instance_number(A.obj_invincibility)))
-				and player.state == 2.0
+				and absf(primary.hspeed) > (1.8 + star_bonus)
+				and primary.state == 2.0
 			)
 		):
 			if pmeter < 6.0:
@@ -575,8 +593,10 @@ func _alarm_7() -> void:
 			slowdown = 0.0
 	elif pmeter > 0.0:
 		pmeter -= 1.0
+	G.session.state_for_slot(0).pmeter = pmeter
+	_advance_secondary_pmeters()
 	if pmeter == 6.0:
-		if G.apariencia == Scr.SMB3 and GM.instance_exists(A.obj_mario):
+		if G.apariencia == Scr.SMB3 and primary != null:
 			GM.audio_play_sound(A.snd_pmeter, 1.0, true)
 		alarm[8] = 300.0
 		alarm[9] = 7.0
@@ -585,74 +605,99 @@ func _alarm_7() -> void:
 	else:
 		alarm[7] = 8.0
 
+
+func _advance_secondary_pmeters() -> void:
+	for p: PlayerBase in PlayerRegistry.all_active_players():
+		if p.player_slot == 0:
+			continue
+		var st: PlayerState = p.player_state
+		var star_bonus: float = 1.0 if p.has_star() else 0.0
+		var building: bool = (
+			(absf(p.hspeed) > (2.1 + star_bonus) and p.state == 1.0 and G.apariencia != Scr.NSMBU)
+			or (absf(p.hspeed) > (1.5 + star_bonus) and p.state == 1.0 and G.apariencia == Scr.NSMBU)
+			or (p.stompstyle == 1.0 and p.canfly == 1.0 and absf(p.hspeed) > (2.1 + star_bonus))
+			or (G.apariencia == Scr.NSMBU and absf(p.hspeed) > (1.8 + star_bonus) and p.state == 2.0)
+		)
+		if building:
+			if st.pmeter < 6.0:
+				st.pmeter += 1.0
+		elif st.pmeter > 0.0:
+			st.pmeter -= 1.0
+		p.pmeter = st.pmeter
+
 # from objects/obj_levelmanager/Alarm_8.gml
 func _alarm_8() -> void:
 	if pmeter > 5.0:
-		var player: PlayerBase = GM.instance_find(A.obj_mario, 0) as PlayerBase
+		var player: PlayerBase = PlayerRegistry.by_slot(0)
+		var star_bonus: float = 1.0 if (player != null and player.has_star()) else 0.0
 		if (
 			(
-				GM.instance_exists(A.obj_mario)
-				and absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
+				player != null
+				and absf(player.hspeed) > (2.1 + star_bonus)
 				and player.state < 2.0
 				and G.apariencia != Scr.NSMBU
 			)
 			or (
-				GM.instance_exists(A.obj_mario)
-				and absf(player.hspeed) > (1.5 + absf(1 * GM.instance_number(A.obj_invincibility)))
+				player != null
+				and absf(player.hspeed) > (1.5 + star_bonus)
 				and player.state < 2.0
 				and G.apariencia == Scr.NSMBU
 			)
 			or (
-				GM.instance_exists(A.obj_mario)
+				player != null
 				and player.stompstyle == 1.0
 				and player.canfly == 1.0
-				and absf(player.hspeed) > (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
+				and absf(player.hspeed) > (2.1 + star_bonus)
 			)
 			or (
-				GM.instance_exists(A.obj_mario)
+				player != null
 				and G.apariencia == Scr.NSMBU
-				and absf(player.hspeed) > (1.8 + absf(1 * GM.instance_number(A.obj_invincibility)))
+				and absf(player.hspeed) > (1.8 + star_bonus)
 				and player.state == 2.0
 			)
 		):
 			alarm[8] = 100.0
 		else:
 			pmeter = 5.0
+			G.session.state_for_slot(0).pmeter = pmeter
 			alarm[7] = 15.0
 
 # from objects/obj_levelmanager/Alarm_9.gml
 func _alarm_9() -> void:
-	var player: PlayerBase = GM.instance_find(A.obj_mario, 0) as PlayerBase
+	var player: PlayerBase = PlayerRegistry.by_slot(0)
+	var star_bonus: float = 1.0 if (player != null and player.has_star()) else 0.0
 	if (
 		(
-			GM.instance_exists(A.obj_mario)
-			and absf(player.hspeed) <= (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
+			player != null
+			and absf(player.hspeed) <= (2.1 + star_bonus)
 			and player.skidnow == 0.0
 			and player.state < 2.0
 			and G.apariencia != Scr.NSMBU
 		)
 		or (
-			GM.instance_exists(A.obj_mario)
-			and absf(player.hspeed) <= (1.5 + absf(1 * GM.instance_number(A.obj_invincibility)))
+			player != null
+			and absf(player.hspeed) <= (1.5 + star_bonus)
 			and player.skidnow == 0.0
 			and player.state < 2.0
 			and G.apariencia == Scr.NSMBU
 		)
 		or (
-			GM.instance_exists(A.obj_mario)
+			player != null
 			and player.stompstyle == 1.0
 			and player.canfly == 1.0
-			and absf(player.hspeed) <= (2.1 + absf(1 * GM.instance_number(A.obj_invincibility)))
+			and absf(player.hspeed) <= (2.1 + star_bonus)
 		)
 	):
 		GM.audio_stop_sound(A.snd_pmeter)
 		pmeter = 5.0
+		G.session.state_for_slot(0).pmeter = pmeter
 		alarm[7] = 15.0
 	elif pmeter > 5.0:
 		if pmeter == 6.0:
 			pmeter = 7.0
 		else:
 			pmeter = 6.0
+		G.session.state_for_slot(0).pmeter = pmeter
 		alarm[9] = 7.0
 
 # from objects/obj_levelmanager/Alarm_10.gml

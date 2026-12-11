@@ -5,6 +5,9 @@ var returndoor = null  ## obj_door 实例，由 obj_door 的 Alarm_2 写入（Cr
 var back = null
 var get_v: float = 0.0  # PORT: 原名 get（和 Object.get 撞名）；obj_door 的 Alarm_0 也写它
 var time_blow: float = 0.0
+var active_door_mario: GMObject = null
+var active_player_slot: int = 0
+var isolate_warp: bool = false
 
 
 # from objects/obj_door_exit/Create_0.gml
@@ -28,24 +31,35 @@ func _create() -> void:
 
 # from objects/obj_door_exit/Step_0.gml
 func _step() -> void:
-	if GM.keyboard_check(G.arriba) and place_meeting(x, y, A.obj_mario) and get_v == 0.0 and GM.instance_find(A.obj_mario, 0).state < 2.0 and GM.instance_find(A.obj_mario, 0).inclown == 0.0 and visible == true and y > (GM.instance_find(A.obj_mario, 0).y + 10.0) and y < (GM.instance_find(A.obj_mario, 0).y + 17.0) and GM.instance_find(A.obj_mario, 0).x >= x and GM.instance_find(A.obj_mario, 0).x <= (x + 16.0):
-		if GM.instance_exists(A.obj_levelmanager):
+	if get_v != 0.0 or not visible or not GM.instance_exists(A.obj_mario):
+		return
+	var triggering_player: PlayerBase = null
+	for p: PlayerBase in PlayerRegistry.overlapping_players(bbox_left, bbox_top, bbox_right, bbox_bottom):
+		if p.input_down(PlayerInputFrame.Action.UP) and p.state < 2.0 and p.inclown == 0.0 and y > (p.y + 10.0) and y < (p.y + 17.0) and p.x >= x and p.x <= (x + 16.0):
+			triggering_player = p
+			break
+	if triggering_player != null:
+		active_player_slot = triggering_player.player_slot
+		isolate_warp = PlayerRegistry.is_multi_player_active()
+		if not isolate_warp and GM.instance_exists(A.obj_levelmanager):
 			time_blow = GM.instance_find(A.obj_levelmanager, 0).alarm[2]
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.alarm[2] = 0.0
 		GM.audio_play_sound(Scr.scr_snd_door_open(self), 0.0, false)
 		image_index = 0.0
 		image_speed = 0.12
-		for inst in GM.with_list(GM.instance_create(GM.instance_find(A.obj_mario, 0).x, (y - 16.0), A.obj_doormario)):
-			inst.direct = GM.instance_find(A.obj_mario, 0).direct
-			inst.snow = GM.instance_find(A.obj_mario, 0).snow
-			inst.helmet = GM.instance_find(A.obj_mario, 0).helmet
-			inst.holding = GM.instance_find(A.obj_mario, 0).holding
-		for inst in GM.with_list(A.obj_mario):  # GML: obj_mario.visible = false
-			inst.visible = false
-		for inst in GM.with_list(A.obj_mario):
-			inst.instance_destroy()
-		if GM.instance_exists(A.obj_autoscroll):
+		G.session.push_active_player_slot(active_player_slot)
+		active_door_mario = GM.instance_create(triggering_player.x, (y - 16.0), A.obj_doormario)
+		G.session.pop_active_player_slot()
+		if active_door_mario != null:
+			active_door_mario.set("player_slot", active_player_slot)
+			active_door_mario.set("direct", triggering_player.direct)
+			active_door_mario.set("snow", triggering_player.snow)
+			active_door_mario.set("helmet", triggering_player.helmet)
+			active_door_mario.set("holding", triggering_player.holding)
+		triggering_player.visible = false
+		triggering_player.instance_destroy()
+		if not isolate_warp and GM.instance_exists(A.obj_autoscroll):
 			for inst in GM.with_list(A.obj_autoscroll):
 				inst.hspeed = 0.0
 		alarm[0] = 55.0
@@ -53,40 +67,46 @@ func _step() -> void:
 
 # from objects/obj_door_exit/Alarm_0.gml
 func _alarm_0() -> void:
-	if GM.instance_exists(A.obj_doormario):
-		if GM.instance_exists(A.obj_levelmanager):
+	if is_instance_valid(active_door_mario) and not active_door_mario._destroyed:
+		if not isolate_warp and GM.instance_exists(A.obj_levelmanager):
 			for inst in GM.with_list(A.obj_levelmanager):
 				inst.alarm[2] = self.time_blow
 		for inst in GM.with_list(returndoor):
 			inst.get_v = 1.0
 			inst.alarm[3] = 40.0
-		for inst in GM.with_list(GM.instance_create((returndoor.x + 8.0), returndoor.y, A.obj_curtainin)):
-			inst.fallow = 1.0
-		if GM.instance_exists(A.obj_autoscroll):
-			for inst in GM.with_list(A.obj_autoscroll):
-				if self.returndoor.x < 192.0:
-					inst.x = 192.0
-				else:
-					inst.x = self.returndoor.x
-				inst.hspeed = inst.velocidad
+		if not isolate_warp:
+			for inst in GM.with_list(GM.instance_create((returndoor.x + 8.0), returndoor.y, A.obj_curtainin)):
+				inst.fallow = 1.0
+			if GM.instance_exists(A.obj_autoscroll):
+				for inst in GM.with_list(A.obj_autoscroll):
+					if self.returndoor.x < 192.0:
+						inst.x = 192.0
+					else:
+						inst.x = self.returndoor.x
+					inst.hspeed = inst.velocidad
 		image_index = 0.0
 		image_speed = 0.0
-		for inst in GM.with_list(GM.instance_create((returndoor.x + 8.0), (returndoor.y - 16.0), A.obj_doormario_exit)):
-			inst.direct = 1.0
-			inst.helmet = GM.instance_find(A.obj_doormario, 0).helmet
-			inst.holding = GM.instance_find(A.obj_doormario, 0).holding
-			inst.myitem = GM.instance_find(A.obj_doormario, 0).myitem
-		for inst in GM.with_list(A.obj_levelmanager):
-			inst.barrier = 1.0
-			inst.alarm[6] = 2.0
-		if GM.instance_exists(A.obj_doormario):
-			for inst in GM.with_list(A.obj_doormario):
-				inst.instance_destroy()
-		var _o: GMObject = GM.other
-		GM.other = self
-		for inst in GM.with_list(A.obj_persistent):
-			inst.event_user(0)
-		GM.other = _o
+		G.session.push_active_player_slot(active_player_slot)
+		var exit_mario: GMObject = GM.instance_create((returndoor.x + 8.0), (returndoor.y - 16.0), A.obj_doormario_exit)
+		G.session.pop_active_player_slot()
+		if exit_mario != null:
+			exit_mario.set("player_slot", active_player_slot)
+			exit_mario.set("direct", 1.0)
+			exit_mario.set("helmet", active_door_mario.get("helmet"))
+			exit_mario.set("holding", active_door_mario.get("holding"))
+			exit_mario.set("myitem", active_door_mario.get("myitem"))
+		if not isolate_warp:
+			for inst in GM.with_list(A.obj_levelmanager):
+				inst.barrier = 1.0
+				inst.alarm[6] = 2.0
+		active_door_mario.instance_destroy()
+		active_door_mario = null
+		if not isolate_warp:
+			var _o: GMObject = GM.other
+			GM.other = self
+			for inst in GM.with_list(A.obj_persistent):
+				inst.event_user(0)
+			GM.other = _o
 		alarm[1] = 15.0
 
 

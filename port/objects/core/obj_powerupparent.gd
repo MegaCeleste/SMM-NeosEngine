@@ -250,3 +250,7 @@ func _gm_draw() -> void:
 			GM.draw_sprite_ext(A.spr_paracaidas, G.apariencia, x, (y - 16.0), 1.0, 1.0, image_angle, GM.c_white, 1.0)
 		else:
 			GM.draw_sprite_ext(A.spr_paracaidas, G.apariencia, (x + 8.0), y, 1.0, 1.0, image_angle, GM.c_white, 1.0)
+
+
+func net_sync_enabled() -> bool:
+	return true

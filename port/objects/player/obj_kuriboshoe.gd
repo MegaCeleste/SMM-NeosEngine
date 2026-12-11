@@ -13,12 +13,34 @@ var count_audio: float = 0.0
 var jump: float = 0.0
 var imdead = null
 var direct = null
+var owner_player: PlayerBase = null
+var owner_slot: int = 0
+
+
+func _init() -> void:
+	_has_actor_context = true
+
+
+func _enter_actor_context() -> void:
+	G.session.push_active_player_slot(owner_slot)
+
+
+func _exit_actor_context() -> void:
+	G.session.pop_active_player_slot()
+
+
+func _resolve_owner() -> PlayerBase:
+	if is_instance_valid(owner_player) and not owner_player._destroyed:
+		return owner_player
+	return PlayerRegistry.by_slot(owner_slot)
 
 
 # from objects/obj_kuriboshoe/Create_0.gml
 func _create() -> void:
 	if G.apariencia == Scr.SMB:
 		sprite_index = A.spr_SMB_kuriboshoe
+	owner_player = PlayerRegistry.active_context_player()
+	owner_slot = owner_player.player_slot if owner_player != null else G.session.active_player_slot
 	G.yoshi = 2.0
 	image_speed = 0.15
 	offset = 0.0
@@ -37,17 +59,18 @@ func _create() -> void:
 # from objects/obj_kuriboshoe/Destroy_0.gml
 func _destroy() -> void:
 	G.yoshi = 0.0
-	if GM.instance_exists(A.obj_mario):
-		for inst in GM.with_list(A.obj_mario):
-			inst.holding = 0.0
+	var m: PlayerBase = _resolve_owner()
+	if m != null:
+		m.holding = 0.0
+		m.visible = true
 
 
 # from objects/obj_kuriboshoe/Step_2.gml
 func _step_end() -> void:
 	if GM.instance_exists(A.obj_frozenmario):
 		_user_0()
-	if GM.instance_exists(A.obj_mario):
-		var m = GM.instance_find(A.obj_mario, 0)
+	var m: PlayerBase = _resolve_owner()
+	if m != null:
 		if m.state != 2.0 and m.state != 3.0:
 			m_sprite = Scr.scr_mario_shoe(self)
 			if m.isduck == 1.0:
@@ -79,17 +102,13 @@ func _step_end() -> void:
 				m_subimagen = 1.0
 		x = m.x
 		y = (m.y + 16.0)
-		for inst in GM.with_list(A.obj_mario):
-			inst.visible = false
-		for inst in GM.with_list(A.obj_mario):
-			inst.holding = 3.0
+		m.visible = false
+		m.holding = 3.0
 		if sprite_index == A.spr_SMB_kuriboshoe2 or sprite_index == A.spr_kuriboshoe2:
-			if m.state == 2.0 and GM.keyboard_check_pressed(G.abajo):
+			if m.state == 2.0 and m.input_pressed(PlayerInputFrame.Action.DOWN):
 				gran_golpe = 1.0
-				for inst in GM.with_list(A.obj_mario):
-					inst.vspeed = 3.0
-				for inst in GM.with_list(A.obj_mario):
-					inst.hspeed = 0.0
+				m.vspeed = 3.0
+				m.hspeed = 0.0
 			if stateprev == 2.0 and m.state != 2.0:
 				GM.audio_play_sound(A.snd_kuriboshoe_steps, 0.0, false)
 				if gran_golpe == 1.0 and golpe_count == 0.0:
@@ -132,9 +151,8 @@ func _step_end() -> void:
 					flying = 1.0
 					alarm[1] = 1.0
 				if flying == 1.0:
-					for inst in GM.with_list(A.obj_mario):
-						if inst.collision_rectangle(inst.bbox_left, (inst.bbox_top - 3.0), inst.bbox_right, inst.bbox_top, A.obj_solid, true, false) == null:
-							inst.vspeed = -2.0
+					if m.collision_rectangle(m.bbox_left, (m.bbox_top - 3.0), m.bbox_right, m.bbox_top, A.obj_solid, true, false) == null:
+						m.vspeed = -2.0
 			else:
 				flying = 0.0
 	elif GM.instance_exists(A.obj_player_goal_smb3):
@@ -155,8 +173,8 @@ func _step_end() -> void:
 
 # from objects/obj_kuriboshoe/Alarm_0.gml
 func _alarm_0() -> void:
-	if GM.instance_exists(A.obj_mario):
-		var m = GM.instance_find(A.obj_mario, 0)
+	var m: PlayerBase = _resolve_owner()
+	if m != null:
 		if m.state == 1.0 and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_lava_water_drybones, false, false) == null):
 			_offset_step()
 			offsetnext += 1.0

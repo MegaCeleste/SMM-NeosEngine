@@ -3,7 +3,7 @@
 > Status: Active (Long-Term Independent Evolution)
 > Engine: Godot 4.7.2 (`gl_compatibility` renderer, `physics_jitter_fix = 0.0`, nearest-neighbor default texture filter)
 > Platforms: Windows Desktop (cross-platform desktop ready) + Android Mobile (first-class)
-> Scope: Offline gameplay + level editor (no online backend or runtime external mod loader)
+> Scope: Offline gameplay + level editor + dual-role authoritative multiplayer (Listen Server + self-hosted Headless Dedicated Server; no mandatory official online backend or runtime external mod loader)
 
 This document defines the target runtime architecture, module boundaries, data-driven content model, level serialization schema, and deterministic runtime contract for SMMNE after the completion of the initial GameMaker Studio (GMS 2023.11) to Godot 4.7.2 port. Historical porting decisions and batch logs are archived in [port-plan.md](port-plan.md).
 
@@ -22,7 +22,7 @@ This document defines the target runtime architecture, module boundaries, data-d
 ### Explicit Non-Goals
 - **No Godot Physics Rewrite**: We will *not* migrate gameplay actors to `CharacterBody2D`, `Area2D`, or `move_and_slide()`. Existing pixel-offset queries (`collision_rectangle`, `place_meeting`) and closed-interval integer bounding boxes (`bbox_left`..`bbox_bottom`) remain the source of truth.
 - **No Big-Bang Rewrite**: Legacy 1:1 ported objects (`787` files in `port/objects/`) remain operational while high-churn areas are incrementally migrated.
-- **No Online Backend**: Online level sharing (`rm_course_world`), login, and Discord integrations remain stubbed/offline.
+- **No Mandatory Official Online Backend**: Official-style online level sharing (`rm_course_world`), account login, and Discord integrations remain stubbed/offline; self-hosted/LAN dual-role authoritative multiplayer is specified separately in [docs/multiplayer/overview-and-roadmap.md](multiplayer/overview-and-roadmap.md).
 - **No External Runtime Mod Loader**: Extensibility targets in-repo contributors and cleanly structured content packages, not dynamic untrusted script/PCK mod loading at runtime.
 
 ---
@@ -252,6 +252,7 @@ P2 organizes the 787 object scripts and 240 legacy helper modules by domain. The
 ```text
 port/
   gm/                 # Thin GM facade + composable runtime subsystems
+  net/                # Planned dual-role multiplayer subsystem (TransportAdapter, ENet, sync, level transfer; see docs/multiplayer/)
   levels/             # LevelCodecV1, LevelMigrations, LegacySweImporter
   registry/           # EntityDef, EntityRegistry, content definitions
   globals/            # Typed state containers + legacy G bridge

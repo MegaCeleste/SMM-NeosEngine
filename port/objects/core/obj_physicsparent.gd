@@ -199,3 +199,9 @@ func apply_vertical_collision() -> void:
 ## Follows the platform under this actor.
 func follow_moving_platform() -> void:
 	_user_14()
+
+
+func net_sync_scale_x() -> float:
+	if (direct is float or direct is int) and float(direct) != 0.0:
+		return float(direct) * absf(image_xscale)
+	return image_xscale

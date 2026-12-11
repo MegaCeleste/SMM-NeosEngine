@@ -1,3 +1,4 @@
+# gdlint:ignore=max-public-methods
 class_name GMObject
 extends Node
 ## 所有移植 object 的根基类：GMS 实例的内置变量和“以自身为主语”的内置函数。
@@ -41,11 +42,15 @@ var _was_outside: bool = false
 var _room_inst_name: String = ""
 ## instance_change 保留下来的旧对象字段（新对象没有对应声明时）。
 var _changed_fields: Dictionary = {}
+var _has_actor_context: bool = false
 
 # ---- GMS 内置变量 ----
 var object_index: int = -1
 var persistent: bool = false
 var visible: bool = true
+## Network identity is zero unless an external authority registers this actor.
+var net_id: int = 0
+var net_sync_opt_in: bool = false
 var xstart: float = 0.0
 var ystart: float = 0.0
 var xprevious: float = 0.0
@@ -470,3 +475,27 @@ func _holds_presentation_camera() -> bool:
 
 func _allows_auto_presentation() -> bool:
 	return true
+
+
+func net_sync_enabled() -> bool:
+	return net_sync_opt_in
+
+
+func net_sync_global() -> bool:
+	return false
+
+
+func net_sync_extra() -> int:
+	return 0
+
+
+func net_sync_scale_x() -> float:
+	return image_xscale
+
+
+func _enter_actor_context() -> void:
+	pass
+
+
+func _exit_actor_context() -> void:
+	pass

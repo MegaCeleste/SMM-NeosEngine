@@ -1,6 +1,8 @@
 class_name HoldableBase
 extends "res://objects/core/obj_physicsparent.gd"
 
+const CanHold = preload("res://scripts/player/scr_canhold.gd")
+
 var held: Variant = null
 var triple_jump: Variant = null  # Written by the player when landing on a holdable.
 var triple_count: Variant = null
@@ -18,6 +20,20 @@ var ready2: Variant = null  # Initialized only by subclasses that use the second
 var walk: Variant = null  # Initialized only by subclasses with a walking state.
 var fisica: Variant = null
 var explode: Variant = null
+var owner_player: PlayerBase = null
+var owner_slot: int = -1
+
+
+func _resolve_owner_player() -> PlayerBase:
+	if is_instance_valid(owner_player) and not owner_player._destroyed:
+		return owner_player
+	if owner_slot >= 0:
+		var slot_p: PlayerBase = PlayerRegistry.by_slot(owner_slot)
+		if slot_p != null:
+			owner_player = slot_p
+			return slot_p
+		return null
+	return GM.instance_find(A.obj_mario, 0) as PlayerBase
 
 
 # from objects/obj_holdparent/Create_0.gml
@@ -41,15 +57,19 @@ func _create() -> void:
 # from objects/obj_holdparent/Destroy_0.gml
 func _destroy() -> void:
 	if held == 1.0:
-		for inst in GM.with_list(A.obj_mario):
-			inst.holding = 0.0
-			inst.isduckhold = 0.0
+		var owner_p: PlayerBase = _resolve_owner_player()
+		if owner_p != null:
+			owner_p.holding = 0.0
+			owner_p.isduckhold = 0.0
 		for inst in GM.with_list(A.obj_player_warp):
-			inst.set("holding", 0.0)
+			if owner_slot < 0 or int(inst.get("player_slot")) == owner_slot:
+				inst.set("holding", 0.0)
 		for inst in GM.with_list(A.obj_doormario):
-			inst.set("holding", 0.0)
+			if owner_slot < 0 or int(inst.get("player_slot")) == owner_slot:
+				inst.set("holding", 0.0)
 		for inst in GM.with_list(A.obj_doormario_exit):
-			inst.set("holding", 0.0)
+			if owner_slot < 0 or int(inst.get("player_slot")) == owner_slot:
+				inst.set("holding", 0.0)
 
 
 # from objects/obj_holdparent/Step_0.gml
@@ -63,36 +83,39 @@ func _step() -> void:
 	else:
 		swimming = 0.0
 	if held == 0.0:
-		var col_mario_left = collision_rectangle((bbox_left - 6.0), (bbox_top + 8.0), bbox_left, (bbox_bottom - 4.0), A.obj_mario, false, false)
-		var col_mario_right = collision_rectangle(bbox_right, (bbox_top + 8.0), (bbox_right + 6.0), (bbox_bottom - 4.0), A.obj_mario, false, false)
-		if GM.instance_exists(A.obj_mario) and ((col_mario_left != null and i_mario.direct == 1.0) or (col_mario_right != null and i_mario.direct == -1.0)) and object_index != A.obj_shell and object_index != A.obj_shell_empty and object_index != A.obj_spiny_empty and i_mario.bbox_bottom > (bbox_top + 5.0) and i_mario.bbox_top < (bbox_bottom - 4.0) and Scr.scr_canhold(self) > 0.5 and sprite_height <= 30.0 and (object_index != A.obj_spring or (object_index == A.obj_spring and ready_v == 0.0 and ready2 == 0.0)) and inmune == 0.0:
-			for inst in GM.with_list(A.obj_mario):
-				inst.holding = 2.0
-			if G.apariencia == Scr.SMW and i_mario.isduck == 1.0:
-				for inst in GM.with_list(A.obj_mario):
-					inst.isduckhold = 1.0
-			if G.apariencia == Scr.NSMBU:
-				GM.audio_play_sound(GM.choose(A.snd_NSMBU_hold1, A.snd_NSMBU_hold2), 0.0, false)
-				# Contract: RC-06. The pickup Step runs with the held actor as other.
-				for inst in GM.with_list(GM.other):
-					inst.triple_jump = 0.0
-					inst.triple_count = 0.0
-			held = 1.0
-			depth = -7.0
-			gravity = 0.0
-			speed = 0.0
-		if collision_rectangle(bbox_left, (bbox_top - 8.0), bbox_right, (bbox_top + 7.0), A.obj_mario, false, false) != null and image_speed != 0.0 and inmune == 0.0 and vspeed != 0.0 and hspeed == 0.0 and object_index != A.obj_bobomb_hold and object_index != A.obj_galoomba_hold and object_index != A.obj_galoomba_hold2:
+		if object_index != A.obj_shell and object_index != A.obj_shell_empty and object_index != A.obj_spiny_empty and sprite_height <= 30.0 and (object_index != A.obj_spring or (object_index == A.obj_spring and ready_v == 0.0 and ready2 == 0.0)) and inmune == 0.0:
+			var picked_by: PlayerBase = null
+			for cand: PlayerBase in PlayerRegistry.overlapping_players(bbox_left - 6.0, bbox_top + 8.0, bbox_right + 6.0, bbox_bottom - 4.0):
+				var on_left: bool = cand._br >= (bbox_left - 6.0) and cand._bl <= bbox_left and cand.direct == 1.0
+				var on_right: bool = cand._br >= bbox_right and cand._bl <= (bbox_right + 6.0) and cand.direct == -1.0
+				if (on_left or on_right) and cand.bbox_bottom > (bbox_top + 5.0) and cand.bbox_top < (bbox_bottom - 4.0) and CanHold.scr_canhold_for(self, cand) > 0.5:
+					picked_by = cand
+					break
+			if picked_by != null:
+				owner_player = picked_by
+				owner_slot = picked_by.player_slot
+				picked_by.holding = 2.0
+				if G.apariencia == Scr.SMW and picked_by.isduck == 1.0:
+					picked_by.isduckhold = 1.0
+				if G.apariencia == Scr.NSMBU:
+					GM.audio_play_sound(GM.choose(A.snd_NSMBU_hold1, A.snd_NSMBU_hold2), 0.0, false)
+					picked_by.triple_jump = 0.0
+					picked_by.triple_count = 0.0
+				held = 1.0
+				depth = -7.0
+				gravity = 0.0
+				speed = 0.0
+		var top_riders: Array[PlayerBase] = PlayerRegistry.overlapping_players(bbox_left, (bbox_top - 8.0), bbox_right, (bbox_top + 7.0))
+		if not top_riders.is_empty() and image_speed != 0.0 and inmune == 0.0 and vspeed != 0.0 and hspeed == 0.0 and object_index != A.obj_bobomb_hold and object_index != A.obj_galoomba_hold and object_index != A.obj_galoomba_hold2:
 			hspeed = (maxf(0.0, (absf(hspeed) - 0.075)) * GM.gm_sign(hspeed))
 			if absf(hspeed) < 0.075:
 				hspeed = 0.0
-			for inst in GM.with_list(A.obj_mario):
-				inst.x += hspeed
-			if object_index == A.obj_spring:
-				for inst in GM.with_list(A.obj_mario):
-					inst.y = ((y + (image_index * 4.0)) - 32.0)
-			else:
-				for inst in GM.with_list(A.obj_mario):
-					inst.y = ceilf(bbox_top - (31.0 - vspeed))
+			for rider: PlayerBase in top_riders:
+				rider.x += hspeed
+				if object_index == A.obj_spring:
+					rider.y = ((y + (image_index * 4.0)) - 32.0)
+				else:
+					rider.y = ceilf(bbox_top - (31.0 - vspeed))
 		if GM.instance_exists(A.obj_mario):
 			if inwall == 0.0:
 				super._step()
@@ -158,17 +181,18 @@ func _step() -> void:
 
 # from objects/obj_holdparent/Step_2.gml
 func _step_end() -> void:
-	var i_mario = GM.instance_find(A.obj_mario, 0)
+	var i_mario: PlayerBase = _resolve_owner_player()
 	var i_player_warp = GM.instance_find(A.obj_player_warp, 0)
 	var i_doormario = GM.instance_find(A.obj_doormario, 0)
 	var i_doormario_exit = GM.instance_find(A.obj_doormario_exit, 0)
 	if held == 1.0:
 		swimming = 0.0
 		vspeed = 0.0
-		if GM.instance_exists(A.obj_mario):
-			if i_mario.helice_fly == 4.0 or i_mario.stuntime > 0.0 or (G.powerup == Scr.cs_pballoon and (not GM.instance_exists(A.obj_mario_transform2))):
-				for inst in GM.with_list(A.obj_mario):
-					inst.holding = 0.0
+		if i_mario != null:
+			var owner_powerup: float = i_mario.player_state.powerup
+			var owner_key_br: float = i_mario.player_state.key_br
+			if i_mario.helice_fly == 4.0 or i_mario.stuntime > 0.0 or (owner_powerup == Scr.cs_pballoon and (not GM.instance_exists(A.obj_mario_transform2))):
+				i_mario.holding = 0.0
 				y -= 1.0
 				held = 0.0
 				depth = 0.0
@@ -183,8 +207,9 @@ func _step_end() -> void:
 					hspeed = (i_mario.hspeed / 2.0)
 				inmune = 1.0
 				alarm[3] = 15.0
-				for inst in GM.with_list(A.obj_mario):
-					inst.isduckhold = 0.0
+				i_mario.isduckhold = 0.0
+				owner_player = null
+				owner_slot = -1
 				return
 			if i_mario.holding == 2.0 and (i_mario.stompstyle == 1.0 or (i_mario.helice_fly > 0.0 and i_mario.helice_fly < 4.0)):
 				if alarm[0] == -1.0:
@@ -206,11 +231,11 @@ func _step_end() -> void:
 					x = ((i_mario.x - 8.0) + (11.0 * i_mario.direct))
 				shake = 0.0
 				alarm[0] = -1.0
-				if GM.keyboard_check(G.abajo) and i_mario.vspeed == 0.0 and i_mario.gravity == 0.0 and G.apariencia == Scr.SMW:
+				if i_mario.input_down(PlayerInputFrame.Action.DOWN) and i_mario.vspeed == 0.0 and i_mario.gravity == 0.0 and G.apariencia == Scr.SMW:
 					y = (i_mario.y + 16.0)
 			if (i_mario.y + 4.0) < (GM.camera_get_view_y(GM.view_get_camera(0)) - 20.0):
 				y = (GM.camera_get_view_y(GM.view_get_camera(0)) - 20.0)
-			elif G.powerup == Scr.cs_small:
+			elif owner_powerup == Scr.cs_small:
 				if G.apariencia == Scr.NSMBU:
 					y = (i_mario.y + 12.0)
 				else:
@@ -219,23 +244,24 @@ func _step_end() -> void:
 				y = (i_mario.y + 4.0)
 			else:
 				y = (i_mario.y + 12.0)
-			if GM.keyboard_check(G.lanzar_agarrar):
-				if GM.keyboard_check(G.abajo) and i_mario.state < 2.0 and i_mario.stompstyle == 0.0 and G.apariencia != Scr.NSMBU and i_mario.helmet == 0.0 and (object_index == A.obj_spiny_empty or object_index == A.obj_shell_empty):
-					for inst in GM.with_list(A.obj_mario):
-						inst.holding = 0.0
+			if i_mario.input_down(PlayerInputFrame.Action.RUN_GRAB):
+				if i_mario.input_down(PlayerInputFrame.Action.DOWN) and i_mario.state < 2.0 and i_mario.stompstyle == 0.0 and G.apariencia != Scr.NSMBU and i_mario.helmet == 0.0 and (object_index == A.obj_spiny_empty or object_index == A.obj_shell_empty):
+					i_mario.holding = 0.0
 				else:
-					for inst in GM.with_list(A.obj_mario):
-						inst.holding = 2.0
+					i_mario.holding = 2.0
 				direct = 1.0
-			elif i_mario.disablecontrols == 0.0 and G.key_br == 0.0:
-				for inst in GM.with_list(A.obj_mario):
-					inst.holding = 0.0
+			elif i_mario.disablecontrols == 0.0 and owner_key_br == 0.0:
+				i_mario.holding = 0.0
 				y -= 1.0
 				held = 0.0
 				depth = 0.0
 				shake = 0.0
 				alarm[0] = -1.0
+				G.session.push_active_player_slot(i_mario.player_slot)
 				release_from_player()
+				G.session.pop_active_player_slot()
+				owner_player = null
+				owner_slot = -1
 			visible = true
 		elif GM.instance_exists(A.obj_player_warp):
 			for inst in GM.with_list(A.obj_player_warp):
@@ -747,3 +773,7 @@ func respond_to_held_contact() -> void:
 ## Places, throws, or kicks the object according to the player's input.
 func release_from_player() -> void:
 	_user_2()
+
+
+func net_sync_enabled() -> bool:
+	return true

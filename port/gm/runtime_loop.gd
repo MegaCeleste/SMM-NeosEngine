@@ -6,6 +6,9 @@ extends RefCounted
 # Keep the phase guards together so the room-transition order stays visible.
 # gdlint:disable=max-file-lines
 
+## Optional provider of logical activation windows, independent of rendering cameras.
+var activation_region_provider: Callable
+
 var other: GMObject = null
 var tick_count: int = 0
 var current_time: float = 0.0
@@ -145,6 +148,7 @@ func dispose() -> void:
 	_load_object_script = Callable()
 	_configure_class = Callable()
 	_request_quit = Callable()
+	activation_region_provider = Callable()
 
 
 func class_of(obj: int) -> GMClass:
@@ -609,6 +613,16 @@ func _in_region(inst: GMObject, left: float, top: float, w: float, h: float) -> 
 	return not (inst._br < left or inst._bl > left + w or inst._bbm < top or inst._bt > top + h)
 
 
+## Activate the union of the supplied windows. Without a provider, retain the original window.
+func activate_for_regions(left: float, top: float, width: float, height: float) -> void:
+	if not activation_region_provider.is_valid():
+		instance_activate_region(left, top, width, height, true)
+		return
+	var windows: Array[Rect2] = activation_region_provider.call(Rect2(left, top, width, height))
+	for window: Rect2 in windows:
+		instance_activate_region(window.position.x, window.position.y, window.size.x, window.size.y, true)
+
+
 func instance_activate_region(left: float, top: float, w: float, h: float, inside: bool) -> void:
 	_collision.flush()
 	var x0: int = floori(left / CollisionWorld.CELL)
@@ -792,7 +806,11 @@ func _run_list(list: Array[GMObject], method: StringName) -> void:
 		if not inst.has_method(method):
 			continue
 		other = inst
+		if inst._has_actor_context:
+			inst._enter_actor_context()
 		inst.call(method)
+		if inst._has_actor_context:
+			inst._exit_actor_context()
 		other = null
 		if _pending_room >= 0:
 			return
@@ -813,13 +831,21 @@ func _phase_remember_and_animate() -> void:
 				inst.image_index -= num
 				if inst._cls.has_animation_end and inst._cc <= c:
 					other = inst
+					if inst._has_actor_context:
+						inst._enter_actor_context()
 					inst.call(&"_animation_end")
+					if inst._has_actor_context:
+						inst._exit_actor_context()
 					other = null
 			elif inst.image_index < 0.0:
 				inst.image_index += num
 				if inst._cls.has_animation_end and inst._cc <= c:
 					other = inst
+					if inst._has_actor_context:
+						inst._enter_actor_context()
 					inst.call(&"_animation_end")
+					if inst._has_actor_context:
+						inst._exit_actor_context()
 					other = null
 		else:
 			inst.image_index += inst.image_speed
@@ -839,7 +865,11 @@ func _phase_alarm() -> void:
 				inst.alarm[a] = al
 			if al == 0.0:
 				other = inst
+				if inst._has_actor_context:
+					inst._enter_actor_context()
 				inst.call(GMCompatibility.ALARM_NAMES[a])
+				if inst._has_actor_context:
+					inst._exit_actor_context()
 				other = null
 				if _pending_room >= 0:
 					return
@@ -959,7 +989,11 @@ func _phase_other() -> void:
 			)
 			if outside and not inst._was_outside:
 				inst._was_outside = true
+				if inst._has_actor_context:
+					inst._enter_actor_context()
 				inst.call(&"_outside_room")
+				if inst._has_actor_context:
+					inst._exit_actor_context()
 			else:
 				inst._was_outside = outside
 		if (
@@ -976,7 +1010,11 @@ func _phase_other() -> void:
 				or inst._bbm < _renderer.camera.camera_get_view_y(0)
 				or inst._bt > _renderer.camera.camera_get_view_y(0) + _renderer.camera.camera_get_view_height(0)
 			):
+				if inst._has_actor_context:
+					inst._enter_actor_context()
 				inst.call(&"_outside_view_0")
+				if inst._has_actor_context:
+					inst._exit_actor_context()
 
 
 func _coll_most_specific(cls: GMClass, other_cls: GMClass, target: int) -> bool:
@@ -1031,14 +1069,24 @@ func _phase_collision() -> void:
 					continue
 				fired[key] = true
 				other = b
+				var ctx_a: GMObject = a if a._has_actor_context else (b if b._has_actor_context else null)
+				if ctx_a != null:
+					ctx_a._enter_actor_context()
 				a.call(h[1], b)
+				if ctx_a != null:
+					ctx_a._exit_actor_context()
 				for hb: Array in b._cls.collisions:
 					if a._cls.is_a[hb[0]] != 0 and _coll_most_specific(b._cls, a._cls, hb[0]):
 						var key2: Vector3i = Vector3i(b._uid, a._uid, hb[0])
 						if not fired.has(key2):
 							fired[key2] = true
 							other = a
+							var ctx_b: GMObject = b if b._has_actor_context else (a if a._has_actor_context else null)
+							if ctx_b != null:
+								ctx_b._enter_actor_context()
 							b.call(hb[1], a)
+							if ctx_b != null:
+								ctx_b._exit_actor_context()
 				other = null
 				if _pending_room >= 0:
 					return

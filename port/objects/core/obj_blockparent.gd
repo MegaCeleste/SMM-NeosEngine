@@ -1,6 +1,8 @@
 class_name BlockBase
 extends "res://objects/blocks/obj_solid.gd"
 
+static var on_block_bumped: Callable = Callable()
+
 var ready_v: float = 0.0  # 改名(ready)，同 Node.ready
 var tipo: float = 0.0
 var subimagen: float = 0.0
@@ -390,6 +392,8 @@ func _user_1() -> void:
 	vspeed = -2.0
 	alarm[0] = 4.0
 	event_user(0)
+	if on_block_bumped.is_valid():
+		on_block_bumped.call(self, GM.other)
 
 
 # from objects/obj_blockparent/Other_12.gml
@@ -400,6 +404,8 @@ func _user_2() -> void:
 	vspeed = -2.0
 	alarm[0] = 5.0
 	event_user(0)
+	if on_block_bumped.is_valid():
+		on_block_bumped.call(self, GM.other)
 
 
 # from objects/obj_blockparent/Other_13.gml
@@ -411,6 +417,8 @@ func _user_3() -> void:
 	vspeed = 2.0
 	alarm[3] = 5.0
 	event_user(0)
+	if on_block_bumped.is_valid():
+		on_block_bumped.call(self, GM.other)
 
 
 # from objects/obj_blockparent/Other_25.gml
@@ -495,3 +503,7 @@ func bump_from_below() -> void:
 ## Bumps downward and dispatches the content event.
 func bump_from_above() -> void:
 	_user_3()
+
+
+func net_sync_enabled() -> bool:
+	return true

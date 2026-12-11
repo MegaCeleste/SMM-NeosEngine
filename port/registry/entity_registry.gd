@@ -92,6 +92,16 @@ static func by_runtime_class(cls: GMClass) -> EntityDef:
 	return _runtime_ids.get(cls.id, by_legacy_object(StringName(cls.name)))
 
 
+static func net_sync_enabled_for_class(cls: GMClass) -> bool:
+	var definition: EntityDef = by_runtime_class(cls)
+	return definition != null and definition.should_net_sync()
+
+
+static func net_sync_global_for_class(cls: GMClass) -> bool:
+	var definition: EntityDef = by_runtime_class(cls)
+	return definition != null and definition.net_sync_global
+
+
 static func by_category(category: EntityDef.Category) -> Array[EntityDef]:
 	var result: Array[EntityDef] = []
 	for definition: EntityDef in _definitions.values():
@@ -147,6 +157,8 @@ static func spawn_for_play(id: StringName, pos: Vector2, props: Dictionary) -> G
 		return null
 	var position: Vector2 = pos + definition.spawn_offset
 	var inst: GMObject = GM.instance_create(position.x, position.y, object_id)
+	if inst != null and definition.should_net_sync():
+		inst.net_sync_opt_in = true
 	definition.apply_runtime_props(inst, values)
 	return inst
 

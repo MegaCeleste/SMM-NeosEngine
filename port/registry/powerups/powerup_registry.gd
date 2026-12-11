@@ -27,6 +27,13 @@ static func current() -> PowerupDef:
 	return definition if definition != null else _fallback
 
 
+static func for_player(player: PlayerBase) -> PowerupDef:
+	if player == null:
+		return current()
+	var definition: PowerupDef = by_code(player.player_state.powerup)
+	return definition if definition != null else _fallback
+
+
 static func _ensure_defaults() -> void:
 	if _ids.is_empty():
 		for definition: PowerupDef in Defaults.definitions():

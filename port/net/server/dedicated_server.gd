@@ -47,6 +47,7 @@ func _ready() -> void:
 
 	DirAccess.make_dir_recursive_absolute(config.level_dir)
 	session = NetSessionManager.new()
+	session.match_started.connect(_on_match_started)
 	var err: Error = session.start_dedicated_server({
 		"port": config.port,
 		"max_players": config.max_players,
@@ -72,10 +73,18 @@ func _physics_process(delta: float) -> void:
 	if _shutting_down or session == null:
 		return
 	session.poll(delta)
+	if session.state == NetSessionManager.State.IN_MATCH and session.sync_authority != null:
+		GM.tick()
+		session.step_authority_sync(GM.tick_count)
 	if config.max_ticks > 0:
 		_tick_count += 1
 		if _tick_count >= config.max_ticks:
 			shutdown(0)
+
+
+func _on_match_started(_level_sha256: String) -> void:
+	if session != null and session.is_authority():
+		session.start_authority_runtime_sync(config.snapshot_rate)
 
 
 func _notification(what: int) -> void:

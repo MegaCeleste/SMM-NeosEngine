@@ -1,3 +1,4 @@
+# gdlint:ignore=max-public-methods
 class_name PresentationController
 extends RefCounted
 ## Captures Draw once per tick and updates canvas transforms between ticks.
@@ -49,6 +50,7 @@ var _viewport: Viewport
 var _tracked_actor_provider: Callable
 var _shadows_provider: Callable
 var _camera_smoothing_samples: int = 1
+var _actor_tracks: Dictionary = {}
 
 
 func initialize(
@@ -143,6 +145,7 @@ func dispose() -> void:
 		RenderingServer.free_rid(_actor_canvas_item)
 		_actor_canvas_item = RID()
 	clear_instances()
+	clear_actor_tracks()
 	tracked_actor = null
 	_tracked_actor_provider = Callable()
 	_shadows_provider = Callable()
@@ -337,7 +340,11 @@ func draw_frame(tick_count: int, set_event_other: Callable) -> void:
 			if is_tracked_actor:
 				presentation_draw_count += 1
 			if cls.has_draw:
+				if inst._has_actor_context:
+					inst._enter_actor_context()
 				_renderer.draw_instance(inst)
+				if inst._has_actor_context:
+					inst._exit_actor_context()
 				set_event_other.call(inst)
 				inst.call(&"_gm_draw")
 				set_event_other.call(null)
@@ -481,3 +488,95 @@ func output_rect_for_size(window_size: Vector2, fill_screen: bool) -> Rect2:
 	var scale: float = minf(window_size.x / VIEW_W, window_size.y / VIEW_H)
 	var output_size: Vector2 = (Vector2(VIEW_W, VIEW_H) * scale).floor().max(Vector2.ONE)
 	return Rect2(((window_size - output_size) / 2.0).floor(), output_size)
+
+# Generic multi-actor tracks; no simulation or network dependency.
+func push_actor_sample(
+	track_id: int,
+	tick: int,
+	position: Vector2,
+	sprite: int,
+	frame: float,
+	scale: Vector2 = Vector2.ONE,
+	is_visible: bool = true
+) -> void:
+	var samples: Array = _actor_tracks.get(track_id, [])
+	if not samples.is_empty() and tick <= int(samples[-1].tick):
+		return
+	samples.append({
+		"tick": tick,
+		"position": position,
+		"sprite": sprite,
+		"frame": frame,
+		"scale": scale,
+		"visible": is_visible,
+	})
+	if samples.size() > 8:
+		samples.pop_front()
+	_actor_tracks[track_id] = samples
+
+
+func sample_actor_track(track_id: int, render_tick: float) -> Dictionary:
+	var samples: Array = _actor_tracks.get(track_id, [])
+	if samples.is_empty():
+		return {}
+	var previous: Dictionary = samples[0]
+	for current: Dictionary in samples:
+		if float(current.tick) >= render_tick:
+			if current.tick == previous.tick:
+				return current.duplicate()
+			var prev_pos: Vector2 = previous.position as Vector2
+			var curr_pos: Vector2 = current.position as Vector2
+			if prev_pos.distance_to(curr_pos) >= 64.0:
+				return current.duplicate()
+			var fraction: float = clampf(
+				(render_tick - float(previous.tick)) / float(current.tick - previous.tick), 0.0, 1.0
+			)
+			var prev_scale: Vector2 = previous.get("scale", Vector2.ONE) as Vector2
+			var curr_scale: Vector2 = current.get("scale", Vector2.ONE) as Vector2
+			return {
+				"tick": render_tick,
+				"position": prev_pos.lerp(curr_pos, fraction),
+				"sprite": previous.sprite if fraction < 1.0 else current.sprite,
+				"frame": previous.frame if fraction < 1.0 else current.frame,
+				"scale": prev_scale if fraction < 1.0 else curr_scale,
+				"visible": previous.get("visible", true) if fraction < 1.0 else current.get("visible", true),
+			}
+		previous = current
+	return previous.duplicate()
+
+
+func present_actor_tracks(render_tick: float, camera_position: Vector2 = Vector2.INF) -> int:
+	var drawn: int = 0
+	if _renderer == null:
+		for track_id: int in _actor_tracks:
+			if not sample_actor_track(track_id, render_tick).is_empty():
+				drawn += 1
+		return drawn
+	_renderer.set_ordered_world(false)
+	_renderer.begin_world_draw()
+	if camera_position != Vector2.INF:
+		_renderer.apply_world_transform(camera_position)
+	for track_id: int in _actor_tracks:
+		var sample: Dictionary = sample_actor_track(track_id, render_tick)
+		if sample.is_empty() or not bool(sample.get("visible", true)):
+			continue
+		var sprite: int = int(sample.get("sprite", -1))
+		if sprite < 0:
+			continue
+		var pos: Vector2 = sample.position as Vector2
+		var scale: Vector2 = sample.get("scale", Vector2.ONE) as Vector2
+		_renderer.draw_sprite_ext(
+			sprite, float(sample.get("frame", 0.0)), pos.x, pos.y,
+			scale.x, scale.y, 0.0, GMCompatibility.c_white, 1.0
+		)
+		drawn += 1
+	_renderer.reset_draw_transform()
+	return drawn
+
+
+func remove_actor_track(track_id: int) -> void:
+	_actor_tracks.erase(track_id)
+
+
+func clear_actor_tracks() -> void:
+	_actor_tracks.clear()

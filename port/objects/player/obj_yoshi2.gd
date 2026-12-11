@@ -37,6 +37,26 @@ var s_yoshi: int = 0
 var s_yoshi_fm_jump: int = 0
 var follow = null
 var sprite_wings = null  # 仅子类（obj_yoshi_blue / obj_yoshi_red）赋值
+var owner_player: PlayerBase = null
+var owner_slot: int = 0
+
+
+func _init() -> void:
+	_has_actor_context = true
+
+
+func _enter_actor_context() -> void:
+	G.session.push_active_player_slot(owner_slot)
+
+
+func _exit_actor_context() -> void:
+	G.session.pop_active_player_slot()
+
+
+func _resolve_owner() -> PlayerBase:
+	if is_instance_valid(owner_player) and not owner_player._destroyed:
+		return owner_player
+	return PlayerRegistry.by_slot(owner_slot)
 
 
 # from objects/obj_yoshi2/Create_0.gml
@@ -44,6 +64,8 @@ func _create() -> void:
 	if G.apariencia != Scr.SMW:
 		instance_destroy()
 		return
+	owner_player = PlayerRegistry.active_context_player()
+	owner_slot = owner_player.player_slot if owner_player != null else G.session.active_player_slot
 	G.yoshi = 1.0
 	color = 0.0
 	turn = 0.0
@@ -92,34 +114,31 @@ func _destroy() -> void:
 	GM.audio_stop_sound(A.snd_yoshi_lick)
 	for inst in GM.with_list(A.obj_tongue):
 		inst.instance_destroy()
-	if GM.instance_exists(A.obj_mario):
-		for inst in GM.with_list(A.obj_mario):
-			inst.holding = 0.0
-		for inst in GM.with_list(A.obj_mario):
-			inst.visible = true
+	var mario: PlayerBase = _resolve_owner()
+	if mario != null:
+		mario.holding = 0.0
+		mario.visible = true
 
 
 # from objects/obj_yoshi2/Step_2.gml
 func _step_end() -> void:
-	var mario
-	if GM.keyboard_check_pressed(G.saltar) and not GM.keyboard_check_released(G.saltar):
-		jump = 1.0
-	elif GM.keyboard_check_released(G.saltar):
-		jump = 0.0
+	var mario: PlayerBase = _resolve_owner()
+	if mario != null:
+		if mario.input_pressed(PlayerInputFrame.Action.JUMP) and not mario.input_released(PlayerInputFrame.Action.JUMP):
+			jump = 1.0
+		elif mario.input_released(PlayerInputFrame.Action.JUMP):
+			jump = 0.0
 	# region Yoshi Logic
 	if GM.instance_exists(A.obj_frozenmario):
 		_user_1()
-	if GM.instance_exists(A.obj_mario):
+	if mario != null:
 		if G.powerup == Scr.cs_pballoon and (not GM.instance_exists(A.obj_mario_transform2)):
 			_user_1()
-		mario = GM.instance_find(A.obj_mario, 0)
 		x = mario.x
 		y = (mario.y + 16.0)
-		for inst in GM.with_list(A.obj_mario):
-			inst.visible = false
-		for inst in GM.with_list(A.obj_mario):
-			inst.holding = 3.0
-		if GM.keyboard_check_pressed(G.lanzar_agarrar) and licking == 0.0 and mario.disablecontrols == 0.0 and turning == 0.0:
+		mario.visible = false
+		mario.holding = 3.0
+		if mario.input_pressed(PlayerInputFrame.Action.RUN_GRAB) and licking == 0.0 and mario.disablecontrols == 0.0 and turning == 0.0:
 			if mouthholder == null and color != 1.0:
 				if not GM.audio_is_playing(A.snd_yoshi_lick):
 					GM.audio_play_sound(A.snd_yoshi_lick, 0.0, false)
@@ -145,15 +164,14 @@ func _step_end() -> void:
 					# If flutter time is lower than 120
 					if fluttertime < 120.0:
 						# Make the player ascend
-						for inst in GM.with_list(A.obj_mario):
-							inst.gravity = 0.0
-							# Increment vertical movement
-							if inst.vspeed > 0.0:
-								inst.vspeed -= 0.4
-							else:
-								inst.vspeed -= 0.5
-								if inst.vspeed < -2.2:
-									inst.vspeed = -2.2
+						mario.gravity = 0.0
+						# Increment vertical movement
+						if mario.vspeed > 0.0:
+							mario.vspeed -= 0.4
+						else:
+							mario.vspeed -= 0.5
+							if mario.vspeed < -2.2:
+								mario.vspeed = -2.2
 					else:
 						# End flutter
 						flutter = 2.0
@@ -167,8 +185,7 @@ func _step_end() -> void:
 		# Force end flutter if not jumping
 		if mouthholder != null:
 			_user_3()
-		for inst in GM.with_list(A.obj_mario):
-			inst.mask_index = A.spr_bigmask
+		mario.mask_index = A.spr_bigmask
 		if (mario.state == 2.0) or (mario.statedelay > 0.0):
 			jumping = 1.0
 		else:
@@ -193,8 +210,7 @@ func _step_end() -> void:
 			depth = follow.depth
 	# endregion
 	# region Animations
-	if GM.instance_exists(A.obj_mario):
-		mario = GM.instance_find(A.obj_mario, 0)
+	if mario != null:
 		if licking > 0.5:
 			if mario.vspeed == 0.0:
 				locked = 2.0
@@ -248,8 +264,7 @@ func _step_end() -> void:
 						elif image_index >= 4.8:
 							sprite_index = s_yoshi
 							image_index = 0.0
-							for inst in GM.with_list(A.obj_mario):
-								inst.direct = (-inst.direct)
+							mario.direct = (-mario.direct)
 						else:
 							image_speed = 0.5
 					else:

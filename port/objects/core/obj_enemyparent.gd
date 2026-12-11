@@ -499,3 +499,7 @@ func defeat_from_block_hit() -> void:
 ## Turns a grounded enemy at an unsupported edge.
 func turn_at_platform_edge() -> void:
 	_user_6()
+
+
+func net_sync_enabled() -> bool:
+	return true

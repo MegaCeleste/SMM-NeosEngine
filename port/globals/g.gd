@@ -348,8 +348,15 @@ var izquierda: float:
 	get: return config.key_left
 	set(value): config.key_left = value
 var jugador: float:
-	get: return config.character
-	set(value): config.character = value
+	get:
+		if session.has_active_player_override():
+			return session.active_player.character
+		return config.character
+	set(value):
+		if session.has_active_player_override():
+			session.active_player.character = value
+		else:
+			config.character = value
 var jump: float:
 	get: return session.jump
 	set(value): session.jump = value

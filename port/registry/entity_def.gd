@@ -20,6 +20,8 @@ const EDITOR_PROPS: StringName = &"smmne_entity_props"
 @export var casts_shadow: bool = true
 @export var legacy_kind: String = "entity"
 @export var editable_props: Array[EntityPropDef] = []
+@export var net_sync_enabled: bool = false
+@export var net_sync_global: bool = false
 
 ## Built-in migrations can keep their original position in the play conversion order.
 var uses_legacy_spawn_slot: bool = false
@@ -78,3 +80,10 @@ func select_runtime_object(_props: Dictionary) -> int:
 ## Override to bind normalized values to the runtime script after its create event.
 func apply_runtime_props(_inst: GMObject, _props: Dictionary) -> void:
 	pass
+
+
+## Returns true if instances of this definition should be replicated over the network.
+func should_net_sync() -> bool:
+	if net_sync_enabled:
+		return true
+	return category in [Category.BLOCKS, Category.ITEMS, Category.ENEMIES, Category.BOSSES, Category.GIMMICKS]

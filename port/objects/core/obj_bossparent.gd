@@ -459,3 +459,7 @@ func _user_15() -> void:
 		Scr.NSMBU:
 			GM.audio_stop_sound(A.snd_NSMBU_bowser_impact)
 			GM.audio_play_sound(A.snd_NSMBU_bowser_impact, 0.0, false)
+
+
+func net_sync_enabled() -> bool:
+	return true

@@ -42,3 +42,8 @@ func _step_end() -> void:
 			if (hspeed > 0.0 and (collision_rectangle(((mario.bbox_right + 1.0) + hspeed), mario.bbox_top, ((mario.bbox_right + 1.0) + hspeed), (mario.bbox_bottom - 1.0), A.obj_solid, false, false) == null)) or (hspeed < 0.0 and (collision_rectangle(((mario.bbox_left - 1.0) + hspeed), mario.bbox_top, ((mario.bbox_left - 1.0) + hspeed), (mario.bbox_bottom - 1.0), A.obj_solid, false, false) == null)) or (hspeed > 0.0 and (collision_rectangle(((mario.bbox_right + 1.0) + hspeed), mario.bbox_top, ((mario.bbox_right + 1.0) + hspeed), (mario.bbox_bottom - 1.0), A.obj_physicssolid, false, false) == null)) or (hspeed < 0.0 and (collision_rectangle(((mario.bbox_left - 1.0) + hspeed), mario.bbox_top, ((mario.bbox_left - 1.0) + hspeed), (mario.bbox_bottom - 1.0), A.obj_physicssolid, false, false) == null)) or (hspeed > 0.0 and (collision_rectangle(((mario.bbox_right + 1.0) + hspeed), mario.bbox_top, ((mario.bbox_right + 1.0) + hspeed), (mario.bbox_bottom - 1.0), A.obj_bullebill_base, false, false) == null)) or (hspeed < 0.0 and (collision_rectangle(((mario.bbox_left - 1.0) + hspeed), mario.bbox_top, ((mario.bbox_left - 1.0) + hspeed), (mario.bbox_bottom - 1.0), A.obj_bullebill_base, false, false) == null)) or (hspeed > 0.0 and (collision_rectangle(((mario.bbox_right + 1.0) + hspeed), mario.bbox_top, ((mario.bbox_right + 1.0) + hspeed), (mario.bbox_bottom - 1.0), A.obj_onewaygate_right, false, false) == null)) or (hspeed < 0.0 and (collision_rectangle(((mario.bbox_left - 1.0) + hspeed), mario.bbox_top, ((mario.bbox_left - 1.0) + hspeed), (mario.bbox_bottom - 1.0), A.obj_onewaygate_left, false, false) == null)):
 				for inst in GM.with_list(A.obj_mario):
 					inst.x += hspeed
+
+
+
+func net_sync_enabled() -> bool:
+	return true

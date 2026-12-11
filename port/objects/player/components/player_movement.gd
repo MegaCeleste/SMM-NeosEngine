@@ -69,13 +69,12 @@ static func limit_ground_speed(player: PlayerBase) -> void:
 
 
 static func check_jump_release(player: PlayerBase) -> void:
-	if player.jumpnow == 1.0 and (GM.keyboard_check_released(G.saltar) or GM.keyboard_check_released(G.saltar_spin)):
+	if player.jumpnow == 1.0 and (player.input_released(PlayerBase.InputAction.JUMP) or player.input_released(PlayerBase.InputAction.SECONDARY_JUMP)):
 		player.jumpnow = 2.0
 
 
-static func carry_on_conveyor(player: PlayerBase, player_object: int) -> void:
-	var first_player: GMObject = GM.instance_find(player_object, 0)
-	if first_player == null or not GM.instance_exists(A.obj_cinta):
+static func carry_on_conveyor(player: PlayerBase, _player_object: int) -> void:
+	if player == null or not GM.instance_exists(A.obj_cinta):
 		return
 	player.conveyor = null
 	player.player_on_conveyor = player.collision_rectangle(
@@ -100,7 +99,7 @@ static func carry_on_conveyor(player: PlayerBase, player_object: int) -> void:
 		player.bbox_left - 2.0, first_belt.y - 48.0, player.bbox_right + 2.0, first_belt.y,
 		A.obj_cinta_parent, false, false
 	)
-	if first_player.y > first_belt.y:
+	if player.y > first_belt.y:
 		player.conveyor = null
 	if player.conveyor == null or player.conveyor.image_speed == 0.0:
 		return

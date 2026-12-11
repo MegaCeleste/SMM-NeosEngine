@@ -5,9 +5,9 @@ Super Mario Maker: Neos Engine (SMMNE, formerly OpenWE) has completed its initia
 ## 1. Core Project Rules
 
 1. **`original/` is strictly read-only**: Keep the original GMS project untouched as historical behavioral reference only.
-2. **`port/` is the Godot 4.7.2 project**: All GDScript code must use explicit static typing. Both **Windows Desktop** (cross-platform ready) and **Android Mobile** are first-class platforms; scope is offline gameplay and the level editor.
+2. **`port/` is the Godot 4.7.2 project**: All GDScript code must use explicit static typing. Both **Windows Desktop** (cross-platform ready) and **Android Mobile** are first-class platforms; scope covers offline gameplay, the level editor, and dual-role authoritative multiplayer (Listen Server and self-hosted Headless Dedicated Server; no mandatory official online backend).
 3. **English for all new work**: All newly written code, identifiers, comments, documentation, commit messages, and PR descriptions must be written in clear English.
-4. **Verify every change with Godot**: After completing any code batch or refactoring step, run `godot --headless` checks (e.g., `check_load.tscn` and core tests; see [docs/testing-and-ci.md](docs/testing-and-ci.md)). On Windows, the local binary path documented during porting is `C:\!application\tools\Godot\Godot_v4.7.2-stable_win64.exe` (or set `GODOT_BIN`).
+4. **Run targeted Godot checks for the active change**: After completing any code batch or refactoring step, run only the targeted `godot --headless` test suites and lint checks directly relevant to your changes; avoid running unrelated, low-ROI regression suites or full test tiers unless explicitly requested or strictly required for release/global verification. On Windows, the local binary path documented during porting is `C:\!application\tools\Godot\Godot_v4.7.2-stable_win64.exe` (or set `GODOT_BIN`).
 5. **Do not guess on ambiguous requirements**: Before changing core deterministic runtime contracts or unclarified original-vs-intended gameplay behavior, check existing docs/tests first and ask the maintainer when uncertain.
 
 ## 2. Documentation Map
@@ -19,6 +19,7 @@ Read the relevant specification before modifying code:
 - [docs/coding-standards.md](docs/coding-standards.md) — GDScript static typing rules, architectural boundaries (no gameplay hardcoding in `port/gm/`), legacy coexistence, and `ORIG-BUG` / `UNSURE` debt policy.
 - [docs/content-authoring.md](docs/content-authoring.md) — How to add new enemies, blocks, items, and gimmicks cleanly (both post-P3 `EntityRegistry` and transitional Pre-P3 guardrails).
 - [docs/testing-and-ci.md](docs/testing-and-ci.md) — 4-tier test pyramid, unified runner blueprint, behavioral test priorities, shutdown leak remediation, and GitHub Actions CI gates.
+- [docs/multiplayer/overview-and-roadmap.md](docs/multiplayer/overview-and-roadmap.md) — Dual-role authoritative multiplayer overview, `M0`–`M6` phased implementation roadmap, and index to protocol, gameplay state model, and UI/testing specifications.
 - [docs/port-plan.md](docs/port-plan.md) — **Archived** historical GMS → Godot porting plan and batch log (retained in Chinese for historical reference; superseded for ongoing development by the documents above).
 
 ## 3. Model & Session Handoff Guidance

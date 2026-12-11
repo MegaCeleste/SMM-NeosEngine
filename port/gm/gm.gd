@@ -471,6 +471,22 @@ func set_virtual_key_state(source: int, key: int, pressed: bool) -> void:
 	_input_router.set_virtual_key_state(source, key, pressed)
 
 
+func submit_slot_input(slot: int, mask: int) -> void:
+	_input_router.submit_slot_input(slot, mask)
+
+
+func slot_input_down(slot: int, action: PlayerInputFrame.Action, legacy_key: int) -> bool:
+	return _input_router.slot_input_down(slot, action, legacy_key)
+
+
+func slot_input_pressed(slot: int, action: PlayerInputFrame.Action, legacy_key: int) -> bool:
+	return _input_router.slot_input_pressed(slot, action, legacy_key)
+
+
+func slot_input_released(slot: int, action: PlayerInputFrame.Action, legacy_key: int) -> bool:
+	return _input_router.slot_input_released(slot, action, legacy_key)
+
+
 func _input_begin_step() -> void:
 	_input_router.begin_step()
 
@@ -1846,3 +1862,10 @@ func choose(...args: Array) -> Variant:
 
 func median(...args: Array) -> float:
 	return _compatibility.callv(&"median", args)
+
+func set_external_slot(slot: int, enabled: bool) -> void:
+	_input_router.set_external_slot(slot, enabled)
+
+
+func submit_external_slot(slot: int, mask: int) -> void:
+	_input_router.submit_external_slot(slot, mask)

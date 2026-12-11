@@ -1,6 +1,8 @@
 class_name PlayerBase
 extends GMObject
 
+const InputAction = PlayerInputFrame.Action
+
 enum ControllerProfile { CLASSIC, NSMBU }
 
 const TransformVisual = preload("res://gameplay/player_transform_visual.gd")
@@ -8,6 +10,11 @@ const GROWTH_CEILING_TYPES: Array[int] = [
 	A.obj_solid, A.obj_physicssolid, A.obj_solidphy, A.obj_hurtsolid2,
 	A.obj_bullebill_base, A.obj_onewaygate_bottom,
 ]
+
+## Slot zero preserves the legacy session bridge. Additional actors read their slot state.
+var player_slot: int = 0
+var player_state: PlayerState:
+	get: return G.session.state_for_slot(player_slot)
 
 var transform_visual: TransformVisual
 
@@ -139,6 +146,56 @@ var jump_number: Variant = null
 
 var _last_drawn_pose: TransformVisual.Pose = TransformVisual.Pose.new()
 var _growth_needs_headroom: bool = false
+
+
+func _init() -> void:
+	_has_actor_context = true
+
+
+func _enter_actor_context() -> void:
+	G.session.push_active_player_slot(player_slot)
+
+
+func _exit_actor_context() -> void:
+	G.session.pop_active_player_slot()
+
+
+func set_player_slot(slot: int) -> void:
+	player_slot = clampi(slot, 0, SessionState.PLAYER_SLOT_COUNT - 1)
+	pmeter = player_state.pmeter
+	_enter_actor_context()
+	sprite_index = Scr.scr_NSMBU_idle(self, isswim) if _controller_profile() == ControllerProfile.NSMBU else Scr.scr_marioidle(self)
+	PlayerMovement.apply_mask(self, isduck == 1.0, false)
+	_exit_actor_context()
+
+
+func _owned_star() -> GMObject:
+	for inst: GMObject in GM.with_list(A.obj_invincibility):
+		if int(inst.get("owner_slot")) == player_slot:
+			return inst
+	return null
+
+
+func has_star() -> bool:
+	return _owned_star() != null
+
+
+func _owned_transform() -> GMObject:
+	for inst: GMObject in GM.with_list(A.obj_mario_transform2):
+		if int(inst.get("owner_slot")) == player_slot:
+			return inst
+	return null
+
+
+func _has_active_transform() -> bool:
+	return _owned_transform() != null
+
+
+func _has_active_death() -> bool:
+	for inst: GMObject in GM.with_list(A.obj_deadmario):
+		if int(inst.get("owner_slot")) == player_slot:
+			return true
+	return false
 
 
 # from objects/obj_mario/Create_0.gml
@@ -424,8 +481,8 @@ func _can_land_on_liquid_platform(nsmbu_profile: bool) -> bool:
 		return G.powerup == Scr.cs_penguin and slide == 1.0
 	return (
 		G.powerup == Scr.cs_frog
-		and GM.instance_find(A.obj_mario, 0).pmeter > 5.0
-		and GM.instance_find(A.obj_mario, 0).holding == 2.0
+		and float(pmeter) > 5.0
+		and holding == 2.0
 	)
 
 
@@ -587,7 +644,7 @@ func _finish_classic_step() -> void:
 			GM.audio_play_sound(Scr.scr_snd_bump(self), 0.0, false)
 	if state < 3.0:
 		if state != 2.0 and disablecontrols == 0.0:
-			if PowerupRegistry.current().can_crouch and GM.keyboard_check(G.abajo) and (holding == 0.0 or holding == 3.0) and noisy == 0.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
+			if PowerupRegistry.current().can_crouch and input_down(InputAction.DOWN) and (holding == 0.0 or holding == 3.0) and noisy == 0.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
 				isduck = 1.0
 				if G.powerup == Scr.cs_link and G.yoshi == 0.0 and (not GM.instance_exists(A.obj_shield_right)) and (not GM.instance_exists(A.obj_shield_left)):
 					GM.audio_stop_sound(A.snd_SMB_link_guard)
@@ -596,33 +653,33 @@ func _finish_classic_step() -> void:
 						GM.instance_create(x, y, A.obj_shield_right)
 					else:
 						GM.instance_create(x, y, A.obj_shield_left)
-			elif PowerupRegistry.current().can_crouch and GM.keyboard_check(G.abajo) and holding == 2.0 and noisy == 0.0 and G.apariencia == Scr.SMW:
+			elif PowerupRegistry.current().can_crouch and input_down(InputAction.DOWN) and holding == 2.0 and noisy == 0.0 and G.apariencia == Scr.SMW:
 				isduck = 1.0
 				isduckhold = 1.0
-			elif GM.keyboard_check(G.abajo) and ((holding == 1.0) and ((noisy == 0.0) and (G.powerup == PowerupDef.SMB2_CODE))):
+			elif input_down(InputAction.DOWN) and ((holding == 1.0) and ((noisy == 0.0) and (G.powerup == PowerupDef.SMB2_CODE))):
 				isduck = 1.0
 				isduckhold = 1.0
-			elif PowerupRegistry.current().can_crouch and GM.keyboard_check(G.abajo) and (((holding == 0.0) or (holding == 3.0)) and ((noisy == 0.0) and ((G.apariencia == Scr.SMW) or (G.powerup == PowerupDef.SMB2_CODE)))):
+			elif PowerupRegistry.current().can_crouch and input_down(InputAction.DOWN) and (((holding == 0.0) or (holding == 3.0)) and ((noisy == 0.0) and ((G.apariencia == Scr.SMW) or (G.powerup == PowerupDef.SMB2_CODE)))):
 				isduck = 1.0
-			elif (not GM.keyboard_check(G.abajo)) and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 16.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) != null) and G.powerup != Scr.cs_small and G.powerup != Scr.cs_link and isduck == 1.0:
+			elif (not input_down(InputAction.DOWN)) and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 16.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) != null) and G.powerup != Scr.cs_small and G.powerup != Scr.cs_link and isduck == 1.0:
 				isduck = 1.0
 			else:
 				isduck = 0.0
 				isduckhold = 0.0
-			if GM.keyboard_check(G.arriba) and holding < 3.0 and noisy == 0.0 and G.apariencia == Scr.SMW:
+			if input_down(InputAction.UP) and holding < 3.0 and noisy == 0.0 and G.apariencia == Scr.SMW:
 				isup = 1.0
 				if holding == 2.0:
 					isuphold = 1.0
-			elif not GM.keyboard_check(G.arriba):
+			elif not input_down(InputAction.UP):
 				isup = 0.0
 				isuphold = 0.0
 		elif state == 2.0 and disablecontrols == 0.0:
-			if (not GM.keyboard_check(G.abajo)) and isduck == 1.0 and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_solid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 12.0), bbox_right, bbox_top, A.obj_solidphy, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 16.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) == null) and vspeed > 0.0:
+			if (not input_down(InputAction.DOWN)) and isduck == 1.0 and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_solid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 12.0), bbox_right, bbox_top, A.obj_solidphy, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 16.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) == null) and vspeed > 0.0:
 				isduck = 0.0
 				isduckhold = 0.0
 			elif isduck == 1.0 and holding == 2.0 and noisy == 0.0 and G.apariencia == Scr.SMW:
 				isduckhold = 1.0
-		if GM.keyboard_check_pressed(G.lanzar_agarrar) and GM.instance_exists(A.obj_levelmanager) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).barrier == 0.0:
+		if input_pressed(InputAction.RUN_GRAB) and GM.instance_exists(A.obj_levelmanager) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).barrier == 0.0:
 			alarm[10] = 1.0
 	else:
 		isduck = 0.0
@@ -776,23 +833,23 @@ func _finish_nsmbu_step() -> void:
 		if state != 2.0 and disablecontrols == 0.0:
 			if G.powerup == Scr.cs_penguin and isswim == 1.0:
 				isduck = 0.0
-			elif PowerupRegistry.current().can_crouch and GM.keyboard_check(G.abajo) and (holding == 0.0 or holding == 3.0) and noisy == 0.0:
+			elif PowerupRegistry.current().can_crouch and input_down(InputAction.DOWN) and (holding == 0.0 or holding == 3.0) and noisy == 0.0:
 				if gravity == 0.0 and isduck == 0.0:
 					GM.audio_stop_sound(A.snd_NSMBU_duck)
 					GM.audio_play_sound(A.snd_NSMBU_duck, 0.0, false)
 				isduck = 1.0
-			elif (not GM.keyboard_check(G.abajo)) and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 12.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 16.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) != null) and G.powerup != Scr.cs_small and isduck == 1.0:
+			elif (not input_down(InputAction.DOWN)) and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_solid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 12.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(bbox_left, (bbox_top - 16.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) != null) and G.powerup != Scr.cs_small and isduck == 1.0:
 				isduck = 1.0
 			else:
 				isduck = 0.0
 		elif state == 2.0 and disablecontrols == 0.0:
-			if (not GM.keyboard_check(G.abajo)) and isduck == 1.0 and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_solid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 12.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 12.0), bbox_right, bbox_top, A.obj_solidphy, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 16.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) == null) and place_free(x, (y + 1.0)) and vspeed > 0.0:
+			if (not input_down(InputAction.DOWN)) and isduck == 1.0 and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_solid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 6.0), bbox_right, bbox_top, A.obj_bullebill_base, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 12.0), bbox_right, bbox_top, A.obj_physicssolid, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 12.0), bbox_right, bbox_top, A.obj_solidphy, true, false) == null) and (collision_rectangle(bbox_left, (bbox_top - 16.0), bbox_right, bbox_top, A.obj_onewaygate_bottom, true, false) == null) and place_free(x, (y + 1.0)) and vspeed > 0.0:
 				jump_type = 1.0
 				sprite_index = Scr.scr_NSMBU_jump1(self)
 				image_speed = 0.0
 				image_index = 19.0
 				isduck = 0.0
-		if GM.keyboard_check_pressed(G.lanzar_agarrar) and GM.instance_exists(A.obj_levelmanager) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).barrier == 0.0:
+		if input_pressed(InputAction.RUN_GRAB) and GM.instance_exists(A.obj_levelmanager) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).barrier == 0.0:
 			alarm[10] = 1.0
 	else:
 		isduck = 0.0
@@ -856,8 +913,7 @@ func _step_end_classic() -> void:
 	var spd_i: float
 	# / @description Handles Mario's sprites
 	if G.pp == 0.0:
-		if GM.instance_exists(A.obj_levelmanager):
-			pmeter = (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pmeter
+		pmeter = player_state.pmeter
 		if frog_jump != 0.0 and state != 1.0:
 			frog_jump = 0.0
 		if G.powerup == Scr.cs_frog and isswim == 1.0:
@@ -893,7 +949,7 @@ func _step_end_classic() -> void:
 				wiggle = 0.0
 			if holding == 0.0:
 				# Skid when moving and facing in opposite directions
-				if state < 2.0 and pmeter > 5.0 and G.powerup != Scr.cs_frog and ((direct == 1.0 and hspeed < 0.0 and GM.keyboard_check(G.derecha)) or (direct == -1.0 and hspeed > 0.0 and GM.keyboard_check(G.izquierda))):
+				if state < 2.0 and pmeter > 5.0 and G.powerup != Scr.cs_frog and ((direct == 1.0 and hspeed < 0.0 and input_down(InputAction.RIGHT)) or (direct == -1.0 and hspeed > 0.0 and input_down(InputAction.LEFT))):
 					sprite_index = Scr.scr_marioskid(self)
 					image_speed = 0.0
 					image_index = 0.0
@@ -903,7 +959,7 @@ func _step_end_classic() -> void:
 							GM.audio_play_sound(Scr.scr_snd_skid(self), 1.0, true)
 				elif state == 0.0:
 					if caped > 0.0:
-						if GM.instance_exists(A.obj_mario_transform2):
+						if _has_active_transform():
 							image_speed = 0.0
 						else:
 							image_speed = 0.3
@@ -915,11 +971,11 @@ func _step_end_classic() -> void:
 						else:
 							image_index = 0.0
 							sprite_index = Scr.scr_marioshoot(self)
-					elif GM.instance_exists(A.obj_mario_transform2):
+					elif _has_active_transform():
 						if G.powerup != Scr.cs_frog and skidnow == 1.0:
 							sprite_index = Scr.scr_marioskid(self)
 							GM.audio_stop_sound(Scr.scr_snd_skid(self))
-						elif GM.instance_find(A.obj_mario_transform2, 0).get("m_hspeed") != 0.0:
+						elif _owned_transform().get("m_hspeed") != 0.0:
 							sprite_index = Scr.scr_mariowalk(self)
 						else:
 							sprite_index = Scr.scr_marioidle(self)
@@ -937,7 +993,7 @@ func _step_end_classic() -> void:
 							sprite_index = Scr.scr_marioup(self)
 				elif state == 1.0:
 					if caped > 0.0:
-						if GM.instance_exists(A.obj_mario_transform2):
+						if _has_active_transform():
 							image_speed = 0.0
 						else:
 							image_speed = 0.3
@@ -949,7 +1005,7 @@ func _step_end_classic() -> void:
 						else:
 							image_index = 0.0
 							sprite_index = Scr.scr_marioshoot(self)
-					elif GM.instance_exists(A.obj_mario_transform2):
+					elif _has_active_transform():
 						if skidnow == 1.0:
 							sprite_index = Scr.scr_marioskid(self)
 							image_speed = 0.0
@@ -969,7 +1025,7 @@ func _step_end_classic() -> void:
 							if G.key_br == 1.0:
 								image_speed = (0.1 + (0.1 * G.key_br))
 							else:
-								image_speed = (0.1 + (0.1 * float(GM.keyboard_check(G.lanzar_agarrar))))
+								image_speed = (0.1 + (0.1 * float(input_down(InputAction.RUN_GRAB))))
 						else:
 							if frog_jump == 0.0:
 								GM.audio_stop_sound(A.snd_SMB_smalljump)
@@ -995,7 +1051,7 @@ func _step_end_classic() -> void:
 				elif state == 2.0:
 					if isswim == 1.0:
 						if caped > 0.0:
-							if GM.instance_exists(A.obj_mario_transform2):
+							if _has_active_transform():
 								image_speed = 0.0
 							else:
 								image_speed = 0.3
@@ -1017,14 +1073,14 @@ func _step_end_classic() -> void:
 									if G.key_br == 1.0:
 										image_speed = (0.1 + (0.1 * G.key_br))
 									else:
-										image_speed = (0.1 + (0.1 * float(GM.keyboard_check(G.lanzar_agarrar))))
+										image_speed = (0.1 + (0.1 * float(input_down(InputAction.RUN_GRAB))))
 							elif swimtype == 1.0:
 								if x != xprevious or y != yprevious:
 									sprite_index = Scr.scr_marioswim2(self)
 									if G.key_br == 1.0:
 										image_speed = (0.1 + (0.1 * G.key_br))
 									else:
-										image_speed = (0.1 + (0.1 * float(GM.keyboard_check(G.lanzar_agarrar))))
+										image_speed = (0.1 + (0.1 * float(input_down(InputAction.RUN_GRAB))))
 								else:
 									sprite_index = Scr.scr_marioswim_idle(self)
 									image_speed = 0.15
@@ -1034,7 +1090,7 @@ func _step_end_classic() -> void:
 									if G.key_br == 1.0:
 										image_speed = (0.1 + (0.1 * G.key_br))
 									else:
-										image_speed = (0.1 + (0.1 * float(GM.keyboard_check(G.lanzar_agarrar))))
+										image_speed = (0.1 + (0.1 * float(input_down(InputAction.RUN_GRAB))))
 								else:
 									sprite_index = Scr.scr_marioswim_idle(self)
 									image_speed = 0.15
@@ -1061,13 +1117,13 @@ func _step_end_classic() -> void:
 								sprite_index = Scr.scr_marioswimhold(self)
 								image_speed = 0.15
 					elif stompstyle == 1.0:
-						if GM.instance_exists(A.obj_mario_transform2):
+						if _has_active_transform():
 							image_speed = 0.0
 						else:
 							image_speed = 0.4
 						sprite_index = Scr.scr_mariowarp(self)
 					elif caped > 0.0:
-						if GM.instance_exists(A.obj_mario_transform2):
+						if _has_active_transform():
 							image_speed = 0.0
 						else:
 							image_speed = 0.3
@@ -1092,7 +1148,7 @@ func _step_end_classic() -> void:
 							G.apariencia == Scr.SMB3
 							and G.powerup != Scr.cs_frog
 							and G.powerup != Scr.cs_small
-							and GM.instance_exists(A.obj_invincibility)
+							and has_star()
 						):
 							sprite_index = Scr.scr_mariojumpstar(self)
 							image_speed = 0.4
@@ -1124,7 +1180,7 @@ func _step_end_classic() -> void:
 									image_index = 3.0
 								else:
 									image_index = 0.0
-					elif G.apariencia == Scr.SMB3 and G.powerup != Scr.cs_small and G.powerup != Scr.cs_racoon and G.powerup != Scr.cs_frog and GM.instance_exists(A.obj_invincibility):
+					elif G.apariencia == Scr.SMB3 and G.powerup != Scr.cs_small and G.powerup != Scr.cs_racoon and G.powerup != Scr.cs_frog and has_star():
 						sprite_index = Scr.scr_mariojumpstar(self)
 						image_speed = 0.4
 					elif collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_bortice, false, false) != null:
@@ -1190,14 +1246,14 @@ func _step_end_classic() -> void:
 									if G.key_br == 1.0:
 										image_speed = (0.1 + (0.1 * G.key_br))
 									else:
-										image_speed = (0.1 + (0.1 * float(GM.keyboard_check(G.lanzar_agarrar))))
+										image_speed = (0.1 + (0.1 * float(input_down(InputAction.RUN_GRAB))))
 							elif swimtype == 1.0:
 								if x != xprevious or y != yprevious:
 									sprite_index = Scr.scr_marioswimhold(self)
 									if G.key_br == 1.0:
 										image_speed = (0.1 + (0.1 * G.key_br))
 									else:
-										image_speed = (0.1 + (0.1 * float(GM.keyboard_check(G.lanzar_agarrar))))
+										image_speed = (0.1 + (0.1 * float(input_down(InputAction.RUN_GRAB))))
 								else:
 									sprite_index = Scr.scr_marioswim_hold_idle(self)
 									image_speed = 0.15
@@ -1207,7 +1263,7 @@ func _step_end_classic() -> void:
 									if G.key_br == 1.0:
 										image_speed = (0.1 + (0.1 * G.key_br))
 									else:
-										image_speed = (0.1 + (0.1 * float(GM.keyboard_check(G.lanzar_agarrar))))
+										image_speed = (0.1 + (0.1 * float(input_down(InputAction.RUN_GRAB))))
 								else:
 									sprite_index = Scr.scr_marioswim_hold_idle(self)
 									image_speed = 0.15
@@ -1295,9 +1351,9 @@ func _step_end_classic() -> void:
 		elif isduck == 1.0:
 			PlayerMovement.apply_mask(self, true, false)
 			if sprite_index != A.spr_SMB_link_shield:
-				if GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)) and disablecontrols == 0.0 and (G.apariencia != Scr.SMB or (G.apariencia == Scr.SMB and vspeed == 0.0) or (G.powerup == PowerupDef.SMB2_CODE)):
+				if input_down(InputAction.RIGHT) and (not input_down(InputAction.LEFT)) and disablecontrols == 0.0 and (G.apariencia != Scr.SMB or (G.apariencia == Scr.SMB and vspeed == 0.0) or (G.powerup == PowerupDef.SMB2_CODE)):
 					direct = 1.0
-				elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and disablecontrols == 0.0 and (G.apariencia != Scr.SMB or (G.apariencia == Scr.SMB and vspeed == 0.0) or (G.powerup == PowerupDef.SMB2_CODE)):
+				elif input_down(InputAction.LEFT) and (not input_down(InputAction.RIGHT)) and disablecontrols == 0.0 and (G.apariencia != Scr.SMB or (G.apariencia == Scr.SMB and vspeed == 0.0) or (G.powerup == PowerupDef.SMB2_CODE)):
 					direct = -1.0
 			if G.powerup == Scr.cs_racoon:
 				if state == 2.0:
@@ -1334,7 +1390,7 @@ func _step_end_classic() -> void:
 					else:
 						image_speed = 0.0
 						image_index = 0.0
-		if sprite_index != Scr.scr_marioskid(self) and skidnow == 1.0 and (not GM.instance_exists(A.obj_mario_transform2)):
+		if sprite_index != Scr.scr_marioskid(self) and skidnow == 1.0 and (not _has_active_transform()):
 			GM.audio_stop_sound(Scr.scr_snd_skid(self))
 			skidnow = 0.0
 
@@ -1343,9 +1399,8 @@ func _step_end_nsmbu() -> void:
 	var acrh: float
 	var crh_f: float
 	var wkhm: float
-	if GM.instance_exists(A.obj_levelmanager):
-		pmeter = (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pmeter
-	if airspin > 1.0 and (not GM.instance_exists(A.obj_mario_transform2)):
+	pmeter = player_state.pmeter
+	if airspin > 1.0 and (not _has_active_transform()):
 		if airspin >= 11.7:
 			airspin = 0.0
 		else:
@@ -1374,7 +1429,7 @@ func _step_end_nsmbu() -> void:
 		else:
 			firing = 0.0
 		if holding == 0.0:
-			if state < 2.0 and isswim == 0.0 and pmeter > 5.0 and ((direct == 1.0 and hspeed < 0.0 and GM.keyboard_check(G.derecha)) or (direct == -1.0 and hspeed > 0.0 and GM.keyboard_check(G.izquierda))):
+			if state < 2.0 and isswim == 0.0 and pmeter > 5.0 and ((direct == 1.0 and hspeed < 0.0 and input_down(InputAction.RIGHT)) or (direct == -1.0 and hspeed > 0.0 and input_down(InputAction.LEFT))):
 				sprite_index = Scr.scr_NSMBU_skid(self)
 				image_speed = 0.0
 				if direct == 1.0:
@@ -1385,8 +1440,8 @@ func _step_end_nsmbu() -> void:
 					skidnow = 1.0
 					skid_nsmbu = 1.0
 					GM.audio_play_sound(Scr.scr_snd_skid(self), 1.0, true)
-			elif skidnow == 1.0 and state < 2.0 and direct == 1.0 and hspeed > 0.0 and GM.keyboard_check(G.derecha):
-				if sprite_index != Scr.scr_NSMBU_skid_right(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+			elif skidnow == 1.0 and state < 2.0 and direct == 1.0 and hspeed > 0.0 and input_down(InputAction.RIGHT):
+				if sprite_index != Scr.scr_NSMBU_skid_right(self) and (not _has_active_transform()):
 					image_index = 0.0
 					GM.audio_stop_sound(Scr.scr_snd_skid(self))
 				sprite_index = Scr.scr_NSMBU_skid_right(self)
@@ -1400,8 +1455,8 @@ func _step_end_nsmbu() -> void:
 						for inst in GM.with_list(A.obj_levelmanager):
 							inst.pmeter = 6.0
 					skidnow = 0.0
-			elif skidnow == 1.0 and state < 2.0 and direct == -1.0 and hspeed < 0.0 and GM.keyboard_check(G.izquierda):
-				if sprite_index != Scr.scr_NSMBU_skid_left(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+			elif skidnow == 1.0 and state < 2.0 and direct == -1.0 and hspeed < 0.0 and input_down(InputAction.LEFT):
+				if sprite_index != Scr.scr_NSMBU_skid_left(self) and (not _has_active_transform()):
 					image_index = 0.0
 					GM.audio_stop_sound(Scr.scr_snd_skid(self))
 				sprite_index = Scr.scr_NSMBU_skid_left(self)
@@ -1430,13 +1485,13 @@ func _step_end_nsmbu() -> void:
 					image_speed = 0.4
 				elif groundpount > 1.0:
 					if groundpount > 6.0:
-						if GM.keyboard_check(G.abajo):
+						if input_down(InputAction.DOWN):
 							sprite_index = Scr.scr_NSMBU_crouch_idle(self)
 							image_index = 0.0
 							groundpount = 0.0
 							disablecontrols = 0.0
 						else:
-							if sprite_index != Scr.scr_NSMBU_standup(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+							if sprite_index != Scr.scr_NSMBU_standup(self) and (not _has_active_transform()):
 								image_index = 0.0
 							sprite_index = Scr.scr_NSMBU_standup(self)
 							if image_index < 14.0:
@@ -1476,7 +1531,7 @@ func _step_end_nsmbu() -> void:
 							GM.audio_play_sound(A.snd_NSMBU_groundpount_stop, 0.0, false)
 							groundpount = 3.0
 						if not GM.instance_exists(A.obj_groundpount):
-							if GM.keyboard_check(G.abajo):
+							if input_down(InputAction.DOWN):
 								groundpount += 0.3
 							else:
 								groundpount += 1.0
@@ -1606,7 +1661,8 @@ func _step_end_nsmbu() -> void:
 						sprite_index = Scr.scr_NSMBU_walk(self, isswim)
 						image_speed = 0.5
 				elif pmeter < 6.0:
-					if absf(hspeed) <= (1.4 + absf((1 * GM.instance_number(A.obj_invincibility)))):
+					var star_boost: int = 1 if has_star() else 0
+					if absf(hspeed) <= (1.4 + absf(float(star_boost))):
 						if sprite_index == Scr.scr_NSMBU_skid_right(self) or sprite_index == Scr.scr_NSMBU_skid_left(self):
 							if image_index < 6.0:
 								image_speed = 0.5
@@ -1615,7 +1671,7 @@ func _step_end_nsmbu() -> void:
 								image_speed = 1.0
 						else:
 							sprite_index = Scr.scr_NSMBU_walk(self, isswim)
-							if absf(hspeed) == (1.4 + absf((1 * GM.instance_number(A.obj_invincibility)))):
+							if absf(hspeed) == (1.4 + absf(float(star_boost))):
 								image_speed = (1.5 + (0.5 * snow))
 							else:
 								image_speed = (1.0 + (0.5 * snow))
@@ -1677,7 +1733,7 @@ func _step_end_nsmbu() -> void:
 									image_speed -= 0.05
 								else:
 									image_speed = 0.5
-								if GM.keyboard_check(G.saltar) and image_index > 7.0 and image_index < 8.0:
+								if input_down(InputAction.JUMP) and image_index > 7.0 and image_index < 8.0:
 									new_swim = 1.0
 									GM.audio_play_sound(A.snd_NSMBU_swim2, 1.0, true)
 						else:
@@ -1686,7 +1742,7 @@ func _step_end_nsmbu() -> void:
 				elif helice_fly > 0.0 and helice_fly < 5.0:
 					match helice_fly:
 						1.0:
-							if GM.instance_exists(A.obj_mario_transform2):
+							if _has_active_transform():
 								sprite_index = A.spr_NSMBU_mario_helice_transform
 								image_speed = 0.0
 								match G.powerup:
@@ -1703,7 +1759,7 @@ func _step_end_nsmbu() -> void:
 								if vspeed > 1.0 and fly_cap == 0.0:
 									helice_fly = 2.0
 						2.0:
-							if GM.instance_exists(A.obj_mario_transform2):
+							if _has_active_transform():
 								sprite_index = A.spr_NSMBU_mario_helice_transform
 								image_speed = 0.0
 								match G.powerup:
@@ -1723,7 +1779,7 @@ func _step_end_nsmbu() -> void:
 								sprite_index = A.spr_NSMBU_mario_helice_fall
 								image_speed = 0.8
 						3.0:
-							if GM.instance_exists(A.obj_mario_transform2):
+							if _has_active_transform():
 								sprite_index = A.spr_NSMBU_mario_helice_transform
 								image_speed = 0.0
 								match G.powerup:
@@ -1756,10 +1812,10 @@ func _step_end_nsmbu() -> void:
 						else:
 							image_speed = 0.5
 					elif airspin == 1.0:
-						if sprite_index != Scr.scr_NSMBU_airspin1(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+						if sprite_index != Scr.scr_NSMBU_airspin1(self) and (not _has_active_transform()):
 							image_index = 0.0
 						sprite_index = Scr.scr_NSMBU_airspin1(self)
-						if not GM.instance_exists(A.obj_mario_transform2):
+						if not _has_active_transform():
 							airspin_count += 0.7
 						if airspin_count < 11.9:
 							image_speed = 0.7
@@ -1826,7 +1882,7 @@ func _step_end_nsmbu() -> void:
 								2.0:
 									sprite_index = Scr.scr_NSMBU_triple_jump3(self)
 					else:
-						if sprite_index != Scr.scr_NSMBU_triple_jump2(self) and sprite_index != Scr.scr_NSMBU_airspin1(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+						if sprite_index != Scr.scr_NSMBU_triple_jump2(self) and sprite_index != Scr.scr_NSMBU_airspin1(self) and (not _has_active_transform()):
 							sprite_index = Scr.scr_NSMBU_triple_jump2(self)
 							image_index = 0.0
 						triple_number = 35.0
@@ -1840,7 +1896,7 @@ func _step_end_nsmbu() -> void:
 							sprite_index = Scr.scr_NSMBU_airspin1(self)
 							image_index = 0.0
 							image_speed = 0.7
-						if not GM.instance_exists(A.obj_mario_transform2):
+						if not _has_active_transform():
 							airspin_count += 0.7
 						if airspin_count >= 11.9:
 							if triple_jump == 2.0:
@@ -1853,20 +1909,20 @@ func _step_end_nsmbu() -> void:
 								image_index = triple_number
 							airspin = 2.0
 							airspin_count = 0.0
-				elif GM.instance_exists(A.obj_invincibility) and stompstyle == 0.0:
+				elif has_star() and stompstyle == 0.0:
 					sprite_index = Scr.scr_NSMBU_jump_star(self)
 					image_speed = 1.0
 					if airspin == 1.0:
-						if not GM.instance_exists(A.obj_mario_transform2):
+						if not _has_active_transform():
 							airspin_count += 0.7
 						if airspin_count >= 11.9:
 							airspin = 2.0
 							airspin_count = 0.0
 				elif airspin == 1.0:
-					if sprite_index != Scr.scr_NSMBU_airspin1(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+					if sprite_index != Scr.scr_NSMBU_airspin1(self) and (not _has_active_transform()):
 						image_index = 0.0
 					sprite_index = Scr.scr_NSMBU_airspin1(self)
-					if not GM.instance_exists(A.obj_mario_transform2):
+					if not _has_active_transform():
 						airspin_count += 0.7
 					if airspin_count < 11.9:
 						image_speed = 0.7
@@ -1881,7 +1937,7 @@ func _step_end_nsmbu() -> void:
 						airspin = 2.0
 						airspin_count = 0.0
 				elif stompstyle == 1.0:
-					if sprite_index != Scr.scr_NSMBU_spinjump(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+					if sprite_index != Scr.scr_NSMBU_spinjump(self) and (not _has_active_transform()):
 						image_index = 0.0
 					sprite_index = Scr.scr_NSMBU_spinjump(self)
 					image_speed = 0.8
@@ -1906,7 +1962,7 @@ func _step_end_nsmbu() -> void:
 					sprite_index = Scr.scr_NSMBU_idle(self, isswim)
 					image_speed = 0.3
 				elif inclown == 0.0 and vspeed > 0.0 or collision_rectangle(bbox_left, (bbox_top + 4.0), bbox_right, (bbox_bottom - 1.0), A.obj_bortice, false, false) != null:
-					if G.powerup == Scr.cs_arcon and GM.keyboard_check(G.saltar) and holding == 0.0 and stompstyle == 0.0 and airspin == 0.0 and walljump == 0.0 and isduck == 0.0 and vspeed > 0.0:
+					if G.powerup == Scr.cs_arcon and input_down(InputAction.JUMP) and holding == 0.0 and stompstyle == 0.0 and airspin == 0.0 and walljump == 0.0 and isduck == 0.0 and vspeed > 0.0:
 						# switch sprite_index（default 里 if 块末尾的 break 只是跳出 switch，后面没有语句，改写成 if/elif 等价）
 						if sprite_index == A.spr_NSMBU_mario_arcon_fly_turn:
 							if direct_turn == 1.0:
@@ -1964,15 +2020,15 @@ func _step_end_nsmbu() -> void:
 						jump_type = GM.choose(1.0, 2.0, 3.0)
 					match float(jump_type):
 						1.0:
-							if sprite_index != Scr.scr_NSMBU_jump1(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+							if sprite_index != Scr.scr_NSMBU_jump1(self) and (not _has_active_transform()):
 								image_index = 0.0
 							sprite_index = Scr.scr_NSMBU_jump1(self)
 						2.0:
-							if sprite_index != Scr.scr_NSMBU_jump2(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+							if sprite_index != Scr.scr_NSMBU_jump2(self) and (not _has_active_transform()):
 								image_index = 0.0
 							sprite_index = Scr.scr_NSMBU_jump2(self)
 						3.0:
-							if sprite_index != Scr.scr_NSMBU_jump3(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+							if sprite_index != Scr.scr_NSMBU_jump3(self) and (not _has_active_transform()):
 								image_index = 0.0
 							sprite_index = Scr.scr_NSMBU_jump3(self)
 					if image_index >= 18.5:
@@ -1985,7 +2041,7 @@ func _step_end_nsmbu() -> void:
 			crouch_temp = 0.0
 			if state == 0.0:
 				if isswim == 1.0:
-					if sprite_index != Scr.scr_NSMBU_swim_hold(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+					if sprite_index != Scr.scr_NSMBU_swim_hold(self) and (not _has_active_transform()):
 						image_index = 0.0
 					sprite_index = Scr.scr_NSMBU_swim_hold(self)
 					image_speed = 0.5
@@ -2012,12 +2068,12 @@ func _step_end_nsmbu() -> void:
 				flip = 0.0
 				jumpnow_temp = 0.0
 				if isswim == 1.0:
-					if sprite_index != Scr.scr_NSMBU_swim_hold(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+					if sprite_index != Scr.scr_NSMBU_swim_hold(self) and (not _has_active_transform()):
 						image_index = 0.0
 					sprite_index = Scr.scr_NSMBU_swim_hold(self)
 					image_speed = 0.5
 				else:
-					if sprite_index != Scr.scr_NSMBU_walkhold(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+					if sprite_index != Scr.scr_NSMBU_walkhold(self) and (not _has_active_transform()):
 						image_index = 0.0
 					sprite_index = Scr.scr_NSMBU_walkhold(self)
 					if pmeter < 6.0:
@@ -2034,11 +2090,11 @@ func _step_end_nsmbu() -> void:
 						image_speed = 1.5
 			if state == 2.0:
 				if isswim == 1.0:
-					if sprite_index != Scr.scr_NSMBU_swim_hold(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+					if sprite_index != Scr.scr_NSMBU_swim_hold(self) and (not _has_active_transform()):
 						image_index = 0.0
 					sprite_index = Scr.scr_NSMBU_swim_hold(self)
 					image_speed = 0.5
-				elif G.powerup == Scr.cs_arcon and GM.keyboard_check(G.saltar) and stompstyle == 0.0 and airspin == 0.0 and walljump == 0.0 and isduck == 0.0 and vspeed > 0.0:
+				elif G.powerup == Scr.cs_arcon and input_down(InputAction.JUMP) and stompstyle == 0.0 and airspin == 0.0 and walljump == 0.0 and isduck == 0.0 and vspeed > 0.0:
 					if sprite_index == A.spr_NSMBU_mario_arcon_flyhold:
 						image_speed = 0.5
 					else:
@@ -2054,7 +2110,7 @@ func _step_end_nsmbu() -> void:
 				elif helice_fly > 0.0 and helice_fly < 5.0:
 					match helice_fly:
 						1.0:
-							if GM.instance_exists(A.obj_mario_transform2):
+							if _has_active_transform():
 								sprite_index = A.spr_NSMBU_mario_helice_transform
 								image_speed = 0.0
 								match G.powerup:
@@ -2068,7 +2124,7 @@ func _step_end_nsmbu() -> void:
 								if vspeed > 0.5 and fly_cap == 0.0:
 									helice_fly = 2.0
 						2.0:
-							if GM.instance_exists(A.obj_mario_transform2):
+							if _has_active_transform():
 								sprite_index = A.spr_NSMBU_mario_helice_transform
 								image_speed = 0.0
 								match G.powerup:
@@ -2082,7 +2138,7 @@ func _step_end_nsmbu() -> void:
 								sprite_index = A.spr_NSMBU_mario_helice_fall_hold
 								image_speed = 1.0
 						3.0:
-							if GM.instance_exists(A.obj_mario_transform2):
+							if _has_active_transform():
 								sprite_index = A.spr_NSMBU_mario_helice_transform
 								image_speed = 0.0
 								match G.powerup:
@@ -2100,10 +2156,10 @@ func _step_end_nsmbu() -> void:
 							sprite_index = Scr.scr_NSMBU_drill_spin(self)
 							image_speed = 1.0
 				elif airspin == 1.0:
-					if sprite_index != Scr.scr_NSMBU_hold_airspin(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+					if sprite_index != Scr.scr_NSMBU_hold_airspin(self) and (not _has_active_transform()):
 						image_index = 0.0
 					sprite_index = Scr.scr_NSMBU_hold_airspin(self)
-					if not GM.instance_exists(A.obj_mario_transform2):
+					if not _has_active_transform():
 						airspin_count += 0.7
 					if airspin_count < 11.9:
 						image_speed = 0.7
@@ -2115,12 +2171,12 @@ func _step_end_nsmbu() -> void:
 						airspin = 2.0
 						airspin_count = 0.0
 				elif stompstyle == 1.0:
-					if sprite_index != Scr.scr_NSMBU_hold_spinjump(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+					if sprite_index != Scr.scr_NSMBU_hold_spinjump(self) and (not _has_active_transform()):
 						image_index = 0.0
 					sprite_index = Scr.scr_NSMBU_hold_spinjump(self)
 					image_speed = 0.7
 				else:
-					if sprite_index != Scr.scr_NSMBU_hold_jump(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+					if sprite_index != Scr.scr_NSMBU_hold_jump(self) and (not _has_active_transform()):
 						image_index = 0.0
 					sprite_index = Scr.scr_NSMBU_hold_jump(self)
 					if image_index < 22.0:
@@ -2139,7 +2195,7 @@ func _step_end_nsmbu() -> void:
 					if GM.audio_is_playing(A.snd_NSMBU_vine_up):
 						GM.audio_stop_sound(A.snd_NSMBU_vine_up)
 				else:
-					if GM.keyboard_check(G.lanzar_agarrar):
+					if input_down(InputAction.RUN_GRAB):
 						image_speed = 0.6
 					else:
 						image_speed = 0.5
@@ -2163,14 +2219,14 @@ func _step_end_nsmbu() -> void:
 		PlayerMovement.apply_mask(self, true, true)
 		if airspin == 1.0:
 			if slide == 1.0:
-				if sprite_index != A.spr_NSMBU_mario_penguin_slide_airspin and (not GM.instance_exists(A.obj_mario_transform2)):
+				if sprite_index != A.spr_NSMBU_mario_penguin_slide_airspin and (not _has_active_transform()):
 					image_index = 0.0
 				sprite_index = A.spr_NSMBU_mario_penguin_slide_airspin
 			else:
-				if sprite_index != Scr.scr_NSMBU_spincrouch(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+				if sprite_index != Scr.scr_NSMBU_spincrouch(self) and (not _has_active_transform()):
 					image_index = 0.0
 				sprite_index = Scr.scr_NSMBU_spincrouch(self)
-			if not GM.instance_exists(A.obj_mario_transform2):
+			if not _has_active_transform():
 				airspin_count += 0.7
 			if airspin_count < 11.9:
 				image_speed = 0.7
@@ -2185,7 +2241,7 @@ func _step_end_nsmbu() -> void:
 				airspin_count = 0.0
 		elif state == 2.0:
 			if slide == 1.0:
-				if sprite_index != A.spr_NSMBU_mario_penguin_slide_jump and (not GM.instance_exists(A.obj_mario_transform2)):
+				if sprite_index != A.spr_NSMBU_mario_penguin_slide_jump and (not _has_active_transform()):
 					image_index = 0.0
 				sprite_index = A.spr_NSMBU_mario_penguin_slide_jump
 				if image_index < 33.0:
@@ -2194,7 +2250,7 @@ func _step_end_nsmbu() -> void:
 					image_speed = 0.0
 					image_index = 33.0
 			else:
-				if sprite_index != Scr.scr_NSMBU_crouch_jump(self) and (not GM.instance_exists(A.obj_mario_transform2)):
+				if sprite_index != Scr.scr_NSMBU_crouch_jump(self) and (not _has_active_transform()):
 					image_index = 0.0
 				sprite_index = Scr.scr_NSMBU_crouch_jump(self)
 				if image_index < 25.0:
@@ -2244,16 +2300,16 @@ func _step_end_nsmbu() -> void:
 				sprite_index = Scr.scr_NSMBU_crouch(self)
 				image_index = 0.0
 				crouch_temp = 1.0
-			if GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)) and disablecontrols == 0.0:
+			if input_down(InputAction.RIGHT) and (not input_down(InputAction.LEFT)) and disablecontrols == 0.0:
 				direct = 1.0
-			elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and disablecontrols == 0.0:
+			elif input_down(InputAction.LEFT) and (not input_down(InputAction.RIGHT)) and disablecontrols == 0.0:
 				direct = -1.0
-	if (sprite_index != Scr.scr_NSMBU_skid(self) and sprite_index != Scr.scr_NSMBU_skid_right(self) and sprite_index != Scr.scr_NSMBU_skid_left(self) and skidnow == 1.0 and (not GM.instance_exists(A.obj_mario_transform2))) or (state > 1.0 and skidnow == 1.0):
+	if (sprite_index != Scr.scr_NSMBU_skid(self) and sprite_index != Scr.scr_NSMBU_skid_right(self) and sprite_index != Scr.scr_NSMBU_skid_left(self) and skidnow == 1.0 and (not _has_active_transform())) or (state > 1.0 and skidnow == 1.0):
 		GM.audio_stop_sound(Scr.scr_snd_skid(self))
 		skidnow = 0.0
 	if GM.audio_is_playing(Scr.scr_snd_skid(self)) and skidnow == 0.0:
 		GM.audio_stop_sound(Scr.scr_snd_skid(self))
-	if sprite_index != Scr.scr_marioclimb(self) and sprite_index != Scr.scr_NSMBU_marioclimb_start(self) and GM.audio_is_playing(A.snd_NSMBU_vine_up) and (not GM.instance_exists(A.obj_mario_transform2)):
+	if sprite_index != Scr.scr_marioclimb(self) and sprite_index != Scr.scr_NSMBU_marioclimb_start(self) and GM.audio_is_playing(A.snd_NSMBU_vine_up) and (not _has_active_transform()):
 		GM.audio_stop_sound(A.snd_NSMBU_vine_up)
 		skidnow = 0.0
 
@@ -2460,13 +2516,13 @@ func _alarm_11() -> void:
 	caped = 0.0
 	if G.powerup != Scr.cs_hero:
 		return
-	if G.powerup == Scr.cs_hero and GM.instance_find(A.obj_mario, 0).state == 2.0 and GM.instance_exists(A.obj_cap_mario):
+	if G.powerup == Scr.cs_hero and state == 2.0 and GM.instance_exists(A.obj_cap_mario):
 		for inst in GM.with_list(A.obj_cap_mario):
 			inst.sprite_index = A.spr_cap_fall
-	elif G.powerup == Scr.cs_hero and GM.instance_find(A.obj_mario, 0).state == 1.0 and GM.instance_exists(A.obj_cap_mario) and GM.instance_find(A.obj_mario, 0).hspeed != 0.0:
+	elif G.powerup == Scr.cs_hero and state == 1.0 and GM.instance_exists(A.obj_cap_mario) and hspeed != 0.0:
 		for inst in GM.with_list(A.obj_cap_mario):
 			inst.sprite_index = A.spr_cap_run
-	elif G.powerup == Scr.cs_hero and GM.instance_find(A.obj_mario, 0).state == 1.0 and GM.instance_exists(A.obj_cap_mario) and GM.instance_find(A.obj_mario, 0).hspeed == 0.0:
+	elif G.powerup == Scr.cs_hero and state == 1.0 and GM.instance_exists(A.obj_cap_mario) and hspeed == 0.0:
 		for inst in GM.with_list(A.obj_cap_mario):
 			inst.sprite_index = A.spr_cap_start_stay
 		for inst in GM.with_list(A.obj_cap_mario):
@@ -2549,7 +2605,7 @@ func _user_0() -> void:
 			fly_cap = 0.0
 			canfly = 0.0
 			Scr.scr_lose_condition(self)
-		elif modo_vuelo == 0.0 and (not GM.instance_exists(A.obj_deadmario)) and (not GM.instance_exists(A.obj_mario_transform2)):
+		elif modo_vuelo == 0.0 and (not _has_active_death()) and (not _has_active_transform()):
 			if helmet == 0.0:
 				var definition: PowerupDef = PowerupRegistry.current()
 				match definition.damage:
@@ -2630,7 +2686,7 @@ func _user_0() -> void:
 func _user_1() -> void:
 	# / @description Make Mario bounce off of something
 	if state != 3.0:
-		if GM.keyboard_check(G.saltar) or GM.keyboard_check(G.saltar_spin):
+		if input_down(InputAction.JUMP) or input_down(InputAction.SECONDARY_JUMP):
 			jumpnow = 1.0
 		else:
 			jumpnow = 2.0
@@ -2652,9 +2708,10 @@ func _bounce_classic() -> void:
 		else:
 			vspeed = (-(4.225 - (2.55 * isswim)))
 		y -= 1.0
-	if (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pmeter > 5.0 and G.powerup == Scr.cs_racoon:
-		for inst in GM.with_list(A.obj_levelmanager):
-			inst.alarm[8] = 300.0
+	if float(pmeter) > 5.0 and G.powerup == Scr.cs_racoon:
+		if player_slot == 0:
+			for inst in GM.with_list(A.obj_levelmanager):
+				inst.alarm[8] = 300.0
 	if stompstyle == 1.0:
 		alarm[7] = 5.0
 
@@ -2662,7 +2719,7 @@ func _bounce_classic() -> void:
 func _bounce_nsmbu() -> void:
 	airspin = 0.0
 	airspin_count = 0.0
-	if pmeter >= 6.0 and absf(hspeed) > (2.5 * (1 + GM.instance_number(A.obj_invincibility))) and isduck == 0.0 and holding == 0.0 and stompstyle == 0.0:
+	if pmeter >= 6.0 and absf(hspeed) > (2.5 * float(1 + (1 if has_star() else 0))) and isduck == 0.0 and holding == 0.0 and stompstyle == 0.0:
 		if triple_jump == 3.0:
 			triple_jump = 0.0
 		else:
@@ -2711,8 +2768,8 @@ func _land_movement_classic() -> void:
 	col_enemigos = collision_rectangle(
 		bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_enemyparent, false, false
 	) as EnemyBase
-	if gravity == 0.0 and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom - 1.0), A.obj_solidtop, false, false) != null or (collision_rectangle(bbox_left, bbox_bottom + 1.0, bbox_right, bbox_bottom + 1.5, A.obj_slopeparent, true, false) != null) or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_physicssolid, false, false) != null or (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_lava_water_drybones, false, false) != null and (GM.instance_exists(A.obj_kuribo_drybones) or (G.powerup == Scr.cs_frog and GM.instance_find(A.obj_mario, 0).pmeter > 5.0 and GM.instance_find(A.obj_mario, 0).holding == 2.0)) or (col_enemigos != null and ((G.powerup == PowerupDef.SMB2_CODE) and ((col_enemigos.stomp != 1.0) and ((col_enemigos.stomp != 2.0) and (col_enemigos.stomp != 5.0))))))):
-		if vspeed >= 0.0 and (not GM.instance_exists(A.obj_mario_transform2)):
+	if gravity == 0.0 and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom - 1.0), A.obj_solidtop, false, false) != null or (collision_rectangle(bbox_left, bbox_bottom + 1.0, bbox_right, bbox_bottom + 1.5, A.obj_slopeparent, true, false) != null) or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_physicssolid, false, false) != null or (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_lava_water_drybones, false, false) != null and (GM.instance_exists(A.obj_kuribo_drybones) or (G.powerup == Scr.cs_frog and float(pmeter) > 5.0 and holding == 2.0)) or (col_enemigos != null and ((G.powerup == PowerupDef.SMB2_CODE) and ((col_enemigos.stomp != 1.0) and ((col_enemigos.stomp != 2.0) and (col_enemigos.stomp != 5.0))))))):
+		if vspeed >= 0.0 and (not _has_active_transform()):
 			statedelay = 0.0
 			if hspeed == 0.0:
 				state = 0.0
@@ -2738,7 +2795,7 @@ func _land_movement_classic() -> void:
 	elif vspeed > 4.0:
 		vspeed = 4.0
 	if G.powerup == PowerupDef.SMB2_CODE and state == 0.0:
-		if GM.keyboard_check(G.abajo):
+		if input_down(InputAction.DOWN):
 			if jump_loaded < 60.0:
 				jump_loaded += 1.0
 			else:
@@ -2780,16 +2837,17 @@ func _land_movement_classic() -> void:
 				GM.audio_play_sound(A.snd_SMB2_get, 0.0, false)
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_puller)):
 					inst.set("snowball", 1.0)
-	if GM.keyboard_check(G.lanzar_agarrar) or G.key_br == 1.0:
+	var star_count: int = 1 if has_star() else 0
+	if input_down(InputAction.RUN_GRAB) or G.key_br == 1.0:
 		if (G.powerup == Scr.cs_frog and holding == 0.0) or arrow > 0.0:
-			hspeedmax = (1.3 + absf(1 * GM.instance_number(A.obj_invincibility)))
+			hspeedmax = (1.3 + absf(float(star_count)))
 		else:
-			hspeedmax = (3.0 + absf(1 * GM.instance_number(A.obj_invincibility)))
+			hspeedmax = (3.0 + absf(float(star_count)))
 	elif (G.powerup == Scr.cs_frog and holding == 0.0) or arrow > 0.0:
-		hspeedmax = (1.0 + absf(1 * GM.instance_number(A.obj_invincibility)))
+		hspeedmax = (1.0 + absf(float(star_count)))
 	else:
-		hspeedmax = (1.3 + absf(1 * GM.instance_number(A.obj_invincibility)))
-	if GM.keyboard_check_pressed(G.saltar) and disablecontrols == 0.0 and jumpnow == 0.0 and state < 2.0 and (sprite_index != A.spr_SMB_link_shield or G.yoshi > 0.0):
+		hspeedmax = (1.3 + absf(float(star_count)))
+	if input_pressed(InputAction.JUMP) and disablecontrols == 0.0 and jumpnow == 0.0 and state < 2.0 and (sprite_index != A.spr_SMB_link_shield or G.yoshi > 0.0):
 		if absf(hspeed) > 2.8:
 			if ThemeRegistry.low_gravity():
 				if G.powerup == Scr.cs_hen:
@@ -2827,7 +2885,7 @@ func _land_movement_classic() -> void:
 		jumpnow = 1.0
 		s_hen = 1.0
 		state = 2.0
-	if (GM.keyboard_check_pressed(G.saltar_spin) and G.apariencia == Scr.SMW and disablecontrols == 0.0 and holding == 0.0 and isduck == 0.0 and jumpnow == 0.0 and state < 2.0) or (GM.keyboard_check_pressed(G.saltar_spin) and (G.apariencia == Scr.SMW or G.apariencia == Scr.NSMBU) and disablecontrols == 0.0 and holding == 3.0 and isduck == 0.0 and G.yoshi > 0.0 and vspeed == 0.0 and jumpnow == 0.0 and state < 2.0):
+	if (input_pressed(InputAction.SECONDARY_JUMP) and G.apariencia == Scr.SMW and disablecontrols == 0.0 and holding == 0.0 and isduck == 0.0 and jumpnow == 0.0 and state < 2.0) or (input_pressed(InputAction.SECONDARY_JUMP) and (G.apariencia == Scr.SMW or G.apariencia == Scr.NSMBU) and disablecontrols == 0.0 and holding == 3.0 and isduck == 0.0 and G.yoshi > 0.0 and vspeed == 0.0 and jumpnow == 0.0 and state < 2.0):
 		image_index = 0.0
 		if absf(hspeed) > 2.8:
 			if ThemeRegistry.low_gravity():
@@ -2873,7 +2931,7 @@ func _land_movement_classic() -> void:
 				for inst in GM.with_list(A.obj_yoshi2):
 					inst.event_user(1)
 				GM.other = _o2
-	elif (GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 2.0 and jumpnow == 0.0 and state < 2.0) or (GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0 and vspeed != 0.0 and G.apariencia == Scr.SMW and state == 2.0) or (GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0 and G.apariencia != Scr.SMW) or (GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and jumpnow == 0.0 and state < 2.0 and G.apariencia != Scr.SMW and G.powerup != Scr.cs_link):
+	elif (input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and holding == 2.0 and jumpnow == 0.0 and state < 2.0) or (input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0 and vspeed != 0.0 and G.apariencia == Scr.SMW and state == 2.0) or (input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0 and G.apariencia != Scr.SMW) or (input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and jumpnow == 0.0 and state < 2.0 and G.apariencia != Scr.SMW and G.powerup != Scr.cs_link):
 		if absf(hspeed) > 2.8:
 			if ThemeRegistry.low_gravity():
 				if G.powerup == Scr.cs_hen:
@@ -2940,7 +2998,7 @@ func _land_movement_classic() -> void:
 			if absf(hspeed) < 0.05:
 				hspeed = 0.0
 	else:
-		if GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)) and disablecontrols == 0.0 and modo_vuelo == 0.0 and dash_atack == 0.0:
+		if input_down(InputAction.RIGHT) and (not input_down(InputAction.LEFT)) and disablecontrols == 0.0 and modo_vuelo == 0.0 and dash_atack == 0.0:
 			if holding == 2.0 and direct != 1.0 and stompstyle == 0.0 and G.apariencia == Scr.SMW:
 				turning = 1.0
 				alarm[11] = 7.0
@@ -2948,7 +3006,7 @@ func _land_movement_classic() -> void:
 			if modo_vuelo == 0.0 and arrow == 0.0 and (G.apariencia != Scr.SMB or inclown == 2.0 or (G.apariencia == Scr.SMB and state != 2.0) or (G.powerup == PowerupDef.SMB2_CODE)):
 				direct = 1.0
 			direct_turn = 1.0
-		elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and disablecontrols == 0.0 and modo_vuelo == 0.0 and dash_atack == 0.0:
+		elif input_down(InputAction.LEFT) and (not input_down(InputAction.RIGHT)) and disablecontrols == 0.0 and modo_vuelo == 0.0 and dash_atack == 0.0:
 			if holding == 2.0 and direct != -1.0 and stompstyle == 0.0 and G.apariencia == Scr.SMW:
 				turning = 1.0
 				alarm[11] = 7.0
@@ -2996,7 +3054,7 @@ func _land_movement_classic() -> void:
 		else:
 			gravity = 0.1
 		if G.powerup == Scr.cs_hero:
-			if (GM.keyboard_check(G.saltar) and sprite_index != A.spr_mario_cap_fly_decender and sprite_index != A.spr_luigi_cap_fly_decender and sprite_index != A.spr_toad_cap_fly_decender and sprite_index != A.spr_toadette_cap_fly_decender and vspeed > 0.0) or (GM.keyboard_check(G.saltar_spin) and sprite_index != A.spr_mario_cap_fly_decender and sprite_index != A.spr_luigi_cap_fly_decender and sprite_index != A.spr_toad_cap_fly_decender and sprite_index != A.spr_toadette_cap_fly_decender and place_free(x, (y + 1.0)) and vspeed > 0.0):
+			if (input_down(InputAction.JUMP) and sprite_index != A.spr_mario_cap_fly_decender and sprite_index != A.spr_luigi_cap_fly_decender and sprite_index != A.spr_toad_cap_fly_decender and sprite_index != A.spr_toadette_cap_fly_decender and vspeed > 0.0) or (input_down(InputAction.SECONDARY_JUMP) and sprite_index != A.spr_mario_cap_fly_decender and sprite_index != A.spr_luigi_cap_fly_decender and sprite_index != A.spr_toad_cap_fly_decender and sprite_index != A.spr_toadette_cap_fly_decender and place_free(x, (y + 1.0)) and vspeed > 0.0):
 				gravity /= 2.0
 				if vspeed > 1.0:
 					vspeed = 1.0
@@ -3027,8 +3085,8 @@ func _land_movement_classic() -> void:
 	else:
 		disablegrav = 0.0
 	if G.powerup == Scr.cs_link:
-		if GM.keyboard_check(G.lanzar_agarrar):
-			if GM.keyboard_check_pressed(G.abajo) and disablecontrols == 0.0 and holding == 0.0 and G.yoshi == 0.0 and inclown == 0.0 and state == 0.0 and arrow == 0.0 and down_atack == 0.0 and dash_atack == 0.0:
+		if input_down(InputAction.RUN_GRAB):
+			if input_pressed(InputAction.DOWN) and disablecontrols == 0.0 and holding == 0.0 and G.yoshi == 0.0 and inclown == 0.0 and state == 0.0 and arrow == 0.0 and down_atack == 0.0 and dash_atack == 0.0:
 				dash_atack = 1.0
 		if dash_atack == 1.0:
 			isduck = 0.0
@@ -3053,7 +3111,7 @@ func _land_movement_classic() -> void:
 				hspeed = (-hspeedmax)
 			else:
 				hspeed += (0.25 * direct)
-		if GM.keyboard_check_pressed(G.abajo) and disablecontrols == 0.0 and (not place_meeting(x, y, A.obj_bortice)) and isduck == 0.0 and holding == 0.0 and G.yoshi == 0.0 and inclown == 0.0 and state == 2.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
+		if input_pressed(InputAction.DOWN) and disablecontrols == 0.0 and (not place_meeting(x, y, A.obj_bortice)) and isduck == 0.0 and holding == 0.0 and G.yoshi == 0.0 and inclown == 0.0 and state == 2.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
 			image_index = 0.0
 			down_atack = 1.0
 			hspeed = 0.0
@@ -3062,7 +3120,7 @@ func _land_movement_classic() -> void:
 			GM.audio_play_sound(A.snd_SMB_link_sword, 0.0, false)
 			if not GM.instance_exists(A.obj_link_dash_atack):
 				GM.instance_create(x, y, A.obj_link_down_atack)
-		if GM.keyboard_check_pressed(G.arriba) and disablecontrols == 2.0 and state == 2.0 and down_atack != 0.0:
+		if input_pressed(InputAction.UP) and disablecontrols == 2.0 and state == 2.0 and down_atack != 0.0:
 			down_atack = 0.0
 			down_cont = 0.0
 			disablecontrols = 0.0
@@ -3072,22 +3130,22 @@ func _land_movement_classic() -> void:
 				down_atack = 2.0
 				down_cont = 0.0
 				vspeed = 1.5
-		if GM.keyboard_check(G.lanzar_agarrar):
-			if GM.keyboard_check_pressed(G.arriba) and (not GM.instance_exists(A.obj_link_bomb)) and (not place_meeting(x, y, A.obj_door)) and (not place_meeting(x, y, A.obj_door_exit)) and (not place_meeting(x, y, A.obj_door_switch)) and (not place_meeting(x, y, A.obj_door_switch_exit)) and (not place_meeting(x, y, A.obj_door_lock)) and (not place_meeting(x, y, A.obj_door_lock_exit)) and disablecontrols == 0.0 and isduck == 0.0 and state < 3.0 and holding == 0.0 and G.yoshi == 0.0 and inclown != 1.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
+		if input_down(InputAction.RUN_GRAB):
+			if input_pressed(InputAction.UP) and (not GM.instance_exists(A.obj_link_bomb)) and (not place_meeting(x, y, A.obj_door)) and (not place_meeting(x, y, A.obj_door_exit)) and (not place_meeting(x, y, A.obj_door_switch)) and (not place_meeting(x, y, A.obj_door_switch_exit)) and (not place_meeting(x, y, A.obj_door_lock)) and (not place_meeting(x, y, A.obj_door_lock_exit)) and disablecontrols == 0.0 and isduck == 0.0 and state < 3.0 and holding == 0.0 and G.yoshi == 0.0 and inclown != 1.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
 				GM.audio_play_sound(A.snd_SMB_link_pull, 0.0, false)
 				holding = 2.0
 				GM.instance_create(x, (y + 1.0), A.obj_link_bomb)
-		if GM.keyboard_check(G.saltar_spin) and GM.instance_number(A.obj_link_arrow) < 2 and disablecontrols == 0.0 and isduck == 0.0 and holding == 0.0 and G.yoshi == 0.0 and inclown != 1.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
+		if input_down(InputAction.SECONDARY_JUMP) and GM.instance_number(A.obj_link_arrow) < 2 and disablecontrols == 0.0 and isduck == 0.0 and holding == 0.0 and G.yoshi == 0.0 and inclown != 1.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
 			arrow = 2.0
 			GM.instance_create(x, y, A.obj_link_arrow_anim)
 		if arrow > 0.0 and arrow_ready == 1.0:
-			if GM.keyboard_check_pressed(G.arriba) and (not GM.keyboard_check(G.abajo)):
+			if input_pressed(InputAction.UP) and (not input_down(InputAction.DOWN)):
 				if arrow > 1.0:
 					arrow -= 1.0
-			elif GM.keyboard_check_pressed(G.abajo) and (not GM.keyboard_check(G.arriba)):
+			elif input_pressed(InputAction.DOWN) and (not input_down(InputAction.UP)):
 				if arrow < 3.0:
 					arrow += 1.0
-	if arrow > 0.0 and (GM.keyboard_check_released(G.saltar_spin) or state > 2.0 or G.powerup != Scr.cs_link):
+	if arrow > 0.0 and (input_released(InputAction.SECONDARY_JUMP) or state > 2.0 or G.powerup != Scr.cs_link):
 		if arrow_ready == 1.0:
 			match arrow:
 				1.0:
@@ -3101,13 +3159,13 @@ func _land_movement_classic() -> void:
 				inst.set("type", self.arrow)
 		arrow = 0.0
 		arrow_ready = 0.0
-	if dash_atack > 0.0 and (GM.keyboard_check_released(G.lanzar_agarrar) or state > 2.0 or G.powerup != Scr.cs_link):
+	if dash_atack > 0.0 and (input_released(InputAction.RUN_GRAB) or state > 2.0 or G.powerup != Scr.cs_link):
 		dash_atack = 0.0
 		dash_cont = 0.0
 	if G.apariencia == Scr.SMB and G.powerup != Scr.cs_link and holding != 0.0:
 		holding = 0.0
 	if state == 2.0 and isduck == 0.0 and disablecontrols == 0.0:
-		if GM.keyboard_check(G.saltar) and (not GM.keyboard_check(G.saltar_spin)) and G.powerup == Scr.cs_hero and pmeter > 5.0 and stompstyle == 0.0 and canfly == 0.0:
+		if input_down(InputAction.JUMP) and (not input_down(InputAction.SECONDARY_JUMP)) and G.powerup == Scr.cs_hero and pmeter > 5.0 and stompstyle == 0.0 and canfly == 0.0:
 			vspeed = -3.5
 			fly_cap += 2.0
 			if fly_cap > 145.0:
@@ -3117,18 +3175,18 @@ func _land_movement_classic() -> void:
 				for inst: LevelManager in GM.with_list(A.obj_levelmanager):
 					inst.pmeter = 0.0
 					inst.alarm[7] = 15.0
-				if GM.keyboard_check(G.lanzar_agarrar) and holding == 0.0:
+				if input_down(InputAction.RUN_GRAB) and holding == 0.0:
 					modo_vuelo = 1.0
 					vspeed = 0.4
 			jumpnow = 1.0
-		if GM.keyboard_check_released(G.saltar) and G.powerup == Scr.cs_hero and pmeter > 5.0 and canfly == 0.0:
+		if input_released(InputAction.JUMP) and G.powerup == Scr.cs_hero and pmeter > 5.0 and canfly == 0.0:
 			for inst: LevelManager in GM.with_list(A.obj_levelmanager):
 				inst.pmeter = 0.0
 				inst.alarm[7] = 15.0
 			canfly = 1.0
 			jumpnow = 2.0
 			fly_cap = 0.0
-			if GM.keyboard_check(G.lanzar_agarrar) and holding == 0.0:
+			if input_down(InputAction.RUN_GRAB) and holding == 0.0:
 				modo_vuelo = 1.0
 		if vspeed < 0.0 and collision_rectangle((bbox_left - 3.0), bbox_top, (bbox_right + 3.0), bbox_top, A.obj_solid, true, false) != null and G.powerup == Scr.cs_hero and pmeter > 5.0 and canfly == 0.0 and stompstyle == 0.0:
 			for inst: LevelManager in GM.with_list(A.obj_levelmanager):
@@ -3137,25 +3195,25 @@ func _land_movement_classic() -> void:
 			canfly = 1.0
 			jumpnow = 2.0
 			fly_cap = 0.0
-			if GM.keyboard_check(G.lanzar_agarrar) and holding == 0.0:
+			if input_down(InputAction.RUN_GRAB) and holding == 0.0:
 				modo_vuelo = 1.0
-		if GM.keyboard_check_released(G.lanzar_agarrar) and G.powerup == Scr.cs_hero and modo_vuelo == 1.0 and canfly == 1.0:
+		if input_released(InputAction.RUN_GRAB) and G.powerup == Scr.cs_hero and modo_vuelo == 1.0 and canfly == 1.0:
 			modo_vuelo = 0.0
-		if GM.keyboard_check(G.lanzar_agarrar) and G.powerup == Scr.cs_hero and modo_vuelo == 1.0 and canfly == 1.0:
-			if (GM.keyboard_check_pressed(G.izquierda) and direct == 1.0) or (GM.keyboard_check_pressed(G.derecha) and direct == -1.0):
+		if input_down(InputAction.RUN_GRAB) and G.powerup == Scr.cs_hero and modo_vuelo == 1.0 and canfly == 1.0:
+			if (input_pressed(InputAction.LEFT) and direct == 1.0) or (input_pressed(InputAction.RIGHT) and direct == -1.0):
 				vspeed = 3.0
 				if sprite_index == A.spr_mario_cap_fly or sprite_index == A.spr_luigi_cap_fly or sprite_index == A.spr_toad_cap_fly or sprite_index == A.spr_toadette_cap_fly:
 					if image_index > (image_number - 2.0):
 						image_index = 0.0
 						image_speed = 0.15
 						sprite_index = Scr.scr_mario_cap_fly_acender(self)
-			if (GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)) and direct == 1.0) or (GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and direct == -1.0):
+			if (input_down(InputAction.RIGHT) and (not input_down(InputAction.LEFT)) and direct == 1.0) or (input_down(InputAction.LEFT) and (not input_down(InputAction.RIGHT)) and direct == -1.0):
 				if sprite_index == A.spr_mario_cap_fly or sprite_index == A.spr_luigi_cap_fly or sprite_index == A.spr_toad_cap_fly or sprite_index == A.spr_toadette_cap_fly:
 					if image_index > (image_number - 1.0):
 						image_index = 0.0
 						image_speed = 0.18
 						sprite_index = Scr.scr_mario_cap_fly_decender(self)
-			if (GM.keyboard_check_released(G.derecha) and direct == 1.0) or (GM.keyboard_check_released(G.izquierda) and direct == -1.0):
+			if (input_released(InputAction.RIGHT) and direct == 1.0) or (input_released(InputAction.LEFT) and direct == -1.0):
 				if sprite_index == A.spr_mario_cap_fly_decender or sprite_index == A.spr_luigi_cap_fly_decender or sprite_index == A.spr_toad_cap_fly_decender or sprite_index == A.spr_toadette_cap_fly_decender:
 					if image_index == 2.0:
 						image_index = 0.0
@@ -3166,7 +3224,7 @@ func _land_movement_classic() -> void:
 						image_index = 0.0
 						image_speed = 0.15
 						sprite_index = Scr.scr_mario_cap_fly_acender(self)
-		if GM.keyboard_check(G.saltar_spin) and (not GM.keyboard_check(G.saltar)) and G.powerup == Scr.cs_hero and pmeter > 5.0 and canfly == 0.0:
+		if input_down(InputAction.SECONDARY_JUMP) and (not input_down(InputAction.JUMP)) and G.powerup == Scr.cs_hero and pmeter > 5.0 and canfly == 0.0:
 			vspeed = -3.5
 			fly_cap += 2.0
 			if fly_cap > 145.0:
@@ -3174,15 +3232,15 @@ func _land_movement_classic() -> void:
 				jumpnow = 2.0
 				fly_cap = 0.0
 			jumpnow = 1.0
-		if GM.keyboard_check_released(G.saltar_spin) and G.powerup == Scr.cs_hero and pmeter > 5.0 and canfly == 1.0:
+		if input_released(InputAction.SECONDARY_JUMP) and G.powerup == Scr.cs_hero and pmeter > 5.0 and canfly == 1.0:
 			jumpnow = 2.0
 			fly_cap = 0.0
-		elif GM.keyboard_check_released(G.saltar_spin) and G.powerup == Scr.cs_hero and pmeter > 5.0 and canfly == 0.0:
+		elif input_released(InputAction.SECONDARY_JUMP) and G.powerup == Scr.cs_hero and pmeter > 5.0 and canfly == 0.0:
 			canfly = 1.0
 			jumpnow = 2.0
 			fly_cap = 0.0
 	if state == 2.0 and stompstyle == 0.0 and disablecontrols == 0.0 and (G.yoshi == 0.0 or G.yoshi == 2.0):
-		if G.powerup == Scr.cs_racoon and GM.keyboard_check_pressed(G.saltar) and jumpnow != 1.0 and wiggle < 12.0 and sprite_index != Scr.scr_mariojumpstar(self):
+		if G.powerup == Scr.cs_racoon and input_pressed(InputAction.JUMP) and jumpnow != 1.0 and wiggle < 12.0 and sprite_index != Scr.scr_mariojumpstar(self):
 			if not GM.audio_is_playing(A.snd_atack_leaf):
 				GM.audio_play_sound(A.snd_atack_leaf, 0.0, false)
 			wiggle = 16.0
@@ -3197,7 +3255,7 @@ func _land_movement_classic() -> void:
 
 func _land_movement_nsmbu() -> void:
 	if gravity == 0.0 and (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null or collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_physicssolid, false, false) != null or (collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_lava_water_drybones, false, false) != null and (GM.instance_exists(A.obj_kuribo_drybones) or (G.powerup == Scr.cs_penguin and slide == 1.0)))):
-		if vspeed >= 0.0 and (not GM.instance_exists(A.obj_mario_transform2)):
+		if vspeed >= 0.0 and (not _has_active_transform()):
 			statedelay = 0.0
 			if hspeed == 0.0:
 				state = 0.0
@@ -3231,7 +3289,7 @@ func _land_movement_nsmbu() -> void:
 		vspeed = 4.0
 	if gp_limit > 0.0:
 		gp_limit -= 1.0
-	if GM.keyboard_check_pressed(G.abajo) and (helice_fly == 0.0 or helice_fly == 5.0) and G.apariencia == Scr.NSMBU and disablecontrols == 0.0 and (not place_meeting(x, y, A.obj_bortice)) and state == 2.0 and isduck == 0.0 and holding == 0.0 and iamkicking == 0.0 and G.yoshi == 0.0 and inclown == 0.0 and airspin != 1.0 and groundpount == 0.0 and gp_limit == 0.0 and walljump == 0.0 and stompstyle == 0.0 and doublejump == 0.0:
+	if input_pressed(InputAction.DOWN) and (helice_fly == 0.0 or helice_fly == 5.0) and G.apariencia == Scr.NSMBU and disablecontrols == 0.0 and (not place_meeting(x, y, A.obj_bortice)) and state == 2.0 and isduck == 0.0 and holding == 0.0 and iamkicking == 0.0 and G.yoshi == 0.0 and inclown == 0.0 and airspin != 1.0 and groundpount == 0.0 and gp_limit == 0.0 and walljump == 0.0 and stompstyle == 0.0 and doublejump == 0.0:
 		image_index = 0.0
 		groundpount = 1.0
 		airspin = 0.0
@@ -3241,7 +3299,7 @@ func _land_movement_nsmbu() -> void:
 		hspeed = 0.0
 		disablecontrols = 2.0
 		GM.audio_play_sound(A.snd_NSMBU_groundpound, 0.0, false)
-	if GM.keyboard_check_pressed(G.arriba) and G.apariencia == Scr.NSMBU and disablecontrols == 2.0 and state == 2.0 and groundpount != 0.0 and stompstyle == 0.0:
+	if input_pressed(InputAction.UP) and G.apariencia == Scr.NSMBU and disablecontrols == 2.0 and state == 2.0 and groundpount != 0.0 and stompstyle == 0.0:
 		if groundpount == 1.0:
 			groundpount_cancelled = 1.0
 		else:
@@ -3251,17 +3309,19 @@ func _land_movement_nsmbu() -> void:
 			groundpount = 0.0
 			disablecontrols = 0.0
 		gp_limit = 25.0
-	if GM.keyboard_check(G.lanzar_agarrar) or G.key_br == 1.0:
+	var star_count_n: int = 1 if has_star() else 0
+	if input_down(InputAction.RUN_GRAB) or G.key_br == 1.0:
 		if helice_fly > 0.0 and helice_fly < 5.0:
-			hspeedmax = (1.0 + absf((1 * GM.instance_number(A.obj_invincibility))))
+			hspeedmax = (1.0 + absf(float(star_count_n)))
 		else:
-			hspeedmax = (3.0 + absf((1 * GM.instance_number(A.obj_invincibility))))
+			hspeedmax = (3.0 + absf(float(star_count_n)))
 	elif helice_fly > 0.0 and helice_fly < 5.0:
-		hspeedmax = (1.0 + absf((1 * GM.instance_number(A.obj_invincibility))))
+		hspeedmax = (1.0 + absf(float(star_count_n)))
 	else:
-		hspeedmax = (1.3 + absf((1 * GM.instance_number(A.obj_invincibility))))
-	if GM.keyboard_check_pressed(G.saltar) and disablecontrols == 0.0 and jumpnow == 0.0 and state < 2.0:
-		if pmeter >= 6.0 and ((GM.instance_exists(A.obj_invincibility) and absf(hspeed) > 3.5) or ((not GM.instance_exists(A.obj_invincibility)) and absf(hspeed) > 2.5)) and isduck == 0.0 and holding == 0.0:
+		hspeedmax = (1.3 + absf(float(star_count_n)))
+	if input_pressed(InputAction.JUMP) and disablecontrols == 0.0 and jumpnow == 0.0 and state < 2.0:
+		var has_owned_star: bool = star_count_n > 0
+		if pmeter >= 6.0 and ((has_owned_star and absf(hspeed) > 3.5) or ((not has_owned_star) and absf(hspeed) > 2.5)) and isduck == 0.0 and holding == 0.0:
 			if triple_jump == 3.0:
 				triple_jump = 0.0
 			else:
@@ -3300,7 +3360,7 @@ func _land_movement_nsmbu() -> void:
 		jumpnow = 1.0
 		state = 2.0
 		gp_limit = 8.0
-	if (GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding < 3.0 and isduck == 0.0 and jumpnow == 0.0 and state < 2.0 and G.powerup != Scr.cs_helice) or (GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 3.0 and isduck == 0.0 and G.yoshi > 0.0 and vspeed == 0.0 and jumpnow == 0.0 and state < 2.0):
+	if (input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and holding < 3.0 and isduck == 0.0 and jumpnow == 0.0 and state < 2.0 and G.powerup != Scr.cs_helice) or (input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and holding == 3.0 and isduck == 0.0 and G.yoshi > 0.0 and vspeed == 0.0 and jumpnow == 0.0 and state < 2.0):
 		triple_jump = 0.0
 		triple_count = 0.0
 		image_index = 0.0
@@ -3342,8 +3402,9 @@ func _land_movement_nsmbu() -> void:
 				for inst in GM.with_list(A.obj_yoshi2):
 					inst.event_user(1)
 				GM.other = _o10
-	elif (GM.keyboard_check_pressed(G.saltar) and disablecontrols == 0.0 and holding == 3.0 and jumpnow == 0.0 and state < 2.0) or (GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 3.0 and state == 2.0 and G.yoshi > 0.0 and vspeed != 0.0):
-		if pmeter >= 6.0 and ((GM.instance_exists(A.obj_invincibility) and absf(hspeed) > 3.5) or ((not GM.instance_exists(A.obj_invincibility)) and absf(hspeed) > 2.5)) and isduck == 0.0 and holding == 0.0:
+	elif (input_pressed(InputAction.JUMP) and disablecontrols == 0.0 and holding == 3.0 and jumpnow == 0.0 and state < 2.0) or (input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and holding == 3.0 and state == 2.0 and G.yoshi > 0.0 and vspeed != 0.0):
+		var has_owned_star_mount: bool = has_star()
+		if pmeter >= 6.0 and ((has_owned_star_mount and absf(hspeed) > 3.5) or ((not has_owned_star_mount) and absf(hspeed) > 2.5)) and isduck == 0.0 and holding == 0.0:
 			if triple_jump == 3.0:
 				triple_jump = 0.0
 			else:
@@ -3401,20 +3462,20 @@ func _land_movement_nsmbu() -> void:
 		jumpnow = 1.0
 		state = 2.0
 		gp_limit = 8.0
-	if GM.keyboard_check_pressed(G.abajo) and disablecontrols == 0.0 and G.powerup == Scr.cs_penguin and holding == 0.0 and pmeter > 5.0 and hspeed != 0.0 and state < 2.0 and slide == 0.0:
+	if input_pressed(InputAction.DOWN) and disablecontrols == 0.0 and G.powerup == Scr.cs_penguin and holding == 0.0 and pmeter > 5.0 and hspeed != 0.0 and state < 2.0 and slide == 0.0:
 		slide = 1.0
 		image_index = 0.0
 		hspeed += (0.5 * direct)
 		GM.audio_play_sound(A.snd_NSMBU_penguin_slide, 0.0, false)
 		if not GM.instance_exists(A.obj_penguin_attack):
 			GM.instance_create((x + 5.0), (y + 12.0), A.obj_penguin_attack)
-	if slide == 1.0 and (GM.keyboard_check_released(G.abajo) or hspeed == 0.0):
+	if slide == 1.0 and (input_released(InputAction.DOWN) or hspeed == 0.0):
 		slide = 2.0
 	if slide > 1.0:
 		slide += 1.0
 		if slide > 10.0:
 			slide = 0.0
-	if GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and G.powerup == Scr.cs_helice and G.yoshi == 0.0 and isduck == 0.0 and walljump == 0.0 and holding != 3.0 and inclown == 0.0 and (helice_fly == 0.0 or helice_fly == 2.0):
+	if input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and G.powerup == Scr.cs_helice and G.yoshi == 0.0 and isduck == 0.0 and walljump == 0.0 and holding != 3.0 and inclown == 0.0 and (helice_fly == 0.0 or helice_fly == 2.0):
 		triple_jump = 0.0
 		triple_count = 0.0
 		image_index = 0.0
@@ -3450,7 +3511,7 @@ func _land_movement_nsmbu() -> void:
 				vspeed -= 0.5
 			fly_cap += 1.0
 			jumpnow = 1.0
-	if GM.keyboard_check(G.abajo) and G.powerup == Scr.cs_helice and ((helice_fly > 1.0 and helice_fly != 5.0) or (helice_fly == 1.0 and fly_cap > 15.0)):
+	if input_down(InputAction.DOWN) and G.powerup == Scr.cs_helice and ((helice_fly > 1.0 and helice_fly != 5.0) or (helice_fly == 1.0 and fly_cap > 15.0)):
 		if helice_fly != 4.0:
 			GM.audio_stop_sound(A.snd_NSMBU_helice_drill_spin)
 			GM.audio_play_sound(A.snd_NSMBU_helice_drill_spin, 0.0, false)
@@ -3469,7 +3530,7 @@ func _land_movement_nsmbu() -> void:
 		GM.audio_play_sound(A.snd_NSMBU_squirrel_plan, 1.0, true)
 	elif sprite_index != A.spr_NSMBU_mario_arcon_fly_d and sprite_index != A.spr_NSMBU_mario_arcon_airspin and GM.audio_is_playing(A.snd_NSMBU_squirrel_plan):
 		GM.audio_stop_sound(A.snd_NSMBU_squirrel_plan)
-	if GM.keyboard_check_pressed(G.saltar_spin) and G.apariencia == Scr.NSMBU and disablecontrols == 0.0 and state == 2.0 and G.yoshi == 0.0 and airspin == 0.0 and walljump != 1.0 and inclown == 0.0 and groundpount != 1.0 and stompstyle == 0.0 and (G.powerup != Scr.cs_arcon or doublejump == 2.0 or holding == 2.0) and (G.powerup != Scr.cs_helice or helice_fly == 5.0):
+	if input_pressed(InputAction.SECONDARY_JUMP) and G.apariencia == Scr.NSMBU and disablecontrols == 0.0 and state == 2.0 and G.yoshi == 0.0 and airspin == 0.0 and walljump != 1.0 and inclown == 0.0 and groundpount != 1.0 and stompstyle == 0.0 and (G.powerup != Scr.cs_arcon or doublejump == 2.0 or holding == 2.0) and (G.powerup != Scr.cs_helice or helice_fly == 5.0):
 		if triple_jump == 0.0:
 			image_index = 0.0
 		airspin = 1.0
@@ -3500,7 +3561,7 @@ func _land_movement_nsmbu() -> void:
 			if absf(hspeed) < 0.05:
 				hspeed = 0.0
 	else:
-		if GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)) and disablecontrols == 0.0 and (walljump_ex == 0.0 or (walljump_ex == 1.0 and hspeed > 0.0)):
+		if input_down(InputAction.RIGHT) and (not input_down(InputAction.LEFT)) and disablecontrols == 0.0 and (walljump_ex == 0.0 or (walljump_ex == 1.0 and hspeed > 0.0)):
 			if (sprite_index == A.spr_NSMBU_mario_arcon_fly_start or sprite_index == A.spr_NSMBU_mario_arcon_fly) and direct == -1.0:
 				sprite_index = A.spr_NSMBU_mario_arcon_fly_turn
 				image_index = 15.0
@@ -3508,7 +3569,7 @@ func _land_movement_nsmbu() -> void:
 			if walljump == 0.0:
 				direct = 1.0
 			direct_turn = 1.0
-		elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and disablecontrols == 0.0 and (walljump_ex == 0.0 or (walljump_ex == 1.0 and hspeed < 0.0)):
+		elif input_down(InputAction.LEFT) and (not input_down(InputAction.RIGHT)) and disablecontrols == 0.0 and (walljump_ex == 0.0 or (walljump_ex == 1.0 and hspeed < 0.0)):
 			if (sprite_index == A.spr_NSMBU_mario_arcon_fly_start or sprite_index == A.spr_NSMBU_mario_arcon_fly) and direct == 1.0:
 				sprite_index = A.spr_NSMBU_mario_arcon_fly_turn
 				image_index = 0.0
@@ -3523,7 +3584,7 @@ func _land_movement_nsmbu() -> void:
 		if pmeter < 6.0 and triple_jump != 0.0:
 			triple_jump = 0.0
 		if vspeed > 0.0 and isduck == 0.0 and groundpount == 0.0 and walljump == 0.0 and (helice_fly == 0.0 or helice_fly == 5.0) and holding == 0.0 and G.yoshi == 0.0:
-			if GM.keyboard_check(G.derecha) and direct == 1.0:
+			if input_down(InputAction.RIGHT) and direct == 1.0:
 				if collision_line(bbox_right, (bbox_top + 4.0), (bbox_right + 2.0), (bbox_bottom - 4.0), A.obj_solid, false, true) != null or collision_line(bbox_right, (bbox_top + 4.0), (bbox_right + 2.0), (bbox_bottom - 4.0), A.obj_physicssolid, false, true) != null or collision_line(bbox_right, (bbox_top + 4.0), (bbox_right + 2.0), (bbox_bottom - 4.0), A.obj_bullebill_base, false, true) != null or collision_line(bbox_right, (bbox_top + 4.0), (bbox_right + 2.0), (bbox_bottom - 4.0), A.obj_onewaygate_left, false, true) != null:
 					walljump = 1.0
 					airspin = 0.0
@@ -3539,7 +3600,7 @@ func _land_movement_nsmbu() -> void:
 				else:
 					walljump = 0.0
 					arcon_slide = 0.0
-			elif GM.keyboard_check(G.izquierda) and direct == -1.0:
+			elif input_down(InputAction.LEFT) and direct == -1.0:
 				if collision_line((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_solid, false, true) != null or collision_line((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_physicssolid, false, true) != null or collision_line((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_bullebill_base, false, true) != null or collision_line((bbox_left - 1.0), (bbox_top + 4.0), bbox_left, (bbox_bottom - 4.0), A.obj_onewaygate_right, false, true) != null:
 					walljump = 1.0
 					airspin = 0.0
@@ -3592,7 +3653,7 @@ func _land_movement_nsmbu() -> void:
 							for inst in GM.with_list(GM.instance_create((x - 16.0), y, A.obj_smoke)):
 								inst.image_speed = 0.8
 						polvo = 0.0
-			if GM.keyboard_check_pressed(G.saltar):
+			if input_pressed(InputAction.JUMP):
 				if ThemeRegistry.low_gravity():
 					vspeed = -2.625
 				else:
@@ -3619,7 +3680,7 @@ func _land_movement_nsmbu() -> void:
 					for inst in GM.with_list(GM.instance_create(bbox_left, y, A.obj_smoke)):
 						inst.sprite_index = A.spr_NSMBU_smoke_wall
 						inst.direct = 1.0
-			elif GM.keyboard_check_pressed(G.saltar_spin):
+			elif input_pressed(InputAction.SECONDARY_JUMP):
 				if ThemeRegistry.low_gravity():
 					vspeed = -2.625
 				else:
@@ -3731,13 +3792,13 @@ func _land_movement_nsmbu() -> void:
 			else:
 				gravity = 0.1
 			if G.powerup == Scr.cs_arcon:
-				if doublejump > 0.0 or (GM.keyboard_check(G.saltar) and vspeed > 0.0 and (holding == 0.0 or holding == 2.0) and stompstyle == 0.0 and airspin == 0.0 and isduck == 0.0 and groundpount == 0.0 and walljump == 0.0):
+				if doublejump > 0.0 or (input_down(InputAction.JUMP) and vspeed > 0.0 and (holding == 0.0 or holding == 2.0) and stompstyle == 0.0 and airspin == 0.0 and isduck == 0.0 and groundpount == 0.0 and walljump == 0.0):
 					gravity /= 2.0
 					if vspeed > 0.8:
 						vspeed = 0.8
 					triple_jump = 0.0
 					triple_count = 0.0
-	if G.powerup == Scr.cs_arcon and GM.keyboard_check_pressed(G.saltar_spin) and (not GM.instance_exists(A.obj_kuribo_drybones)) and disablecontrols == 0.0 and groundpount == 0.0 and doublejump == 0.0 and holding == 0.0 and inclown == 0.0 and stompstyle == 0.0 and airspin == 0.0 and walljump == 0.0 and holding != 3.0 and isduck == 0.0 and disable_doublejump == 0.0:
+	if G.powerup == Scr.cs_arcon and input_pressed(InputAction.SECONDARY_JUMP) and (not GM.instance_exists(A.obj_kuribo_drybones)) and disablecontrols == 0.0 and groundpount == 0.0 and doublejump == 0.0 and holding == 0.0 and inclown == 0.0 and stompstyle == 0.0 and airspin == 0.0 and walljump == 0.0 and holding != 3.0 and isduck == 0.0 and disable_doublejump == 0.0:
 		doublejump = 1.0
 		GM.audio_play_sound(A.snd_NSMBU_squirrel_imp, 0.0, false)
 		for inst in GM.with_list(GM.instance_create(x, (y + 32.0), A.obj_smoke)):
@@ -3815,7 +3876,7 @@ func _swimming_classic() -> void:
 			for inst in GM.with_list(GM.instance_create(x, y, A.obj_puller)):
 				inst.set("snowball", 1.0)
 	if gravity == 0.0 and collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null or (collision_rectangle(bbox_left, bbox_bottom + 1.0, bbox_right, bbox_bottom + 1.5, A.obj_slopeparent, true, false) != null) or (col_enemigos != null and ((G.powerup == PowerupDef.SMB2_CODE) and ((col_enemigos.stomp != 1.0) and ((col_enemigos.stomp != 2.0) and (col_enemigos.stomp != 5.0))))):
-		if vspeed >= 0.0 and (not GM.instance_exists(A.obj_mario_transform2)):
+		if vspeed >= 0.0 and (not _has_active_transform()):
 			statedelay = 0.0
 			if hspeed == 0.0:
 				state = 0.0
@@ -3836,18 +3897,18 @@ func _swimming_classic() -> void:
 		gravity = 0.03
 	if G.powerup == Scr.cs_frog:
 		gravity = 0.0
-		if GM.keyboard_check(G.lanzar_agarrar) or G.key_br == 1.0:
+		if input_down(InputAction.RUN_GRAB) or G.key_br == 1.0:
 			hspeedmax = 2.0
 		else:
 			hspeedmax = 1.0
-		if GM.keyboard_check(G.izquierda) and isduck == 0.0 and (not GM.keyboard_check(G.derecha)):
+		if input_down(InputAction.LEFT) and isduck == 0.0 and (not input_down(InputAction.RIGHT)):
 			hspeed += -0.2
 			direct = -1.0
 			swimtype = 0.0
 			if image_index > 1.0 and image_index < 1.5:
 				GM.audio_stop_sound(Scr.scr_swim(self))
 				GM.audio_play_sound(Scr.scr_swim(self), 0.0, false)
-		elif GM.keyboard_check(G.derecha) and isduck == 0.0 and (not GM.keyboard_check(G.izquierda)):
+		elif input_down(InputAction.RIGHT) and isduck == 0.0 and (not input_down(InputAction.LEFT)):
 			hspeed += 0.2
 			direct = 1.0
 			swimtype = 0.0
@@ -3858,14 +3919,14 @@ func _swimming_classic() -> void:
 			hspeed = (maxf(0.0, (absf(hspeed) - 0.2)) * GM.gm_sign(hspeed))
 			if hspeed < 0.2 and hspeed > -0.2:
 				hspeed = 0.0
-		if GM.keyboard_check(G.arriba):
+		if input_down(InputAction.UP):
 			vspeed += -0.2
 			if hspeed == 0.0:
 				swimtype = 1.0
 			if image_index > 1.0 and image_index < 1.5:
 				GM.audio_stop_sound(Scr.scr_swim(self))
 				GM.audio_play_sound(Scr.scr_swim(self), 0.0, false)
-		elif GM.keyboard_check(G.abajo):
+		elif input_down(InputAction.DOWN):
 			if hspeed == 0.0:
 				swimtype = 2.0
 			if collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null or collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_slopeparent, true, false) != null:
@@ -3879,7 +3940,7 @@ func _swimming_classic() -> void:
 			vspeed = (maxf(0.0, (absf(vspeed) - 0.2)) * GM.gm_sign(vspeed))
 			if vspeed < 0.2 and vspeed > -0.2:
 				vspeed = 0.0
-		if GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0:
+		if input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0:
 			vspeed = -2.0
 			GM.audio_play_sound(Scr.scr_swim(self), 0.0, false)
 			state = 2.0
@@ -3906,7 +3967,7 @@ func _swimming_classic() -> void:
 				vspeed = 1.0
 			if vspeed < -1.5:
 				vspeed = -1.5
-			if GM.keyboard_check_pressed(G.saltar) and disablecontrols == 0.0:
+			if input_pressed(InputAction.JUMP) and disablecontrols == 0.0:
 				if state < 2.0:
 					vspeed = -1.0
 				elif vspeed > 0.0:
@@ -3926,11 +3987,11 @@ func _swimming_classic() -> void:
 				state = 2.0
 				isduck = 0.0
 				isduckhold = 0.0
-			if GM.keyboard_check_released(G.saltar) and new_swim == 1.0:
+			if input_released(InputAction.JUMP) and new_swim == 1.0:
 				new_swim = 0.0
 				sprite_index = Scr.scr_NSMBU_swim(self)
 				image_index = 8.0
-			if GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0:
+			if input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0:
 				vspeed = -1.0
 				GM.audio_stop_sound(Scr.scr_swim(self))
 				GM.audio_play_sound(Scr.scr_swim(self), 0.0, false)
@@ -3952,10 +4013,10 @@ func _swimming_classic() -> void:
 					for inst in GM.with_list(A.obj_kuriboshoe):
 						inst.event_user(0)
 					GM.other = _o3
-			if GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
+			if input_down(InputAction.RIGHT) and (not input_down(InputAction.LEFT)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
 				hspeed += 0.05
 				direct = 1.0
-			elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
+			elif input_down(InputAction.LEFT) and (not input_down(InputAction.RIGHT)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
 				hspeed -= 0.05
 				direct = -1.0
 			else:
@@ -3966,22 +4027,22 @@ func _swimming_classic() -> void:
 				if absf(hspeed) < 0.05:
 					hspeed = 0.0
 			if G.powerup == Scr.cs_link:
-				if GM.keyboard_check(G.lanzar_agarrar):
-					if GM.keyboard_check_pressed(G.arriba) and (not GM.instance_exists(A.obj_link_bomb)) and (not place_meeting(x, y, A.obj_door)) and (not place_meeting(x, y, A.obj_door_exit)) and (not place_meeting(x, y, A.obj_door_switch)) and (not place_meeting(x, y, A.obj_door_switch_exit)) and (not place_meeting(x, y, A.obj_door_lock)) and (not place_meeting(x, y, A.obj_door_lock_exit)) and disablecontrols == 0.0 and isduck == 0.0 and holding == 0.0 and state < 3.0 and G.yoshi == 0.0 and inclown != 1.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
+				if input_down(InputAction.RUN_GRAB):
+					if input_pressed(InputAction.UP) and (not GM.instance_exists(A.obj_link_bomb)) and (not place_meeting(x, y, A.obj_door)) and (not place_meeting(x, y, A.obj_door_exit)) and (not place_meeting(x, y, A.obj_door_switch)) and (not place_meeting(x, y, A.obj_door_switch_exit)) and (not place_meeting(x, y, A.obj_door_lock)) and (not place_meeting(x, y, A.obj_door_lock_exit)) and disablecontrols == 0.0 and isduck == 0.0 and holding == 0.0 and state < 3.0 and G.yoshi == 0.0 and inclown != 1.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
 						GM.audio_play_sound(A.snd_SMB_link_pull, 0.0, false)
 						holding = 2.0
 						GM.instance_create(x, (y + 1.0), A.obj_link_bomb)
-				if GM.keyboard_check(G.saltar_spin) and GM.instance_number(A.obj_link_arrow) < 2 and disablecontrols == 0.0 and isduck == 0.0 and holding == 0.0 and G.yoshi == 0.0 and inclown != 1.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
+				if input_down(InputAction.SECONDARY_JUMP) and GM.instance_number(A.obj_link_arrow) < 2 and disablecontrols == 0.0 and isduck == 0.0 and holding == 0.0 and G.yoshi == 0.0 and inclown != 1.0 and down_atack == 0.0 and dash_atack == 0.0 and arrow == 0.0:
 					arrow = 2.0
 					GM.instance_create(x, y, A.obj_link_arrow_anim)
 				if arrow > 0.0 and arrow_ready == 1.0:
-					if GM.keyboard_check_pressed(G.arriba) and (not GM.keyboard_check(G.abajo)):
+					if input_pressed(InputAction.UP) and (not input_down(InputAction.DOWN)):
 						if arrow > 1.0:
 							arrow -= 1.0
-					elif GM.keyboard_check_pressed(G.abajo) and (not GM.keyboard_check(G.arriba)):
+					elif input_pressed(InputAction.DOWN) and (not input_down(InputAction.UP)):
 						if arrow < 3.0:
 							arrow += 1.0
-				if arrow > 0.0 and (GM.keyboard_check_released(G.saltar_spin) or state == 4.0 or G.powerup != Scr.cs_link):
+				if arrow > 0.0 and (input_released(InputAction.SECONDARY_JUMP) or state == 4.0 or G.powerup != Scr.cs_link):
 					if arrow_ready == 1.0:
 						match arrow:
 							1.0:
@@ -4001,18 +4062,18 @@ func _swimming_classic() -> void:
 				vspeed = -1.0
 			if vspeed > 1.0:
 				vspeed = 1.0
-			if GM.keyboard_check_pressed(G.abajo) and disablecontrols == 0.0:
+			if input_pressed(InputAction.DOWN) and disablecontrols == 0.0:
 				GM.audio_stop_sound(Scr.scr_swim(self))
 				GM.audio_play_sound(Scr.scr_swim(self), 0.0, false)
-			if GM.keyboard_check(G.abajo) and disablecontrols == 0.0:
+			if input_down(InputAction.DOWN) and disablecontrols == 0.0:
 				if vspeed < 0.0:
 					vspeed = ((-vspeed) + 0.18)
 				else:
 					vspeed += 0.6
-			if GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
+			if input_down(InputAction.RIGHT) and (not input_down(InputAction.LEFT)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
 				hspeed += 0.05
 				direct = 1.0
-			elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
+			elif input_down(InputAction.LEFT) and (not input_down(InputAction.RIGHT)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
 				hspeed -= 0.05
 				direct = -1.0
 			elif direct == 1.0:
@@ -4044,7 +4105,7 @@ func _swimming_classic() -> void:
 
 func _swimming_nsmbu() -> void:
 	if gravity == 0.0 and collision_rectangle(bbox_left, (bbox_bottom + 1.0), bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null:
-		if vspeed >= 0.0 and (not GM.instance_exists(A.obj_mario_transform2)):
+		if vspeed >= 0.0 and (not _has_active_transform()):
 			statedelay = 0.0
 			if hspeed == 0.0:
 				state = 0.0
@@ -4071,7 +4132,7 @@ func _swimming_nsmbu() -> void:
 			hspeedmax -= 0.005
 		else:
 			hspeedmax = 1.0
-		if GM.keyboard_check_pressed(G.saltar) and disablecontrols == 0.0:
+		if input_pressed(InputAction.JUMP) and disablecontrols == 0.0:
 			match swimtype:
 				0.0:
 					hspeed = (3.0 * direct)
@@ -4092,11 +4153,11 @@ func _swimming_nsmbu() -> void:
 			isduckhold = 0.0
 			new_swim = 0.0
 			hspeedmax = 2.0
-		if GM.keyboard_check(G.izquierda) and isduck == 0.0 and (not GM.keyboard_check(G.derecha)):
+		if input_down(InputAction.LEFT) and isduck == 0.0 and (not input_down(InputAction.RIGHT)):
 			hspeed += -0.2
 			direct = -1.0
 			swimtype = 0.0
-		elif GM.keyboard_check(G.derecha) and isduck == 0.0 and (not GM.keyboard_check(G.izquierda)):
+		elif input_down(InputAction.RIGHT) and isduck == 0.0 and (not input_down(InputAction.LEFT)):
 			hspeed += 0.2
 			direct = 1.0
 			swimtype = 0.0
@@ -4107,10 +4168,10 @@ func _swimming_nsmbu() -> void:
 				hspeed += 0.04
 			if absf(hspeed) < 0.04:
 				hspeed = 0.0
-		if GM.keyboard_check(G.arriba):
+		if input_down(InputAction.UP):
 			vspeed += -0.2
 			swimtype = 1.0
-		elif GM.keyboard_check(G.abajo):
+		elif input_down(InputAction.DOWN):
 			swimtype = 2.0
 			if collision_rectangle(bbox_left, bbox_bottom, bbox_right, (bbox_bottom + 1.0), A.obj_solidtop, false, false) != null:
 				vspeed = 0.0
@@ -4123,7 +4184,7 @@ func _swimming_nsmbu() -> void:
 				vspeed += 0.04
 			if absf(vspeed) < 0.04:
 				vspeed = 0.0
-		if GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0:
+		if input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0:
 			vspeed = -2.0
 			GM.audio_play_sound(Scr.scr_swim(self), 0.0, false)
 			state = 2.0
@@ -4153,7 +4214,7 @@ func _swimming_nsmbu() -> void:
 				vspeed = 1.0
 			if vspeed < -1.5:
 				vspeed = -1.5
-			if GM.keyboard_check_pressed(G.saltar) and disablecontrols == 0.0:
+			if input_pressed(InputAction.JUMP) and disablecontrols == 0.0:
 				if state < 2.0:
 					vspeed = -1.0
 				elif vspeed > 0.0:
@@ -4170,11 +4231,11 @@ func _swimming_nsmbu() -> void:
 				isduck = 0.0
 				isduckhold = 0.0
 				new_swim = 0.0
-			if GM.keyboard_check_released(G.saltar) and new_swim == 1.0:
+			if input_released(InputAction.JUMP) and new_swim == 1.0:
 				new_swim = 0.0
 				sprite_index = Scr.scr_NSMBU_swim(self)
 				image_index = 8.0
-			if GM.keyboard_check_pressed(G.saltar_spin) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0:
+			if input_pressed(InputAction.SECONDARY_JUMP) and disablecontrols == 0.0 and holding == 3.0 and G.yoshi > 0.0:
 				vspeed = -1.0
 				GM.audio_stop_sound(Scr.scr_swim(self))
 				GM.audio_play_sound(Scr.scr_swim(self), 0.0, false)
@@ -4196,10 +4257,10 @@ func _swimming_nsmbu() -> void:
 					for inst in GM.with_list(A.obj_kuriboshoe):
 						inst.event_user(0)
 					GM.other = _o15
-			if GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
+			if input_down(InputAction.RIGHT) and (not input_down(InputAction.LEFT)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
 				hspeed += 0.05
 				direct = 1.0
-			elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
+			elif input_down(InputAction.LEFT) and (not input_down(InputAction.RIGHT)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
 				hspeed -= 0.05
 				direct = -1.0
 			else:
@@ -4215,15 +4276,15 @@ func _swimming_nsmbu() -> void:
 				vspeed = -1.0
 			if vspeed > 1.0:
 				vspeed = 1.0
-			if GM.keyboard_check_pressed(G.abajo) and disablecontrols == 0.0:
+			if input_pressed(InputAction.DOWN) and disablecontrols == 0.0:
 				GM.audio_stop_sound(Scr.scr_swim(self))
 				GM.audio_play_sound(Scr.scr_swim(self), 0.0, false)
-			if GM.keyboard_check(G.abajo) and disablecontrols == 0.0:
+			if input_down(InputAction.DOWN) and disablecontrols == 0.0:
 				vspeed = 1.0
-			if GM.keyboard_check(G.derecha) and (not GM.keyboard_check(G.izquierda)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
+			if input_down(InputAction.RIGHT) and (not input_down(InputAction.LEFT)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
 				hspeed += 0.05
 				direct = 1.0
-			elif GM.keyboard_check(G.izquierda) and (not GM.keyboard_check(G.derecha)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
+			elif input_down(InputAction.LEFT) and (not input_down(InputAction.RIGHT)) and disablecontrols == 0.0 and (isduck == 0.0 or state == 2.0):
 				hspeed -= 0.05
 				direct = -1.0
 			elif direct == 1.0:
@@ -4438,9 +4499,10 @@ func _gm_draw() -> void:
 		sprite_index, image_index, Vector2(draw_x, draw_y) - origin, Vector2(scale_x, scale_y)
 	)
 	GM.draw_sprite_ext(sprite_index, image_index, draw_x, draw_y, scale_x, scale_y, 0.0, GM.c_white, image_alpha)
-	if GM.instance_exists(A.obj_invincibility) and G.effect_star == 1.0:
+	var star_inst: GMObject = _owned_star()
+	if star_inst != null and G.effect_star == 1.0:
 		GM.shader_set(A.sha_blendreplace)
-		var flash_alpha: float = GM.instance_find(A.obj_invincibility, 0).get("flashAlpha")
+		var flash_alpha: float = star_inst.get("flashAlpha")
 		GM.draw_sprite_ext(sprite_index, image_index, draw_x, draw_y, scale_x, scale_y, 0.0, blend_star, flash_alpha)
 		GM.shader_reset()
 	if helice_fly == 4.0:
@@ -4575,3 +4637,53 @@ func stop_player_sounds() -> void:
 ## Resets the player's flight, spin, and jump state on landing.
 func reset_landing_state() -> void:
 	_user_15()
+
+
+func _legacy_input_key(action: PlayerInputFrame.Action) -> int:
+	match action:
+		InputAction.LEFT: return int(G.izquierda)
+		InputAction.RIGHT: return int(G.derecha)
+		InputAction.UP: return int(G.arriba)
+		InputAction.DOWN: return int(G.abajo)
+		InputAction.JUMP: return int(G.saltar)
+		InputAction.SECONDARY_JUMP: return int(G.saltar_spin)
+		InputAction.RUN_GRAB: return int(G.lanzar_agarrar)
+	return int(G.config.key_pause)
+
+
+func input_down(action: PlayerInputFrame.Action) -> bool:
+	return GM.slot_input_down(player_slot, action, _legacy_input_key(action))
+
+
+func input_pressed(action: PlayerInputFrame.Action) -> bool:
+	return GM.slot_input_pressed(player_slot, action, _legacy_input_key(action))
+
+
+func input_released(action: PlayerInputFrame.Action) -> bool:
+	return GM.slot_input_released(player_slot, action, _legacy_input_key(action))
+
+
+func net_sync_enabled() -> bool:
+	return true
+
+
+func net_sync_global() -> bool:
+	return true
+
+
+func net_sync_scale_x() -> float:
+	if direct != 0.0:
+		return direct * absf(image_xscale)
+	return image_xscale
+
+
+func net_sync_extra() -> int:
+	var packed: int = player_slot & 0x3
+	packed |= (int(player_state.powerup) & 0xFF) << 2
+	packed |= (int(player_state.character) & 0xF) << 10
+	packed |= (int(state) & 0xF) << 14
+	if direct < 0.0:
+		packed |= 1 << 18
+	if has_star():
+		packed |= 1 << 19
+	return packed

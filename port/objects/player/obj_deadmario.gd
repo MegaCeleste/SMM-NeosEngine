@@ -5,10 +5,32 @@ var url: String = ""
 var timeup: float = 0.0
 var direct: float = 0.0
 var anim_dead2: float = 0.0
+var owner_slot: int = 0
+var isolated_death: bool = false
+var respawn_x: float = 0.0
+var respawn_y: float = 0.0
+
+
+func _init() -> void:
+	_has_actor_context = true
+
+
+func _enter_actor_context() -> void:
+	G.session.push_active_player_slot(owner_slot)
+
+
+func _exit_actor_context() -> void:
+	G.session.pop_active_player_slot()
 
 
 # from objects/obj_deadmario/Create_0.gml
 func _create() -> void:
+	owner_slot = G.session.active_player_slot
+	var owner_p: PlayerBase = PlayerRegistry.by_slot(owner_slot)
+	respawn_x = owner_p.xstart if owner_p != null else x
+	respawn_y = owner_p.ystart if owner_p != null else y
+	isolated_death = PlayerRegistry.is_multi_player_active()
+	G.session.state_for_slot(owner_slot).life_gen += 1
 	sprite_index = Scr.scr_mariodead(self)
 	image_speed = 0.0
 	dead_lava = 0.0
@@ -17,67 +39,68 @@ func _create() -> void:
 	else:
 		GM.audio_play_sound(Scr.scr_snd_dead(self), 1.0, false)
 	G.dead_type = 0.0
-	if G.powerup == Scr.cs_superball:
-		GM.audio_stop_sound((GM.instance_find(A.obj_levelmanager, 0) as LevelManager).levelmusic)
+	if not isolated_death:
+		if G.powerup == Scr.cs_superball:
+			GM.audio_stop_sound((GM.instance_find(A.obj_levelmanager, 0) as LevelManager).levelmusic)
+			for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+				inst.levelmusic = inst.levelmusic_temp
+				inst.levelmusic_temp = 0.0
+		var _o1: GMObject = GM.other
+		GM.other = self
 		for inst: LevelManager in GM.with_list(A.obj_levelmanager):
-			inst.levelmusic = inst.levelmusic_temp
-			inst.levelmusic_temp = 0.0
-	var _o1: GMObject = GM.other
-	GM.other = self
-	for inst: LevelManager in GM.with_list(A.obj_levelmanager):
-		inst.stop_level_music()
-		inst.alarm[2] = 0.0
-		inst.alarm[10] = 1.0
-		inst.speed = 0.0
-	GM.other = _o1
-	GM.audio_stop_sound(Scr.scr_snd_starman(self))
-	GM.audio_stop_sound(Scr.scr_music_link(self))
-	GM.audio_stop_sound(A.snd_n64)
-	GM.audio_stop_sound(Scr.scr_snd_skid(self))
-	GM.audio_stop_sound(A.snd_pmeter)
-	GM.audio_stop_sound(A.snd_NSMBU_vine_up)
-	GM.audio_stop_sound(A.snd_clown_damage)
-	GM.audio_stop_sound(A.snd_SMB3_clown_damage)
-	GM.audio_stop_sound(A.snd_SMB3_clown_fire_charge)
-	GM.audio_stop_sound(A.snd_clown_fire_charge)
-	GM.audio_stop_sound(A.snd_NSMBU_clown_fly)
-	GM.audio_stop_sound(A.snd_NSMBU_clown_charge_start)
-	GM.audio_stop_sound(A.snd_NSMBU_clown_charge_end)
-	if G.checkpointroom == -4.0 or (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pink_coins_draw == 0.0:
-		for inst: LevelManager in GM.with_list(A.obj_levelmanager):
-			inst.pink_coins_draw = 1.0
-		G.pinkcoins_count = 0.0
-		G.pink_coins = 0.0
-		G.pink_coin1_x = 0.0
-		G.pink_coin1_y = 0.0
-		G.pink_coin2_x = 0.0
-		G.pink_coin2_y = 0.0
-		G.pink_coin3_x = 0.0
-		G.pink_coin3_y = 0.0
-		G.pink_coin4_x = 0.0
-		G.pink_coin4_y = 0.0
-		G.pink_coin5_x = 0.0
-		G.pink_coin5_y = 0.0
-		G.pink_coin6_x = 0.0
-		G.pink_coin6_y = 0.0
-		G.pink_coin7_x = 0.0
-		G.pink_coin7_y = 0.0
-		G.pink_coin8_x = 0.0
-		G.pink_coin8_y = 0.0
-		G.pink_coin9_x = 0.0
-		G.pink_coin9_y = 0.0
-		G.pink_coin10_x = 0.0
-		G.pink_coin10_y = 0.0
-	if G.checkpointroom != -4.0 and GM.instance_exists(A.obj_checkpoint) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pink_coins_draw == 1.0 and G.pink_coins != 0.0:
-		for inst in GM.with_list(A.obj_checkpoint):
-			G.pink_coins = inst.get("pink_coins")
+			inst.stop_level_music()
+			inst.alarm[2] = 0.0
+			inst.alarm[10] = 1.0
+			inst.speed = 0.0
+		GM.other = _o1
+		GM.audio_stop_sound(Scr.scr_snd_starman(self))
+		GM.audio_stop_sound(Scr.scr_music_link(self))
+		GM.audio_stop_sound(A.snd_n64)
+		GM.audio_stop_sound(Scr.scr_snd_skid(self))
+		GM.audio_stop_sound(A.snd_pmeter)
+		GM.audio_stop_sound(A.snd_NSMBU_vine_up)
+		GM.audio_stop_sound(A.snd_clown_damage)
+		GM.audio_stop_sound(A.snd_SMB3_clown_damage)
+		GM.audio_stop_sound(A.snd_SMB3_clown_fire_charge)
+		GM.audio_stop_sound(A.snd_clown_fire_charge)
+		GM.audio_stop_sound(A.snd_NSMBU_clown_fly)
+		GM.audio_stop_sound(A.snd_NSMBU_clown_charge_start)
+		GM.audio_stop_sound(A.snd_NSMBU_clown_charge_end)
+		if G.checkpointroom == -4.0 or (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pink_coins_draw == 0.0:
+			for inst: LevelManager in GM.with_list(A.obj_levelmanager):
+				inst.pink_coins_draw = 1.0
+			G.pinkcoins_count = 0.0
+			G.pink_coins = 0.0
+			G.pink_coin1_x = 0.0
+			G.pink_coin1_y = 0.0
+			G.pink_coin2_x = 0.0
+			G.pink_coin2_y = 0.0
+			G.pink_coin3_x = 0.0
+			G.pink_coin3_y = 0.0
+			G.pink_coin4_x = 0.0
+			G.pink_coin4_y = 0.0
+			G.pink_coin5_x = 0.0
+			G.pink_coin5_y = 0.0
+			G.pink_coin6_x = 0.0
+			G.pink_coin6_y = 0.0
+			G.pink_coin7_x = 0.0
+			G.pink_coin7_y = 0.0
+			G.pink_coin8_x = 0.0
+			G.pink_coin8_y = 0.0
+			G.pink_coin9_x = 0.0
+			G.pink_coin9_y = 0.0
+			G.pink_coin10_x = 0.0
+			G.pink_coin10_y = 0.0
+		if G.checkpointroom != -4.0 and GM.instance_exists(A.obj_checkpoint) and (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).pink_coins_draw == 1.0 and G.pink_coins != 0.0:
+			for inst in GM.with_list(A.obj_checkpoint):
+				G.pink_coins = inst.get("pink_coins")
+		G.n64_music = 0.0
+		G.boss_music = 0.0
+		G.bowser_obj = 0.0
+		G.bonus_music = 0.0
+		G.bonus_obj = 0.0
+		G.ef_repeat = 0.0
 	url = ""
-	G.n64_music = 0.0
-	G.boss_music = 0.0
-	G.bowser_obj = 0.0
-	G.bonus_music = 0.0
-	G.bonus_obj = 0.0
-	G.ef_repeat = 0.0
 	timeup = 0.0
 	direct = 1.0
 	anim_dead2 = 0.0
@@ -111,7 +134,8 @@ func _step() -> void:
 	elif vspeed > 4.0:
 		vspeed = 4.0
 		gravity = 0.0
-	_user_0()
+	if not isolated_death:
+		_user_0()
 
 
 # from objects/obj_deadmario/Alarm_0.gml
@@ -149,6 +173,11 @@ func _alarm_0() -> void:
 
 # from objects/obj_deadmario/Alarm_1.gml
 func _alarm_1() -> void:
+	if isolated_death:
+		G.died = 0.0
+		PlayerRegistry.handle_isolated_respawn(owner_slot, respawn_x, respawn_y)
+		instance_destroy()
+		return
 	if GM.instance_exists(A.obj_editormanager):
 		var _o1: GMObject = GM.other
 		GM.other = self
@@ -455,3 +484,11 @@ func _user_0() -> void:
 # from objects/obj_deadmario/Draw_0.gml
 func _gm_draw() -> void:
 	GM.draw_sprite(sprite_index, image_index, GM.gm_round(x), y)
+
+
+func net_sync_enabled() -> bool:
+	return true
+
+
+func net_sync_global() -> bool:
+	return true

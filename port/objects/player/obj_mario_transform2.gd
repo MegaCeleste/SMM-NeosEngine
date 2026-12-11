@@ -31,6 +31,28 @@ var timeline_running: float = 0.0  # NEED-GM: timeline_running（GMS 内置实�
 var _player: PlayerBase
 var _source_pose: TransformVisual.Pose
 var _capture_frame: int
+var owner_slot: int = 0
+var isolate_world: bool = false
+
+
+func _init() -> void:
+	_has_actor_context = true
+
+
+func _enter_actor_context() -> void:
+	G.session.push_active_player_slot(owner_slot)
+
+
+func _exit_actor_context() -> void:
+	G.session.pop_active_player_slot()
+
+
+func bind_player(p: PlayerBase) -> void:
+	if p == null or p._destroyed:
+		return
+	_player = p
+	owner_slot = p.player_slot
+	isolate_world = PlayerRegistry.is_multi_player_active()
 
 
 # from objects/obj_mario_transform2/Create_0.gml
@@ -43,33 +65,34 @@ func _create() -> void:
 	c_powerup = 0.0
 	powerdown = 0.0
 	ready_v = 0.0
-	if GM.instance_exists(A.obj_mario):
-		var mario: PlayerBase = GM.instance_find(A.obj_mario, 0) as PlayerBase
-		_player = mario
+	var mario: PlayerBase = PlayerRegistry.active_context_player()
+	if mario != null:
+		bind_player(mario)
 		_source_pose = mario.capture_transform_pose()
 		_capture_frame = Engine.get_frames_drawn()
 		if mario.alarm[3] != -1.0:
 			invincible_restart = 1.0
 		else:
 			invincible_restart = 0.0
-		if GM.instance_exists(A.obj_mario_pballon):
-			for inst in GM.with_list(A.obj_mario_pballon):
-				inst.visible = false
-		if GM.instance_exists(A.obj_smoke_cap):
-			for inst in GM.with_list(A.obj_smoke_cap):
-				inst.visible = false
-		if GM.instance_exists(A.obj_spinner):
-			for inst in GM.with_list(A.obj_spinner):
-				inst.instance_destroy()
-		if GM.instance_exists(A.obj_kuriboshoe):
-			for inst in GM.with_list(A.obj_kuriboshoe):
-				inst.visible = false
-		if GM.instance_exists(A.obj_yoshi2):
-			for inst in GM.with_list(A.obj_yoshi2):
-				inst.visible = false
-		if GM.instance_exists(A.obj_helmet):
-			for inst in GM.with_list(A.obj_helmet):
-				inst.visible = false
+		if not isolate_world:
+			if GM.instance_exists(A.obj_mario_pballon):
+				for inst in GM.with_list(A.obj_mario_pballon):
+					inst.visible = false
+			if GM.instance_exists(A.obj_smoke_cap):
+				for inst in GM.with_list(A.obj_smoke_cap):
+					inst.visible = false
+			if GM.instance_exists(A.obj_spinner):
+				for inst in GM.with_list(A.obj_spinner):
+					inst.instance_destroy()
+			if GM.instance_exists(A.obj_kuriboshoe):
+				for inst in GM.with_list(A.obj_kuriboshoe):
+					inst.visible = false
+			if GM.instance_exists(A.obj_yoshi2):
+				for inst in GM.with_list(A.obj_yoshi2):
+					inst.visible = false
+			if GM.instance_exists(A.obj_helmet):
+				for inst in GM.with_list(A.obj_helmet):
+					inst.visible = false
 		if G.apariencia == Scr.NSMBU:
 			if mario.skidnow == 1.0:
 				m_sprite = Scr.scr_NSMBU_skid(self)
@@ -94,36 +117,31 @@ func _create() -> void:
 		m_y = mario.y
 		m_state = mario.state
 		m_skidnow = mario.skidnow
-		for inst in GM.with_list(A.obj_mario):
-			inst.hspeed = 0.0
+		mario.hspeed = 0.0
 		if mario.link_transform == 0.0:
-			for inst in GM.with_list(A.obj_mario):
+			mario.image_speed = 0.0
+			mario.image_index = self.m_index
+		mario.visible = false
+		mario.disablecontrols = 1.0
+		mario.invincible = 1.0
+		mario.gravity = 0.0
+		mario.x = self.m_x
+		mario.y = self.m_y
+		mario.alarm[1] = -1.0
+		mario.alarm[3] = -1.0
+		mario.image_alpha = 1.0
+	if not isolate_world:
+		if GM.instance_exists(A.obj_cap_mario):
+			for inst in GM.with_list(A.obj_cap_mario):
 				inst.image_speed = 0.0
-		for inst in GM.with_list(A.obj_mario):
-			inst.visible = false
-		for inst in GM.with_list(A.obj_mario):
-			inst.disablecontrols = 1.0
-			inst.invincible = 1.0
-			inst.gravity = 0.0
-			if inst.link_transform == 0.0:
-				inst.image_speed = 0.0
-				inst.image_index = self.m_index
-			inst.x = self.m_x
-			inst.y = self.m_y
-			inst.alarm[1] = -1.0
-			inst.alarm[3] = -1.0
-			inst.image_alpha = 1.0
-	if GM.instance_exists(A.obj_cap_mario):
-		for inst in GM.with_list(A.obj_cap_mario):
-			inst.image_speed = 0.0
-		cap_speed = GM.instance_find(A.obj_cap_mario, 0).image_speed  # 原版先写 0 再读，所以恒为 0
-	bg_speed = Scr.__background_get(self, 11.0, 0.0)  # 11 << 0
-	Scr.__background_set(self, 11.0, 0.0, GM.c_black)  # 11 << 0
-	var _o: GMObject = GM.other
-	GM.other = self
-	for inst in GM.with_list(A.obj_rainmaker):
-		inst.event_user(0)
-	GM.other = _o
+			cap_speed = GM.instance_find(A.obj_cap_mario, 0).image_speed  # 原版先写 0 再读，所以恒为 0
+		bg_speed = Scr.__background_get(self, 11.0, 0.0)  # 11 << 0
+		Scr.__background_set(self, 11.0, 0.0, GM.c_black)  # 11 << 0
+		var _o: GMObject = GM.other
+		GM.other = self
+		for inst in GM.with_list(A.obj_rainmaker):
+			inst.event_user(0)
+		GM.other = _o
 	alarm[0] = 1.0
 
 
@@ -137,64 +155,67 @@ func _destroy() -> void:
 	if ready_v == 1.0:
 		GM.sprite_delete(back)
 	ready_v = 0.0
-	Scr.__background_set(self, Scr.e__BG.HSpeed, 0.0, bg_speed)
-	if G.modo_noche == 1.0 and (GM.veq(G.bg_level, "ghost") or GM.veq(G.bg_level, "underwater")):
-		if not GM.instance_exists(A.obj_lighting):
-			GM.instance_create(x, y, A.obj_lighting)
-	G.instance_deactivate = 1.0
-	GM.instance_activate_all()
-	GM.instance_activate_object(A.obj_parent_save)
-	if GM.instance_exists(A.obj_levelmanager) and GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
-		for inst in GM.with_list(A.obj_parent_save):
-			inst.visible = true
-	timeline_running = 1.0
-	if GM.instance_exists(A.obj_levelmanager):
-		for inst in GM.with_list(A.obj_levelmanager):
-			inst.alarm[2] = 60.0
-	if GM.instance_exists(A.obj_mario):
+	if not isolate_world:
+		Scr.__background_set(self, Scr.e__BG.HSpeed, 0.0, bg_speed)
+		if G.modo_noche == 1.0 and (GM.veq(G.bg_level, "ghost") or GM.veq(G.bg_level, "underwater")):
+			if not GM.instance_exists(A.obj_lighting):
+				GM.instance_create(x, y, A.obj_lighting)
+		G.instance_deactivate = 1.0
+		GM.instance_activate_all()
+		GM.instance_activate_object(A.obj_parent_save)
+		if GM.instance_exists(A.obj_levelmanager) and GM.instance_find(A.obj_levelmanager, 0).editor == 1.0:
+			for inst in GM.with_list(A.obj_parent_save):
+				inst.visible = true
+		timeline_running = 1.0
+		if GM.instance_exists(A.obj_levelmanager):
+			for inst in GM.with_list(A.obj_levelmanager):
+				inst.alarm[2] = 60.0
+	if is_instance_valid(_player) and not _player._destroyed:
 		var _o: GMObject = GM.other
 		GM.other = self
-		for inst in GM.with_list(A.obj_mario):
-			inst.invincible = 0.0
-			inst.helice_fly = 0.0
-			inst.groundpount = 0.0
-			inst.link_transform = 0.0
-			inst.dash_atack = 0.0
-			inst.dash_cont = 0.0
-			inst.down_atack = 0.0
-			inst.down_cont = 0.0
-			inst.arrow = 0.0
-			inst.arrow_ready = 0.0
-			if inst.stuntime == 0.0:
-				if GM.instance_exists(A.obj_kuribo_drybones):
-					if GM.instance_find(A.obj_kuribo_drybones, 0).invincible == 0.0:
-						inst.disablecontrols = 0.0
-				else:
-					inst.disablecontrols = 0.0
-			inst.hspeed = self.m_hspeed
-			inst.vspeed = self.m_vspeed
-			if self.powerdown == 1.0 or self.invincible_restart == 1.0:
-				inst.event_user(6)
+		_player.invincible = 0.0
+		_player.helice_fly = 0.0
+		_player.groundpount = 0.0
+		_player.link_transform = 0.0
+		_player.dash_atack = 0.0
+		_player.dash_cont = 0.0
+		_player.down_atack = 0.0
+		_player.down_cont = 0.0
+		_player.arrow = 0.0
+		_player.arrow_ready = 0.0
+		if G.yoshi == 0.0:
+			_player.visible = true
+		if _player.stuntime == 0.0:
+			if GM.instance_exists(A.obj_kuribo_drybones):
+				if GM.instance_find(A.obj_kuribo_drybones, 0).invincible == 0.0:
+					_player.disablecontrols = 0.0
+			else:
+				_player.disablecontrols = 0.0
+		_player.hspeed = self.m_hspeed
+		_player.vspeed = self.m_vspeed
+		if self.powerdown == 1.0 or self.invincible_restart == 1.0:
+			_player.event_user(6)
 		GM.other = _o
-	if cap == 1.0:
-		if GM.instance_exists(A.obj_cap_mario):
-			for inst in GM.with_list(A.obj_cap_mario):
-				inst.image_speed = self.cap_speed
-	elif cap == 2.0:
-		if GM.instance_exists(A.obj_cap_mario):
-			for inst in GM.with_list(A.obj_cap_mario):
-				inst.instance_destroy()
-	if G.powerup == Scr.cs_pballoon and GM.instance_exists(A.obj_mario_pballon):
-		for inst in GM.with_list(A.obj_mario_pballon):
-			inst.visible = true
-	if GM.instance_exists(A.obj_autoscroll):
-		for inst in GM.with_list(A.obj_autoscroll):
-			inst.hspeed = inst.velocidad
-	var _o2: GMObject = GM.other
-	GM.other = self
-	for inst in GM.with_list(A.obj_rainmaker):
-		inst.event_user(0)
-	GM.other = _o2
+	if not isolate_world:
+		if cap == 1.0:
+			if GM.instance_exists(A.obj_cap_mario):
+				for inst in GM.with_list(A.obj_cap_mario):
+					inst.image_speed = self.cap_speed
+		elif cap == 2.0:
+			if GM.instance_exists(A.obj_cap_mario):
+				for inst in GM.with_list(A.obj_cap_mario):
+					inst.instance_destroy()
+		if G.powerup == Scr.cs_pballoon and GM.instance_exists(A.obj_mario_pballon):
+			for inst in GM.with_list(A.obj_mario_pballon):
+				inst.visible = true
+		if GM.instance_exists(A.obj_autoscroll):
+			for inst in GM.with_list(A.obj_autoscroll):
+				inst.hspeed = inst.velocidad
+		var _o2: GMObject = GM.other
+		GM.other = self
+		for inst in GM.with_list(A.obj_rainmaker):
+			inst.event_user(0)
+		GM.other = _o2
 
 
 # from objects/obj_mario_transform2/Step_0.gml
@@ -203,42 +224,42 @@ func _step() -> void:
 		if _player.transform_visual.is_finished(GM.tick_count):
 			instance_destroy()
 			return
-	elif GM.instance_exists(A.obj_mario):
-		for inst in GM.with_list(A.obj_mario):
-			inst.disablecontrols = 1.0
-			inst.gravity = 0.0
-			inst.hspeed = 0.0
-			if inst.link_transform == 0.0:
-				inst.sprite_index = self.m_sprite
-				inst.image_speed = 0.0
-				inst.image_index = self.m_index
-			inst.x = self.m_x
-			inst.y = self.m_y
-			inst.state = self.m_state
-			inst.skidnow = self.m_skidnow
-	if GM.instance_exists(A.obj_cap_mario):
-		for inst in GM.with_list(A.obj_cap_mario):
-			inst.image_speed = 0.0
-	if ready_v == 1.0 or ready_v == 2.0:
-		timeline_running = 0.0
-		if GM.instance_exists(A.obj_smoke_cap):
-			for inst in GM.with_list(A.obj_smoke_cap):
-				inst.visible = true
+	elif is_instance_valid(_player) and not _player._destroyed:
+		_player.disablecontrols = 1.0
+		_player.gravity = 0.0
+		_player.hspeed = 0.0
+		if _player.link_transform == 0.0:
+			_player.sprite_index = self.m_sprite
+			_player.image_speed = 0.0
+			_player.image_index = self.m_index
+		_player.x = self.m_x
+		_player.y = self.m_y
+		_player.state = self.m_state
+		_player.skidnow = self.m_skidnow
+	if not isolate_world:
 		if GM.instance_exists(A.obj_cap_mario):
 			for inst in GM.with_list(A.obj_cap_mario):
-				inst.cap_invisible = 0.0
-		if GM.instance_exists(A.obj_kuriboshoe):
-			for inst in GM.with_list(A.obj_kuriboshoe):
-				inst.visible = true
-		if GM.instance_exists(A.obj_yoshi2):
-			for inst in GM.with_list(A.obj_yoshi2):
-				inst.visible = true
-		if GM.instance_exists(A.obj_helmet):
-			for inst in GM.with_list(A.obj_helmet):
-				inst.visible = true
-		if GM.instance_exists(A.obj_autoscroll):
-			for inst in GM.with_list(A.obj_autoscroll):
-				inst.hspeed = 0.0
+				inst.image_speed = 0.0
+		if ready_v == 1.0 or ready_v == 2.0:
+			timeline_running = 0.0
+			if GM.instance_exists(A.obj_smoke_cap):
+				for inst in GM.with_list(A.obj_smoke_cap):
+					inst.visible = true
+			if GM.instance_exists(A.obj_cap_mario):
+				for inst in GM.with_list(A.obj_cap_mario):
+					inst.cap_invisible = 0.0
+			if GM.instance_exists(A.obj_kuriboshoe):
+				for inst in GM.with_list(A.obj_kuriboshoe):
+					inst.visible = true
+			if GM.instance_exists(A.obj_yoshi2):
+				for inst in GM.with_list(A.obj_yoshi2):
+					inst.visible = true
+			if GM.instance_exists(A.obj_helmet):
+				for inst in GM.with_list(A.obj_helmet):
+					inst.visible = true
+			if GM.instance_exists(A.obj_autoscroll):
+				for inst in GM.with_list(A.obj_autoscroll):
+					inst.hspeed = 0.0
 
 
 # from objects/obj_mario_transform2/Alarm_0.gml
@@ -249,6 +270,13 @@ func _alarm_0() -> void:
 		return
 	_apply_target_powerup()
 	var has_visual: bool = _start_transform_visual()
+	if isolate_world:
+		if is_instance_valid(_player) and not _player._destroyed and G.yoshi == 0.0:
+			_player.visible = true
+		ready_v = 2.0
+		if not has_visual:
+			alarm[1] = 6.0
+		return
 	# Catch-up ticks can reach this alarm before the hidden-player frame has rendered.
 	if has_visual and DisplayServer.get_name() != "headless" and Engine.get_frames_drawn() == _capture_frame:
 		RenderingServer.force_draw(false)
@@ -360,7 +388,7 @@ func _alarm_4() -> void:
 				inst.visible = true
 	if c_powerup == 1.0:
 		G.powerup = powerup_nuevo
-	if GM.instance_exists(A.obj_mario) and GM.instance_find(A.obj_mario, 0).link_transform == 1.0:
+	if is_instance_valid(_player) and _player.link_transform == 1.0:
 		alarm[10] = 14.0
 	else:
 		alarm[10] = 7.0
@@ -584,3 +612,11 @@ func _gm_draw() -> void:
 		# The opaque capture already contains the level shadows. Draw live shadows above it.
 		if GM.presentation.sprite_shadows_enabled():
 			GM.renderer.begin_sprite_shadow_pass()
+
+
+func net_sync_enabled() -> bool:
+	return true
+
+
+func net_sync_global() -> bool:
+	return true

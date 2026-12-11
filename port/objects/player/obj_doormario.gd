@@ -10,6 +10,19 @@ var myitem = null
 var offset: float = 0.0
 var my_y: float = 0.0
 var snow = null
+var player_slot: int = 0
+
+
+func _init() -> void:
+	_has_actor_context = true
+
+
+func _enter_actor_context() -> void:
+	G.session.push_active_player_slot(player_slot)
+
+
+func _exit_actor_context() -> void:
+	G.session.pop_active_player_slot()
 
 
 # from objects/obj_doormario/Create_0.gml
@@ -137,3 +150,11 @@ func _gm_draw() -> void:
 			GM.draw_sprite_ext(sprite_index, 0.0, GM.gm_round(x), (y + 1.0), direct, 1.0, 0.0, GM.c_white, image_alpha)
 		else:
 			GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), (y + 1.0), direct, 1.0, 0.0, GM.c_white, image_alpha)
+
+
+func net_sync_enabled() -> bool:
+	return true
+
+
+func net_sync_global() -> bool:
+	return true

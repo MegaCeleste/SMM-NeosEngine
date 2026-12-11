@@ -39,5 +39,9 @@ static func can_hold() -> bool:
 	return PowerupRegistry.current().can_hold
 
 
+static func can_hold_for(player: PlayerBase) -> bool:
+	return PowerupRegistry.for_player(player).can_hold
+
+
 static func can_pull() -> bool:
 	return PowerupRegistry.current().can_pull

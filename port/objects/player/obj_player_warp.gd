@@ -22,6 +22,19 @@ var cp: float = 0.0
 var cp_cont: float = 0.0
 var color: Array = []
 var my_y: float = 0.0
+var player_slot: int = 0
+
+
+func _init() -> void:
+	_has_actor_context = true
+
+
+func _enter_actor_context() -> void:
+	G.session.push_active_player_slot(player_slot)
+
+
+func _exit_actor_context() -> void:
+	G.session.pop_active_player_slot()
 
 
 # from objects/obj_player_warp/Create_0.gml
@@ -76,11 +89,8 @@ func _step() -> void:
 			x += ((pos_center - x) * 0.4)
 	if salir == 1.0:
 		if (vspeed > 0.0 and y > (ystart + 20.0) and direction == 270.0) or (vspeed > 0.0 and direction == 270.0 and collision_rectangle((x - 8.0), (y + 32.0), (x + 8.0), (y + 34.0), A.obj_solidtop, false, false) != null and y > (ystart + 16.0)) or (vspeed < 0.0 and y < (ystart - 32.0) and direction == 90.0) or (hspeed < 0.0 and x < (xstart - 24.0) and direction == 180.0) or (hspeed > 0.0 and x > (xstart + 24.0) and direction == 0.0):
-			if G.apariencia == Scr.NSMBU:
-				mario2 = A.obj_marioU
-			else:
-				mario2 = A.obj_mario
-			for inst in GM.with_list(GM.instance_create(x, y, mario2)):
+			var inst: PlayerBase = PlayerRegistry.spawn_player(x, y, player_slot)
+			if inst != null:
 				if self.direction == 180.0:
 					inst.direct = -1.0
 				if G.powerup != Scr.cs_small and (self.direction == 90.0 or self.direction == 270.0) and inst.collision_rectangle((self.x - 8.0), self.y, (self.x + 8.0), (self.y + 8.0), A.obj_solid, false, false) != null:
@@ -147,20 +157,22 @@ func _alarm_0() -> void:
 # from objects/obj_player_warp/Alarm_1.gml
 func _alarm_1() -> void:
 	var pipe = null
+	var isolate_warp: bool = PlayerRegistry.is_multi_player_active()
 	if devs == 1.0:
 		GM.instance_create(x, y, A.obj_deadmario)
 		instance_destroy()
 	else:
 		_user_0()
-		for inst in GM.with_list(GM.instance_create(w_posx, w_posy, A.obj_curtainin)):
-			inst.fallow = 1.0
-		if GM.instance_exists(A.obj_autoscroll):
-			for inst in GM.with_list(A.obj_autoscroll):
-				if (self.w_posx + 16.0) < 192.0:
-					inst.x = 192.0
-				else:
-					inst.x = (self.w_posx + 16.0)
-				inst.hspeed = inst.velocidad
+		if not isolate_warp:
+			for inst in GM.with_list(GM.instance_create(w_posx, w_posy, A.obj_curtainin)):
+				inst.fallow = 1.0
+			if GM.instance_exists(A.obj_autoscroll):
+				for inst in GM.with_list(A.obj_autoscroll):
+					if (self.w_posx + 16.0) < 192.0:
+						inst.x = 192.0
+					else:
+						inst.x = (self.w_posx + 16.0)
+					inst.hspeed = inst.velocidad
 		match w_direct:
 			0.0:
 				pipe = GM.instance_create(w_posx, w_posy, A.obj_player_warp)
@@ -183,6 +195,7 @@ func _alarm_1() -> void:
 					inst.direction = 180.0
 					inst.direct = -1.0
 		for inst in GM.with_list(pipe):
+			inst.player_slot = self.player_slot
 			inst.devs = 1.0
 			inst.canmove = 0.0
 			inst.alarm[0] = 30.0
@@ -191,14 +204,15 @@ func _alarm_1() -> void:
 			inst.holding = self.holding
 			inst.myitem = G.warp_item
 		instance_destroy()
-		for inst in GM.with_list(A.obj_levelmanager):
-			inst.barrier = 1.0
-			inst.alarm[6] = 2.0
-		var _o: GMObject = GM.other
-		GM.other = self
-		for inst in GM.with_list(A.obj_persistent):
-			inst.event_user(0)
-		GM.other = _o
+		if not isolate_warp:
+			for inst in GM.with_list(A.obj_levelmanager):
+				inst.barrier = 1.0
+				inst.alarm[6] = 2.0
+			var _o: GMObject = GM.other
+			GM.other = self
+			for inst in GM.with_list(A.obj_persistent):
+				inst.event_user(0)
+			GM.other = _o
 
 
 # from objects/obj_player_warp/Alarm_2.gml
@@ -361,3 +375,11 @@ func _gm_draw() -> void:
 			GM.shader_set(A.sha_blendreplace)
 			GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), y, direct, 1.0, 0.0, i_invincibility.blend_star, i_invincibility.flashAlpha)
 			GM.shader_reset()
+
+
+func net_sync_enabled() -> bool:
+	return true
+
+
+func net_sync_global() -> bool:
+	return true

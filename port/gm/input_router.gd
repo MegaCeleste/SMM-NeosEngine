@@ -23,6 +23,12 @@ const GP_AXISLV: int = 32786
 const GP_AXISRH: int = 32787
 const GP_AXISRV: int = 32788
 
+const SLOT_COUNT: int = 4
+
+var slot_frames: Array[PlayerInputFrame] = [
+	PlayerInputFrame.new(), PlayerInputFrame.new(), PlayerInputFrame.new(), PlayerInputFrame.new(),
+]
+
 var keyboard_lastkey: int = 0
 var keyboard_key: int = 0
 var keyboard_string: String = ""
@@ -56,6 +62,7 @@ var _joy_axes: Dictionary[Vector2i, float] = {}
 var _viewport: Viewport = null
 var _output_to_view: Callable
 var _next_vkey: int = 1
+var _external_slots: Dictionary[int, bool] = {}
 
 
 func initialize(viewport: Viewport, output_to_view: Callable) -> void:
@@ -184,10 +191,13 @@ func set_ui_modal_blocked(blocked: bool) -> void:
 		return
 	_blocked = blocked
 	if blocked:
-		clear_held_input()
+		clear_held_input(true)
 
 
-func clear_held_input() -> void:
+func clear_held_input(preserve_external: bool = false) -> void:
+	for slot: int in slot_frames.size():
+		if not preserve_external or not _external_slots.has(slot):
+			slot_frames[slot].clear()
 	_physical_keys.fill(0)
 	_virtual_counts.fill(0)
 	_virtual_sources.clear()
@@ -271,6 +281,8 @@ func _finish_release(id: int) -> void:
 
 ## Input edges remain stable throughout the tick.
 func begin_step() -> void:
+	for frame: PlayerInputFrame in slot_frames:
+		frame.latch()
 	_any_pressed = false
 	_any_released = false
 	for vk: int in 256:
@@ -490,3 +502,48 @@ func virtual_key_delete(_id: Variant) -> void:
 func dispose() -> void:
 	_viewport = null
 	_output_to_view = Callable()
+
+
+## Slot zero continues to use the legacy key bridge; other slots accept action bits.
+func submit_slot_input(slot: int, mask: int) -> void:
+	if not _blocked and slot > 0 and slot < SLOT_COUNT and not _external_slots.has(slot):
+		slot_frames[slot].submit(mask)
+
+
+func slot_input_down(slot: int, action: PlayerInputFrame.Action, legacy_key: int) -> bool:
+	if _external_slots.has(slot):
+		return slot_frames[slot].is_down(action)
+	if slot == 0:
+		return keyboard_check(legacy_key)
+	return not _blocked and slot > 0 and slot < SLOT_COUNT and slot_frames[slot].is_down(action)
+
+
+func slot_input_pressed(slot: int, action: PlayerInputFrame.Action, legacy_key: int) -> bool:
+	if _external_slots.has(slot):
+		return slot_frames[slot].is_pressed(action)
+	if slot == 0:
+		return keyboard_check_pressed(legacy_key)
+	return not _blocked and slot > 0 and slot < SLOT_COUNT and slot_frames[slot].is_pressed(action)
+
+
+func slot_input_released(slot: int, action: PlayerInputFrame.Action, legacy_key: int) -> bool:
+	if _external_slots.has(slot):
+		return slot_frames[slot].is_released(action)
+	if slot == 0:
+		return keyboard_check_released(legacy_key)
+	return not _blocked and slot > 0 and slot < SLOT_COUNT and slot_frames[slot].is_released(action)
+
+## External sources own their slot independently of the local input modal.
+func set_external_slot(slot: int, enabled: bool) -> void:
+	if slot < 0 or slot >= SLOT_COUNT:
+		return
+	slot_frames[slot].clear()
+	if enabled:
+		_external_slots[slot] = true
+	else:
+		_external_slots.erase(slot)
+
+
+func submit_external_slot(slot: int, mask: int) -> void:
+	if _external_slots.has(slot):
+		slot_frames[slot].submit(mask)

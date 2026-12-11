@@ -9,6 +9,19 @@ var cap: float = 0.0
 var myitem = null
 var offset: float = 0.0
 var my_y: float = 0.0
+var player_slot: int = 0
+
+
+func _init() -> void:
+	_has_actor_context = true
+
+
+func _enter_actor_context() -> void:
+	G.session.push_active_player_slot(player_slot)
+
+
+func _exit_actor_context() -> void:
+	G.session.pop_active_player_slot()
 
 
 # from objects/obj_doormario_exit/Create_0.gml
@@ -31,13 +44,9 @@ func _create() -> void:
 
 # from objects/obj_doormario_exit/Alarm_0.gml
 func _alarm_0() -> void:
-	var type_mario: int = 0
 	if GM.instance_find(A.obj_levelmanager, 0).editor == 0.0:
-		if G.apariencia == Scr.NSMBU:
-			type_mario = A.obj_marioU
-		else:
-			type_mario = A.obj_mario
-		for inst in GM.with_list(GM.instance_create(x, y, type_mario)):
+		var inst: PlayerBase = PlayerRegistry.spawn_player(x, y, player_slot)
+		if inst != null:
 			inst.direct = 1.0
 			inst.helmet = self.helmet
 			inst.holding = self.holding
@@ -139,3 +148,11 @@ func _gm_draw() -> void:
 			GM.draw_sprite_ext(sprite_index, 0.0, GM.gm_round(x), (y + 1.0), direct, 1.0, 0.0, GM.c_white, image_alpha)
 		else:
 			GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), (y + 1.0), direct, 1.0, 0.0, GM.c_white, image_alpha)
+
+
+func net_sync_enabled() -> bool:
+	return true
+
+
+func net_sync_global() -> bool:
+	return true

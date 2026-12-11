@@ -64,7 +64,7 @@ static func leave_surface(player: PlayerBase) -> void:
 	if player.place_meeting(player.x, player.y + 16.0, A.obj_lava_water):
 		if G.apariencia != Scr.SMB and player.vspeed > 0.0:
 			GM.instance_create(player.x, water.y - 26.0, A.obj_splash_agua)
-		if GM.keyboard_check(G.saltar):
+		if player.input_down(PlayerBase.InputAction.JUMP):
 			player.vspeed = -4.125
 			player.jumpnow = 1.0
 			if G.apariencia != Scr.SMB:

@@ -1,3 +1,4 @@
+# gdlint:ignore=max-public-methods
 class_name NetSessionManager
 extends RefCounted
 ## Dual-role room lifecycle manager for Dedicated Server, Listen Server, and Client.
@@ -52,12 +53,16 @@ const PEER_DROP_TIMEOUT_SEC: float = 10.0
 const RECONNECT_GRACE_SEC: float = 30.0
 const DEFAULT_COUNTDOWN_SEC: float = 3.0
 const REJECT_DISCONNECT_DELAY_MSEC: int = 80
+const SyncAuthority = preload("res://net/sync/world_sync_authority.gd")
+const SyncClient = preload("res://net/sync/world_sync_client.gd")
 
 var role: Role = Role.NONE
 var state: State = State.IDLE
 var transport: TransportAdapter = null
 var level_transfer: LevelTransferManager = null
 var lan_discovery: LanDiscovery = null
+var sync_authority: SyncAuthority = null
+var sync_client: SyncClient = null
 
 var room_name: String = "SMMNE Room"
 var game_mode: String = "smb1_versus"
@@ -362,6 +367,7 @@ func get_lobby_snapshot() -> Dictionary:
 
 
 func stop(reason: String = "closed") -> void:
+	stop_world_sync()
 	if transport != null and transport.is_active():
 		if is_authority():
 			_broadcast_control(ControlMsg.DISCONNECT_NOTICE, {"reason": reason})
@@ -433,6 +439,8 @@ func _set_state(next_state: State) -> void:
 	if state == next_state:
 		return
 	var previous: State = state
+	if previous == State.IN_MATCH and next_state != State.IN_MATCH:
+		stop_world_sync()
 	state = next_state
 	state_changed.emit(previous, next_state)
 
@@ -860,3 +868,51 @@ func _promote_next_host() -> void:
 		if slot != null and slot.connected:
 			slot.is_host = true
 			return
+
+## The runtime starts synchronization after its level is initialized.
+func start_world_sync(input_sink: Callable = Callable(), slot_owner: Callable = Callable(),
+		controller: PresentationController = null, rate: int = 20) -> Error:
+	if state != State.IN_MATCH:
+		return ERR_UNCONFIGURED
+	stop_world_sync()
+	if is_authority():
+		if not input_sink.is_valid():
+			return ERR_INVALID_PARAMETER
+		sync_authority = SyncAuthority.new(transport, input_sink, rate, slot_owner)
+		sync_authority.sync_session_slots(get_slots())
+	elif role == Role.CLIENT and controller != null:
+		sync_client = SyncClient.new(transport, controller)
+		sync_client.local_slot = local_slot_index
+	else:
+		return ERR_INVALID_PARAMETER
+	return OK
+
+
+func start_authority_runtime_sync(rate: int = 20) -> Error:
+	var err: Error = start_world_sync(GM.submit_external_slot, GM.set_external_slot, null, rate)
+	if err == OK and sync_authority != null:
+		sync_authority.bind_world_hooks()
+	return err
+
+
+func step_authority_sync(tick: int, clock: int = 0, flags: int = 0) -> void:
+	if sync_authority == null:
+		return
+	var centers: Dictionary = sync_authority.collect_player_centers(get_slots())
+	advance_authority_sync(tick, GM.instances, centers, clock, flags)
+
+
+func advance_authority_sync(tick: int, entities: Array[GMObject], centers: Dictionary,
+		clock: int = 0, flags: int = 0) -> void:
+	if sync_authority != null:
+		sync_authority.sync_session_slots(get_slots())
+		sync_authority.after_tick(tick, entities, centers, clock, flags)
+
+
+func stop_world_sync() -> void:
+	if sync_authority != null:
+		sync_authority.dispose()
+		sync_authority = null
+	if sync_client != null:
+		sync_client.dispose()
+		sync_client = null
