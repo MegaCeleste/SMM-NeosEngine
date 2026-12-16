@@ -163,15 +163,22 @@ func _alarm_2() -> void:
 	check = 1.0
 
 
+func _handle_mp_goal_touch(other: GMObject, end_piece: int, clear_sound: int) -> bool:
+	if not (PlayerRegistry.is_multi_player_active() and PlayerRegistry.goal_touch_handler.is_valid()):
+		return false
+	if other is PlayerBase:
+		var allowed: bool = bool(PlayerRegistry.goal_touch_handler.call(other as PlayerBase, end_piece))
+		if allowed:
+			GM.audio_play_sound(clear_sound, 0.0, false)
+			other.instance_destroy()
+		return true
+	return false
+
+
 # from objects/obj_flagpole/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.goal_touch_handler.is_valid():
-		if other is PlayerBase:
-			var allowed: bool = bool(PlayerRegistry.goal_touch_handler.call(other as PlayerBase, 0))
-			if not allowed:
-				return
-			other.instance_destroy()
-			return
+	if _handle_mp_goal_touch(other, int(MultiplayerRulesConfig.EndPiece.FLAGPOLE_SMB1), A.bgm_sm1clear):
+		return
 	if (G.condiciones == 0.0) or ((G.condiciones == 1.0) and ((G.condiciones_clear == 1.0) and (check == 1.0))):
 		if (other.x > x) and (other.hspeed < 0.0):
 			if other.y < (y - 2.0):
@@ -232,6 +239,8 @@ func _collision_obj_mario(other: GMObject) -> void:
 
 # from objects/obj_flagpole/Collision_obj_marioU.gml
 func _collision_obj_marioU(other: GMObject) -> void:
+	if _handle_mp_goal_touch(other, int(MultiplayerRulesConfig.EndPiece.FLAGPOLE_NSMBU), A.snd_NSMBU_clear):
+		return
 	var ytemp
 	if (G.condiciones == 0.0) or ((G.condiciones == 1.0) and ((G.condiciones_clear == 1.0) and (check == 1.0))):
 		if (other.x > x) and (other.hspeed < 0.0):

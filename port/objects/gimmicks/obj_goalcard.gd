@@ -87,6 +87,17 @@ func _alarm_3() -> void:
 
 # from objects/obj_goalcard/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.goal_touch_handler.is_valid():
+		if other is PlayerBase:
+			var allowed: bool = bool(
+				PlayerRegistry.goal_touch_handler.call(
+					other as PlayerBase, int(MultiplayerRulesConfig.EndPiece.GOAL_CARD_SMB3)
+				)
+			)
+			if allowed:
+				GM.audio_play_sound(A.snd_SMB3_course_clear, 0.0, false)
+				other.instance_destroy()
+		return
 	if G.condiciones == 0.0 or (G.condiciones == 1.0 and G.condiciones_clear == 1.0):
 		for inst in GM.with_list(GM.instance_create(other.x, other.y, A.obj_player_goal_smb3)):
 			inst.mygoal = self  # PORT: other.id 就是实例本身（§3.3 第 15 条）

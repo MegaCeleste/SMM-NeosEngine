@@ -178,8 +178,10 @@ func rectangle(me: GMObject, x1: float, y1: float, x2: float, y2: float, obj: Va
 	#   bl < bbox.right + 1 且 br >= bbox.left 且 bt < bbox.bottom + 1 且 bb >= bbox.top
 	var bl1: float = bl - 1.0
 	var bt1: float = bt - 1.0
-	var gx0: int = floori(bl1 * INV_CELL)
-	var gy0: int = floori(bt1 * INV_CELL)
+	# Grid bounds are integral. A cell ending before floor(bl) cannot intersect,
+	# even for a fractional query inside the last pixel of the next cell.
+	var gx0: int = floori(bl * INV_CELL)
+	var gy0: int = floori(bt * INV_CELL)
 	var gx1: int = floori(br * INV_CELL)
 	var gy1: int = floori(bb * INV_CELL)
 	var best: GMObject = null
@@ -250,7 +252,7 @@ func point(me: GMObject, px: float, py: float, obj: Variant, prec: bool, notme: 
 		if oid == NOONE:
 			return null
 	var best: GMObject = null
-	for inst: GMObject in _collect(px - 1.0, py - 1.0, px, py):
+	for inst: GMObject in _collect(px, py, px, py):
 		if oinst != null:
 			if inst != oinst:
 				continue
@@ -349,21 +351,31 @@ func place(me: GMObject, px: float, py: float, obj: Variant) -> GMObject:
 		me._bb_update()
 	if me._mask_spr == null:
 		return null
-	var sl: float = me._bl
-	var st: float = me._bt
-	var sr: float = me._br
-	var sb: float = me._bbm
-	me._bb_calc(px, py)
-	var l: float = me._bl
-	var t: float = me._bt
-	var r: float = me._br
-	var b: float = me._bbm
-	me._bl = sl
-	me._bt = st
-	me._br = sr
-	me._bbm = sb
+	var l: float
+	var t: float
+	var r: float
+	var b: float
+	if px == me.x and py == me.y:
+		l = me._bl
+		t = me._bt
+		r = me._br
+		b = me._bbm
+	else:
+		var sl: float = me._bl
+		var st: float = me._bt
+		var sr: float = me._br
+		var sb: float = me._bbm
+		me._bb_calc(px, py)
+		l = me._bl
+		t = me._bt
+		r = me._br
+		b = me._bbm
+		me._bl = sl
+		me._bt = st
+		me._br = sr
+		me._bbm = sb
 	var best: GMObject = null
-	for inst: GMObject in _collect(l - 1.0, t - 1.0, r + 1.0, b + 1.0):
+	for inst: GMObject in _collect(l, t, r, b):
 		if inst == me or not inst._active:
 			continue
 		if oinst != null:

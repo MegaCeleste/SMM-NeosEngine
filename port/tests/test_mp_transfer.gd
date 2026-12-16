@@ -17,26 +17,26 @@ func _ready() -> void:
 func _test_dedicated_cli_parser() -> void:
 	var defaults: DedicatedServer.Config = DedicatedServer.parse_cli_args(PackedStringArray(["--dedicated-server"]))
 	_check(
-		defaults.port == 7777 and defaults.max_players == 4 and defaults.snapshot_rate == 20,
+		defaults.port == 7777 and defaults.max_players == 4 and defaults.snapshot_rate == DedicatedServer.DEFAULT_SNAPSHOT_RATE,
 		"CLI defaults match architecture spec"
 	)
 
 	var custom: DedicatedServer.Config = DedicatedServer.parse_cli_args(PackedStringArray([
 		"--dedicated-server", "--port", "8899", "--max-players", "9",
-		"--level-dir", "user://custom_levels", "--snapshot-rate", "30",
+		"--level-dir", "user://custom_levels", "--snapshot-rate", "20",
 		"--rules-profile", "smb1_versus", "--lan-beacon", "--max-ticks", "12",
 	]))
 	_check(custom.port == 8899, "CLI parses --port")
 	_check(custom.max_players == 4, "CLI clamps --max-players to 4")
 	_check(custom.level_dir == "user://custom_levels", "CLI parses --level-dir")
-	_check(custom.snapshot_rate == 30, "CLI parses --snapshot-rate 30")
+	_check(custom.snapshot_rate == 20, "CLI parses --snapshot-rate 20")
 	_check(custom.enable_lan_beacon and custom.max_ticks == 12, "CLI parses --lan-beacon and --max-ticks")
 
 	var invalid_rate: DedicatedServer.Config = DedicatedServer.parse_cli_args(
 		PackedStringArray(["--snapshot-rate", "45"])
 	)
 	_check(
-		invalid_rate.snapshot_rate == 20 and not invalid_rate.parse_errors.is_empty(),
+		invalid_rate.snapshot_rate == DedicatedServer.DEFAULT_SNAPSHOT_RATE and not invalid_rate.parse_errors.is_empty(),
 		"CLI rejects unsupported snapshot rate with warning"
 	)
 

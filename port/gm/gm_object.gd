@@ -224,6 +224,27 @@ func instance_change(obj: int, perform_events: bool) -> void:
 	GM.instance_change_inst(self, obj, perform_events)
 
 
+# Keep hot field accesses local. The runtime dispatches wrap events in creation order.
+func _advance_animation(sprites: Array[GMSprite]) -> bool:
+	if _destroyed or not _active:
+		return false
+	xprevious = x
+	yprevious = y
+	if sprite_index < 0:
+		image_index += image_speed
+		return false
+	var sprite: GMSprite = sprites[sprite_index]
+	image_index += image_speed * sprite.tick_speed
+	var frames: float = float(sprite.frames)
+	if image_index >= frames:
+		image_index -= frames
+	elif image_index < 0.0:
+		image_index += frames
+	else:
+		return false
+	return _cls.has_animation_end
+
+
 func _touch() -> void:
 	_bb_dirty = true
 	if not _grid_dirty:
@@ -489,8 +510,20 @@ func net_sync_extra() -> int:
 	return 0
 
 
+func net_sync_sprite() -> int:
+	return sprite_index
+
+
+func net_sync_frame() -> float:
+	return image_index
+
+
 func net_sync_scale_x() -> float:
 	return image_xscale
+
+
+func net_sync_scale_y() -> float:
+	return image_yscale
 
 
 func _enter_actor_context() -> void:

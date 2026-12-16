@@ -331,4 +331,4 @@ func _gm_draw() -> void:
 
 
 func net_sync_enabled() -> bool:
-	return true
+	return false

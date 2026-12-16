@@ -2,9 +2,20 @@ class_name NativeEntityInspector
 extends NativePanel
 ## Builds fields from the registered entity definition and writes through its editor adapter.
 
+const WRENCH_TEX: Texture2D = preload("res://ui/assets/settings/icon_wrench.svg")
+
 var _target: GMObject
 var _definition: EntityDef
 var _values: Dictionary = {}
+
+
+func header_icon() -> Texture2D:
+	return WRENCH_TEX
+
+
+func preferred_panel_size(available: Vector2) -> Vector2:
+	var s: float = clampf(minf(available.x / 1152.0, available.y / 648.0), 0.85, 2.2)
+	return Vector2(minf(460.0 * s, available.x - 24.0), minf(440.0 * s, available.y - 24.0))
 
 
 func set_entity(target: GMObject, definition: EntityDef) -> void:
@@ -21,7 +32,9 @@ func _ready() -> void:
 		var field: Control = _make_field(property)
 		field.name = String(property.name)
 		labeled_field(form, property.label, field)
-	action(body, "Done", dismissed.emit).grab_focus()
+	var done_btn: Button = action(body, "", dismissed.emit, true)
+	localize_text(&"common.done", done_btn.set_text)
+	done_btn.grab_focus()
 
 
 func _make_field(property: EntityPropDef) -> Control:

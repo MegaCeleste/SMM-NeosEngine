@@ -215,6 +215,17 @@ func _alarm_4() -> void:
 
 # from objects/obj_axe_smw/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.goal_touch_handler.is_valid():
+		if other is PlayerBase:
+			var allowed: bool = bool(
+				PlayerRegistry.goal_touch_handler.call(
+					other as PlayerBase, int(MultiplayerRulesConfig.EndPiece.CASTLE_AXE)
+				)
+			)
+			if allowed:
+				GM.audio_play_sound(A.bgm_smwclear_castle, 0.0, false)
+				other.instance_destroy()
+		return
 	if G.condiciones == 0.0 or (G.condiciones == 1.0 and G.condiciones_clear == 1.0):
 		if caer == 0.0 and (not GM.instance_exists(A.obj_mario_transform2)):
 			caer = 1.0

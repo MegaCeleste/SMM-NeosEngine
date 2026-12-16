@@ -65,3 +65,11 @@ func _gm_draw() -> void:
 			index = 1.0
 		GM.draw_sprite(sprite, index, (x + (h * 16.0)), y)
 		h += 1.0
+
+
+func net_sync_sprite() -> int:
+	return sprite if sprite > 0 else sprite_index
+
+
+func net_sync_extra() -> int:
+	return clampi(int(round(size_x)), 1, 32)

@@ -387,3 +387,13 @@ func net_sync_enabled() -> bool:
 
 func net_sync_global() -> bool:
 	return true
+
+
+func net_sync_scale_x() -> float:
+	return direct * absf(image_xscale) if direct != 0.0 else image_xscale
+
+
+func net_sync_extra() -> int:
+	var slot_idx: int = clampi(player_slot, 0, SessionState.PLAYER_SLOT_COUNT - 1)
+	var char_id: int = int(G.session.state_for_slot(slot_idx).character)
+	return (slot_idx & 0x3) | ((char_id & 0xF) << 10)

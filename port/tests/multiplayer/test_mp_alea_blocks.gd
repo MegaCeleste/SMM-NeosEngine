@@ -189,11 +189,36 @@ func _test_live_world_block_and_powerup_hooks() -> void:
 	var mush: GMObject = GM.instance_find(A.obj_mushroom, 0)
 	_check(mush != null and int(mush.get("net_pickup_id")) > 0,
 		"Live ?-block sprouts tagged obj_mushroom with net_pickup_id")
-	if mush != null:
+
+	# While P1's mushroom #1 is still on the field, P1 cannot bump again, but P2 CAN bump for mushroom #2.
+	prev_other = GM.other
+	GM.other = p0
+	blk.bump_from_below()
+	GM.other = prev_other
+	_step_ticks(2)
+	_check(int(GM.instance_number(A.obj_mushroom)) == 1,
+		"P1 cannot double-bump while P1's own mushroom is still on field")
+
+	prev_other = GM.other
+	GM.other = p1
+	blk.bump_from_below()
+	GM.other = prev_other
+	_step_ticks(45)
+	_check(int(GM.instance_number(A.obj_mushroom)) == 2,
+		"P2 can bump and sprout mushroom #2 even while P1's mushroom is on field")
+
+	if mush != null and not mush._destroyed:
 		mush.x = p1.x
 		mush.y = p1.y
 		_step_ticks(3)
 	_check(blk.sprite_index == A.spr_SMB_block, "Live ?-block remains bumpable after B steals first mushroom")
+
+	# Destroying remaining mushrooms releases active pickup tracking cleanly.
+	for rem_mush: GMObject in GM.with_list(A.obj_mushroom):
+		rem_mush.instance_destroy()
+	var blk_id: String = "blk_%d_%d" % [roundi(blk.xstart), roundi(blk.ystart)]
+	_check(int(room.blocks.blocks[blk_id]["active_pickup_id"]) == 0,
+		"Destroying dispensed mushroom releases active_pickup tracking")
 
 	driver.unbind_world_hooks()
 	PlayerRegistry.reset_multiplayer_state()

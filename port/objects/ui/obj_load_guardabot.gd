@@ -1,6 +1,8 @@
 # from objects/obj_load_guardabot/（第 3 批移植）
 extends GMObject
 
+static var pending_document: Dictionary = {}
+
 var no_pausar: float = 0.0
 var pos_y = null
 var pos_y_limit = null
@@ -56,7 +58,11 @@ func _room_start() -> void:
 
 # from objects/obj_load_guardabot/Other_11.gml
 func _user_1() -> void:
-	var mario_u: int
+	if not pending_document.is_empty():
+		var doc: Dictionary = pending_document.duplicate(true)
+		pending_document = {}
+		apply_level_document(doc, false)
+		return
 	if G.levelguardabot != "":
 		if GM.file_exists(G.directorio + G.levelguardabot):
 			var result: LevelCodecV1.Result = LevelFiles.read(GM._fix_path(G.directorio), G.levelguardabot, G.drez)
@@ -64,204 +70,209 @@ func _user_1() -> void:
 				push_warning(result.error)
 				GM.room_goto(A.rm_guardabot)
 				return
-			var sections: Dictionary = LegacyLevelData.to_sections(result.document)
-			var _map: Dictionary = sections["AJUSTES"][0]
-			if GM.veq(G.my1, _map.get("user")):
-				G.save_changes = G.levelguardabot
-				G.last_level = G.levelguardabot
-			G.apariencia = _map.get("apariencia")
-			if G.apariencia > Scr.NSMBU or G.apariencia < Scr.SMB:
-				G.apariencia = GM.choose(0.0, 1.0, 2.0, 3.0)
-			G.bg_level = ThemeRegistry.canonical_id(_map.get("entorno"), &"ground")
-			G.modo_noche = _map.get("modo_noche")
-			if G.modo_noche != 0.0 and G.modo_noche != 1.0:
-				G.modo_noche = 0.0
-			G.timer = _map.get("cronometro")
-			if G.timer > 500.0 or G.timer < 10.0:
-				G.timer = 300.0
-			if GM.instance_exists(A.obj_levelmanager):
-				var _o1: GMObject = GM.other  # with 块体里调用了 event_user（§3.3 第 17 条）
-				GM.other = self
-				for inst in GM.with_list(A.obj_levelmanager):
-					if not GM.instance_exists(A.obj_mariostart):
-						inst.event_user(5)
-					inst.alarm[2] = 1.0
-					if G.checkpointroom != -4.0:
-						inst.f_mario = 0.0
-				GM.other = _o1
-			G.autoavance = _map.get("autoavance")
-			if G.autoavance > 3.0 or G.autoavance < 0.0:
-				G.autoavance = 0.0
-			G.condiciones = _map.get("condiciones")
-			G.condiciones_type = _map.get("condiciones_type")
-			G.condiciones_object = _map.get("condiciones_object")
-			G.condiciones_count = _map.get("condiciones_count")
-			if G.condiciones != 0.0 and G.condiciones != 1.0:
-				G.condiciones = 0.0
-			if G.condiciones_type != 0.0 or G.condiciones_object != 0.0:
-				G.condiciones_type = 0.0
-				G.condiciones_object = 0.0
-			if G.condiciones_count > 3.0 or G.condiciones_count < 0.0:
-				G.condiciones_count = 0.0
-			if _map.has("ds_s"):
-				G.sounds_level = _map.get("ds_s")
-			if G.sounds_level != 0.0 and G.sounds_level != 1.0:
-				G.sounds_level = 0.0
-			if _map.has("meteorites"):
-				G.meteoritos = _map.get("meteorites")
-			if G.meteoritos != 0.0 and G.meteoritos != 1.0:
-				G.meteoritos = 0.0
-			if _map.has("description"):
-				G.desc = _map.get("description")
-			if GM.instance_exists(A.obj_ground2):
-				for inst in GM.with_list(A.obj_ground2):
-					inst.y = _map.get("ground2")
-				for inst in GM.with_list(A.obj_ground2):
-					inst.size_y = ((432.0 - GM.instance_find(A.obj_ground2, 0).y) / 16.0)
-			if GM.instance_exists(A.obj_ground3):
-				for inst in GM.with_list(A.obj_ground3):
-					inst.x = _map.get("ground3_x")
-				for inst in GM.with_list(A.obj_ground3):
-					inst.y = _map.get("ground3_y")
-				for inst in GM.with_list(A.obj_ground3):
-					inst.size_y = ((432.0 - GM.instance_find(A.obj_ground3, 0).y) / 16.0)
-			GM.room_width = _map.get("size")
-			if GM.room_width > 9216.0:
-				GM.room_width = 9216.0
-			if GM.room_width < 384.0:
-				GM.room_width = 496.0
-			pos_y = _map.get("water_level")
-			pos_y_limit = _map.get("water_level_limit")
-			G.water_speed = _map.get("water_level_speed")
-			if not GM.eq(G.water_speed, 0.2) and not GM.eq(G.water_speed, 0.5) and not GM.eq(G.water_speed, 0.8):
-				G.water_speed = 0.2
-			_user_2()
-			LevelSceneRecords.place(sections, true)
-			if GM.instance_exists(A.obj_parent_resource):
-				# Check for items and enemies above the camera
-				var no_instances_above_camera = true
-				for inst in GM.with_list(A.obj_parent_resource):
-					if inst.y < (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).cam_top - 8.0:
-						no_instances_above_camera = false
-						break
-				if no_instances_above_camera:
-					for inst in GM.with_list(A.obj_levelmanager):
-						inst.camlock = 1.0
-				else:
-					for inst in GM.with_list(A.obj_levelmanager):
-						inst.camlock = 0.0
-			if GM.instance_find(A.obj_ground2, 0).y < ((GM.instance_find(A.obj_levelmanager, 0) as LevelManager).cam_top - 8.0) or GM.instance_find(A.obj_ground3, 0).y < ((GM.instance_find(A.obj_levelmanager, 0) as LevelManager).cam_top - 8.0):
-				for inst in GM.with_list(A.obj_levelmanager):
-					inst.camlock = 0.0
-			if result.document["settings"].get("retile_ground") == true:
-				LevelSceneRecords.retile_ground()
-			Scr.scr_edit_to_play(self)
-			if GM.instance_exists(A.obj_parent_resource):
-				for inst in GM.with_list(A.obj_parent_resource):
-					inst.instance_destroy()
-			if G.apariencia == Scr.NSMBU:
-				mario_u = A.obj_marioU
-				for inst in GM.with_list(A.obj_mario):
-					if inst.object_index != A.obj_marioU:
-						GM.instance_create(inst.x, inst.y, A.obj_marioU)
-						inst.instance_destroy()
-			else:
-				mario_u = A.obj_mario
-			if GM.instance_exists(mario_u):
-				if G.checkpointroom == -4.0:
-					if GM.instance_exists(A.obj_ground2):
-						for inst in GM.with_list(mario_u):
-							inst.x = (GM.instance_find(A.obj_ground2, 0).x + 64.0)
-						for inst in GM.with_list(mario_u):
-							inst.y = (GM.instance_find(A.obj_ground2, 0).y - 32.0)
-						for inst in GM.with_list(A.obj_levelmanager):
-							inst.x = (GM.instance_find(A.obj_ground2, 0).x + 64.0)
-							inst.y = GM.instance_find(A.obj_ground2, 0).y
-							inst.speed = 0.0
-							inst.fallow_mario = 0.0
-				elif GM.room == G.checkpointroom:
-					for inst in GM.with_list(mario_u):
-						inst.x = G.checkpoint_x
-					for inst in GM.with_list(mario_u):
-						inst.y = (G.checkpoint_y - 16.0)
-					for inst in GM.with_list(A.obj_levelmanager):
-						inst.x = G.checkpoint_x
-						inst.y = (G.checkpoint_y + 16.0)
-						inst.speed = 0.0
-						inst.fallow_mario = 0.0
-			if G.autoavance != 0.0:
-				if GM.room == G.checkpointroom:
-					match G.autoavance:
-						1.0:
-							for inst in GM.with_list(GM.instance_create(G.checkpoint_x, G.checkpoint_y, A.obj_autoscroll)):
-								inst.set("velocidad", 0.5)
-								inst.set("follow_y", 1.0)
-						2.0:
-							for inst in GM.with_list(GM.instance_create(G.checkpoint_x, G.checkpoint_y, A.obj_autoscroll)):
-								inst.set("velocidad", 1.0)
-								inst.set("follow_y", 1.0)
-						3.0:
-							for inst in GM.with_list(GM.instance_create(G.checkpoint_x, G.checkpoint_y, A.obj_autoscroll)):
-								inst.set("velocidad", 1.5)
-								inst.set("follow_y", 1.0)
-				else:
-					match G.autoavance:
-						1.0:
-							for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 192.0), (GM.room_height - 108.0), A.obj_autoscroll)):
-								inst.set("velocidad", 0.5)
-						2.0:
-							for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 192.0), (GM.room_height - 108.0), A.obj_autoscroll)):
-								inst.set("velocidad", 1.0)
-						3.0:
-							for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 192.0), (GM.room_height - 108.0), A.obj_autoscroll)):
-								inst.set("velocidad", 1.5)
-			if G.bg_level == "airship" and G.modo_noche == 1.0 and G.apariencia != Scr.SMB and not GM.instance_exists(A.obj_rainmaker):
-				GM.instance_create(0.0, 0.0, A.obj_rainmaker)
-			if G.bg_level == "snow" and not GM.instance_exists(A.obj_snowmaker):
-				GM.instance_create(0.0, 0.0, A.obj_snowmaker)
-			if G.bg_level == "fall" and not GM.instance_exists(A.obj_leafmaker):
-				GM.instance_create(0.0, 0.0, A.obj_leafmaker)
-			if G.bg_level == "castle" and G.apariencia == Scr.NSMBU and not GM.instance_exists(A.obj_firemaker):
-				GM.instance_create(0.0, 0.0, A.obj_firemaker)
-			if G.bg_level == "mountain" and G.apariencia == Scr.NSMBU and G.modo_noche == 1.0 and not GM.instance_exists(A.obj_firemaker):
-				GM.instance_create(0.0, 0.0, A.obj_firemaker)
-			if G.condiciones == 1.0 and G.condiciones_type == 0.0:
-				G.condiciones_clear = 1.0
-				for inst in GM.with_list(A.obj_alert_condicion):
-					inst.instance_destroy()
-				for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 54.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 43.0), A.obj_alert_condicion)):
-					inst.set("start", 1.0)
-			# switch global.bg_level：case "airship" 末尾没有 break，落入 case "sky"（没有 default）
-			if G.bg_level == "airship":
-				if G.apariencia == Scr.NSMBU:
-					if G.modo_noche == 1.0:
-						Scr.__background_set(self, Scr.e__BG.HSpeed, 1.0, -0.1)
-						Scr.__background_set(self, Scr.e__BG.HSpeed, 2.0, -0.2)
-						Scr.__background_set(self, Scr.e__BG.HSpeed, 3.0, -0.3)
-						Scr.__background_set(self, Scr.e__BG.HSpeed, 4.0, -0.4)
-						Scr.__background_set(self, Scr.e__BG.HSpeed, 5.0, -0.5)
-						Scr.__background_set(self, Scr.e__BG.HSpeed, 7.0, -0.6)
-				elif G.apariencia != Scr.NSMBU:
-					if G.modo_noche == 0.0:
-						Scr.__background_set(self, Scr.e__BG.HSpeed, 0.0, -0.3)
-					else:
-						Scr.__background_set(self, Scr.e__BG.HSpeed, 0.0, -1.0)
-			if G.bg_level == "airship" or G.bg_level == "sky":
-				if G.apariencia == Scr.NSMBU:
-					Scr.__background_set(self, Scr.e__BG.HSpeed, 1.0, -0.1)
-					Scr.__background_set(self, Scr.e__BG.HSpeed, 2.0, -0.2)
-					Scr.__background_set(self, Scr.e__BG.HSpeed, 3.0, -0.3)
-					Scr.__background_set(self, Scr.e__BG.HSpeed, 4.0, -0.4)
-					Scr.__background_set(self, Scr.e__BG.HSpeed, 5.0, -0.5)
-					Scr.__background_set(self, Scr.e__BG.HSpeed, 7.0, -0.6)
-				elif G.modo_noche == 0.0:
-					Scr.__background_set(self, Scr.e__BG.HSpeed, 0.0, -0.2)
-			G.instance_deactivate = 1.0
-			instance_destroy()
+			apply_level_document(result.document, true)
 		elif GM.room == A.rm_title:
 			_user_5()
 	elif GM.room == A.rm_title:
 		_user_5()
+
+
+func apply_level_document(document: Dictionary, from_local_file: bool = true) -> void:
+	var mario_u: int
+	var sections: Dictionary = LegacyLevelData.to_sections(document)
+	var _map: Dictionary = sections["AJUSTES"][0]
+	if from_local_file and GM.veq(G.my1, _map.get("user")):
+		G.save_changes = G.levelguardabot
+		G.last_level = G.levelguardabot
+	G.apariencia = _map.get("apariencia")
+	if G.apariencia > Scr.NSMBU or G.apariencia < Scr.SMB:
+		G.apariencia = GM.choose(0.0, 1.0, 2.0, 3.0)
+	G.bg_level = ThemeRegistry.canonical_id(_map.get("entorno"), &"ground")
+	G.modo_noche = _map.get("modo_noche")
+	if G.modo_noche != 0.0 and G.modo_noche != 1.0:
+		G.modo_noche = 0.0
+	G.timer = _map.get("cronometro")
+	if G.timer > 500.0 or G.timer < 10.0:
+		G.timer = 300.0
+	if GM.instance_exists(A.obj_levelmanager):
+		var _o1: GMObject = GM.other  # with 块体里调用了 event_user（§3.3 第 17 条）
+		GM.other = self
+		for inst in GM.with_list(A.obj_levelmanager):
+			if not GM.instance_exists(A.obj_mariostart):
+				inst.event_user(5)
+			inst.alarm[2] = 1.0
+			if G.checkpointroom != -4.0:
+				inst.f_mario = 0.0
+		GM.other = _o1
+	G.autoavance = _map.get("autoavance")
+	if G.autoavance > 3.0 or G.autoavance < 0.0:
+		G.autoavance = 0.0
+	G.condiciones = _map.get("condiciones")
+	G.condiciones_type = _map.get("condiciones_type")
+	G.condiciones_object = _map.get("condiciones_object")
+	G.condiciones_count = _map.get("condiciones_count")
+	if G.condiciones != 0.0 and G.condiciones != 1.0:
+		G.condiciones = 0.0
+	if G.condiciones_type != 0.0 or G.condiciones_object != 0.0:
+		G.condiciones_type = 0.0
+		G.condiciones_object = 0.0
+	if G.condiciones_count > 3.0 or G.condiciones_count < 0.0:
+		G.condiciones_count = 0.0
+	if _map.has("ds_s"):
+		G.sounds_level = _map.get("ds_s")
+	if G.sounds_level != 0.0 and G.sounds_level != 1.0:
+		G.sounds_level = 0.0
+	if _map.has("meteorites"):
+		G.meteoritos = _map.get("meteorites")
+	if G.meteoritos != 0.0 and G.meteoritos != 1.0:
+		G.meteoritos = 0.0
+	if _map.has("description"):
+		G.desc = _map.get("description")
+	if GM.instance_exists(A.obj_ground2):
+		for inst in GM.with_list(A.obj_ground2):
+			inst.y = _map.get("ground2")
+		for inst in GM.with_list(A.obj_ground2):
+			inst.size_y = ((432.0 - GM.instance_find(A.obj_ground2, 0).y) / 16.0)
+	if GM.instance_exists(A.obj_ground3):
+		for inst in GM.with_list(A.obj_ground3):
+			inst.x = _map.get("ground3_x")
+		for inst in GM.with_list(A.obj_ground3):
+			inst.y = _map.get("ground3_y")
+		for inst in GM.with_list(A.obj_ground3):
+			inst.size_y = ((432.0 - GM.instance_find(A.obj_ground3, 0).y) / 16.0)
+	GM.room_width = _map.get("size")
+	if GM.room_width > 9216.0:
+		GM.room_width = 9216.0
+	if GM.room_width < 384.0:
+		GM.room_width = 496.0
+	pos_y = _map.get("water_level")
+	pos_y_limit = _map.get("water_level_limit")
+	G.water_speed = _map.get("water_level_speed")
+	if not GM.eq(G.water_speed, 0.2) and not GM.eq(G.water_speed, 0.5) and not GM.eq(G.water_speed, 0.8):
+		G.water_speed = 0.2
+	_user_2()
+	LevelSceneRecords.place(sections, true)
+	if GM.instance_exists(A.obj_parent_resource):
+		# Check for items and enemies above the camera
+		var no_instances_above_camera = true
+		for inst in GM.with_list(A.obj_parent_resource):
+			if inst.y < (GM.instance_find(A.obj_levelmanager, 0) as LevelManager).cam_top - 8.0:
+				no_instances_above_camera = false
+				break
+		if no_instances_above_camera:
+			for inst in GM.with_list(A.obj_levelmanager):
+				inst.camlock = 1.0
+		else:
+			for inst in GM.with_list(A.obj_levelmanager):
+				inst.camlock = 0.0
+	if GM.instance_find(A.obj_ground2, 0).y < ((GM.instance_find(A.obj_levelmanager, 0) as LevelManager).cam_top - 8.0) or GM.instance_find(A.obj_ground3, 0).y < ((GM.instance_find(A.obj_levelmanager, 0) as LevelManager).cam_top - 8.0):
+		for inst in GM.with_list(A.obj_levelmanager):
+			inst.camlock = 0.0
+	if document.get("settings", {}).get("retile_ground") == true:
+		LevelSceneRecords.retile_ground()
+	Scr.scr_edit_to_play(self)
+	if GM.instance_exists(A.obj_parent_resource):
+		for inst in GM.with_list(A.obj_parent_resource):
+			inst.instance_destroy()
+	if G.apariencia == Scr.NSMBU:
+		mario_u = A.obj_marioU
+		for inst in GM.with_list(A.obj_mario):
+			if inst.object_index != A.obj_marioU:
+				GM.instance_create(inst.x, inst.y, A.obj_marioU)
+				inst.instance_destroy()
+	else:
+		mario_u = A.obj_mario
+	if GM.instance_exists(mario_u):
+		if G.checkpointroom == -4.0:
+			if GM.instance_exists(A.obj_ground2):
+				for inst in GM.with_list(mario_u):
+					inst.x = (GM.instance_find(A.obj_ground2, 0).x + 64.0)
+				for inst in GM.with_list(mario_u):
+					inst.y = (GM.instance_find(A.obj_ground2, 0).y - 32.0)
+				for inst in GM.with_list(A.obj_levelmanager):
+					inst.x = (GM.instance_find(A.obj_ground2, 0).x + 64.0)
+					inst.y = GM.instance_find(A.obj_ground2, 0).y
+					inst.speed = 0.0
+					inst.fallow_mario = 0.0
+		elif GM.room == G.checkpointroom:
+			for inst in GM.with_list(mario_u):
+				inst.x = G.checkpoint_x
+			for inst in GM.with_list(mario_u):
+				inst.y = (G.checkpoint_y - 16.0)
+			for inst in GM.with_list(A.obj_levelmanager):
+				inst.x = G.checkpoint_x
+				inst.y = (G.checkpoint_y + 16.0)
+				inst.speed = 0.0
+				inst.fallow_mario = 0.0
+	if G.autoavance != 0.0:
+		if GM.room == G.checkpointroom:
+			match G.autoavance:
+				1.0:
+					for inst in GM.with_list(GM.instance_create(G.checkpoint_x, G.checkpoint_y, A.obj_autoscroll)):
+						inst.set("velocidad", 0.5)
+						inst.set("follow_y", 1.0)
+				2.0:
+					for inst in GM.with_list(GM.instance_create(G.checkpoint_x, G.checkpoint_y, A.obj_autoscroll)):
+						inst.set("velocidad", 1.0)
+						inst.set("follow_y", 1.0)
+				3.0:
+					for inst in GM.with_list(GM.instance_create(G.checkpoint_x, G.checkpoint_y, A.obj_autoscroll)):
+						inst.set("velocidad", 1.5)
+						inst.set("follow_y", 1.0)
+		else:
+			match G.autoavance:
+				1.0:
+					for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 192.0), (GM.room_height - 108.0), A.obj_autoscroll)):
+						inst.set("velocidad", 0.5)
+				2.0:
+					for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 192.0), (GM.room_height - 108.0), A.obj_autoscroll)):
+						inst.set("velocidad", 1.0)
+				3.0:
+					for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 192.0), (GM.room_height - 108.0), A.obj_autoscroll)):
+						inst.set("velocidad", 1.5)
+	if G.bg_level == "airship" and G.modo_noche == 1.0 and G.apariencia != Scr.SMB and not GM.instance_exists(A.obj_rainmaker):
+		GM.instance_create(0.0, 0.0, A.obj_rainmaker)
+	if G.bg_level == "snow" and not GM.instance_exists(A.obj_snowmaker):
+		GM.instance_create(0.0, 0.0, A.obj_snowmaker)
+	if G.bg_level == "fall" and not GM.instance_exists(A.obj_leafmaker):
+		GM.instance_create(0.0, 0.0, A.obj_leafmaker)
+	if G.bg_level == "castle" and G.apariencia == Scr.NSMBU and not GM.instance_exists(A.obj_firemaker):
+		GM.instance_create(0.0, 0.0, A.obj_firemaker)
+	if G.bg_level == "mountain" and G.apariencia == Scr.NSMBU and G.modo_noche == 1.0 and not GM.instance_exists(A.obj_firemaker):
+		GM.instance_create(0.0, 0.0, A.obj_firemaker)
+	if G.condiciones == 1.0 and G.condiciones_type == 0.0:
+		G.condiciones_clear = 1.0
+		for inst in GM.with_list(A.obj_alert_condicion):
+			inst.instance_destroy()
+		for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 54.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 43.0), A.obj_alert_condicion)):
+			inst.set("start", 1.0)
+	# switch global.bg_level：case "airship" 末尾没有 break，落入 case "sky"（没有 default）
+	if G.bg_level == "airship":
+		if G.apariencia == Scr.NSMBU:
+			if G.modo_noche == 1.0:
+				Scr.__background_set(self, Scr.e__BG.HSpeed, 1.0, -0.1)
+				Scr.__background_set(self, Scr.e__BG.HSpeed, 2.0, -0.2)
+				Scr.__background_set(self, Scr.e__BG.HSpeed, 3.0, -0.3)
+				Scr.__background_set(self, Scr.e__BG.HSpeed, 4.0, -0.4)
+				Scr.__background_set(self, Scr.e__BG.HSpeed, 5.0, -0.5)
+				Scr.__background_set(self, Scr.e__BG.HSpeed, 7.0, -0.6)
+		elif G.apariencia != Scr.NSMBU:
+			if G.modo_noche == 0.0:
+				Scr.__background_set(self, Scr.e__BG.HSpeed, 0.0, -0.3)
+			else:
+				Scr.__background_set(self, Scr.e__BG.HSpeed, 0.0, -1.0)
+	if G.bg_level == "airship" or G.bg_level == "sky":
+		if G.apariencia == Scr.NSMBU:
+			Scr.__background_set(self, Scr.e__BG.HSpeed, 1.0, -0.1)
+			Scr.__background_set(self, Scr.e__BG.HSpeed, 2.0, -0.2)
+			Scr.__background_set(self, Scr.e__BG.HSpeed, 3.0, -0.3)
+			Scr.__background_set(self, Scr.e__BG.HSpeed, 4.0, -0.4)
+			Scr.__background_set(self, Scr.e__BG.HSpeed, 5.0, -0.5)
+			Scr.__background_set(self, Scr.e__BG.HSpeed, 7.0, -0.6)
+		elif G.modo_noche == 0.0:
+			Scr.__background_set(self, Scr.e__BG.HSpeed, 0.0, -0.2)
+	G.instance_deactivate = 1.0
+	instance_destroy()
 
 
 # from objects/obj_load_guardabot/Other_12.gml

@@ -38,6 +38,8 @@ func _exit_tree() -> void:
 func update_hud(session: NetSessionManager, hud_state: Dictionary) -> void:
 	_last_session = session
 	_last_hud_state = hud_state
+	if _top_margin != null:
+		_top_margin.visible = NativeUI != null and NativeUI.enabled_for_tests
 	if _top_strip == null:
 		return
 	var touch_on: bool = NativeUI != null and NativeUI.is_touch_controls_visible()
@@ -179,6 +181,7 @@ func _build_ui() -> void:
 	_top_margin.add_theme_constant_override("margin_left", 14)
 	_top_margin.add_theme_constant_override("margin_right", 14)
 	_top_margin.add_theme_constant_override("margin_top", 10)
+	_top_margin.visible = NativeUI != null and NativeUI.enabled_for_tests
 	add_child(_top_margin)
 
 	var top_vbox: VBoxContainer = VBoxContainer.new()

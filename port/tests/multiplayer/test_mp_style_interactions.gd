@@ -228,8 +228,8 @@ func _test_nsmbu_character_visuals_and_snapshot_tracks() -> void:
 	var sample: Dictionary = pc.sample_actor_track(10, 1.0)
 	_check(float(sample.get("tint_strength", 0.0)) > 0.5,
 		"WorldSyncClient forwards NSMBU character tint to PresentationController track")
-	_check((sample.get("badge_color", Color.TRANSPARENT) as Color).a > 0.5,
-		"WorldSyncClient forwards P2 slot badge color to PresentationController track")
+	_check((sample.get("badge_color", Color.TRANSPARENT) as Color).a == 0.0,
+		"WorldSyncClient suppresses overhead slot badge color")
 
 	sync_client.dispose()
 	pc.dispose()

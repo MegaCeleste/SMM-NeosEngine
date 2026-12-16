@@ -200,3 +200,11 @@ func _step() -> void:
 		depth = 9.0
 	else:
 		depth = -2.0
+
+
+func net_sync_frame() -> float:
+	if GM.instance_exists(A.obj_levelmanager):
+		var lm: LevelManager = GM.instance_find(A.obj_levelmanager, 0) as LevelManager
+		if lm != null:
+			return lm.banim3
+	return image_index

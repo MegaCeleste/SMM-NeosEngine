@@ -15,3 +15,8 @@ tools/.venv/
 
 # gml2gd.py 生成的草稿（未核对，不入库；目录里有 .gdignore，Godot 不扫描）
 port/_draft/
+
+# Local reference recordings and raw uncropped asset packs (keep spec *.md docs)
+reference/*.mp4
+reference/SMM2-UI-SVG-34枚/
+reference/SMM2-无字控件-79枚/

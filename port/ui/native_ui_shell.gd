@@ -16,6 +16,8 @@ var touch_for_tests: bool = false
 var mp_controller: MP_CONTROLLER
 var _root: Control
 var _shade: ColorRect
+var _fade: ColorRect
+var _fade_tween: Tween
 var _safe: Control
 var _touch: TouchPlayControls
 var _panel: NativePanel
@@ -46,6 +48,13 @@ func _ready() -> void:
 	_touch.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_touch.pause_requested.connect(_request_pause)
 	_touch.hide()
+	_fade = ColorRect.new()
+	_fade.name = "FadeOverlay"
+	_fade.color = Color(0.0, 0.0, 0.0, 0.0)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_fade)
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fade.hide()
 	mp_controller = MP_CONTROLLER.new()
 	mp_controller.name = "MpUiController"
 	add_child(mp_controller)
@@ -55,7 +64,7 @@ func _ready() -> void:
 
 
 func uses_native_ui() -> bool:
-	return GM.auto_tick or enabled_for_tests
+	return GM.auto_tick or enabled_for_tests or (mp_controller != null and mp_controller.has_active_ui_session())
 
 
 ## Legacy room controls can suppress their drawing and input when a replacement is mounted.
@@ -65,6 +74,18 @@ func has_hd_room_overlay(room: int) -> bool:
 
 func has_hd_cursor() -> bool:
 	return uses_native_ui() and hd_ui != null and hd_ui.has_hd_cursor()
+
+
+func fade_from_black(duration: float = 0.6) -> void:
+	if not uses_native_ui():
+		return
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_fade.color = Color(0.0, 0.0, 0.0, 1.0)
+	_fade.show()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade, "color:a", 0.0, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_fade_tween.tween_callback(_fade.hide)
 
 
 func show_settings() -> bool:

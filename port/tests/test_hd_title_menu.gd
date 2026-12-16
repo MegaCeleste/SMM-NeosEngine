@@ -111,9 +111,8 @@ func _test_title_and_main_menu() -> void:
 		await _sync_frames()
 		_check(title.current_view() == HdTitleScreen.View.STANDBY, "Back returns from Choice to Standby")
 
-	var menu_button: HdSvgButton = title.find_child("MenuButton", true, false) as HdSvgButton
-	if menu_button != null:
-		menu_button.pressed.emit()
+	_check(title.find_child("MenuButton", true, false) == null, "Title screen omits top-right MenuButton")
+	title.open_main_menu()
 	await _sync_frames()
 	var menu: HdMainMenu = title.find_child("HdMainMenu", true, false) as HdMainMenu
 	_check(menu != null and menu.is_visible_in_tree(), "Menu button opens HdMainMenu drawer")

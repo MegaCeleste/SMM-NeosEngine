@@ -211,7 +211,10 @@ func _step_end() -> void:
 			apply_camera_bounds()
 			x = GM.instance_find(A.obj_autoscroll, 0).x
 	elif GM.instance_exists(follow):
-		if camlock == 1.0:
+		var follow_inst: GMObject = _camera_subject()
+		if follow_inst == null:
+			speed = 0.0
+		elif camlock == 1.0:
 			if fallow_mario == 1.0:
 				move_camera_toward_player()
 			elif y < ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) - 18.0):
@@ -219,10 +222,10 @@ func _step_end() -> void:
 				if vspeed > 4.0:
 					vspeed = 4.0
 				lock_lock = 1.0
-				if x != GM.instance_find(follow, 0).x:
-					x += ((GM.instance_find(follow, 0).x - x) * 0.2)
+				if x != follow_inst.x:
+					x += ((follow_inst.x - x) * 0.2)
 			else:
-				if (GM.instance_find(follow, 0).y + 32.0) < (GM.room_height - Scr.__view_get(self, 3, 0.0)) and GM.variable_instance_exists(GM.instance_find(follow, 0), "state") and GM.instance_find(follow, 0).get("state") < 2.0 and lock_lock == 0.0:
+				if (follow_inst.y + 32.0) < (GM.room_height - Scr.__view_get(self, 3, 0.0)) and GM.variable_instance_exists(follow_inst, "state") and follow_inst.get("state") < 2.0 and lock_lock == 0.0:
 					if y <= ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) - 16.0):
 						vspeed = 0.0
 						y = ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) - 16.0)
@@ -232,21 +235,21 @@ func _step_end() -> void:
 				elif lock_lock == 1.0:
 					vspeed = 0.0
 					y = ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) - 16.0)
-				if (GM.instance_find(follow, 0).y + 32.0) > (GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)):
+				if (follow_inst.y + 32.0) > (GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)):
 					lock_lock = 0.0
 					if y < (GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)):
 						vspeed += 0.05
 					else:
 						vspeed = 0.0
 						y = (GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0))
-				if x != GM.instance_find(follow, 0).x:
-					x += ((GM.instance_find(follow, 0).x - x) * 0.2)
+				if x != follow_inst.x:
+					x += ((follow_inst.x - x) * 0.2)
 		elif fallow_mario == 1.0:
 			move_camera_toward_player()
 		else:
 			apply_camera_bounds()
-			if x != GM.instance_find(follow, 0).x:
-				x += ((GM.instance_find(follow, 0).x - x) * 0.2)
+			if x != follow_inst.x:
+				x += ((follow_inst.x - x) * 0.2)
 	else:
 		speed = 0.0
 	var _presentation_before_round: Vector2 = Vector2(x, y)
@@ -596,7 +599,7 @@ func _alarm_7() -> void:
 	G.session.state_for_slot(0).pmeter = pmeter
 	_advance_secondary_pmeters()
 	if pmeter == 6.0:
-		if G.apariencia == Scr.SMB3 and primary != null:
+		if G.apariencia == Scr.SMB3 and primary != null and not GM.audio_is_playing(A.snd_pmeter):
 			GM.audio_play_sound(A.snd_pmeter, 1.0, true)
 		alarm[8] = 300.0
 		alarm[9] = 7.0
@@ -658,6 +661,7 @@ func _alarm_8() -> void:
 		):
 			alarm[8] = 100.0
 		else:
+			GM.audio_stop_sound(A.snd_pmeter)
 			pmeter = 5.0
 			G.session.state_for_slot(0).pmeter = pmeter
 			alarm[7] = 15.0
@@ -810,6 +814,7 @@ func _room_end() -> void:
 	if switchon == 1.0:
 		G.pswitch = alarm[10]
 	GM.audio_stop_sound(A.snd_pmeter)
+	LevelAudio.stop_ambience(self)
 	GM.audio_stop_sound(Scr.scr_snd_soplete(self))
 	for inst in GM.with_list(A.obj_rainmaker):
 		inst.instance_destroy()
@@ -903,59 +908,70 @@ func _user_7() -> void:
 	LevelCamera.move_toward_subject(self)
 
 
+func _camera_subject() -> GMObject:
+	if follow == null:
+		return null
+	if PlayerRegistry.multi_player_mode and int(follow) == A.obj_mario:
+		return PlayerRegistry.local_player(0)
+	return GM.instance_find(follow, 0)
+
+
 # from objects/obj_levelmanager/Other_18.gml
 ## Applies vertical follow rules and level camera bounds.
 ## GM.other is unused. There are no overrides.
 func _user_8() -> void:
 	var obj  # 局部变量提升（GML 的 var 是函数作用域）
 	LevelCamera.clamp_vertical_position(self)
+	var follow_inst: GMObject = _camera_subject()
+	if follow_inst == null:
+		return
 	match real_time:
 		1.0:
 			if real_time_ready == 1.0:
 				vspeed = 0.0
-				y = (GM.instance_find(follow, 0).y + 32.0)
-			elif y > (GM.instance_find(follow, 0).y + 30.0):
-				vspeed = GM.median(-4.0, (0.04 * ((GM.instance_find(follow, 0).y + 15.0) - y)), 4.0)
-				if y < (GM.instance_find(follow, 0).y + 32.0):
+				y = (follow_inst.y + 32.0)
+			elif y > (follow_inst.y + 30.0):
+				vspeed = GM.median(-4.0, (0.04 * ((follow_inst.y + 15.0) - y)), 4.0)
+				if y < (follow_inst.y + 32.0):
 					real_time_ready = 1.0
 					vspeed = 0.0
-			elif y < (GM.instance_find(follow, 0).y + 32.0):
-				vspeed = GM.median(4.0, (0.04 * ((GM.instance_find(follow, 0).y + 15.0) - y)), -4.0)
-				if y > (GM.instance_find(follow, 0).y + 30.0):
+			elif y < (follow_inst.y + 32.0):
+				vspeed = GM.median(4.0, (0.04 * ((follow_inst.y + 15.0) - y)), -4.0)
+				if y > (follow_inst.y + 30.0):
 					real_time_ready = 1.0
 					vspeed = 0.0
 		2.0:
 			if real_time_ready == 1.0:
 				vspeed = 0.0
-				y = (GM.instance_find(follow, 0).y - 8.0)
-			elif y >= (GM.instance_find(follow, 0).y - 8.0):
+				y = (follow_inst.y - 8.0)
+			elif y >= (follow_inst.y - 8.0):
 				real_time_ready = 1.0
 				vspeed = 0.0
-				y = (GM.instance_find(follow, 0).y - 8.0)
-			elif y < (GM.instance_find(follow, 0).y - 5.0):
-				vspeed = GM.median(4.0, (0.5 * ((GM.instance_find(follow, 0).y + 16.0) - y)), -4.0)
-				if y > (GM.instance_find(follow, 0).y - 8.0):
+				y = (follow_inst.y - 8.0)
+			elif y < (follow_inst.y - 5.0):
+				vspeed = GM.median(4.0, (0.5 * ((follow_inst.y + 16.0) - y)), -4.0)
+				if y > (follow_inst.y - 8.0):
 					real_time_ready = 1.0
 					vspeed = 0.0
-					y = (GM.instance_find(follow, 0).y - 8.0)
+					y = (follow_inst.y - 8.0)
 		3.0:
 			vspeed = 0.0
-			y = (GM.instance_find(follow, 0).y + 32.0)
+			y = (follow_inst.y + 32.0)
 		4.0:
-			vspeed = GM.median(-2.0, (0.02 * ((GM.instance_find(follow, 0).y + 15.0) - y)), 2.0)
+			vspeed = GM.median(-2.0, (0.02 * ((follow_inst.y + 15.0) - y)), 2.0)
 		5.0:
 			vspeed = 0.0
-			y = (GM.instance_find(follow, 0).y - 8.0)
+			y = (follow_inst.y - 8.0)
 		_:
-			if (GM.instance_find(follow, 0).y + 32.0) < ((Scr.__view_get(self, 1, 0.0) + (Scr.__view_get(self, 3, 0.0) / 2.0)) - 12.0) and ((GM.variable_instance_exists(GM.instance_find(follow, 0), "state") and GM.instance_find(follow, 0).get("state") < 2.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "inclown") and GM.instance_find(follow, 0).get("inclown") == 2.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "camera_jump") and GM.instance_find(follow, 0).get("camera_jump") == 1.0)):
-				if y > GM.instance_find(follow, 0).get("yview"):
+			if (follow_inst.y + 32.0) < ((Scr.__view_get(self, 1, 0.0) + (Scr.__view_get(self, 3, 0.0) / 2.0)) - 12.0) and ((GM.variable_instance_exists(follow_inst, "state") and follow_inst.get("state") < 2.0) or (GM.variable_instance_exists(follow_inst, "inclown") and follow_inst.get("inclown") == 2.0) or (GM.variable_instance_exists(follow_inst, "camera_jump") and follow_inst.get("camera_jump") == 1.0)):
+				if y > follow_inst.get("yview"):
 					view_move = 1.0
-				elif y < GM.instance_find(follow, 0).get("yview"):
+				elif y < follow_inst.get("yview"):
 					view_move = 2.0
 			if GM.instance_exists(A.obj_player_goal_parent):
-				obj = (GM.instance_find(follow, 0).y + 32.0)
+				obj = (follow_inst.y + 32.0)
 			else:
-				obj = GM.instance_find(follow, 0).get("yview")
+				obj = follow_inst.get("yview")
 			if vspeed < 0.0:
 				if y < obj:
 					vspeed = 0.0
@@ -967,21 +983,21 @@ func _user_8() -> void:
 					vspeed = 3.0
 				else:
 					vspeed += 0.05
-	if (GM.variable_instance_exists(GM.instance_find(follow, 0), "state") and GM.instance_find(follow, 0).get("state") == 3.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "fly_cap") and GM.instance_find(follow, 0).get("fly_cap") > 0.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "modo_vuelo") and GM.instance_find(follow, 0).get("modo_vuelo") == 1.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "disablegrav") and GM.instance_find(follow, 0).get("disablegrav") > 0.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "isswim") and GM.instance_find(follow, 0).get("isswim") == 1.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "helice_fly") and GM.instance_find(follow, 0).get("helice_fly") == 1.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "inclown") and GM.instance_find(follow, 0).get("inclown") == 1.0) or GM.instance_find(follow, 0).object_index == A.obj_doormario or G.powerup == Scr.cs_pballoon:
+	if (GM.variable_instance_exists(follow_inst, "state") and follow_inst.get("state") == 3.0) or (GM.variable_instance_exists(follow_inst, "fly_cap") and follow_inst.get("fly_cap") > 0.0) or (GM.variable_instance_exists(follow_inst, "modo_vuelo") and follow_inst.get("modo_vuelo") == 1.0) or (GM.variable_instance_exists(follow_inst, "disablegrav") and follow_inst.get("disablegrav") > 0.0) or (GM.variable_instance_exists(follow_inst, "isswim") and follow_inst.get("isswim") == 1.0) or (GM.variable_instance_exists(follow_inst, "helice_fly") and follow_inst.get("helice_fly") == 1.0) or (GM.variable_instance_exists(follow_inst, "inclown") and follow_inst.get("inclown") == 1.0) or follow_inst.object_index == A.obj_doormario or G.powerup == Scr.cs_pballoon:
 		real_time = 1.0
 		view_move = 0.0
-	elif GM.instance_find(follow, 0).y >= ((Scr.__view_get(self, 1, 0.0) + (Scr.__view_get(self, 3, 0.0) / 2.0)) + 8.0) and GM.instance_find(follow, 0).y < ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) + 8.0) and GM.instance_find(follow, 0).vspeed > 0.0:
+	elif follow_inst.y >= ((Scr.__view_get(self, 1, 0.0) + (Scr.__view_get(self, 3, 0.0) / 2.0)) + 8.0) and follow_inst.y < ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) + 8.0) and follow_inst.vspeed > 0.0:
 		real_time = 2.0
 		view_move = 1.0
 		for inst in GM.with_list(follow):
-			inst.set("yview", (GM.instance_find(follow, 0).y + 32.0))
-	elif GM.instance_find(follow, 0).object_index == A.obj_doormario_exit or GM.instance_find(follow, 0).object_index == A.obj_player_warp:
+			inst.set("yview", (follow_inst.y + 32.0))
+	elif follow_inst.object_index == A.obj_doormario_exit or follow_inst.object_index == A.obj_player_warp:
 		real_time = 3.0
 		view_move = 0.0
-	elif ((GM.variable_instance_exists(GM.instance_find(follow, 0), "walljump_ex") and GM.instance_find(follow, 0).get("walljump_ex") == 1.0) or (GM.variable_instance_exists(GM.instance_find(follow, 0), "doublejump") and GM.instance_find(follow, 0).get("doublejump") != 0.0)) and GM.instance_find(follow, 0).y < (Scr.__view_get(self, 1, 0.0) + 48.0):
+	elif ((GM.variable_instance_exists(follow_inst, "walljump_ex") and follow_inst.get("walljump_ex") == 1.0) or (GM.variable_instance_exists(follow_inst, "doublejump") and follow_inst.get("doublejump") != 0.0)) and follow_inst.y < (Scr.__view_get(self, 1, 0.0) + 48.0):
 		real_time = 4.0
 		view_move = 0.0
-	elif GM.instance_find(follow, 0).y >= ((Scr.__view_get(self, 1, 0.0) + (Scr.__view_get(self, 3, 0.0) / 2.0)) + 9.0) and GM.instance_find(follow, 0).y < ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) + 8.0) and GM.variable_instance_exists(GM.instance_find(follow, 0), "platform_m") and GM.instance_find(follow, 0).get("platform_m") == 1.0:
+	elif follow_inst.y >= ((Scr.__view_get(self, 1, 0.0) + (Scr.__view_get(self, 3, 0.0) / 2.0)) + 9.0) and follow_inst.y < ((GM.room_height - (Scr.__view_get(self, 3, 0.0) / 2.0)) + 8.0) and GM.variable_instance_exists(follow_inst, "platform_m") and follow_inst.get("platform_m") == 1.0:
 		real_time = 5.0
 		view_move = 0.0
 	else:

@@ -116,3 +116,13 @@ func _alarm_0() -> void:
 # from objects/obj_enemy_dead/Draw_0.gml
 func _gm_draw() -> void:
 	GM.draw_sprite_ext(sprite_index, -1.0, x, y, (scale * direct), (scale * direct_y), image_angle, GM.c_white, 1.0)
+
+
+func net_sync_scale_x() -> float:
+	if (direct is float or direct is int) and float(direct) != 0.0:
+		return scale * float(direct)
+	return scale * image_xscale
+
+
+func net_sync_scale_y() -> float:
+	return scale * direct_y

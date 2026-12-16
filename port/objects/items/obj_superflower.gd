@@ -20,8 +20,9 @@ func _step() -> void:
 
 # from objects/obj_superflower/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	if GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
+	if not _can_mp_collect(other):
 		return
+	var pushed_slot: int = _begin_mp_collect(other)
 	if G.powerup == Scr.cs_small and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_hurtsolid2, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solidphy, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null):
 		other.isduck = 1.0
 	var _o: GMObject = GM.other
@@ -50,4 +51,5 @@ func _collision_obj_mario(other: GMObject) -> void:
 	else:
 		GM.audio_stop_sound(Scr.scr_snd_powerup(self))
 		GM.audio_play_sound(Scr.scr_snd_powerup(self), 0.0, false)
+	_end_mp_collect(other, pushed_slot, true)
 	instance_destroy()

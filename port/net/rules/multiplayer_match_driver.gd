@@ -27,6 +27,7 @@ func bind_world_hooks(state: MatchRoomState, sync_auth: WorldSyncAuthority = nul
 	PlayerRegistry.tile_broken_handler = _on_tile_broken
 	PlayerRegistry.block_dispense_handler = _on_block_dispense
 	PlayerRegistry.powerup_collect_handler = _on_powerup_collect
+	PlayerRegistry.powerup_despawn_handler = _on_powerup_despawn
 	PlayerRegistry.player_grab_handler = _on_player_grab
 	PlayerRegistry.player_throw_handler = _on_player_throw
 	PlayerRegistry.player_struggle_handler = _on_player_struggle
@@ -52,6 +53,7 @@ func unbind_world_hooks() -> void:
 	PlayerRegistry.tile_broken_handler = Callable()
 	PlayerRegistry.block_dispense_handler = Callable()
 	PlayerRegistry.powerup_collect_handler = Callable()
+	PlayerRegistry.powerup_despawn_handler = Callable()
 	PlayerRegistry.player_grab_handler = Callable()
 	PlayerRegistry.player_throw_handler = Callable()
 	PlayerRegistry.player_struggle_handler = Callable()
@@ -84,12 +86,16 @@ func _on_player_stomp(attacker: PlayerBase, victim: PlayerBase) -> bool:
 	G.session.state_for_slot(victim.player_slot).keys = float(
 		match_state.ownership.key_count_for_slot(victim.player_slot)
 	)
-	if authority != null and (not (res["stolen_keys"] as Array).is_empty() or bool(res["stole_black_flag"])):
-		authority.broadcast_ownership_update(
-			attacker.player_slot,
-			match_state.ownership.key_count_for_slot(attacker.player_slot),
-			match_state.ownership.goal_qualified_slot
-		)
+	if authority != null:
+		var stomp_snd: int = int(Scr.scr_snd_stomp(attacker))
+		if stomp_snd >= 0:
+			authority.broadcast_sound_cue(stomp_snd, Vector2(victim.x, victim.y))
+		if not (res["stolen_keys"] as Array).is_empty() or bool(res["stole_black_flag"]):
+			authority.broadcast_ownership_update(
+				attacker.player_slot,
+				match_state.ownership.key_count_for_slot(attacker.player_slot),
+				match_state.ownership.goal_qualified_slot
+			)
 	return true
 
 
@@ -247,6 +253,14 @@ func _on_powerup_collect(powerup: GMObject, player: PlayerBase) -> void:
 		var ps: PlayerSessionState = match_state.get_player(player.player_slot)
 		var life_gen: int = ps.life_gen if ps != null else 0
 		match_state.blocks.record_pickup_collected(int(pickup_id), player.player_slot, life_gen)
+
+
+func _on_powerup_despawn(powerup: GMObject) -> void:
+	if match_state == null or powerup == null:
+		return
+	var pickup_id: Variant = powerup.get("net_pickup_id")
+	if pickup_id is int and int(pickup_id) > 0:
+		match_state.blocks.record_pickup_despawned(int(pickup_id), "destroyed")
 
 
 func _on_player_grab(holder: PlayerBase, target: PlayerBase, style: float) -> Dictionary:

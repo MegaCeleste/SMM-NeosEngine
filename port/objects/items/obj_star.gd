@@ -69,18 +69,29 @@ func _alarm_10() -> void:
 
 # from objects/obj_star/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	if GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
+	if not _can_mp_collect(other):
 		return
+	var pushed_slot: int = _begin_mp_collect(other)
 	var _o: GMObject = GM.other
 	GM.other = self
 	for inst in GM.with_list(GM.instance_create((x - 8.0), y, A.obj_score)):
 		inst.event_user(3)
 	GM.other = _o
-	if GM.instance_exists(A.obj_invincibility):
-		for inst in GM.with_list(A.obj_invincibility):
-			inst.alarm[0] = 600.0
+	var target_star: GMObject = null
+	if PlayerRegistry.is_multi_player_active() and other is PlayerBase:
+		var target_slot: int = (other as PlayerBase).player_slot
+		for star_inst in GM.with_list(A.obj_invincibility):
+			if int(star_inst.get("owner_slot")) == target_slot:
+				target_star = star_inst
+				break
+	elif GM.instance_exists(A.obj_invincibility):
+		target_star = GM.instance_find(A.obj_invincibility, 0)
+	if target_star != null:
+		target_star.alarm[0] = 600.0
 	else:
-		GM.instance_create(x, y, A.obj_invincibility)
+		var created_star: GMObject = GM.instance_create(x, y, A.obj_invincibility)
+		if created_star != null and other is PlayerBase:
+			created_star.set("owner_slot", (other as PlayerBase).player_slot)
 		if GM.instance_find(A.obj_levelmanager, 0).switchon == 0.0:
 			GM.audio_play_sound(Scr.scr_snd_starman(self), 99.0, true)
 		for inst in GM.with_list(A.obj_levelmanager):
@@ -90,4 +101,5 @@ func _collision_obj_mario(other: GMObject) -> void:
 		GM.audio_stop_sound(A.snd_NSMBU_get_start1)
 		GM.audio_stop_sound(A.snd_NSMBU_get_start2)
 		GM.audio_play_sound(GM.choose(A.snd_NSMBU_get_start1, A.snd_NSMBU_get_start2), 0.0, false)
+	_end_mp_collect(other, pushed_slot, true)
 	instance_destroy()

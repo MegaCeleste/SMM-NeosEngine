@@ -37,6 +37,10 @@ func clear_active_player_stack() -> void:
 	_active_slot_stack.clear()
 
 
+func has_active_slot() -> bool:
+	return not _active_slot_stack.is_empty()
+
+
 func has_active_player_override() -> bool:
 	return not _active_slot_stack.is_empty() and active_player_slot > 0
 

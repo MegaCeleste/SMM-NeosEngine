@@ -23,6 +23,7 @@ func register_block(
 		"player_cap": maxi(1, cap),
 		"total_dispensed": 0,
 		"active_pickup_id": 0,
+		"active_pickups": {},
 		"activations": [],
 		"collected_by": {},
 		"recovered_after_death": {},
@@ -40,9 +41,9 @@ func try_activate_block(
 	if not blocks.has(block_id):
 		return _reject("unregistered", false)
 	var block: Dictionary = blocks[block_id]
-	if int(block["active_pickup_id"]) != 0:
-		return _reject("active_pickup_on_field", false)
 	var kind: MultiplayerRulesConfig.ItemKind = int(block["content_kind"]) as MultiplayerRulesConfig.ItemKind
+	if _has_blocking_active_pickup(block, kind, instigator_slot, external_force):
+		return _reject("active_pickup_on_field", false)
 	var denial: Dictionary = _check_eligibility(block, kind, instigator_slot, instigator_life_gen, rules, external_force)
 	if not denial.is_empty():
 		return denial
@@ -62,8 +63,8 @@ func record_pickup_collected(pickup_id: int, collector_slot: int, collector_life
 		var block: Dictionary = blocks[block_id]
 		var collected_map: Dictionary = block["collected_by"]
 		collected_map[collector_slot] = collector_life_gen
-		if int(block["active_pickup_id"]) == pickup_id:
-			block["active_pickup_id"] = 0
+		_clear_active_pickup(block, pickup_id)
+	pickups.erase(pickup_id)
 	return {"recorded": true, "source_block": block_id, "collector_slot": collector_slot}
 
 
@@ -76,8 +77,9 @@ func record_pickup_despawned(pickup_id: int, reason: String = "despawned") -> vo
 	pickup["state"] = PickupState.DESPAWNED
 	pickup["despawn_reason"] = reason
 	var block_id: String = str(pickup["source_block"])
-	if blocks.has(block_id) and int(blocks[block_id]["active_pickup_id"]) == pickup_id:
-		blocks[block_id]["active_pickup_id"] = 0
+	if blocks.has(block_id):
+		_clear_active_pickup(blocks[block_id], pickup_id)
+	pickups.erase(pickup_id)
 
 
 func mark_pickup_held(pickup_id: int, holder_slot: int) -> void:
@@ -108,6 +110,7 @@ func reset_full_match() -> void:
 		var block: Dictionary = blocks[block_id]
 		block["total_dispensed"] = 0
 		block["active_pickup_id"] = 0
+		block["active_pickups"] = {}
 		block["activations"] = []
 		block["collected_by"] = {}
 		block["recovered_after_death"] = {}
@@ -165,6 +168,7 @@ func _dispense_from_block(
 	var tracks_active_pickup: bool = kind != MultiplayerRulesConfig.ItemKind.COIN
 	if tracks_active_pickup:
 		block["active_pickup_id"] = pickup_id
+		(block["active_pickups"] as Dictionary)[pickup_id] = slot
 	(block["activations"] as Array).append({
 		"tick": tick,
 		"instigator_slot": slot,
@@ -191,6 +195,32 @@ func _dispense_from_block(
 		"show_empty": show_empty,
 		"spawned_kind": spawned_kind,
 	}
+
+
+func _has_blocking_active_pickup(
+	block: Dictionary,
+	kind: MultiplayerRulesConfig.ItemKind,
+	instigator_slot: int,
+	external_force: bool,
+) -> bool:
+	var active_map: Dictionary = block["active_pickups"]
+	if active_map.is_empty():
+		return false
+	if not _is_per_player_powerup_kind(kind) or external_force or instigator_slot < 0:
+		return true
+	for owner_slot: Variant in active_map.values():
+		if int(owner_slot) == instigator_slot:
+			return true
+	return int(block["total_dispensed"]) >= int(block["player_cap"])
+
+
+func _clear_active_pickup(block: Dictionary, pickup_id: int) -> void:
+	var active_map: Dictionary = block["active_pickups"]
+	active_map.erase(pickup_id)
+	if active_map.is_empty():
+		block["active_pickup_id"] = 0
+	elif int(block["active_pickup_id"]) == pickup_id:
+		block["active_pickup_id"] = int(active_map.keys()[active_map.size() - 1])
 
 
 func _is_per_player_powerup_kind(kind: MultiplayerRulesConfig.ItemKind) -> bool:

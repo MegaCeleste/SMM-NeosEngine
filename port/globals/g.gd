@@ -349,11 +349,11 @@ var izquierda: float:
 	set(value): config.key_left = value
 var jugador: float:
 	get:
-		if session.has_active_player_override():
+		if session.has_active_player_override() or (PlayerRegistry.multi_player_mode and session.has_active_slot()):
 			return session.active_player.character
 		return config.character
 	set(value):
-		if session.has_active_player_override():
+		if session.has_active_player_override() or (PlayerRegistry.multi_player_mode and session.has_active_slot()):
 			session.active_player.character = value
 		else:
 			config.character = value

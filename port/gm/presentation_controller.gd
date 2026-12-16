@@ -17,8 +17,11 @@ var presentation_tick_ms: Array[float] = []
 var presentation_draw_ms: Array[float] = []
 var presentation_frame_ms: Array[float] = []
 
+var actor_tracks_overlay_enabled: bool = false
+var actor_tracks_render_tick: float = -1.0
 var _buckets: Dictionary = {}
 var _depths: Array[float] = []
+var _particle_depths: Array[float] = []
 var _depths_dirty: bool = false
 var _actor_canvas_item: RID = RID()
 var _instance_canvas_items: Array[RID] = []
@@ -249,6 +252,8 @@ func draw_frame(tick_count: int, set_event_other: Callable) -> void:
 				_camera_previous = _camera_current
 	_layer_manager.update_layers()
 	var particle_depths_changed: bool = _particles.take_depth_change()
+	if particle_depths_changed:
+		_particle_depths = _particles.depths()
 	var layer_depths_changed: bool = _layer_manager.take_depth_change()
 	if _depths_dirty or layer_depths_changed or particle_depths_changed:
 		_depths_dirty = false
@@ -256,7 +261,7 @@ func draw_frame(tick_count: int, set_event_other: Callable) -> void:
 		for ld: float in _layer_manager.depths():
 			if not _depths.has(ld):
 				_depths.append(ld)
-		for pd: float in _particles.depths():
+		for pd: float in _particle_depths:
 			if not _depths.has(pd):
 				_depths.append(pd)
 		_depths.sort()
@@ -284,48 +289,57 @@ func draw_frame(tick_count: int, set_event_other: Callable) -> void:
 	var vy1: float = vy0 + _renderer.camera.camera_get_view_height(0)
 	# The displayed camera may lag the logic camera during interpolation.
 	var cull_margin: float = 32.0 if tracked_actor != null else 0.0
-	for d: float in _depths:
+	var draw_depths: Array[float] = _depths
+	var track_buckets: Dictionary = {}
+	if actor_tracks_overlay_enabled and actor_tracks_render_tick >= 0.0:
+		track_buckets = _collect_actor_tracks_by_depth(actor_tracks_render_tick)
+		if not track_buckets.is_empty():
+			draw_depths = _depths.duplicate()
+			var added_depth: bool = false
+			for td: float in track_buckets:
+				if not draw_depths.has(td):
+					draw_depths.append(td)
+					added_depth = true
+			if added_depth:
+				draw_depths.sort()
+				draw_depths.reverse()
+	for d: float in draw_depths:
 		for l: LayerManager.GMLayer in _layer_manager.layers_at(d):
 			if tracked_actor != null:
 				_begin_interpolated_layer(l, tick_count)
 			_layer_manager.draw_layer(l)
 			if tracked_actor != null:
 				_end_interpolated_item()
-		if shadow_pass_pending and (_buckets.has(d) or _particles.depths().has(d)):
+		if shadow_pass_pending and (
+			_buckets.has(d) or track_buckets.has(d) or _particle_depths.has(d)
+		):
 			_renderer.begin_sprite_shadow_pass()
 			shadow_pass_pending = false
-		if not _buckets.has(d):
-			_draw_parts_at(d, sprite_shadows)
-			continue
-		for inst: GMObject in _buckets[d]:
+		for inst: GMObject in (_buckets.get(d, []) as Array):
 			if not inst._active or inst._destroyed or not inst.visible:
 				continue
 			var cls: GMClass = inst._cls
 			var casts_shadow: bool = sprite_shadows and inst._casts_sprite_shadow()
 			_renderer.set_sprite_shadows(casts_shadow)
 			var is_tracked_actor: bool = inst == tracked_actor
-			var camera_fixed: bool = (
-				tracked_actor != null and inst._get_presentation_mode() == GMClass.PresentationMode.VIEW_ANCHORED
-			)
-			var delta: Vector2 = Vector2(inst.xprevious - inst.x, inst.yprevious - inst.y)
-			if delta.length() >= 32.0:
-				delta = Vector2.ZERO
-			var rigid_actor: bool = (
-				tracked_actor != null
-				and cls.has_draw
-				and inst._get_presentation_mode() == GMClass.PresentationMode.RIGID_ACTOR
-			)
-			var fractional: bool = (
-				not _compatibility.eq(inst.x, _compatibility.gm_round(inst.x))
-				or not _compatibility.eq(inst.y, _compatibility.gm_round(inst.y))
-			)
-			var interpolated_instance: bool = (
-				tracked_actor != null
-				and (
-					not cls.has_draw and inst.sprite_index >= 0 and delta != Vector2.ZERO
-					or rigid_actor and (delta != Vector2.ZERO or fractional)
-				)
-			)
+			var camera_fixed: bool = false
+			var rigid_actor: bool = false
+			var interpolated_instance: bool = false
+			var delta: Vector2 = Vector2.ZERO
+			if tracked_actor != null:
+				var mode: int = inst._get_presentation_mode()
+				camera_fixed = mode == GMClass.PresentationMode.VIEW_ANCHORED
+				rigid_actor = cls.has_draw and mode == GMClass.PresentationMode.RIGID_ACTOR
+				if rigid_actor or (not cls.has_draw and inst.sprite_index >= 0):
+					delta = Vector2(inst.xprevious - inst.x, inst.yprevious - inst.y)
+					if delta.length() >= 32.0:
+						delta = Vector2.ZERO
+					interpolated_instance = delta != Vector2.ZERO
+					if rigid_actor and not interpolated_instance:
+						interpolated_instance = (
+							not _compatibility.eq(inst.x, _compatibility.gm_round(inst.x))
+							or not _compatibility.eq(inst.y, _compatibility.gm_round(inst.y))
+						)
 			if is_tracked_actor or camera_fixed or interpolated_instance:
 				var item: RID = _actor_canvas_item
 				if not is_tracked_actor:
@@ -405,6 +419,10 @@ func draw_frame(tick_count: int, set_event_other: Callable) -> void:
 				_end_interpolated_item()
 			if cls.has_draw_gui:
 				any_gui = true
+		if track_buckets.has(d):
+			for sample: Dictionary in track_buckets[d]:
+				_draw_single_actor_sample(sample, sprite_shadows)
+			_renderer.set_sprite_shadows(false)
 		_draw_parts_at(d, sprite_shadows)
 	_renderer.reset_draw_transform()
 	if any_gui:
@@ -500,10 +518,7 @@ func push_actor_sample(
 	frame: float,
 	scale: Vector2 = Vector2.ONE,
 	is_visible: bool = true,
-	tint_primary: Color = Color.WHITE,
-	tint_secondary: Color = Color.WHITE,
-	tint_strength: float = 0.0,
-	badge_color: Color = Color.TRANSPARENT
+	visual: Dictionary = {}
 ) -> void:
 	var samples: Array = _actor_tracks.get(track_id, [])
 	if not samples.is_empty() and tick <= int(samples[-1].tick):
@@ -515,11 +530,31 @@ func push_actor_sample(
 		"frame": frame,
 		"scale": scale,
 		"visible": is_visible,
-		"tint_primary": tint_primary,
-		"tint_secondary": tint_secondary,
-		"tint_strength": tint_strength,
-		"badge_color": badge_color,
+		"tint_primary": visual.get("tint_primary", Color.WHITE),
+		"tint_secondary": visual.get("tint_secondary", Color.WHITE),
+		"tint_strength": visual.get("tint_strength", 0.0),
+		"badge_color": visual.get("badge_color", Color.TRANSPARENT),
+		"depth": float(visual.get("depth", 0.0)),
+		"alpha": float(visual.get("alpha", 1.0)),
+		"angle": float(visual.get("angle", 0.0)),
+		"draw_offset": visual.get("draw_offset", Vector2.ZERO),
+		"strip_count": int(visual.get("strip_count", 1)),
+		"strip_step": float(visual.get("strip_step", 16.0)),
+		"foot_anchor": bool(visual.get("foot_anchor", false)),
+		"casts_shadow": bool(visual.get("casts_shadow", true)),
 	})
+	if samples.size() > 8:
+		samples.pop_front()
+	_actor_tracks[track_id] = samples
+
+
+func touch_actor_sample(track_id: int, tick: int) -> void:
+	var samples: Array = _actor_tracks.get(track_id, [])
+	if samples.is_empty() or tick <= int(samples[-1].tick):
+		return
+	var sample: Dictionary = (samples[-1] as Dictionary).duplicate()
+	sample["tick"] = tick
+	samples.append(sample)
 	if samples.size() > 8:
 		samples.pop_front()
 	_actor_tracks[track_id] = samples
@@ -556,12 +591,20 @@ func sample_actor_track(track_id: int, render_tick: float) -> Dictionary:
 							"position": prev_pos.lerp(curr_pos, fraction),
 							"sprite": previous.sprite if fraction < 1.0 else current.sprite,
 							"frame": previous.frame if fraction < 1.0 else current.frame,
-							"scale": prev_scale if fraction < 1.0 else curr_scale,
+							"scale": prev_scale.lerp(curr_scale, fraction),
 							"visible": previous.get("visible", true) if fraction < 1.0 else current.get("visible", true),
 							"tint_primary": current.get("tint_primary", Color.WHITE),
 							"tint_secondary": current.get("tint_secondary", Color.WHITE),
 							"tint_strength": current.get("tint_strength", 0.0),
 							"badge_color": current.get("badge_color", Color.TRANSPARENT),
+							"depth": float(current.get("depth", 0.0)),
+							"alpha": lerpf(float(previous.get("alpha", 1.0)), float(current.get("alpha", 1.0)), fraction),
+							"angle": _lerp_actor_angle(float(previous.get("angle", 0.0)), float(current.get("angle", 0.0)), fraction),
+							"draw_offset": current.get("draw_offset", Vector2.ZERO),
+							"strip_count": int(current.get("strip_count", 1)),
+							"strip_step": float(current.get("strip_step", 16.0)),
+							"foot_anchor": bool(current.get("foot_anchor", false)),
+							"casts_shadow": bool(current.get("casts_shadow", true)),
 						}
 				found = true
 				break
@@ -575,52 +618,121 @@ func sample_actor_track(track_id: int, render_tick: float) -> Dictionary:
 
 
 func present_actor_tracks(render_tick: float, camera_position: Vector2 = Vector2.INF) -> int:
+	if _renderer == null:
+		return _count_presentable_tracks(render_tick)
+	var sprite_shadows: bool = sprite_shadows_enabled()
+	_renderer.set_ordered_world(sprite_shadows)
+	_renderer.begin_world_draw()
+	if camera_position != Vector2.INF:
+		_renderer.apply_world_transform(camera_position)
+	if sprite_shadows:
+		_renderer.begin_sprite_shadow_pass()
+	var drawn: int = _draw_actor_tracks(render_tick, sprite_shadows)
+	_renderer.set_sprite_shadows(false)
+	_renderer.reset_draw_transform()
+	return drawn
+
+
+func _count_presentable_tracks(render_tick: float) -> int:
+	var track_ids: Dictionary = _collect_actor_track_ids()
+	var drawn: int = 0
+	for track_id: int in track_ids:
+		if not sample_actor_track(track_id, render_tick).is_empty():
+			drawn += 1
+	return drawn
+
+
+func _collect_actor_track_ids() -> Dictionary:
 	var track_ids: Dictionary = {}
 	for track_id: int in _actor_tracks:
 		track_ids[track_id] = true
 	for track_id: int in _actor_track_overrides:
 		track_ids[track_id] = true
-	var drawn: int = 0
-	if _renderer == null:
-		for track_id: int in track_ids:
-			if not sample_actor_track(track_id, render_tick).is_empty():
-				drawn += 1
-		return drawn
-	_renderer.set_ordered_world(false)
-	_renderer.begin_world_draw()
-	if camera_position != Vector2.INF:
-		_renderer.apply_world_transform(camera_position)
+	return track_ids
+
+
+func _lerp_actor_angle(prev_deg: float, curr_deg: float, fraction: float) -> float:
+	var diff: float = fposmod(curr_deg - prev_deg + 180.0, 360.0) - 180.0
+	if absf(diff) > 120.0:
+		return prev_deg if fraction < 1.0 else curr_deg
+	return prev_deg + diff * fraction
+
+
+func _collect_actor_tracks_by_depth(render_tick: float) -> Dictionary:
+	var buckets: Dictionary = {}
+	var track_ids: Dictionary = _collect_actor_track_ids()
 	for track_id: int in track_ids:
 		var sample: Dictionary = sample_actor_track(track_id, render_tick)
 		if sample.is_empty() or not bool(sample.get("visible", true)):
 			continue
-		var sprite: int = int(sample.get("sprite", -1))
-		if sprite < 0:
+		if int(sample.get("sprite", -1)) < 0:
 			continue
-		var pos: Vector2 = sample.position as Vector2
-		var scale: Vector2 = sample.get("scale", Vector2.ONE) as Vector2
-		var tint_strength: float = float(sample.get("tint_strength", 0.0))
-		if tint_strength > 0.001:
-			_renderer.set_palette_tint(
-				sample.get("tint_primary", Color.WHITE) as Color,
-				sample.get("tint_secondary", Color.WHITE) as Color,
-				tint_strength
+		var d: float = float(sample.get("depth", 0.0))
+		if not buckets.has(d):
+			buckets[d] = []
+		(buckets[d] as Array).append(sample)
+	return buckets
+
+
+func _draw_actor_tracks(render_tick: float, allow_shadows: bool = false) -> int:
+	if _renderer == null:
+		return _count_presentable_tracks(render_tick)
+	var track_ids: Dictionary = _collect_actor_track_ids()
+	var drawn: int = 0
+	for track_id: int in track_ids:
+		var sample: Dictionary = sample_actor_track(track_id, render_tick)
+		if _draw_single_actor_sample(sample, allow_shadows):
+			drawn += 1
+	return drawn
+
+
+func _draw_single_actor_sample(sample: Dictionary, allow_shadows: bool = false) -> bool:
+	if sample.is_empty() or not bool(sample.get("visible", true)):
+		return false
+	var sprite: int = int(sample.get("sprite", -1))
+	if sprite < 0:
+		return false
+	var draw_offset: Vector2 = sample.get("draw_offset", Vector2.ZERO) as Vector2
+	var pos: Vector2 = (sample.position as Vector2) + draw_offset
+	var scale: Vector2 = sample.get("scale", Vector2.ONE) as Vector2
+	if bool(sample.get("foot_anchor", false)) and scale.y > 0.0 and absf(scale.y - 1.0) > 0.001:
+		var foot: float = _renderer.sprite_get_bbox_bottom(sprite) + 1.0 - _renderer.sprite_get_yoffset(sprite)
+		pos.y += foot * (1.0 - scale.y)
+	var angle: float = float(sample.get("angle", 0.0))
+	var alpha: float = clampf(float(sample.get("alpha", 1.0)), 0.0, 1.0)
+	var tint_strength: float = float(sample.get("tint_strength", 0.0))
+	if tint_strength > 0.001:
+		_renderer.set_palette_tint(
+			sample.get("tint_primary", Color.WHITE) as Color,
+			sample.get("tint_secondary", Color.WHITE) as Color,
+			tint_strength
+		)
+	_renderer.set_sprite_shadows(allow_shadows and bool(sample.get("casts_shadow", true)))
+	var strip_count: int = int(sample.get("strip_count", 1))
+	if strip_count > 1:
+		var strip_step: float = float(sample.get("strip_step", 16.0))
+		for i: int in strip_count:
+			var seg_frame: float = 0.0 if i == 0 else (2.0 if i == strip_count - 1 else 1.0)
+			_renderer.draw_sprite_ext(
+				sprite, seg_frame, pos.x + float(i) * strip_step, pos.y,
+				scale.x, scale.y, angle, GMCompatibility.c_white, alpha
 			)
+	else:
 		_renderer.draw_sprite_ext(
 			sprite, float(sample.get("frame", 0.0)), pos.x, pos.y,
-			scale.x, scale.y, 0.0, GMCompatibility.c_white, 1.0
+			scale.x, scale.y, angle, GMCompatibility.c_white, alpha
 		)
-		if tint_strength > 0.001:
-			_renderer.reset_palette_tint()
-		var badge_color: Color = sample.get("badge_color", Color.TRANSPARENT) as Color
-		if badge_color.a > 0.0:
-			var bx: float = roundf(pos.x) - 5.0
-			var by: float = roundf(pos.y) - 36.0
-			_renderer.draw_solid_rect(Rect2(bx - 1.0, by - 1.0, 12.0, 6.0), Color(0.06, 0.08, 0.12, 0.9))
-			_renderer.draw_solid_rect(Rect2(bx, by, 10.0, 4.0), badge_color)
-		drawn += 1
-	_renderer.reset_draw_transform()
-	return drawn
+	_renderer.set_sprite_shadows(false)
+	if tint_strength > 0.001:
+		_renderer.reset_palette_tint()
+	var badge_color: Color = sample.get("badge_color", Color.TRANSPARENT) as Color
+	if badge_color.a > 0.0:
+		var bx: float = roundf(pos.x) - 5.0
+		var top: float = _renderer.sprite_get_bbox_top(sprite) - _renderer.sprite_get_yoffset(sprite)
+		var by: float = roundf(pos.y + top * scale.y) - 6.0
+		_renderer.draw_solid_rect(Rect2(bx - 1.0, by - 1.0, 12.0, 6.0), Color(0.06, 0.08, 0.12, 0.9))
+		_renderer.draw_solid_rect(Rect2(bx, by, 10.0, 4.0), badge_color)
+	return true
 
 
 func set_actor_track_offset(track_id: int, offset: Vector2, decay_frames: int = 5) -> void:
@@ -665,7 +777,15 @@ func set_actor_track_override(
 	tint_primary: Color = Color.WHITE,
 	tint_secondary: Color = Color.WHITE,
 	tint_strength: float = 0.0,
-	badge_color: Color = Color.TRANSPARENT
+	badge_color: Color = Color.TRANSPARENT,
+	depth: float = 0.0,
+	alpha: float = 1.0,
+	angle: float = 0.0,
+	draw_offset: Vector2 = Vector2.ZERO,
+	strip_count: int = 1,
+	strip_step: float = 16.0,
+	foot_anchor: bool = false,
+	casts_shadow: bool = true
 ) -> void:
 	_actor_track_overrides[track_id] = {
 		"position": position,
@@ -677,6 +797,14 @@ func set_actor_track_override(
 		"tint_secondary": tint_secondary,
 		"tint_strength": tint_strength,
 		"badge_color": badge_color,
+		"depth": depth,
+		"alpha": alpha,
+		"angle": angle,
+		"draw_offset": draw_offset,
+		"strip_count": strip_count,
+		"strip_step": strip_step,
+		"foot_anchor": foot_anchor,
+		"casts_shadow": casts_shadow,
 	}
 
 
@@ -691,6 +819,8 @@ func remove_actor_track(track_id: int) -> void:
 
 
 func clear_actor_tracks() -> void:
+	actor_tracks_overlay_enabled = false
+	actor_tracks_render_tick = -1.0
 	_actor_tracks.clear()
 	_actor_track_offsets.clear()
 	_actor_track_overrides.clear()

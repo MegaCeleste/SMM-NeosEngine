@@ -10,6 +10,8 @@ var _streams: Dictionary = {}  ## [sound, loop] → AudioStream
 var _players: Dictionary = {}  ## Handle to player
 var _handle_sound: Dictionary = {}  ## Handle to sound ID
 var _handle_gain: Dictionary = {}  ## Handle to linear gain
+var _handles_by_sound: Dictionary = {}  ## Sound ID to Array[int] of handles
+var _looping_handles: Dictionary = {}  ## Handle to true for looping sounds
 var _asset_gain: Dictionary = {}  ## Sound ID to linear gain override
 var _asset_pitch: Dictionary = {}
 var _next_handle: int = FIRST_HANDLE
@@ -54,11 +56,8 @@ func _stream_for(snd: int, loop: bool) -> AudioStream:
 func _handles_of(id: int) -> Array:
 	if id >= FIRST_HANDLE:
 		return [id] if _players.has(id) else []
-	var out: Array = []
-	for h: int in _handle_sound:
-		if _handle_sound[h] == id:
-			out.append(h)
-	return out
+	var handles: Array = _handles_by_sound.get(id, [])
+	return handles.duplicate()
 
 
 func _apply_volume(h: int) -> void:
@@ -73,15 +72,22 @@ func _on_player_finished(h: int) -> void:
 		var player: AudioStreamPlayer = _players[h]
 		player.stream = null
 		player.queue_free()
+		var snd: int = int(_handle_sound[h])
 		_players.erase(h)
 		_handle_sound.erase(h)
 		_handle_gain.erase(h)
+		_looping_handles.erase(h)
+		var handles: Array = _handles_by_sound.get(snd, [])
+		handles.erase(h)
+		if handles.is_empty():
+			_handles_by_sound.erase(snd)
 
 
 func audio_play_sound(snd: int, _priority: float, loop: Variant) -> int:
 	if not is_instance_valid(_audio_root) or snd < 0 or snd >= _sound_defs.size():
 		return -1
-	var st: AudioStream = _stream_for(snd, bool(loop))
+	var loops: bool = bool(loop)
+	var st: AudioStream = _stream_for(snd, loops)
 	var h: int = _next_handle
 	_next_handle += 1
 	if st == null:
@@ -93,6 +99,13 @@ func audio_play_sound(snd: int, _priority: float, loop: Variant) -> int:
 	_players[h] = p
 	_handle_sound[h] = snd
 	_handle_gain[h] = 1.0
+	if loops:
+		_looping_handles[h] = true
+	var handles: Array = _handles_by_sound.get(snd, [])
+	if handles.is_empty() and not _handles_by_sound.has(snd):
+		handles = []
+		_handles_by_sound[snd] = handles
+	handles.append(h)
 	_apply_volume(h)
 	p.finished.connect(_on_player_finished.bind(h))
 	p.play()
@@ -101,8 +114,18 @@ func audio_play_sound(snd: int, _priority: float, loop: Variant) -> int:
 
 func audio_stop_sound(id: int) -> void:
 	for h: int in _handles_of(id):
+		if not _players.has(h):
+			continue
 		var p: AudioStreamPlayer = _players[h]
 		p.stop()
+		_on_player_finished(h)
+
+
+func audio_stop_loops() -> void:
+	for h: int in _looping_handles.keys():
+		if not _players.has(h):
+			continue
+		(_players[h] as AudioStreamPlayer).stop()
 		_on_player_finished(h)
 
 
@@ -122,7 +145,10 @@ func dispose() -> void:
 
 ## Paused sounds still count as playing.
 func audio_is_playing(id: int) -> bool:
-	return not _handles_of(id).is_empty()
+	if id >= FIRST_HANDLE:
+		return _players.has(id)
+	var handles: Array = _handles_by_sound.get(id, [])
+	return not handles.is_empty()
 
 
 func audio_is_paused(id: int) -> bool:
@@ -153,10 +179,13 @@ func audio_sound_pitch(id: int, pitch: float) -> void:
 func audio_sound_gain(id: int, gain: float, _time_ms: float) -> void:
 	if id < FIRST_HANDLE:
 		_asset_gain[id] = gain
+		var handles: Array = _handles_by_sound.get(id, [])
+		for h: int in handles:
+			_apply_volume(h)
 	else:
 		_handle_gain[id] = gain
-	for h: int in _handles_of(id):
-		_apply_volume(h)
+		if _players.has(id):
+			_apply_volume(id)
 
 
 func audio_master_gain(gain: float) -> void:

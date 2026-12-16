@@ -337,7 +337,11 @@ func _on_title_pressed() -> void:
 		if from_editor:
 			HdNavigation.stop_menu_music()
 			GM.run_at_next_tick(func() -> void:
-				Scr.scr_init_globals(null)
+				var reset_owner: GMObject = GM.instance_find(A.obj_creator_jugar_editar, 0)
+				if reset_owner == null:
+					reset_owner = GM.instance_find(A.obj_persistent, 0)
+				if reset_owner != null:
+					Scr.scr_init_globals(reset_owner)
 				GM.room_goto(A.rm_title)
 			)
 		else:

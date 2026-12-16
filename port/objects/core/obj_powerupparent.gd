@@ -8,6 +8,7 @@ var progresivo: float = 0.0
 var sprite_wings: float = 0.0
 var net_pickup_id: int = 0
 var net_source_block: String = ""
+var _mp_collected: bool = false
 
 
 # from objects/obj_powerupparent/Create_0.gml
@@ -35,6 +36,13 @@ func _create() -> void:
 
 # from objects/obj_powerupparent/Destroy_0.gml
 func _destroy() -> void:
+	if (
+		not _mp_collected
+		and net_pickup_id > 0
+		and PlayerRegistry.is_multi_player_active()
+		and PlayerRegistry.powerup_despawn_handler.is_valid()
+	):
+		PlayerRegistry.powerup_despawn_handler.call(self)
 	if wings == 1.0:
 		for inst in GM.with_list(GM.instance_create((x + 17.0), (y + 8.0), A.obj_wings_dead)):
 			inst.set("direct", -1.0)
@@ -122,18 +130,44 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 		instance_destroy()
 
 
+func _can_mp_collect(other: GMObject) -> bool:
+	if PlayerRegistry.is_multi_player_active():
+		if other is PlayerBase and (other as PlayerBase)._has_active_transform():
+			return false
+		return true
+	return not (GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario))
+
+
+func _begin_mp_collect(other: GMObject) -> int:
+	if not PlayerRegistry.is_multi_player_active():
+		return -1
+	var target_slot: int = (other as PlayerBase).player_slot if other is PlayerBase else 0
+	G.session.push_active_player_slot(target_slot)
+	return target_slot
+
+
+func _notify_mp_powerup_collected(other: GMObject) -> void:
+	_mp_collected = true
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.powerup_collect_handler.is_valid() and other is PlayerBase:
+		PlayerRegistry.powerup_collect_handler.call(self, other as PlayerBase)
+
+
+func _end_mp_collect(other: GMObject, pushed_slot: int, notify_collect: bool = true) -> void:
+	if pushed_slot >= 0:
+		for inst in GM.with_list(A.obj_mario_transform2):
+			if int(inst.get("owner_slot")) == 0 and pushed_slot > 0:
+				inst.set("owner_slot", pushed_slot)
+		G.session.pop_active_player_slot()
+	if notify_collect:
+		_notify_mp_powerup_collected(other)
+
+
 # from objects/obj_powerupparent/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
 	var o = other
-	var mp_active: bool = PlayerRegistry.is_multi_player_active()
-	if mp_active:
-		if other is PlayerBase and (other as PlayerBase)._has_active_transform():
-			return
-	elif GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
+	if not _can_mp_collect(other):
 		return
-	var target_slot: int = (other as PlayerBase).player_slot if other is PlayerBase else 0
-	if mp_active:
-		G.session.push_active_player_slot(target_slot)
+	var pushed_slot: int = _begin_mp_collect(other)
 	if G.powerup == Scr.cs_small and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_hurtsolid2, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solidphy, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null):
 		if o.holding == 2.0 and (G.apariencia == Scr.SMW or G.apariencia == Scr.SMB2):
 			o.isduck = 1.0
@@ -199,13 +233,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 	else:
 		GM.audio_stop_sound(Scr.scr_snd_powerup(self))
 		GM.audio_play_sound(Scr.scr_snd_powerup(self), 0.0, false)
-	if mp_active:
-		for inst in GM.with_list(A.obj_mario_transform2):
-			if int(inst.get("owner_slot")) == 0 and target_slot > 0:
-				inst.set("owner_slot", target_slot)
-		G.session.pop_active_player_slot()
-		if PlayerRegistry.powerup_collect_handler.is_valid() and other is PlayerBase:
-			PlayerRegistry.powerup_collect_handler.call(self, other as PlayerBase)
+	_end_mp_collect(other, pushed_slot, true)
 	instance_destroy()
 
 

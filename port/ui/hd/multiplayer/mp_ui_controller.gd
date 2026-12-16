@@ -11,7 +11,9 @@ const RESULTS_SCENE_PATH: String = "res://ui/hd/multiplayer/hd_mp_results.tscn"
 
 var session: NetSessionManager
 var lan_browser: LanDiscovery
+var match_runtime: MultiplayerMatchRuntime
 var auto_poll: bool = true
+var auto_drive_runtime: bool = true
 
 var _shell: CanvasLayer
 var _owns_session: bool = false
@@ -32,6 +34,8 @@ func _physics_process(delta: float) -> void:
 		lan_browser.poll(delta)
 	if session != null and auto_poll:
 		session.poll(delta)
+		if match_runtime != null and auto_drive_runtime:
+			match_runtime.step(delta)
 	if _hud_overlay != null and is_instance_valid(_hud_overlay) and session != null:
 		if session.state == NetSessionManager.State.IN_MATCH:
 			_refresh_hud()
@@ -53,6 +57,12 @@ func attach_session(target: NetSessionManager, owned: bool = false) -> void:
 	session.match_results_received.connect(_on_match_results_received)
 	session.connection_rejected.connect(_on_connection_rejected)
 	session.session_error.connect(_on_session_error)
+	match_runtime = MultiplayerMatchRuntime.new(session, false, 30)
+	match_runtime.set_input_blocked_provider(func() -> bool:
+		return (_pause_panel != null and is_instance_valid(_pause_panel)) or (
+			_shell != null and (_shell.get("_settings") != null or _shell.get("_panel") != null)
+		)
+	)
 	_sync_for_state(session.state)
 
 
@@ -61,6 +71,14 @@ func is_match_active() -> bool:
 		NetSessionManager.State.COUNTDOWN,
 		NetSessionManager.State.IN_MATCH,
 	]
+
+
+func has_active_ui_session() -> bool:
+	return (
+		session != null
+		and session.role != NetSessionManager.Role.NONE
+		and (match_runtime == null or not match_runtime.is_headless)
+	)
 
 
 func open_lobby() -> NativePanel:
@@ -87,7 +105,7 @@ func open_room() -> NativePanel:
 	panel.connect("leave_room_requested", _on_room_leave_requested)
 	_room_panel = panel
 	if session != null:
-		panel.call("apply_lobby_snapshot", session.get_lobby_snapshot(), session.local_slot_index, session.is_authority())
+		panel.call("apply_lobby_snapshot", session.get_lobby_snapshot(), session.local_slot_index, session.is_local_room_host())
 	return panel
 
 
@@ -117,7 +135,7 @@ func open_results(results: Dictionary = {}) -> NativePanel:
 			session.last_match_results if not session.last_match_results.is_empty()
 			else session.build_match_results_summary()
 		)
-	var is_auth: bool = session != null and session.is_authority()
+	var is_auth: bool = session != null and session.is_local_room_host()
 	panel.call("set_results", data, is_auth)
 	return panel
 
@@ -160,6 +178,9 @@ func _ensure_session_owned() -> void:
 
 
 func _detach_session() -> void:
+	if match_runtime != null:
+		match_runtime.dispose()
+		match_runtime = null
 	if session == null:
 		return
 	if session.state_changed.is_connected(_on_session_state_changed):
@@ -273,12 +294,12 @@ func _on_pause_leave_match() -> void:
 
 
 func _on_results_return_room() -> void:
-	if session != null and session.is_authority():
+	if session != null and session.is_local_room_host():
 		session.return_to_lobby()
 
 
 func _on_results_rematch() -> void:
-	if session != null and session.is_authority():
+	if session != null and session.is_local_room_host():
 		session.rematch()
 
 
@@ -304,7 +325,7 @@ func _sync_for_state(new_state: NetSessionManager.State) -> void:
 				_shell.show_multiplayer_room()
 			elif session != null:
 				_room_panel.apply_lobby_snapshot(
-					session.get_lobby_snapshot(), session.local_slot_index, session.is_authority()
+					session.get_lobby_snapshot(), session.local_slot_index, session.is_local_room_host()
 				)
 		NetSessionManager.State.COUNTDOWN:
 			_shell.close_panels()
@@ -372,7 +393,7 @@ func _sync_pause_votes() -> void:
 
 func _on_lobby_updated(snapshot: Dictionary) -> void:
 	if _room_panel != null and is_instance_valid(_room_panel) and session != null:
-		_room_panel.apply_lobby_snapshot(snapshot, session.local_slot_index, session.is_authority())
+		_room_panel.apply_lobby_snapshot(snapshot, session.local_slot_index, session.is_local_room_host())
 
 
 func _on_level_transfer_progress(peer_id: int, progress: float) -> void:
@@ -398,7 +419,7 @@ func _on_match_hud_updated(_hud_state: Dictionary) -> void:
 
 func _on_match_results_received(results: Dictionary) -> void:
 	if _results_panel != null and is_instance_valid(_results_panel) and session != null:
-		_results_panel.set_results(results, session.is_authority())
+		_results_panel.set_results(results, session.is_local_room_host())
 
 
 func _on_connection_rejected(reason: String) -> void:

@@ -4,7 +4,6 @@ extends Control
 
 enum View { STANDBY, CHOICE, PLAY_MODES }
 
-const MENU_TEX: Texture2D = preload("res://ui/assets/common/btn_menu.svg")
 const BACK_TEX: Texture2D = preload("res://ui/assets/title/btn_back.svg")
 const ENDLESS_TEX: Texture2D = preload("res://ui/assets/main_menu/btn_endless.svg")
 const ENDLESS_PRESSED_TEX: Texture2D = preload("res://ui/assets/main_menu/btn_endless_pressed.svg")
@@ -17,7 +16,6 @@ const MAIN_MENU_SCENE: PackedScene = preload("res://ui/hd/screens/hd_main_menu.t
 var _view: int = View.STANDBY
 var _transitioning_editor: bool = false
 var _logo: HdLogoView
-var _menu_button: HdSvgButton
 var _start_button: HdSvgButton
 var _choice_row: HBoxContainer
 var _make_button: HdClapperboardButton
@@ -91,13 +89,6 @@ func _build_ui() -> void:
 	_logo = HdLogoView.new()
 	_logo.name = "LogoView"
 	add_child(_logo)
-
-	_menu_button = HdSvgButton.new()
-	_menu_button.name = "MenuButton"
-	_menu_button.texture_normal = MENU_TEX
-	_menu_button.custom_minimum_size = Vector2(60.0, 66.0)
-	_menu_button.pressed.connect(open_main_menu)
-	add_child(_menu_button)
 
 	_start_button = HdSvgButton.new()
 	_start_button.name = "StartButton"
@@ -219,10 +210,6 @@ func _layout_ui() -> void:
 	_logo.set_logo_scale(3.0 * s)
 	_logo.position = Vector2(canvas.position.x + (canvas.size.x - _logo.size.x) * 0.5, canvas.position.y + 82.0 * s)
 
-	var menu_size: Vector2 = Vector2(56.0, 62.0) * s
-	_menu_button.position = Vector2(canvas.end.x - menu_size.x - 18.0 * s, canvas.position.y + 16.0 * s)
-	_menu_button.size = menu_size
-
 	var start_size: Vector2 = Vector2(330.0, 42.0) * s
 	_start_button.size = start_size
 	_start_button.position = Vector2(
@@ -299,7 +286,6 @@ func _set_view(next_view: int) -> void:
 	_play_modes_box.visible = _view == View.PLAY_MODES and not _transitioning_editor
 	_back_button.visible = _view != View.STANDBY and not _transitioning_editor
 	_author_label.visible = _view == View.STANDBY and not _transitioning_editor
-	_menu_button.visible = not _transitioning_editor
 	_update_pulse()
 	if _view == View.STANDBY:
 		_start_button.grab_focus()
@@ -383,7 +369,10 @@ func _close_main_menu() -> void:
 		return
 	_main_menu.queue_free()
 	_main_menu = null
-	_menu_button.grab_focus()
+	if _view == View.STANDBY:
+		_start_button.grab_focus()
+	elif _back_button.visible:
+		_back_button.grab_focus()
 
 
 func _show_offline_notice() -> void:

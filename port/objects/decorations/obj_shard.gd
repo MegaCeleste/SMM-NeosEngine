@@ -45,3 +45,7 @@ func _alarm_0() -> void:
 # from objects/obj_shard/Draw_0.gml
 func _gm_draw() -> void:
 	GM.draw_sprite_ext(sprite_index, image_index, GM.gm_round(x), y, direct, image_yscale, image_angle, GM.c_white, 1.0)
+
+
+func net_sync_scale_x() -> float:
+	return direct if direct != 0.0 else image_xscale

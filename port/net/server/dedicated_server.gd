@@ -5,7 +5,7 @@ extends Node
 const DEFAULT_PORT: int = 7777
 const DEFAULT_MAX_PLAYERS: int = 4
 const DEFAULT_LEVEL_DIR: String = "user://levels"
-const DEFAULT_SNAPSHOT_RATE: int = 20
+const DEFAULT_SNAPSHOT_RATE: int = 30
 const DEFAULT_RULES_PROFILE: String = "smb1_versus"
 
 
@@ -25,6 +25,7 @@ class Config extends RefCounted:
 
 var config: Config = Config.new()
 var session: NetSessionManager = null
+var match_runtime: MultiplayerMatchRuntime = null
 
 var _tick_count: int = 0
 var _shutting_down: bool = false
@@ -47,7 +48,8 @@ func _ready() -> void:
 
 	DirAccess.make_dir_recursive_absolute(config.level_dir)
 	session = NetSessionManager.new()
-	session.match_started.connect(_on_match_started)
+	session.lobby_updated.connect(_on_lobby_updated)
+	match_runtime = MultiplayerMatchRuntime.new(session, true, config.snapshot_rate)
 	var err: Error = session.start_dedicated_server({
 		"port": config.port,
 		"max_players": config.max_players,
@@ -73,18 +75,26 @@ func _physics_process(delta: float) -> void:
 	if _shutting_down or session == null:
 		return
 	session.poll(delta)
-	if session.state == NetSessionManager.State.IN_MATCH and session.sync_authority != null:
-		GM.tick()
-		session.step_authority_sync(GM.tick_count)
+	if match_runtime != null:
+		match_runtime.step(delta)
 	if config.max_ticks > 0:
 		_tick_count += 1
 		if _tick_count >= config.max_ticks:
 			shutdown(0)
 
 
-func _on_match_started(_level_sha256: String) -> void:
-	if session != null and session.is_authority():
-		session.start_authority_runtime_sync(config.snapshot_rate)
+func _on_lobby_updated(_snapshot: Dictionary) -> void:
+	if session == null or session.state != NetSessionManager.State.LOBBY:
+		return
+	if not session.level_transfer.has_hosted_level():
+		return
+	var slots: Array[PeerSlot] = session.get_slots()
+	if slots.size() < 2:
+		return
+	for slot: PeerSlot in slots:
+		if not slot.connected or not slot.is_ready:
+			return
+	session.begin_level_transfer()
 
 
 func _notification(what: int) -> void:
@@ -93,6 +103,9 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	if match_runtime != null:
+		match_runtime.dispose()
+		match_runtime = null
 	if session != null:
 		session.dispose()
 		session = null
@@ -102,6 +115,9 @@ func shutdown(exit_code: int = 0) -> void:
 	if _shutting_down:
 		return
 	_shutting_down = true
+	if match_runtime != null:
+		match_runtime.dispose()
+		match_runtime = null
 	if session != null:
 		session.dispose()
 		session = null

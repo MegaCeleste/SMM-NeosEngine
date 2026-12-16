@@ -2,6 +2,7 @@ class_name PlayerBase
 extends GMObject
 
 const InputAction = PlayerInputFrame.Action
+const STOMP_SQUASH_DURATION: int = 9
 
 enum ControllerProfile { CLASSIC, NSMBU }
 
@@ -21,6 +22,7 @@ var held_player: PlayerBase = null
 var grabbed_by_player: PlayerBase = null
 var swallowed_by_yoshi: GMObject = null
 var grab_cooldown: int = 0
+var stomp_squash_ticks: int = 0
 var struggle_flips: int = 0
 var struggle_last_dir: int = 0
 
@@ -388,6 +390,8 @@ func _step() -> void:
 		return
 	if grab_cooldown > 0:
 		grab_cooldown -= 1
+	if stomp_squash_ticks > 0:
+		stomp_squash_ticks -= 1
 	if grabbed_by_player != null:
 		if not is_instance_valid(grabbed_by_player) or grabbed_by_player._destroyed:
 			grabbed_by_player = null
@@ -927,6 +931,8 @@ func _finish_nsmbu_step() -> void:
 func _step_end() -> void:
 	if transform_visual != null:
 		return
+	if PlayerRegistry.is_multi_player_active():
+		_resolve_multiplayer_player_push()
 	if _controller_profile() == ControllerProfile.NSMBU:
 		_step_end_nsmbu()
 	else:
@@ -4520,15 +4526,18 @@ func _gm_draw() -> void:
 		return
 	var draw_x: float = GM.gm_round(x) + shake
 	var draw_y: float = GM.gm_round(y) + 1.0
-	var scale_x: float = direct
-	var scale_y: float = 1.0
-	if _controller_profile() == ControllerProfile.NSMBU:
-		if stompstyle == 1.0 or (helice_fly > 0.0 and helice_fly < 5.0):
-			scale_x = 1.0
-	elif state == 3.0 and G.apariencia == Scr.SMB:
+	var base_scale: Vector2 = _presentation_scale_base()
+	var scale_x: float = base_scale.x
+	var scale_y: float = base_scale.y
+	if _controller_profile() != ControllerProfile.NSMBU and state == 3.0 and G.apariencia == Scr.SMB:
 		draw_x = x - 6.0 * direct
 		draw_y = y + 1.0
-		scale_y = image_yscale
+	var squash: Vector2 = _stomp_squash_scale()
+	if squash != Vector2.ONE:
+		scale_x *= squash.x
+		scale_y *= squash.y
+		var foot: float = GM.sprite_get_bbox_bottom(sprite_index) + 1.0 - GM.sprite_get_yoffset(sprite_index)
+		draw_y += foot * (1.0 - squash.y)
 	_last_drawn_pose.set_from_draw(
 		sprite_index, image_index, Vector2(draw_x, draw_y) - origin, Vector2(scale_x, scale_y)
 	)
@@ -4538,8 +4547,6 @@ func _gm_draw() -> void:
 	GM.draw_sprite_ext(sprite_index, image_index, draw_x, draw_y, scale_x, scale_y, 0.0, GM.c_white, image_alpha)
 	if nsmbu_tinted:
 		GM.reset_palette_tint()
-	if PlayerRegistry.is_multi_player_active():
-		NsmbuCharacterVisuals.draw_overhead_badge(draw_x, bbox_top, player_slot)
 	var star_inst: GMObject = _owned_star()
 	if star_inst != null and G.effect_star == 1.0:
 		GM.shader_set(A.sha_blendreplace)
@@ -4688,6 +4695,10 @@ func _check_multiplayer_player_stomp() -> void:
 			continue
 		if bbox_bottom <= other_p.bbox_top + 10.0:
 			if bool(PlayerRegistry.player_stomp_handler.call(self, other_p)):
+				other_p.trigger_stomp_squash()
+				var stomp_snd: int = int(Scr.scr_snd_stomp(self))
+				if stomp_snd >= 0:
+					GM.audio_play_sound(stomp_snd, 0.0, false)
 				_knockoff_player_mount(other_p)
 				bounce_after_stomp()
 				vspeed = -3.5
@@ -4725,6 +4736,124 @@ func _knockoff_player_mount(target: PlayerBase) -> void:
 			return
 
 
+func _can_push_collide_with(other_p: PlayerBase) -> bool:
+	if other_p == null or other_p == self or other_p._destroyed or not other_p._active:
+		return false
+	if not visible or not other_p.visible:
+		return false
+	if state == 3.0 or other_p.state == 3.0:
+		return false
+	if grabbed_by_player != null or other_p.grabbed_by_player != null:
+		return false
+	if swallowed_by_yoshi != null or other_p.swallowed_by_yoshi != null:
+		return false
+	if held_player == other_p or other_p.held_player == self:
+		return false
+	if _has_active_death() or other_p._has_active_death():
+		return false
+	if _has_active_transform() or other_p._has_active_transform():
+		return false
+	if invincible != 0.0 or isflashing != 0.0 or other_p.invincible != 0.0 or other_p.isflashing != 0.0:
+		return false
+	return true
+
+
+func _is_horizontal_solid_blocked(target: PlayerBase, test_x: float) -> bool:
+	var prev_x: float = target.x
+	target.x = test_x
+	target._bb_dirty = true
+	if target._bb_dirty:
+		target._bb_update()
+	var top_y: float = target.bbox_top + 4.0
+	var bot_y: float = target.bbox_bottom - 1.0
+	var blocked: bool = (
+		target.collision_rectangle(target.bbox_left, top_y, target.bbox_right, bot_y, A.obj_solid, true, false) != null
+		or target.collision_rectangle(target.bbox_left, top_y, target.bbox_right, bot_y, A.obj_physicssolid, true, false) != null
+		or target.collision_rectangle(target.bbox_left, top_y, target.bbox_right, bot_y, A.obj_bullebill_base, true, false) != null
+	)
+	target.x = prev_x
+	target._bb_dirty = true
+	return blocked
+
+
+func _try_move_horizontal_safe(target: PlayerBase, dx: float) -> float:
+	if absf(dx) <= 0.001:
+		return 0.0
+	var min_x: float = 5.0
+	var max_x: float = maxf(5.0, GM.room_width - 5.0)
+	var start_x: float = target.x
+	var remaining: float = dx
+	var step_dir: float = 1.0 if dx > 0.0 else -1.0
+	while absf(remaining) > 0.001:
+		var step: float = step_dir * minf(1.0, absf(remaining))
+		var next_x: float = clampf(target.x + step, min_x, max_x)
+		if absf(next_x - target.x) <= 0.0001 or _is_horizontal_solid_blocked(target, next_x):
+			break
+		target.x = next_x
+		target._bb_dirty = true
+		remaining -= step
+	return target.x - start_x
+
+
+func _continuous_horizontal_bounds() -> Vector2:
+	var ix: int = mask_index if mask_index >= 0 else sprite_index
+	if ix < 0 or ix >= GM.sprites.size() or image_angle != 0.0:
+		return Vector2(bbox_left, bbox_right + 1.0)
+	var spr: GMSprite = GM.sprites[ix]
+	var a: float = x + image_xscale * float(spr.bl - spr.xo)
+	var b: float = x + image_xscale * float(spr.br + 1 - spr.xo)
+	return Vector2(minf(a, b), maxf(a, b))
+
+
+func _resolve_multiplayer_player_push() -> void:
+	if _bb_dirty:
+		_bb_update()
+	for other_p: PlayerBase in PlayerRegistry.overlapping_players(bbox_left - 1.0, bbox_top, bbox_right + 1.0, bbox_bottom):
+		if not _can_push_collide_with(other_p):
+			continue
+		if _bb_dirty:
+			_bb_update()
+		if other_p._bb_dirty:
+			other_p._bb_update()
+		# Bounding boxes are integer-rounded for GMS collision compatibility;
+		# use continuous sprite extents so pushed actors move smoothly each tick.
+		var self_bounds: Vector2 = _continuous_horizontal_bounds()
+		var other_bounds: Vector2 = other_p._continuous_horizontal_bounds()
+		var overlap_x: float = minf(self_bounds.y, other_bounds.y) - maxf(self_bounds.x, other_bounds.x)
+		var overlap_y: float = minf(bbox_bottom, other_p.bbox_bottom) - maxf(bbox_top, other_p.bbox_top)
+		if overlap_x <= 0.0 or overlap_y <= 6.0:
+			continue
+		var self_cx: float = (self_bounds.x + self_bounds.y) * 0.5
+		var other_cx: float = (other_bounds.x + other_bounds.y) * 0.5
+		var push_dir: float = 1.0 if other_cx > self_cx else (-1.0 if other_cx < self_cx else (1.0 if other_p.player_slot > player_slot else -1.0))
+		var sep: float = minf(overlap_x, 4.0)
+		var actively_pushing: bool = hspeed * push_dir > 0.15 and (hspeed - other_p.hspeed) * push_dir > 0.05
+		var other_pushing_back: bool = other_p.hspeed * (-push_dir) > 0.05
+		if actively_pushing and not other_pushing_back:
+			# Direct separation only: the pusher advances into contact every tick,
+			# so moving the victim by the overlap keeps both velocities steady.
+			var moved_other: float = _try_move_horizontal_safe(other_p, push_dir * sep)
+			var rem: float = maxf(0.0, sep - absf(moved_other))
+			if rem > 0.001:
+				_try_move_horizontal_safe(self, -push_dir * rem)
+			if absf(moved_other) <= 0.001:
+				hspeed = 0.0
+		elif player_slot < other_p.player_slot:
+			var half_sep: float = sep * 0.5
+			var moved_a: float = _try_move_horizontal_safe(self, -push_dir * half_sep)
+			var moved_b: float = _try_move_horizontal_safe(other_p, push_dir * half_sep)
+			var rem_a: float = half_sep - absf(moved_a)
+			var rem_b: float = half_sep - absf(moved_b)
+			if rem_a > 0.001:
+				_try_move_horizontal_safe(other_p, push_dir * rem_a)
+			if rem_b > 0.001:
+				_try_move_horizontal_safe(self, -push_dir * rem_b)
+			if actively_pushing and other_pushing_back:
+				var avg_spd: float = (hspeed + other_p.hspeed) * 0.5
+				hspeed = avg_spd
+				other_p.hspeed = avg_spd
+
+
 func _legacy_input_key(action: PlayerInputFrame.Action) -> int:
 	match action:
 		InputAction.LEFT: return int(G.izquierda)
@@ -4757,10 +4886,41 @@ func net_sync_global() -> bool:
 	return true
 
 
+func trigger_stomp_squash() -> void:
+	stomp_squash_ticks = STOMP_SQUASH_DURATION
+
+
+func _stomp_squash_scale() -> Vector2:
+	if stomp_squash_ticks <= 0:
+		return Vector2.ONE
+	var t: float = float(STOMP_SQUASH_DURATION - stomp_squash_ticks) / float(STOMP_SQUASH_DURATION)
+	if t < 0.28:
+		var k: float = t / 0.28
+		return Vector2(lerpf(1.0, 1.09, k), lerpf(1.0, 0.82, k))
+	if t < 0.8:
+		var k: float = (t - 0.28) / 0.52
+		return Vector2(lerpf(1.09, 0.99, k), lerpf(0.82, 1.02, k))
+	var k: float = (t - 0.8) / 0.2
+	return Vector2(lerpf(0.99, 1.0, k), lerpf(1.02, 1.0, k))
+
+
+func _presentation_scale_base() -> Vector2:
+	var scale_x: float = direct
+	var scale_y: float = 1.0
+	if _controller_profile() == ControllerProfile.NSMBU:
+		if stompstyle == 1.0 or (helice_fly > 0.0 and helice_fly < 5.0):
+			scale_x = 1.0
+	elif state == 3.0 and G.apariencia == Scr.SMB:
+		scale_y = image_yscale
+	return Vector2(scale_x, scale_y)
+
+
 func net_sync_scale_x() -> float:
-	if direct != 0.0:
-		return direct * absf(image_xscale)
-	return image_xscale
+	return _presentation_scale_base().x * _stomp_squash_scale().x
+
+
+func net_sync_scale_y() -> float:
+	return _presentation_scale_base().y * _stomp_squash_scale().y
 
 
 func net_sync_extra() -> int:

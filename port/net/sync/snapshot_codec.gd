@@ -131,7 +131,7 @@ static func decode(packet: PackedByteArray, histories: Dictionary) -> Dictionary
 	var flags: int = b.get_u8()
 	if tick == 0 or base_tick >= tick or (base_tick != 0 and not histories.has(base_tick)):
 		return {}
-	var states: Dictionary = {} if base_tick == 0 else histories[base_tick].duplicate(true)
+	var states: Dictionary = {} if base_tick == 0 else histories[base_tick].duplicate(false)
 	var spawned: int = b.get_u16()
 	if spawned > MAX_ENTITIES or b.get_available_bytes() < spawned * 16 + 4:
 		return {}
@@ -151,8 +151,10 @@ static func decode(packet: PackedByteArray, histories: Dictionary) -> Dictionary
 		var mask: int = b.get_u16()
 		if not states.has(id) or mask == 0 or mask & ~ALL_FIELDS:
 			return {}
-		if not _read_fields(b, states[id], mask):
+		var entity_state: Dictionary = (states[id] as Dictionary).duplicate(false)
+		if not _read_fields(b, entity_state, mask):
 			return {}
+		states[id] = entity_state
 	if b.get_available_bytes() < 2:
 		return {}
 	var removed: int = b.get_u16()

@@ -507,6 +507,10 @@ func audio_stop_all() -> void:
 	_audio.audio_stop_all()
 
 
+func audio_stop_loops() -> void:
+	_audio.audio_stop_loops()
+
+
 func audio_is_playing(id: int) -> bool:
 	return _audio.audio_is_playing(id)
 

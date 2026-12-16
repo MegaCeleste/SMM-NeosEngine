@@ -14,6 +14,17 @@ var _is_authority: bool = false
 var _local_ready: bool = false
 var _level_files: Array[String] = []
 
+var _outer_margin: MarginContainer
+var _root_vbox: VBoxContainer
+var _top_header_bar: HBoxContainer
+var _header_icon: TextureRect
+var _cols: HBoxContainer
+var _left_col: VBoxContainer
+var _grid: GridContainer
+var _local_bar: HBoxContainer
+var _right_panel: PanelContainer
+var _right_vbox: VBoxContainer
+
 var _title_lbl: Label
 var _state_lbl: Label
 var _leave_btn: Button
@@ -39,6 +50,7 @@ func _ready() -> void:
 	super._ready()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_build_room_ui()
+	resized.connect(_apply_responsive_layout)
 	_refresh_room_locale()
 	reload_local_levels()
 	if not _snapshot.is_empty():
@@ -121,99 +133,75 @@ func _build_room_ui() -> void:
 	bg.bg_color = Color("#1d335c")
 	add_theme_stylebox_override("panel", bg)
 
-	var margin: MarginContainer = MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 22)
-	margin.add_theme_constant_override("margin_right", 22)
-	margin.add_theme_constant_override("margin_top", 16)
-	margin.add_theme_constant_override("margin_bottom", 16)
-	add_child(margin)
+	_outer_margin = MarginContainer.new()
+	_outer_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_outer_margin)
 
-	var root_vbox: VBoxContainer = VBoxContainer.new()
-	root_vbox.add_theme_constant_override("separation", 12)
-	margin.add_child(root_vbox)
+	_root_vbox = VBoxContainer.new()
+	_outer_margin.add_child(_root_vbox)
 
-	var header: HBoxContainer = HBoxContainer.new()
-	header.add_theme_constant_override("separation", 12)
-	root_vbox.add_child(header)
+	_top_header_bar = HBoxContainer.new()
+	_root_vbox.add_child(_top_header_bar)
 
-	var icon: TextureRect = TextureRect.new()
-	icon.texture = HdMpStyle.TEX_ANTENNA
-	icon.custom_minimum_size = Vector2(36.0, 36.0)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	header.add_child(icon)
+	_header_icon = TextureRect.new()
+	_header_icon.texture = HdMpStyle.TEX_ANTENNA
+	_header_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_header_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_top_header_bar.add_child(_header_icon)
 
 	_title_lbl = Label.new()
 	_title_lbl.name = "RoomTitleLabel"
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(_title_lbl)
+	_top_header_bar.add_child(_title_lbl)
 
 	_state_lbl = Label.new()
 	_state_lbl.name = "RoomStateLabel"
-	header.add_child(_state_lbl)
+	_top_header_bar.add_child(_state_lbl)
 
 	_leave_btn = Button.new()
 	_leave_btn.name = "LeaveRoomButton"
 	_leave_btn.pressed.connect(func() -> void: leave_room_requested.emit())
-	header.add_child(_leave_btn)
+	_top_header_bar.add_child(_leave_btn)
 
-	var cols: HBoxContainer = HBoxContainer.new()
-	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cols.add_theme_constant_override("separation", 14)
-	root_vbox.add_child(cols)
+	_cols = HBoxContainer.new()
+	_cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_root_vbox.add_child(_cols)
 
 	# Left: 2x2 Player slots + local profile strip
-	var left_col: VBoxContainer = VBoxContainer.new()
-	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_col.add_theme_constant_override("separation", 10)
-	cols.add_child(left_col)
+	_left_col = VBoxContainer.new()
+	_left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_left_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_cols.add_child(_left_col)
 
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	left_col.add_child(grid)
+	_grid = GridContainer.new()
+	_grid.columns = 2
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_left_col.add_child(_grid)
 
 	for i: int in 4:
-		grid.add_child(_create_slot_card(i))
+		_grid.add_child(_create_slot_card(i))
 
-	var local_bar: HBoxContainer = HBoxContainer.new()
-	local_bar.add_theme_constant_override("separation", 10)
-	left_col.add_child(local_bar)
-
-	_char_lbl = Label.new()
-	local_bar.add_child(_char_lbl)
-
-	_char_option = OptionButton.new()
-	_char_option.name = "RoomCharacterOption"
-	for i: int in 4:
-		_char_option.add_item("", i)
-	_char_option.item_selected.connect(_on_local_char_selected)
-	local_bar.add_child(_char_option)
+	_local_bar = HBoxContainer.new()
+	_left_col.add_child(_local_bar)
 
 	_ready_btn = Button.new()
 	_ready_btn.name = "ReadyButton"
 	_ready_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ready_btn.pressed.connect(_on_ready_toggled)
-	local_bar.add_child(_ready_btn)
+	_local_bar.add_child(_ready_btn)
 
 	# Right: Authority course & rules picker
-	var right_panel: PanelContainer = PanelContainer.new()
-	right_panel.custom_minimum_size = Vector2(340.0, 0.0)
-	right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_panel.add_theme_stylebox_override("panel", HdMpStyle.card_style(Color("#fffdf5"), Color("#e0a800"), 14, 2))
-	cols.add_child(right_panel)
+	_right_panel = PanelContainer.new()
+	_right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_cols.add_child(_right_panel)
 
-	var right_vbox: VBoxContainer = VBoxContainer.new()
-	right_vbox.add_theme_constant_override("separation", 8)
-	right_panel.add_child(right_vbox)
+	_right_vbox = VBoxContainer.new()
+	_right_panel.add_child(_right_vbox)
 
 	var lvl_top: HBoxContainer = HBoxContainer.new()
-	right_vbox.add_child(lvl_top)
+	lvl_top.add_theme_constant_override("separation", 10)
+	_right_vbox.add_child(lvl_top)
 	_level_header_lbl = Label.new()
 	_level_header_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lvl_top.add_child(_level_header_lbl)
@@ -225,16 +213,16 @@ func _build_room_ui() -> void:
 	_selected_level_lbl = Label.new()
 	_selected_level_lbl.name = "SelectedLevelLabel"
 	_selected_level_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	right_vbox.add_child(_selected_level_lbl)
+	_right_vbox.add_child(_selected_level_lbl)
 
 	_level_list = ItemList.new()
 	_level_list.name = "LevelList"
 	_level_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_level_list.item_selected.connect(_on_level_item_selected)
-	right_vbox.add_child(_level_list)
+	_right_vbox.add_child(_level_list)
 
 	_rules_lbl = Label.new()
-	right_vbox.add_child(_rules_lbl)
+	_right_vbox.add_child(_rules_lbl)
 	_rules_option = OptionButton.new()
 	_rules_option.name = "RulesOption"
 	_rules_option.add_item("", 0)
@@ -242,17 +230,17 @@ func _build_room_ui() -> void:
 	_rules_option.item_selected.connect(func(idx: int) -> void:
 		rules_changed.emit("online_coop" if idx == 1 else "smb1_versus")
 	)
-	right_vbox.add_child(_rules_option)
+	_right_vbox.add_child(_rules_option)
 
 	_status_lbl = Label.new()
 	_status_lbl.name = "RoomStatusLabel"
 	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	right_vbox.add_child(_status_lbl)
+	_right_vbox.add_child(_status_lbl)
 
 	_start_btn = Button.new()
 	_start_btn.name = "StartMatchButton"
 	_start_btn.pressed.connect(func() -> void: start_match_requested.emit())
-	right_vbox.add_child(_start_btn)
+	_right_vbox.add_child(_start_btn)
 
 
 func _create_slot_card(slot_index: int) -> PanelContainer:
@@ -260,19 +248,15 @@ func _create_slot_card(slot_index: int) -> PanelContainer:
 	card.name = "SlotCard%d" % slot_index
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override(
-		"panel", HdMpStyle.card_style(HdMpStyle.slot_tint(slot_index), HdMpStyle.slot_color(slot_index), 12, 2)
-	)
 	var vbox: VBoxContainer = VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 6)
+	vbox.add_theme_constant_override("separation", 8)
 	card.add_child(vbox)
 
 	var top: HBoxContainer = HBoxContainer.new()
-	top.add_theme_constant_override("separation", 8)
+	top.add_theme_constant_override("separation", 10)
 	vbox.add_child(top)
 
 	var icon: TextureRect = TextureRect.new()
-	icon.custom_minimum_size = Vector2(34.0, 34.0)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	top.add_child(icon)
@@ -287,7 +271,7 @@ func _create_slot_card(slot_index: int) -> PanelContainer:
 	top.add_child(host_badge)
 
 	var meta_row: HBoxContainer = HBoxContainer.new()
-	meta_row.add_theme_constant_override("separation", 8)
+	meta_row.add_theme_constant_override("separation", 10)
 	vbox.add_child(meta_row)
 
 	var char_lbl: Label = Label.new()
@@ -299,7 +283,6 @@ func _create_slot_card(slot_index: int) -> PanelContainer:
 
 	var ready_icon: TextureRect = TextureRect.new()
 	ready_icon.texture = HdMpStyle.TEX_READY
-	ready_icon.custom_minimum_size = Vector2(20.0, 20.0)
 	ready_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ready_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	meta_row.add_child(ready_icon)
@@ -312,14 +295,13 @@ func _create_slot_card(slot_index: int) -> PanelContainer:
 	bar.min_value = 0.0
 	bar.max_value = 100.0
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0.0, 14.0)
 	vbox.add_child(bar)
 
 	var progress_lbl: Label = Label.new()
 	vbox.add_child(progress_lbl)
 
 	_slot_cards.append({
-		"panel": card, "icon": icon, "name_lbl": name_lbl, "host_badge": host_badge,
+		"panel": card, "vbox": vbox, "icon": icon, "name_lbl": name_lbl, "host_badge": host_badge,
 		"char_lbl": char_lbl, "ping_lbl": ping_lbl, "ready_icon": ready_icon,
 		"ready_lbl": ready_lbl, "bar": bar, "progress_lbl": progress_lbl,
 	})
@@ -376,7 +358,6 @@ func _sync_local_controls(slot_map: Dictionary) -> void:
 	if _local_slot >= 0 and slot_map.has(_local_slot):
 		var mine: Dictionary = slot_map[_local_slot]
 		_local_ready = bool(mine.get("is_ready", false))
-		_char_option.selected = clampi(int(mine.get("character_id", _local_slot)), 0, 3)
 	_ready_btn.text = Locale.tr_key(&"mp.room.cancel_ready" if _local_ready else &"mp.room.toggle_ready")
 
 
@@ -406,38 +387,83 @@ func _sync_authority_controls(snapshot: Dictionary, st: int) -> void:
 func _refresh_room_locale() -> void:
 	if _title_lbl == null:
 		return
-	var font: Font = HdUiFonts.for_locale()
-	HdMpStyle.apply_font(_title_lbl, font, 24, Color.WHITE)
-	HdMpStyle.apply_font(_state_lbl, font, 15, Color("#ffd54f"))
 	_leave_btn.text = Locale.tr_key(&"mp.room.leave")
-	HdMpStyle.style_button(_leave_btn, false, font, 15)
-	_char_lbl.text = Locale.tr_key(&"mp.lobby.character")
-	HdMpStyle.apply_font(_char_lbl, font, 15, Color.WHITE)
-	_char_option.add_theme_font_override("font", font)
-	for i: int in 4:
-		_char_option.set_item_text(i, HdMpStyle.character_name(i))
-	HdMpStyle.style_button(_ready_btn, true, font, 15)
 	_level_header_lbl.text = Locale.tr_key(&"mp.room.level_section")
-	HdMpStyle.apply_font(_level_header_lbl, font, 18)
 	_level_refresh_btn.text = Locale.tr_key(&"mp.room.level_refresh")
-	HdMpStyle.style_button(_level_refresh_btn, false, font, 13)
-	HdMpStyle.apply_font(_selected_level_lbl, font, 14, Color("#5d4037"))
-	_level_list.add_theme_font_override("font", font)
 	_rules_lbl.text = Locale.tr_key(&"mp.room.rules_section")
-	HdMpStyle.apply_font(_rules_lbl, font, 15)
-	_rules_option.add_theme_font_override("font", font)
 	_rules_option.set_item_text(0, Locale.tr_key(&"mp.mode.smb1_versus"))
 	_rules_option.set_item_text(1, Locale.tr_key(&"mp.mode.online_coop"))
-	HdMpStyle.apply_font(_status_lbl, font, 13, Color("#6b4a42"))
 	_start_btn.text = Locale.tr_key(&"mp.room.start_match")
-	HdMpStyle.style_button(_start_btn, true, font, 16)
-	for card: Dictionary in _slot_cards:
-		HdMpStyle.apply_font(card["name_lbl"] as Control, font, 16)
-		HdMpStyle.apply_font(card["host_badge"] as Control, font, 12, Color("#c88400"))
-		HdMpStyle.apply_font(card["char_lbl"] as Control, font, 13, Color("#5d4037"))
-		HdMpStyle.apply_font(card["ping_lbl"] as Control, font, 13, Color("#5d4037"))
-		HdMpStyle.apply_font(card["ready_lbl"] as Control, font, 13, Color("#2e7d32"))
-		HdMpStyle.apply_font(card["progress_lbl"] as Control, font, 12, Color("#5d4037"))
+	_apply_responsive_layout()
+
+
+func _apply_responsive_layout() -> void:
+	if _outer_margin == null:
+		return
+	var s: float = HdMpStyle.ui_scale(self)
+	var font: Font = HdUiFonts.for_locale()
+	var pad_h: int = HdMpStyle.px(28.0, s)
+	var pad_v: int = HdMpStyle.px(20.0, s)
+	_outer_margin.add_theme_constant_override("margin_left", pad_h)
+	_outer_margin.add_theme_constant_override("margin_right", pad_h)
+	_outer_margin.add_theme_constant_override("margin_top", pad_v)
+	_outer_margin.add_theme_constant_override("margin_bottom", pad_v)
+	_root_vbox.add_theme_constant_override("separation", HdMpStyle.px(16.0, s))
+	_cols.add_theme_constant_override("separation", HdMpStyle.px(20.0, s))
+	_left_col.add_theme_constant_override("separation", HdMpStyle.px(14.0, s))
+	_grid.add_theme_constant_override("h_separation", HdMpStyle.px(14.0, s))
+	_grid.add_theme_constant_override("v_separation", HdMpStyle.px(14.0, s))
+	_local_bar.add_theme_constant_override("separation", HdMpStyle.px(12.0, s))
+
+	_top_header_bar.add_theme_constant_override("separation", HdMpStyle.px(14.0, s))
+	_header_icon.custom_minimum_size = Vector2.ONE * (44.0 * s)
+	HdMpStyle.apply_font(_title_lbl, font, HdMpStyle.px(30.0, s), Color.WHITE)
+	HdMpStyle.apply_font(_state_lbl, font, HdMpStyle.px(18.0, s), Color("#ffd54f"))
+	_leave_btn.custom_minimum_size.x = 128.0 * s
+	HdMpStyle.style_button(_leave_btn, false, font, HdMpStyle.px(18.0, s), 46.0 * s)
+
+	HdMpStyle.style_button(_ready_btn, true, font, HdMpStyle.px(20.0, s), 48.0 * s)
+
+	_right_panel.custom_minimum_size.x = minf(460.0 * s, maxf(320.0, size.x * 0.40))
+	_right_panel.add_theme_stylebox_override(
+		"panel",
+		HdMpStyle.card_style(Color("#fffdf5"), Color("#e0a800"), HdMpStyle.px(16.0, s), maxi(2, HdMpStyle.px(2.0, s)), 20.0 * s, 16.0 * s),
+	)
+	_right_vbox.add_theme_constant_override("separation", HdMpStyle.px(12.0, s))
+	HdMpStyle.apply_font(_level_header_lbl, font, HdMpStyle.px(22.0, s))
+	_level_refresh_btn.custom_minimum_size.x = 92.0 * s
+	HdMpStyle.style_button(_level_refresh_btn, false, font, HdMpStyle.px(16.0, s), 40.0 * s)
+	HdMpStyle.apply_font(_selected_level_lbl, font, HdMpStyle.px(17.0, s), Color("#5d4037"))
+	HdMpStyle.style_item_list(_level_list, font, HdMpStyle.px(17.0, s))
+	HdMpStyle.apply_font(_rules_lbl, font, HdMpStyle.px(18.0, s))
+	HdMpStyle.style_option_button(_rules_option, font, HdMpStyle.px(17.0, s), 44.0 * s)
+	HdMpStyle.apply_font(_status_lbl, font, HdMpStyle.px(16.0, s), Color("#6b4a42"))
+	HdMpStyle.style_button(_start_btn, true, font, HdMpStyle.px(21.0, s), 52.0 * s)
+
+	for i: int in _slot_cards.size():
+		var card: Dictionary = _slot_cards[i]
+		var panel: PanelContainer = card["panel"] as PanelContainer
+		panel.add_theme_stylebox_override(
+			"panel",
+			HdMpStyle.card_style(
+				HdMpStyle.slot_tint(i),
+				HdMpStyle.slot_color(i),
+				HdMpStyle.px(14.0, s),
+				maxi(2, HdMpStyle.px(2.0, s)),
+				18.0 * s,
+				14.0 * s,
+			),
+		)
+		(card["vbox"] as VBoxContainer).add_theme_constant_override("separation", HdMpStyle.px(8.0, s))
+		(card["icon"] as TextureRect).custom_minimum_size = Vector2.ONE * (48.0 * s)
+		(card["ready_icon"] as TextureRect).custom_minimum_size = Vector2.ONE * (26.0 * s)
+		(card["bar"] as ProgressBar).custom_minimum_size.y = 18.0 * s
+		HdMpStyle.apply_font(card["name_lbl"] as Control, font, HdMpStyle.px(21.0, s))
+		HdMpStyle.apply_font(card["host_badge"] as Control, font, HdMpStyle.px(15.0, s), Color("#c88400"))
+		HdMpStyle.apply_font(card["char_lbl"] as Control, font, HdMpStyle.px(16.0, s), Color("#5d4037"))
+		HdMpStyle.apply_font(card["ping_lbl"] as Control, font, HdMpStyle.px(16.0, s), Color("#5d4037"))
+		HdMpStyle.apply_font(card["ready_lbl"] as Control, font, HdMpStyle.px(16.0, s), Color("#2e7d32"))
+		HdMpStyle.apply_font(card["progress_lbl"] as Control, font, HdMpStyle.px(15.0, s), Color("#5d4037"))
 
 
 func _on_local_char_selected(idx: int) -> void:
@@ -453,7 +479,7 @@ func _on_local_char_selected(idx: int) -> void:
 
 func _on_ready_toggled() -> void:
 	_local_ready = not _local_ready
-	_on_local_char_selected(_char_option.selected)
+	_on_local_char_selected(0)
 
 
 func _on_level_item_selected(idx: int) -> void:

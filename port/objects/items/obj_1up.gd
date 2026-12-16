@@ -155,8 +155,9 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 
 # from objects/obj_1up/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	if GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
+	if not _can_mp_collect(other):
 		return
+	var pushed_slot: int = _begin_mp_collect(other)
 	if rotten == 1.0:
 		if GM.instance_exists(A.obj_invincibility):
 			GM.audio_play_sound(Scr.scr_snd_kick(self), 0.0, false)
@@ -166,8 +167,9 @@ func _collision_obj_mario(other: GMObject) -> void:
 				inst.event_user(9)
 			GM.other = _o
 			GM.instance_create(x, y, A.obj_smoke)
+			_end_mp_collect(other, pushed_slot, false)
 			instance_destroy()
-		elif (not GM.instance_exists(A.obj_invincibility)) and GM.instance_find(A.obj_mario, 0).invincible == 0.0:
+		elif (not GM.instance_exists(A.obj_invincibility)) and other.invincible == 0.0:
 			for inst in GM.with_list(GM.instance_create(other.x, other.y, A.obj_smoke)):
 				inst.sprite_index = A.spr_smoke_rotten
 				inst.depth = -11.0
@@ -177,7 +179,10 @@ func _collision_obj_mario(other: GMObject) -> void:
 			for inst in GM.with_list(other):
 				inst.event_user(0)
 			GM.other = _o2
+			_end_mp_collect(other, pushed_slot, false)
 			instance_destroy()
+		else:
+			_end_mp_collect(other, pushed_slot, false)
 	else:
 		match G.apariencia:
 			Scr.SMW:
@@ -194,6 +199,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 		for inst in GM.with_list(GM.instance_create(x, y, A.obj_score)):
 			inst.event_user(7)
 		GM.other = _o3
+		_end_mp_collect(other, pushed_slot, true)
 		instance_destroy()
 
 

@@ -69,8 +69,9 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 
 # from objects/obj_hen_mushroom/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	if GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
+	if not _can_mp_collect(other):
 		return
+	var pushed_slot: int = _begin_mp_collect(other)
 	if G.powerup == Scr.cs_small and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_pinchos, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_muncher, true, false) != null):
 		other.isduck = 1.0
 	var _o: GMObject = GM.other
@@ -94,4 +95,5 @@ func _collision_obj_mario(other: GMObject) -> void:
 				inst.c_powerup = 1.0
 				inst.small = 1.0
 				inst.sprite_powerup = sprite_index
+	_end_mp_collect(other, pushed_slot, true)
 	instance_destroy()

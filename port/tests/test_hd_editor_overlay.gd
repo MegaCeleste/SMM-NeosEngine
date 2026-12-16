@@ -20,6 +20,7 @@ func _ready() -> void:
 	await _test_top_bar_and_wheel()
 	await _test_playtest_clapperboard()
 	await _test_input_isolation_resize_and_locale()
+	await _test_main_menu_title_button_returns_to_title()
 
 	NativeUI.close_panels()
 	await _sync_frames()
@@ -355,6 +356,37 @@ func _test_input_isolation_resize_and_locale() -> void:
 	_check(clapper.label_text == "游玩", "Clapperboard label localizes to Chinese")
 	G.config.language = float(Locale.ENGLISH)
 	await _sync_frames()
+
+
+func _test_main_menu_title_button_returns_to_title() -> void:
+	_tick(2)
+	await _sync_frames()
+	var overlay: HdEditorOverlay = _overlay() as HdEditorOverlay
+	_check(overlay != null and GM.room == A.rm_editor, "Title button test starts in Editor")
+	if overlay == null:
+		return
+	(overlay.find_child("MenuButton", true, false) as HdSvgButton).pressed.emit()
+	await _sync_frames()
+	var menu: HdMainMenu = overlay.find_child("HdMainMenu", true, false) as HdMainMenu
+	if menu == null:
+		for child: Node in overlay.get_children():
+			if child is HdMainMenu:
+				menu = child as HdMainMenu
+				break
+	_check(menu != null, "Menu drawer opens before pressing Title button")
+	if menu == null:
+		return
+	var title_btn: HdSvgButton = menu.find_child("TitleMiniButton", true, false) as HdSvgButton
+	_check(title_btn != null, "Menu drawer exposes TitleMiniButton")
+	if title_btn != null:
+		title_btn.pressed.emit()
+	_tick(3)
+	_check(not GM.instance_exists(A.obj_curtainin), "Title entry no longer spawns the circle curtain")
+	var fade: ColorRect = NativeUI.find_child("FadeOverlay", true, false) as ColorRect
+	_check(fade != null and fade.visible and fade.color.a > 0.0, "Title entry starts a black fade overlay")
+	await _sync_frames()
+	_check(GM.room == A.rm_title, "TitleMiniButton leaves Editor and enters Title room")
+	_check(NativeUI.has_hd_room_overlay(A.rm_title), "Title room mounts HdTitleScreen after leaving Editor")
 
 
 func _overlay() -> Control:

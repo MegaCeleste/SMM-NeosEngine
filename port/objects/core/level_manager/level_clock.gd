@@ -6,6 +6,8 @@ const DeadPlayer = preload("res://objects/player/obj_deadmario.gd")
 
 
 static func count_down(level: LevelManager) -> void:
+	if PlayerRegistry.multi_player_mode:
+		return
 	if GM.instance_exists(A.obj_mario):
 		if G.timer > 0.0 and level.editor == 0.0:
 			G.timer -= 1.0
@@ -20,6 +22,8 @@ static func count_down(level: LevelManager) -> void:
 
 
 static func expire(level: LevelManager) -> void:
+	if PlayerRegistry.multi_player_mode:
+		return
 	var player: PlayerBase = GM.instance_find(A.obj_mario, 0) as PlayerBase
 	if player == null:
 		level.alarm[4] = 1.0

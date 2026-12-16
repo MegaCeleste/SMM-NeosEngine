@@ -20,8 +20,7 @@ func _create() -> void:
 		GM.aset(anim, i, 0.0)
 	cont = 0
 	scale = 1.0
-	for inst in GM.with_list(GM.instance_create((GM.camera_get_view_x(GM.view_get_camera(0)) + 192.0), (GM.camera_get_view_y(GM.view_get_camera(0)) + 108.0), A.obj_curtainin)):
-		inst.fallow = 1.0
+	NativeUI.fade_from_black()
 
 
 # from objects/obj_title_controller/Step_2.gml

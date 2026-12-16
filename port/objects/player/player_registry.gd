@@ -20,6 +20,7 @@ static var pswitch_trigger_handler: Callable = Callable()
 static var tile_broken_handler: Callable = Callable()
 static var block_dispense_handler: Callable = Callable()
 static var powerup_collect_handler: Callable = Callable()
+static var powerup_despawn_handler: Callable = Callable()
 static var player_grab_handler: Callable = Callable()
 static var player_throw_handler: Callable = Callable()
 static var player_struggle_handler: Callable = Callable()
@@ -47,6 +48,7 @@ static func reset_multiplayer_state() -> void:
 	tile_broken_handler = Callable()
 	block_dispense_handler = Callable()
 	powerup_collect_handler = Callable()
+	powerup_despawn_handler = Callable()
 	player_grab_handler = Callable()
 	player_throw_handler = Callable()
 	player_struggle_handler = Callable()
@@ -140,15 +142,35 @@ static func overlapping_players(left: float, top: float, right: float, bottom: f
 
 
 static func activation_windows_for_players(base_window: Rect2) -> Array[Rect2]:
-	var players: Array[PlayerBase] = all_active_players()
-	if players.size() <= 1:
+	var anchors: Array[Vector2] = []
+	for player: PlayerBase in all_active_players():
+		anchors.append(Vector2(player.x, player.y))
+	if not multi_player_mode and anchors.size() <= 1:
+		return [base_window]
+	for cls_id: int in [
+		A.obj_deadmario,
+		A.obj_doormario,
+		A.obj_doormario_exit,
+		A.obj_player_warp,
+		A.obj_player_goal_parent,
+		A.obj_mario_pballon,
+	]:
+		for inst: GMObject in GM.with_list(cls_id):
+			anchors.append(Vector2(inst.x, inst.y))
+	if anchors.is_empty():
 		return [base_window]
 	var windows: Array[Rect2] = [base_window]
-	var full_height_band: bool = base_window.size.y >= GM.room_height
-	for player: PlayerBase in players:
-		var wx: float = player.x - base_window.size.x * 0.5
-		var wy: float = base_window.position.y if full_height_band else (player.y - base_window.size.y * 0.5)
-		windows.append(Rect2(wx, wy, base_window.size.x, base_window.size.y))
+	var win_w: float = maxf(base_window.size.x, 768.0)
+	var win_h: float = base_window.size.y
+	var full_height_band: bool = win_h >= GM.room_height
+	var half_vw: float = CameraState.VIEW_W * 0.5
+	var half_vh: float = CameraState.VIEW_H * 0.5
+	for pos: Vector2 in anchors:
+		var cx: float = maxf(half_vw, pos.x)
+		var cy: float = maxf(half_vh, pos.y)
+		var wx: float = cx - win_w * 0.5
+		var wy: float = base_window.position.y if full_height_band else (cy - win_h * 0.5)
+		windows.append(Rect2(wx, wy, win_w, win_h))
 	return windows
 
 

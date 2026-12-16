@@ -76,6 +76,8 @@ var _draw_sprite: Callable
 
 var _part_types: Array = []
 var _part_systems: Array = []
+var _free_types: Array[int] = []
+var _free_systems: Array[int] = []
 var _part_dirty: bool = false
 
 
@@ -101,9 +103,15 @@ func _ptype(ind: float) -> GMPartType:
 
 
 func part_system_create() -> int:
-	_part_systems.append(GMPartSystem.new())
+	var idx: int
+	if _free_systems.is_empty():
+		idx = _part_systems.size()
+		_part_systems.append(GMPartSystem.new())
+	else:
+		idx = _free_systems.pop_back()
+		_part_systems[idx] = GMPartSystem.new()
 	_part_dirty = true
-	return _part_systems.size() - 1
+	return idx
 
 
 func part_system_exists(ind: float) -> bool:
@@ -111,8 +119,10 @@ func part_system_exists(ind: float) -> bool:
 
 
 func part_system_destroy(ind: float) -> void:
+	var i: int = int(ind)
 	if _psys(ind) != null:
-		_part_systems[int(ind)] = null
+		_part_systems[i] = null
+		_free_systems.append(i)
 		_part_dirty = true
 
 
@@ -161,8 +171,14 @@ func part_system_update(ind: float) -> void:
 
 
 func part_type_create() -> int:
-	_part_types.append(GMPartType.new())
-	return _part_types.size() - 1
+	var idx: int
+	if _free_types.is_empty():
+		idx = _part_types.size()
+		_part_types.append(GMPartType.new())
+	else:
+		idx = _free_types.pop_back()
+		_part_types[idx] = GMPartType.new()
+	return idx
 
 
 func part_type_exists(ind: float) -> bool:
@@ -170,8 +186,10 @@ func part_type_exists(ind: float) -> bool:
 
 
 func part_type_destroy(ind: float) -> void:
+	var i: int = int(ind)
 	if _ptype(ind) != null:
-		_part_types[int(ind)] = null
+		_part_types[i] = null
+		_free_types.append(i)
 
 
 func part_type_sprite(ind: float, spr: int, animat: Variant, stretch: Variant, rand: Variant) -> void:
@@ -415,6 +433,8 @@ func draw_at(d: float, draw_pixel: Callable) -> void:
 func reset() -> void:
 	_part_systems.clear()
 	_part_types.clear()
+	_free_systems.clear()
+	_free_types.clear()
 	_part_dirty = true
 
 

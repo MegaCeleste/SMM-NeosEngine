@@ -290,6 +290,12 @@ func _test_rect_edges() -> void:
 	ok(q.collision_rectangle(l + 1000.0, t, r + 1000.0, bt, o_box, false, false) == b, "新位置能查到")
 	# 跨很多格子的大范围查询
 	ok(q.collision_rectangle(-5000.0, -5000.0, 5000.0, 5000.0, o_box, false, false) == b, "大范围查询")
+	b.x += -17.0 - b.bbox_right
+	b.y += -1.0 - b.bbox_bottom
+	eq(q.collision_point(-16.1, -0.1, o_box, false, false), b, "Last fractional pixel in a negative cell")
+	eq(q.collision_point(-16.0, 0.0, o_box, false, false), null, "Exact adjacent cell boundary")
+	eq(q.collision_rectangle(-16.1, -0.1, 0.0, 0.0, o_box, false, false), b, "Fractional corner overlap")
+	eq(q.collision_rectangle(-16.0, 0.0, 0.0, 1.0, o_box, false, false), null, "Adjacent cells do not hit")
 
 
 func _test_query_filters() -> void:
@@ -433,6 +439,13 @@ func _test_with_list() -> void:
 	var snap: Array = GM.with_list(o_order)
 	GM.instance_destroy(b)
 	ok(TLog.lines.has("b:destroy"), "Destroy 事件立刻触发")
+	eq(GM.instance_find(o_order, 1), c, "Lookup skips destroyed instances")
+	eq(GM.instance_find(GM.all, 1), c, "Global lookup preserves creation order")
+	eq(GM.instance_find(o_order, -1), null, "Negative lookup index")
+	eq(GM.instance_find(o_order, 2), null, "Lookup past the active count")
+	GM.instance_deactivate_object(a)
+	eq(GM.instance_find(o_order, 0), c, "Lookup skips sleeping instances")
+	GM.instance_activate_object(a)
 	eq(snap.size(), 3, "已取得的快照不变")
 	eq(GM.with_list(o_order), [a, c], "销毁后 with 找不到")
 	ok(not GM.instance_exists(b), "instance_exists(已销毁实例)")

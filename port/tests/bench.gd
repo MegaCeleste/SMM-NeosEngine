@@ -15,6 +15,13 @@ func _ready() -> void:
 	var o_mv: int = GM.register_object("t_bench_mover", load("res://tests/objs/t_bench_mover.gd") as GDScript, -1, rs.index)
 	for i: int in 3000:
 		GM.instance_create(float(i % 200) * 16.0, 200.0 + float(i / 200) * 16.0, o_box)
+	# Time a common first-match lookup independently of the full tick.
+	var first_box: GMObject = GM.instance_find(o_box, 0)
+	var lookup_start: int = Time.get_ticks_usec()
+	for i: int in 1000:
+		var found: GMObject = GM.instance_find(o_box, 0)
+		assert(found != null and found == first_box)
+	print("lookup: %.3f us/call (first of 3000)" % (float(Time.get_ticks_usec() - lookup_start) / 1000.0))
 	for i: int in 200:
 		var m: GMObject = GM.instance_create(float(i) * 15.0, 184.0, o_mv)
 		m.hspeed = 1.0 + float(i % 3)

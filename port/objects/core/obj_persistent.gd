@@ -8,6 +8,7 @@ extends GMObject
 var airship: float = 0.0
 var port_y: float = 0.0
 var prev_hspeeds: float = 0.0
+var skip_next_room_fade: bool = false
 var mode: float = 0.0
 var done: float = 0.0
 var ready_v: float = 0.0  # 原名 ready（和 Node.ready 撞名）
@@ -220,6 +221,10 @@ func _create() -> void:
 
 # from objects/obj_persistent/Step_0.gml
 func _step() -> void:
+	update_controller_input()
+
+
+func update_controller_input() -> void:
 	if G.pp == 0.0:
 		if G.controller == 1.0:
 			var gp_count: int = 0
@@ -601,6 +606,16 @@ func _room_end() -> void:
 	var sx: float = GM.instance_find(A.obj_persistent, 0).s
 	G.editor.save_filename = ""
 	G.sounds_level = 0.0
+	if skip_next_room_fade:
+		skip_next_room_fade = false
+		alarm[0] = -1.0
+		alarm[1] = -1.0
+		if GM.sprite_exists(back):
+			GM.sprite_delete(back)
+		back = -1.0
+		mode = 0.0
+		done = 1.0
+		return
 	mode = 1.0
 	back = Scr.background_create_from_surface(self, GM.application_surface, 0.0, 0.0, (G.gw * sx), (G.gh * sx), false, false)
 	alarm[1] = 1.0

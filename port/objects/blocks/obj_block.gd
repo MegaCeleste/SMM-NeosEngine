@@ -7,6 +7,7 @@ var _mp_block_denied: bool = false
 var _mp_pickup_id: int = 0
 var _mp_block_id: String = ""
 var _mp_show_empty: bool = true
+var _mp_instigator_slot: int = -1
 
 
 # from objects/obj_block/Create_0.gml
@@ -81,7 +82,14 @@ func _alarm_1() -> void:
 	if sprout != -1.0:
 		var spawned_sprout: GMObject = null
 		if progresivo == 1.0:
-			if not PowerupRegistry.current().break_bricks:
+			var pushed_slot: bool = false
+			if PlayerRegistry.is_multi_player_active() and _mp_instigator_slot >= 0:
+				G.session.push_active_player_slot(_mp_instigator_slot)
+				pushed_slot = true
+			var keep_mushroom_only: bool = not PowerupRegistry.current().break_bricks
+			if pushed_slot:
+				G.session.pop_active_player_slot()
+			if keep_mushroom_only:
 				for inst in GM.with_list(GM.instance_create(x, y, A.obj_powerupsprout)):
 					inst.sprite_index = Scr.scr_constant_get_sprite(inst, 1.0)
 					inst.downwards = downwards
@@ -189,6 +197,7 @@ func _user_0() -> void:
 	_mp_block_denied = false
 	_mp_pickup_id = 0
 	_mp_show_empty = true
+	_mp_instigator_slot = GM.other.player_slot if GM.other is PlayerBase else -1
 	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.block_dispense_handler.is_valid():
 		var res: Dictionary = PlayerRegistry.block_dispense_handler.call(self, GM.other)
 		_mp_show_empty = bool(res.get("show_empty", true))

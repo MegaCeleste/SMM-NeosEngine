@@ -68,8 +68,9 @@ func _alarm_10() -> void:
 
 # from objects/obj_pballon/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	if GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
+	if not _can_mp_collect(other):
 		return
+	var pushed_slot: int = _begin_mp_collect(other)
 	if G.powerup != Scr.cs_small and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_pinchos, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_muncher, true, false) != null):
 		if other.holding == 2.0 and G.apariencia == Scr.SMW:
 			other.isduck = 1.0
@@ -82,9 +83,8 @@ func _collision_obj_mario(other: GMObject) -> void:
 		inst.event_user(3)
 	GM.other = _o
 	if G.powerup != Scr.scr_sprite_get_constant(self, sprite_index):
-		if GM.instance_find(A.obj_mario, 0).holding != 2.0:
-			for inst in GM.with_list(A.obj_mario):
-				inst.holding = 0.0
+		if other.holding != 2.0:
+			other.holding = 0.0
 		GM.instance_create(other.x, (other.y + 20.0), A.obj_mario_pballon)
 		if GM.instance_exists(A.obj_mario):
 			for inst in GM.with_list(GM.instance_create(0.0, 0.0, A.obj_mario_transform2)):
@@ -94,4 +94,5 @@ func _collision_obj_mario(other: GMObject) -> void:
 	else:
 		GM.audio_stop_sound(A.snd_powerup)
 		GM.audio_play_sound(A.snd_powerup, 0.0, false)
+	_end_mp_collect(other, pushed_slot, true)
 	instance_destroy()

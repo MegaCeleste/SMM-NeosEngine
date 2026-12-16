@@ -8,6 +8,7 @@ var wings: float = 0.0
 var swimming: float = 0.0
 var net_pickup_id: int = 0
 var net_source_block: String = ""
+var _mp_handed_off: bool = false
 
 
 # from objects/obj_powerupsprout/Create_0.gml
@@ -20,6 +21,16 @@ func _create() -> void:
 	wings = 0.0
 	swimming = 0.0
 	alarm[0] = 1.0
+
+
+func _destroy() -> void:
+	if (
+		not _mp_handed_off
+		and net_pickup_id > 0
+		and PlayerRegistry.is_multi_player_active()
+		and PlayerRegistry.powerup_despawn_handler.is_valid()
+	):
+		PlayerRegistry.powerup_despawn_handler.call(self)
 
 
 # from objects/obj_powerupsprout/Alarm_0.gml
@@ -92,6 +103,7 @@ func _alarm_1() -> void:
 			if net_pickup_id > 0:
 				inst.set("net_pickup_id", net_pickup_id)
 				inst.set("net_source_block", net_source_block)
+				_mp_handed_off = true
 		instance_destroy()
 
 
@@ -129,6 +141,7 @@ func _alarm_2() -> void:
 					if net_pickup_id > 0:
 						inst.set("net_pickup_id", net_pickup_id)
 						inst.set("net_source_block", net_source_block)
+						_mp_handed_off = true
 					inst.vspeed = (-spd)
 			instance_destroy()
 	else:
@@ -146,4 +159,8 @@ func _alarm_2() -> void:
 						inst.wings = 1.0
 					if GM.variable_instance_exists(inst, "direct"):
 						inst.direct = 1.0
+					if net_pickup_id > 0:
+						inst.set("net_pickup_id", net_pickup_id)
+						inst.set("net_source_block", net_source_block)
+						_mp_handed_off = true
 			instance_destroy()

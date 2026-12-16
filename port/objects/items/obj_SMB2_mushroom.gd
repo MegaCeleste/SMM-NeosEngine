@@ -143,8 +143,9 @@ func _collision_obj_blockparent(other: GMObject) -> void:
 
 # from objects/obj_SMB2_mushroom/Collision_obj_mario.gml
 func _collision_obj_mario(other: GMObject) -> void:
-	if GM.instance_exists(A.obj_mario_transform2) or GM.instance_exists(A.obj_frozenmario):
+	if not _can_mp_collect(other):
 		return
+	var pushed_slot: int = _begin_mp_collect(other)
 	if G.powerup != Scr.cs_small and (collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_physicssolid, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_solidphy, true, false) != null or collision_rectangle(other.bbox_left, (other.bbox_top - 16.0), other.bbox_right, other.bbox_top, A.obj_bullebill_base, true, false) != null):
 		if other.holding == 2.0 and G.apariencia == Scr.SMW:
 			other.isduck = 1.0
@@ -178,6 +179,7 @@ func _collision_obj_mario(other: GMObject) -> void:
 	else:
 		GM.audio_stop_sound(Scr.scr_snd_powerup(self))
 		GM.audio_play_sound(Scr.scr_snd_powerup(self), 0.0, false)
+	_end_mp_collect(other, pushed_slot, true)
 	instance_destroy()
 
 

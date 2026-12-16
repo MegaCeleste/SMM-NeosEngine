@@ -19,6 +19,8 @@ signal peer_forfeited(slot_index: int, reason: String)
 signal match_reconnected(slot_index: int, hydration: Dictionary)
 signal match_hud_updated(hud_state: Dictionary)
 signal match_results_received(results: Dictionary)
+signal match_restart_requested(kind: String, slot_index: int)
+signal coop_respawn_requested(slot_index: int, option: int, teammate_slot: int, result: Dictionary)
 
 enum Role {
 	NONE,
@@ -176,6 +178,7 @@ func start_listen_server(config: Dictionary = {}) -> Error:
 	_slots[0] = host_slot
 	_peer_to_slot[TransportAdapter.SERVER_PEER_ID] = 0
 	local_slot_index = 0
+	assign_system_characters(false)
 
 	_set_state(State.LOBBY)
 	_maybe_start_lan_beacon(config, false)
@@ -246,6 +249,9 @@ func select_level_document(document: Dictionary, title_fallback: String = "") ->
 
 
 func begin_level_transfer() -> Error:
+	if role == Role.CLIENT and is_local_room_host():
+		_send_control(TransportAdapter.SERVER_PEER_ID, ControlMsg.MATCH_ACTION, {"action": "host_start_match"})
+		return OK
 	if not is_authority():
 		return ERR_UNAUTHORIZED
 	if state != State.LOBBY:
@@ -255,6 +261,7 @@ func begin_level_transfer() -> Error:
 
 	_set_state(State.TRANSFERRING_LEVEL)
 	_broadcast_state_transition(State.TRANSFERRING_LEVEL)
+	assign_system_characters(true)
 
 	var remote_peers: PackedInt32Array = PackedInt32Array()
 	for slot: PeerSlot in _slots:
@@ -281,6 +288,9 @@ func start_countdown() -> Error:
 		return ERR_UNAUTHORIZED
 	if state != State.TRANSFERRING_LEVEL and state != State.LOBBY:
 		return ERR_INVALID_PARAMETER
+	if state == State.LOBBY:
+		assign_system_characters(true)
+		_broadcast_lobby_state()
 	countdown_remaining_sec = countdown_duration_sec
 	_set_state(State.COUNTDOWN)
 	_broadcast_state_transition(State.COUNTDOWN, {"countdown_sec": countdown_remaining_sec})
@@ -299,6 +309,13 @@ func finish_match(summary: Dictionary = {}) -> void:
 
 
 func set_rules_profile(profile: String, mode: String = "") -> void:
+	if role == Role.CLIENT and is_local_room_host():
+		_send_control(
+			TransportAdapter.SERVER_PEER_ID,
+			ControlMsg.MATCH_ACTION,
+			{"action": "host_set_rules", "profile": profile.left(32), "mode": mode.left(32)}
+		)
+		return
 	if not is_authority():
 		return
 	rules_profile = profile.left(32)
@@ -309,6 +326,9 @@ func set_rules_profile(profile: String, mode: String = "") -> void:
 
 
 func rematch() -> Error:
+	if role == Role.CLIENT and is_local_room_host():
+		_send_control(TransportAdapter.SERVER_PEER_ID, ControlMsg.MATCH_ACTION, {"action": "host_rematch"})
+		return OK
 	if not is_authority():
 		return ERR_UNAUTHORIZED
 	if state != State.POST_MATCH:
@@ -325,6 +345,10 @@ func request_restart_self() -> Dictionary:
 			return {}
 		var res: Dictionary = match_rules.request_individual_restart(local_slot_index)
 		sync_match_hud_state()
+		if bool(res.get("full_reset", false)):
+			match_restart_requested.emit("full", local_slot_index)
+		elif bool(res.get("restarted", false)):
+			match_restart_requested.emit("individual", local_slot_index)
 		return res
 	_send_control(TransportAdapter.SERVER_PEER_ID, ControlMsg.MATCH_ACTION, {"action": "restart_self"})
 	return {"pending": true}
@@ -343,6 +367,8 @@ func toggle_vote_restart(cast: bool = true) -> Dictionary:
 			match_rules.withdraw_restart_vote(local_slot_index)
 			res = {"triggered": false}
 		sync_match_hud_state()
+		if bool(res.get("triggered", false)):
+			match_restart_requested.emit("full", local_slot_index)
 		return res
 	var action_name: String = "vote_restart" if cast else "withdraw_vote"
 	_send_control(TransportAdapter.SERVER_PEER_ID, ControlMsg.MATCH_ACTION, {"action": action_name})
@@ -428,6 +454,9 @@ func build_match_results_summary() -> Dictionary:
 
 
 func return_to_lobby() -> void:
+	if role == Role.CLIENT and is_local_room_host():
+		_send_control(TransportAdapter.SERVER_PEER_ID, ControlMsg.MATCH_ACTION, {"action": "host_return_lobby"})
+		return
 	if not is_authority():
 		return
 	if state != State.POST_MATCH and state != State.IN_MATCH and state != State.COUNTDOWN:
@@ -442,14 +471,12 @@ func return_to_lobby() -> void:
 	_broadcast_lobby_state()
 
 
-func update_local_profile(player_name: String, character_id: int, is_ready: bool) -> void:
+func update_local_profile(player_name: String, _character_id: int, is_ready: bool) -> void:
 	var clean_name: String = player_name.left(24)
-	var clean_char: int = clampi(character_id, 0, 3)
 	if role == Role.LISTEN_SERVER and local_slot_index >= 0 and local_slot_index < _slots.size():
 		var slot: PeerSlot = _slots[local_slot_index]
 		if slot != null:
 			slot.player_name = clean_name
-			slot.character_id = clean_char
 			slot.is_ready = is_ready
 			_broadcast_lobby_state()
 	elif role == Role.CLIENT and transport.is_active():
@@ -458,10 +485,39 @@ func update_local_profile(player_name: String, character_id: int, is_ready: bool
 			ControlMsg.CLIENT_UPDATE,
 			{
 				"player_name": clean_name,
-				"character_id": clean_char,
 				"is_ready": is_ready,
 			}
 		)
+
+
+func assign_system_characters(randomize_multi: bool = true) -> void:
+	if not is_authority():
+		return
+	var connected: Array[PeerSlot] = []
+	for slot: PeerSlot in _slots:
+		if slot != null and slot.connected:
+			connected.append(slot)
+	if connected.is_empty():
+		return
+	connected.sort_custom(func(a: PeerSlot, b: PeerSlot) -> bool: return a.slot_index < b.slot_index)
+	if connected.size() == 1:
+		connected[0].character_id = 0
+		return
+	if connected.size() == 2:
+		connected[0].character_id = 0
+		connected[1].character_id = 1
+		return
+	var pool: Array[int] = [0, 1, 2, 3]
+	if randomize_multi:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.randomize()
+		for i: int in range(pool.size() - 1, 0, -1):
+			var j: int = rng.randi_range(0, i)
+			var tmp: int = pool[i]
+			pool[i] = pool[j]
+			pool[j] = tmp
+	for i: int in connected.size():
+		connected[i].character_id = pool[i % pool.size()]
 
 
 func poll(delta: float) -> void:
@@ -493,6 +549,15 @@ func poll(delta: float) -> void:
 
 func is_authority() -> bool:
 	return role == Role.DEDICATED_SERVER or role == Role.LISTEN_SERVER
+
+
+func is_local_room_host() -> bool:
+	if is_authority():
+		return true
+	if role == Role.CLIENT and local_slot_index >= 0:
+		var slot: PeerSlot = get_slot(local_slot_index)
+		return slot != null and slot.is_host
+	return false
 
 
 func get_slots() -> Array[PeerSlot]:
@@ -738,6 +803,8 @@ func forfeit_slot(slot_index: int, reason: String = "forfeited") -> void:
 		match_rules.on_player_leave_or_forfeit(slot_index, true)
 	if was_host and role == Role.DEDICATED_SERVER:
 		_promote_next_host()
+	if state == State.LOBBY:
+		assign_system_characters(false)
 	peer_left.emit(slot_index, peer_id, reason)
 	peer_forfeited.emit(slot_index, reason)
 	_update_lan_beacon()
@@ -829,6 +896,8 @@ func _handle_server_hello(peer_id: int, data: Dictionary) -> void:
 	slot.connection_warning = false
 	_slots[slot_idx] = slot
 	_peer_to_slot[peer_id] = slot_idx
+	if not is_reconnect and state == State.LOBBY:
+		assign_system_characters(false)
 
 	var ack_payload: Dictionary = {
 		"accepted": true,
@@ -900,8 +969,6 @@ func _handle_server_client_update(peer_id: int, data: Dictionary) -> void:
 		return
 	if data.has("player_name"):
 		slot.player_name = str(data["player_name"]).left(24)
-	if data.has("character_id"):
-		slot.character_id = clampi(int(data["character_id"]), 0, 3)
 	if data.has("is_ready"):
 		slot.is_ready = bool(data["is_ready"])
 	_broadcast_lobby_state()
@@ -1005,16 +1072,38 @@ func _on_server_peer_upload_progress(peer_id: int, sent_chunks: int, total_chunk
 
 
 func _handle_server_match_action(peer_id: int, data: Dictionary) -> void:
-	if match_rules == null or state != State.IN_MATCH or not _peer_to_slot.has(peer_id):
+	if not _peer_to_slot.has(peer_id):
 		return
 	var slot_idx: int = _peer_to_slot[peer_id]
+	var slot: PeerSlot = get_slot(slot_idx)
 	var action: String = str(data.get("action", ""))
+	if role == Role.DEDICATED_SERVER and slot != null and slot.is_host:
+		if action == "host_start_match":
+			begin_level_transfer()
+			return
+		elif action == "host_rematch":
+			rematch()
+			return
+		elif action == "host_return_lobby":
+			return_to_lobby()
+			return
+		elif action == "host_set_rules":
+			set_rules_profile(str(data.get("profile", "smb1_versus")), str(data.get("mode", "")))
+			return
+	if match_rules == null or state != State.IN_MATCH:
+		return
 	if action == "restart_self":
-		match_rules.request_individual_restart(slot_idx)
+		var res: Dictionary = match_rules.request_individual_restart(slot_idx)
 		sync_match_hud_state()
+		if bool(res.get("full_reset", false)):
+			match_restart_requested.emit("full", slot_idx)
+		elif bool(res.get("restarted", false)):
+			match_restart_requested.emit("individual", slot_idx)
 	elif action == "vote_restart":
-		match_rules.cast_restart_vote(slot_idx)
+		var res: Dictionary = match_rules.cast_restart_vote(slot_idx)
 		sync_match_hud_state()
+		if bool(res.get("triggered", false)):
+			match_restart_requested.emit("full", slot_idx)
 	elif action == "withdraw_vote":
 		match_rules.withdraw_restart_vote(slot_idx)
 		sync_match_hud_state()
@@ -1023,8 +1112,9 @@ func _handle_server_match_action(peer_id: int, data: Dictionary) -> void:
 			int(data.get("option", MatchRoomState.CoopRespawnOption.START)), 0, 2
 		) as MatchRoomState.CoopRespawnOption
 		var mate: int = int(data.get("teammate_slot", -1))
-		match_rules.resolve_coop_respawn(slot_idx, opt, mate)
+		var res: Dictionary = match_rules.resolve_coop_respawn(slot_idx, opt, mate)
 		sync_match_hud_state()
+		coop_respawn_requested.emit(slot_idx, int(opt), mate, res)
 
 
 func _on_client_level_ready(sha256: String, _cache_path: String, document: Dictionary, from_cache: bool) -> void:
@@ -1205,6 +1295,8 @@ func start_world_sync(input_sink: Callable = Callable(), slot_owner: Callable = 
 		_last_sync_rate = rate
 		sync_client = SyncClient.new(transport, controller)
 		sync_client.local_slot = local_slot_index
+		if sync_client.jitter_buffer != null:
+			sync_client.jitter_buffer.set_snapshot_rate(rate)
 	else:
 		return ERR_INVALID_PARAMETER
 	return OK
@@ -1250,6 +1342,7 @@ func request_coop_respawn(option: int, target_teammate_slot: int = -1) -> Dictio
 		var opt: MatchRoomState.CoopRespawnOption = clampi(option, 0, 2) as MatchRoomState.CoopRespawnOption
 		var res: Dictionary = match_rules.resolve_coop_respawn(local_slot_index, opt, target_teammate_slot)
 		sync_match_hud_state()
+		coop_respawn_requested.emit(local_slot_index, int(opt), target_teammate_slot, res)
 		return res
 	_send_control(
 		TransportAdapter.SERVER_PEER_ID,
@@ -1279,6 +1372,14 @@ func start_match_rules(config: MultiplayerRulesConfig = null, time_limit_sec: in
 		_match_driver = MatchDriver.new()
 		_match_driver.bind_world_hooks(match_rules, sync_authority)
 	return match_rules
+
+
+func rebind_match_driver() -> void:
+	if not is_authority() or match_rules == null:
+		return
+	if _match_driver == null:
+		_match_driver = MatchDriver.new()
+	_match_driver.bind_world_hooks(match_rules, sync_authority)
 
 
 func stop_match_rules() -> void:

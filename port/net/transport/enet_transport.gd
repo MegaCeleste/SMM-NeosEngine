@@ -66,8 +66,16 @@ func disconnect_all() -> void:
 func poll() -> void:
 	if _peer == null:
 		return
-	_peer.poll()
+	if _peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+		_peer.poll()
 	if _peer == null:
+		return
+	if _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
+		# Failed connections may close without a peer_disconnected signal.
+		var notify_client: bool = not _is_server and _active
+		disconnect_all()
+		if notify_client:
+			peer_disconnected.emit(SERVER_PEER_ID, DISCONNECT_TIMEOUT)
 		return
 	while _peer != null and _peer.get_available_packet_count() > 0:
 		var sender_id: int = _peer.get_packet_peer()
@@ -176,6 +184,8 @@ func _on_peer_connected(peer_id: int) -> void:
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	_connected_peers.erase(peer_id)
+	if not _is_server:
+		_active = false
 	peer_disconnected.emit(peer_id, DISCONNECT_NORMAL)
 
 

@@ -17,7 +17,7 @@ static func select_target(level: LevelManager) -> void:
 
 
 static func move_toward_subject(level: LevelManager) -> void:
-	var target: GMObject = GM.instance_find(A.obj_mario, 0)
+	var target: GMObject = PlayerRegistry.local_player(0) if PlayerRegistry.multi_player_mode else GM.instance_find(A.obj_mario, 0)
 	if target == null and level.follow != null:
 		target = GM.instance_find(level.follow, 0)
 	if target == null:

@@ -455,8 +455,20 @@ func _count_active_all() -> int:
 
 
 func instance_find(obj: int, n: int) -> GMObject:
-	var l: Array = with_list(obj)
-	return l[n] if n >= 0 and n < l.size() else null
+	if n < 0:
+		return null
+	var pool: Array = instances
+	if obj != GMCompatibility.all:
+		if obj < 0 or obj >= _pools.size() or n >= _n_active[obj]:
+			return null
+		pool = _pools[obj]
+	# Pools already follow creation order. Stop at the requested active match.
+	for inst: GMObject in pool:
+		if inst._active and not inst._destroyed:
+			if n == 0:
+				return inst
+			n -= 1
+	return null
 
 
 func with_list(obj: Variant) -> Array:
@@ -818,37 +830,16 @@ func _run_list(list: Array[GMObject], method: StringName) -> void:
 
 func _phase_remember_and_animate() -> void:
 	var c: int = _phase_begin()
+	var sprites: Array[GMSprite] = _compatibility.sprites
 	for inst: GMObject in _act:
-		if inst._destroyed or not inst._active:
-			continue
-		inst.xprevious = inst.x
-		inst.yprevious = inst.y
-		if inst.sprite_index >= 0:
-			var s: GMSprite = _compatibility.sprites[inst.sprite_index]
-			inst.image_index += inst.image_speed * s.tick_speed
-			var num: float = float(s.frames)
-			if inst.image_index >= num:
-				inst.image_index -= num
-				if inst._cls.has_animation_end and inst._cc <= c:
-					other = inst
-					if inst._has_actor_context:
-						inst._enter_actor_context()
-					inst.call(&"_animation_end")
-					if inst._has_actor_context:
-						inst._exit_actor_context()
-					other = null
-			elif inst.image_index < 0.0:
-				inst.image_index += num
-				if inst._cls.has_animation_end and inst._cc <= c:
-					other = inst
-					if inst._has_actor_context:
-						inst._enter_actor_context()
-					inst.call(&"_animation_end")
-					if inst._has_actor_context:
-						inst._exit_actor_context()
-					other = null
-		else:
-			inst.image_index += inst.image_speed
+		if inst._advance_animation(sprites) and inst._cc <= c:
+			other = inst
+			if inst._has_actor_context:
+				inst._enter_actor_context()
+			inst.call(&"_animation_end")
+			if inst._has_actor_context:
+				inst._exit_actor_context()
+			other = null
 		if _pending_room >= 0:
 			return
 
@@ -1167,6 +1158,8 @@ func _switch_room(r: int) -> void:
 				if inst._cls.has_cleanup:
 					inst.call(&"_cleanup")
 				_mark_dead(inst)
+		# GMS room changes do not call Destroy; release looping audio handles owned by the old room.
+		GM.audio_stop_loops()
 		_sweep()
 	room = r
 	var def: Dictionary = _compatibility.room_defs[r]

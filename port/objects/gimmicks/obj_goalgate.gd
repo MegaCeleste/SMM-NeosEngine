@@ -34,7 +34,16 @@ func _step() -> void:
 	if GM.instance_exists(A.obj_ground3):
 		x = GM.instance_find(A.obj_ground3, 0).x
 		y = (GM.instance_find(A.obj_ground3, 0).y - 137.0)
-	if GM.instance_exists(A.obj_mario):
+	if PlayerRegistry.is_multi_player_active() and PlayerRegistry.goal_touch_handler.is_valid():
+		for p: PlayerBase in PlayerRegistry.all_active_players():
+			if p.x >= (x + 16.0) and p.x <= (x + 32.0) and (p.y + 16.0) >= y and p.y <= (y + 137.0):
+				var allowed: bool = bool(
+					PlayerRegistry.goal_touch_handler.call(p, int(MultiplayerRulesConfig.EndPiece.GOAL_TAPE_SMW))
+				)
+				if allowed:
+					GM.audio_play_sound(A.bgm_smwclear, 0.0, false)
+					p.instance_destroy()
+	elif GM.instance_exists(A.obj_mario):
 		var _m: GMObject = GM.instance_find(A.obj_mario, 0)  # PORT: obj_mario.x 等（第一个实例），外层已判断存在
 		if _m.x >= (x + 16.0) and _m.x <= (x + 32.0) and (_m.y + 16.0) >= y and _m.y <= (y + 137.0) and (G.condiciones == 0.0 or (G.condiciones == 1.0 and G.condiciones_clear == 1.0)):
 			if GM.instance_exists(A.obj_goalgate_tape):

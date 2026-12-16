@@ -317,3 +317,18 @@ func _gm_draw() -> void:
 			GM.draw_sprite(int(sprite_wings), wings_anim, (x + 8.0), y)
 	if paracaidas == 1.0:
 		GM.draw_sprite_ext(A.spr_paracaidas, G.apariencia, (x + 8.0), y, 1.0, 1.0, image_angle, GM.c_white, 1.0)
+
+
+func net_sync_frame() -> float:
+	if image_speed == 0.0:
+		return image_index
+	if GM.instance_exists(A.obj_levelmanager):
+		var lm: LevelManager = GM.instance_find(A.obj_levelmanager, 0) as LevelManager
+		if lm != null:
+			if GM.sprite_exists(sprite_index):
+				var count: int = GM.sprites[sprite_index].frames
+				if count <= 1:
+					return 0.0
+				return floorf(fposmod(lm.banim, float(count)))
+			return lm.banim
+	return image_index
