@@ -20,6 +20,7 @@ Read the relevant specification before modifying code:
 - [docs/content-authoring.md](docs/content-authoring.md) — How to add new enemies, blocks, items, and gimmicks cleanly (both post-P3 `EntityRegistry` and transitional Pre-P3 guardrails).
 - [docs/testing-and-ci.md](docs/testing-and-ci.md) — 4-tier test pyramid, unified runner blueprint, behavioral test priorities, shutdown leak remediation, and GitHub Actions CI gates.
 - [docs/multiplayer/overview-and-roadmap.md](docs/multiplayer/overview-and-roadmap.md) — Dual-role authoritative multiplayer overview, `M0`–`M6` phased implementation roadmap, and index to protocol, gameplay state model, and UI/testing specifications.
+- [docs/course-world-plan.md](docs/course-world-plan.md) — Phased Course World implementation plan (`CW-0`–`CW-3` + future `CW-4`–`CW-6`), self-hosted HTTP/SQLite backend contract, offline featured fallback, and per-session handoff prompts.
 - [docs/port-plan.md](docs/port-plan.md) — **Archived** historical GMS → Godot porting plan and batch log (retained in Chinese for historical reference; superseded for ongoing development by the documents above).
 
 ## 3. Model & Session Handoff Guidance
