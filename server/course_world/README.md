@@ -43,7 +43,17 @@ python3 server/course_world/app.py --host 127.0.0.1 --port 8765 --read-only
 
 ## VPS Deployment Notes
 
-### 1. `systemd` Service (`/etc/systemd/system/smmne-course-world.service`)
+### Quick One-Line Deploy (Ubuntu with `systemd`)
+
+Run the idempotent deployment script on your Ubuntu server:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/MegaCeleste/SMM-NeosEngine/master/server/course_world/deploy_ubuntu.sh | sudo bash
+```
+
+Optional environment overrides: `REPO_URL`, `INSTALL_DIR` (`/opt/smmne`), `DB_PATH` (`/var/lib/smmne/course_world.db`), `HOST` (`0.0.0.0`), `PORT` (`8765`), and `READ_ONLY` (`0` or `1`). Re-running the command pulls the latest `master` and restarts `smmne-course-world`.
+
+### 1. Manual `systemd` Service (`/etc/systemd/system/smmne-course-world.service`)
 
 ```ini
 [Unit]

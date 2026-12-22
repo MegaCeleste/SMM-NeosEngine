@@ -1,6 +1,6 @@
 # SMMNE Course World Implementation Plan (`CW-0`–`CW-4`)
 
-> **Status**: Active (`CW-0`–`CW-3` Completed; `CW-4` Active Next Phase)
+> **Status**: Active (`CW-0`–`CW-4` Completed; `CW-5`–`CW-6` Future)
 > **Engine**: Godot 4.7.2 (`gl_compatibility` renderer, 60 Hz deterministic `RuntimeLoop`)
 > **Platforms**: Windows Desktop + Android Mobile (First-Class Cross-Play)
 > **Related**: [architecture.md](architecture.md) | [hd-ui-plan.md](hd-ui-plan.md) | [level-format.md](level-format.md) | [testing-and-ci.md](testing-and-ci.md) | [multiplayer/overview-and-roadmap.md](multiplayer/overview-and-roadmap.md)
@@ -110,7 +110,7 @@ flowchart LR
 | **CW-1** | Download Store, Restart-Safe Play & Config Persistence | **Completed** | `CourseWorldStore`, `FeaturedCourseCatalog`, `course_world_url` persistence, restart-safe `obj_load_guardabot` | `CW-0` | `test_settings`, `test_level_codec`, `test_main` |
 | **CW-2** | Async Godot Client, Direct Entry & Play/Download Flow | **Completed** | `HttpCourseWorldService`, Intro globe direct entry, server settings modal, async browse/ID/download/play, 5-locale keys | `CW-0` + `CW-1` | `test_localization`, `test_hd_title_menu`, `test_hd_course_world`, `test_course_world_http` |
 | **CW-3** | Coursebot Downloaded Tab & Tier-1 CI Gate | **Completed** | Working Coursebot `DownloadedTab` + `test_course_world_http` registered in Tier 1 + Android pack export | `CW-1` + `CW-2` | `test_hd_coursebot`, `test_native_ui`, Tier 1, Android `.pck` |
-| **CW-4** | Coursebot Upload & Clear Check | **Active Next** | Clear-check hash verification, Coursebot `UploadButton` + `HdCoursebotUploadModal`, `POST /api/v1/courses` client upload | `CW-3` | `test_localization`, `test_hd_coursebot`, `test_course_world_http`, `test_course_world_upload` |
+| **CW-4** | Coursebot Upload & Clear Check | **Completed** | Clear-check hash verification, Coursebot `UploadButton` + `HdCoursebotUploadModal`, `POST /api/v1/courses` client upload | `CW-3` | `test_localization`, `test_hd_coursebot`, `test_course_world_http`, `test_course_world_upload` |
 | **CW-5** *(Future)* | Course World Network Play Integration | Planned | Connect Course World Multiplayer tab & course detail MP button to `port/net/` rooms | `CW-3` | Multi-peer lobby test |
 | **CW-6** *(Future)* | Endless Challenge, Leaderboards & Ratings | Planned | Endless run loop, Maker leaderboards, Like/Boo ratings, clear-rate reporting | `CW-3` | Endless + leaderboard tests |
 
@@ -254,7 +254,7 @@ flowchart LR
   - **[MODIFY]** `port/objects/player/obj_player_goal_parent.gd`
   - **[MODIFY]** `port/ui/hd/course_world/course_world_service.gd`
   - **[MODIFY]** `port/ui/hd/course_world/http_course_world_service.gd`
-  - **[NEW]** `port/ui/hd/coursebot/hd_coursebot_upload_modal.gd` (`HdCoursebotUploadModal`)
+  - **[NEW]** `port/ui/hd/components/hd_coursebot_upload_modal.gd` (`HdCoursebotUploadModal`)
   - **[MODIFY]** `port/ui/native_level_browser.gd`
   - **[MODIFY]** `port/ui/native_ui_shell.gd`
   - **[MODIFY]** `port/localization/{en,zh_CN,es,it,pt}.json`
@@ -270,7 +270,7 @@ flowchart LR
   3. Extend `CourseWorldService` with `upload_course_async(host: Node, document: Dictionary, metadata: Dictionary = {}) -> ServiceResult` (default base implementation returns `backend_pending`).
   4. Implement `POST /api/v1/courses` in `HttpCourseWorldService` using the short-lived `HTTPRequest` lifecycle pattern (`timeout = 5.0`, cleanup on completion/timeout/`_exit_tree()`), mapping `201` (success + returned `CourseSummary`), `400` (validation error), `403` (server read-only), `409` (duplicate ID), `413` (payload too large), and network timeout cleanly with zero ObjectDB leaks.
   5. Add `UploadButton` in `NativeLevelBrowser` detail view: visible and enabled only on `LocalTab` for non-legacy `.smmne.json` courses; hidden/disabled in `DownloadedTab` and for `.swe` files.
-  6. Add `HdCoursebotUploadModal` (`port/ui/hd/coursebot/hd_coursebot_upload_modal.gd`) supporting title, author (defaulting to local profile nickname), description, difficulty, tag selection, clear-check trigger/status badge, submit button, and displaying the returned `XXX-XXX-XXX` Course ID (also persisted locally into `meta.course_world_id`).
+  6. Add `HdCoursebotUploadModal` (`port/ui/hd/components/hd_coursebot_upload_modal.gd`) supporting title, author (defaulting to local profile nickname), description, difficulty, tag selection, clear-check trigger/status badge, submit button, and displaying the returned `XXX-XXX-XXX` Course ID (also persisted locally into `meta.course_world_id`).
   7. Add all new localization keys to all 5 JSON catalogs (`en`, `zh_CN`, `es`, `it`, `pt`).
   8. Add `port/tests/test_course_world_upload.{gd,tscn}` covering clear-check hash invalidation on edit, clear-check completion persistence, live loopback HTTP `POST /api/v1/courses` upload (`201`, `403` read-only, `413` oversized), and zero ObjectDB leaks; register it in `tools/run_tests.py` Tier 1.
 - **Acceptance Gates**:
@@ -303,5 +303,5 @@ Use these self-contained prompts to execute each phase in a dedicated fresh sess
   > *"Follow `docs/course-world-plan.md` to implement Phase `CW-2` (Async Godot HTTP Client, Direct Entry & Course World Play/Download Flow): add `HttpCourseWorldService`, wire `HdIntroScreen` `GlobeButton` direct entry, add server status/config modal and async browse/ID/download/play to `HdCourseWorld` & `HdCourseWorldViews`, update all 5 localization catalogs, and add `test_course_world_http`. Verify with `test_localization`, `test_hd_title_menu`, `test_hd_course_world`, and `test_course_world_http`."*
 - **Phase `CW-3`** *(Completed)*:
   > *"Follow `docs/course-world-plan.md` to implement Phase `CW-3` (Coursebot Downloaded Courses Tab & Tier-1 CI Registration): enable `LocalTab` / `DownloadedTab` switching in `NativeLevelBrowser`, wire downloaded-directory play in `NativeUIShell`, register `test_course_world_http` in `tools/run_tests.py` Tier 1, and verify with `test_hd_coursebot`, `test_native_ui`, `test_hd_course_world`, `test_course_world_http`, and Android `.pck` export."*
-- **Phase `CW-4`** *(Next)*:
+- **Phase `CW-4`** *(Completed)*:
   > *"Follow `docs/course-world-plan.md` to implement Phase `CW-4` (Coursebot Upload & Clear Check): add `CourseClearCheck` (`port/levels/course_clear_check.gd`) using canonical playable-content SHA-256 verification, wire single-player goal completion in `obj_player_goal_parent.gd`, add `upload_course_async` (`POST /api/v1/courses`) to `CourseWorldService` / `HttpCourseWorldService`, add Coursebot `UploadButton` and `HdCoursebotUploadModal`, update all 5 localization catalogs, and add `test_course_world_upload` (registered in `tools/run_tests.py` Tier 1). Verify with `test_localization`, `test_hd_coursebot`, `test_course_world_http`, and `test_course_world_upload`."*
