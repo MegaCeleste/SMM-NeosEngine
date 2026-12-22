@@ -29,6 +29,9 @@ var _inspection_press_position: Vector2
 var _pending_course_world_section: String = ""
 var _return_to_course_world_section: String = ""
 var _entered_course_world_play: bool = false
+var _clear_check_filename: String = ""
+var _entered_clear_check_play: bool = false
+var _pending_upload_filename: String = ""
 
 @onready var hd_ui: HdUiRoot = $HdUiRoot
 
@@ -125,10 +128,49 @@ func show_library() -> bool:
 	var panel: NativeLevelBrowser = BROWSER.instantiate() as NativeLevelBrowser
 	panel.dismissed.connect(_close_library)
 	panel.open_level.connect(_load_level)
+	panel.clear_check_requested.connect(start_clear_check_play)
 	panel.settings_requested.connect(show_settings)
 	_panel = panel
 	_mount(panel)
+	if not _pending_upload_filename.is_empty():
+		var target_file: String = _pending_upload_filename
+		_pending_upload_filename = ""
+		panel.open_upload_for_file(target_file)
 	return true
+
+
+func start_clear_check_play(filename: String) -> bool:
+	if filename.is_empty() or not filename.to_lower().ends_with(".json"):
+		return false
+	LOAD_GUARDABOT.clear_active_play()
+	_return_to_course_world_section = ""
+	_entered_course_world_play = false
+	_clear_check_filename = filename
+	_entered_clear_check_play = false
+	_pending_upload_filename = ""
+	G.checkpoint = -4.0
+	G.checkpointroom = -4.0
+	close_panels()
+	G.editor.opened_from_editor = 0.0
+	G.editor.guardabot_filename = filename
+	G.session.guardabot_level = 1.0
+	G.editor.guardabot_play_mode = 0.0
+	GM.room_goto(A.rm_guardabot_play)
+	return true
+
+
+func on_local_course_cleared() -> void:
+	if _clear_check_filename.is_empty() or GM.room != A.rm_guardabot_play:
+		return
+	var err_msg: String = CourseClearCheck.mark_file_cleared(
+		GM._fix_path(G.editor.levels_directory), _clear_check_filename
+	)
+	if err_msg.is_empty():
+		_pending_upload_filename = _clear_check_filename
+	else:
+		push_warning("Clear check save failed: %s" % err_msg)
+	_clear_check_filename = ""
+	_entered_clear_check_play = false
 
 
 func open_course_world_from_intro(section: String = "hub") -> void:
@@ -318,6 +360,8 @@ func _load_level(filename: String, editing: bool, directory: String = "") -> voi
 	LOAD_GUARDABOT.clear_active_play()
 	_return_to_course_world_section = ""
 	_entered_course_world_play = false
+	_clear_check_filename = ""
+	_entered_clear_check_play = false
 	if editing and not directory.is_empty():
 		return
 	close_panels()
@@ -351,6 +395,12 @@ func _physics_process(_delta: float) -> void:
 		elif _entered_course_world_play and GM.room != A.rm_guardabot_play:
 			_return_to_course_world_section = ""
 			_entered_course_world_play = false
+	if not _clear_check_filename.is_empty():
+		if GM.room == A.rm_guardabot_play:
+			_entered_clear_check_play = true
+		elif _entered_clear_check_play and GM.room != A.rm_guardabot_play:
+			_clear_check_filename = ""
+			_entered_clear_check_play = false
 	if not _pending_course_world_section.is_empty() and GM.room == A.rm_title and _panel == null and _settings == null:
 		var target_section: String = _pending_course_world_section
 		_pending_course_world_section = ""

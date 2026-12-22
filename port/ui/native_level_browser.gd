@@ -3,6 +3,7 @@ extends NativePanel
 ## SMM2-style Coursebot local level browser with animated head, stamp cards and detail view.
 
 signal open_level(filename: String, editing: bool, directory: String)
+signal clear_check_requested(filename: String)
 signal settings_requested
 
 const BG_TEX: Texture2D = preload("res://ui/assets/coursebot/background.svg")
@@ -12,6 +13,7 @@ const MENU_TEX: Texture2D = preload("res://ui/assets/common/btn_menu.svg")
 const CLOSE_TEX: Texture2D = preload("res://ui/assets/common/btn_close.svg")
 const PLAY_TEX: Texture2D = preload("res://ui/assets/coursebot/play.svg")
 const EDIT_TEX: Texture2D = preload("res://ui/assets/coursebot/edit.svg")
+const UPLOAD_TEX: Texture2D = preload("res://ui/assets/course_world/icon_courses.svg")
 const DELETE_TEX: Texture2D = preload("res://ui/assets/coursebot/delete.svg")
 const USER_TEX: Texture2D = preload("res://ui/assets/coursebot/user.svg")
 const TAG_TEX: Texture2D = preload("res://ui/assets/coursebot/tag.svg")
@@ -29,7 +31,9 @@ var _files: ItemList
 var _details: Label
 var _play: HdCoursebotActionButton
 var _edit: HdCoursebotActionButton
+var _upload: HdCoursebotActionButton
 var _delete: HdCoursebotActionButton
+var _upload_modal: HdCoursebotUploadModal
 var _confirmation: ConfirmationDialog
 
 var _active_tab: String = "local"
@@ -201,6 +205,10 @@ func _build_coursebot_ui() -> void:
 
 	_build_grid_view()
 	_build_detail_view()
+	_upload_modal = HdCoursebotUploadModal.new()
+	_upload_modal.clear_check_requested.connect(func(fname: String) -> void: clear_check_requested.emit(fname))
+	_upload_modal.upload_completed.connect(_on_upload_completed)
+	_stage.add_child(_upload_modal)
 
 
 func _make_tab_button(tab_name: String, style: StyleBoxFlat, col: Color, callback: Callable) -> Button:
@@ -342,6 +350,13 @@ func _build_detail_view() -> void:
 	_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_edit.pressed.connect(func() -> void: _open(true))
 	btn_row.add_child(_edit)
+
+	_upload = HdCoursebotActionButton.new()
+	_upload.name = "UploadButton"
+	_upload.icon_texture = UPLOAD_TEX
+	_upload.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_upload.pressed.connect(_open_upload_modal)
+	btn_row.add_child(_upload)
 
 	_delete = HdCoursebotActionButton.new()
 	_delete.name = "DeleteButton"
@@ -576,6 +591,7 @@ func _refresh_locale() -> void:
 	_tab_downloaded_btn.text = Locale.tr_key(&"browser.tab_downloaded")
 	_empty_label.text = _empty_text()
 	_play.text = Locale.tr_key(&"browser.play")
+	_upload.text = Locale.tr_key(&"browser.upload")
 	_delete.text = Locale.tr_key(&"browser.delete")
 
 	var readonly_tag: String = ".swe · %s" % Locale.tr_key(&"browser.read_only")
@@ -598,16 +614,48 @@ func _refresh_locale() -> void:
 	_preview.queue_redraw()
 	if not _pending_delete.is_empty():
 		_update_delete_prompt()
+	if _upload_modal != null:
+		_upload_modal.refresh_localization()
 	_layout_ui()
 
 
 func _update_actions(playable: bool) -> void:
 	var in_downloaded: bool = _is_downloaded_tab()
+	var is_local_legacy: bool = not in_downloaded and _is_legacy(_selected_file)
 	_play.disabled = not playable
 	_edit.disabled = not playable or in_downloaded
-	var is_local_legacy: bool = not in_downloaded and _is_legacy(_selected_file)
 	_edit.text = Locale.tr_key(&"browser.import" if is_local_legacy else &"browser.edit")
+	_upload.disabled = not playable or in_downloaded or is_local_legacy
 	_delete.disabled = _selected_file.is_empty() or is_local_legacy
+
+
+func open_upload_for_file(filename: String) -> void:
+	if _active_tab != "local":
+		_active_tab = "local"
+		_apply_tab_styles()
+	refresh()
+	var idx: int = _names.find(filename)
+	if idx < 0:
+		return
+	_files.select(idx)
+	_select(idx)
+	_open_detail()
+	_open_upload_modal()
+
+
+func _open_upload_modal() -> void:
+	if _upload.disabled or _selection == null or not _selection.succeeded() or _upload_modal == null:
+		return
+	GM.audio_play_sound(A.snd_panel_open, 0.0, false)
+	_upload_modal.open_for_course(_directory(), _selected_file, _selection.document)
+	if _last_canvas.has_area():
+		_upload_modal.relayout(_last_canvas, HdUiFonts.ui_scale(_last_canvas))
+
+
+func _on_upload_completed(filename: String, _course_id: String) -> void:
+	if filename == _selected_file and _selected_index >= 0:
+		_metadata_cache[filename] = _read_card_summary(filename)
+		_select(_selected_index)
 
 
 func _open(editing: bool) -> void:
@@ -714,7 +762,9 @@ func _close_main_menu() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		accept_event()
-		if _main_menu != null:
+		if _upload_modal != null and _upload_modal.visible:
+			_upload_modal.hide()
+		elif _main_menu != null:
 			_close_main_menu()
 		elif _detail_view.visible:
 			_close_detail()
@@ -789,6 +839,8 @@ func _layout_ui() -> void:
 	_detail_view.position = content_pos
 	_detail_view.size = content_size
 	_layout_detail(s, content_size)
+	if _upload_modal != null:
+		_upload_modal.relayout(canvas, s)
 
 
 func _layout_detail(s: float, content_size: Vector2) -> void:
@@ -831,9 +883,11 @@ func _layout_detail(s: float, content_size: Vector2) -> void:
 	var edit_row: HBoxContainer = right_col.get_node("DetailEditRow") as HBoxContainer
 	edit_row.add_theme_constant_override("separation", int(round(10.0 * s)))
 	_edit.ui_scale = s
-	_edit.custom_minimum_size = Vector2(180.0 * s, 48.0 * s)
+	_edit.custom_minimum_size = Vector2(130.0 * s, 48.0 * s)
+	_upload.ui_scale = s
+	_upload.custom_minimum_size = Vector2(130.0 * s, 48.0 * s)
 	_delete.ui_scale = s
-	_delete.custom_minimum_size = Vector2(126.0 * s, 48.0 * s)
+	_delete.custom_minimum_size = Vector2(106.0 * s, 48.0 * s)
 
 	_desc_style.set_corner_radius_all(int(round(8.0 * s)))
 	_desc_style.content_margin_left = 14.0 * s

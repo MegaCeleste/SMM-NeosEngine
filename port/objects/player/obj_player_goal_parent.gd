@@ -45,6 +45,7 @@ func _create() -> void:
 	yview = (y + 32.0)
 	if isolate_goal:
 		return
+	NativeUI.on_local_course_cleared()
 	G.checkpoint = -4.0
 	G.checkpointroom = -4.0
 	G.pinkcoins_count = 0.0

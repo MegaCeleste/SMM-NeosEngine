@@ -87,10 +87,6 @@ func server_url() -> String:
 	return G.config.course_world_url
 
 
-func is_fallback_mode() -> bool:
-	return not is_online()
-
-
 func check_health_async(_host: Node, _override_url: String = "") -> ServiceResult:
 	var res: ServiceResult = ServiceResult.new()
 	res.ok = is_online()
@@ -116,6 +112,14 @@ func lookup_id_async(_host: Node, raw_code: String) -> ServiceResult:
 
 func download_course_async(_host: Node, course: CourseSummary) -> ServiceResult:
 	return download_course(course)
+
+
+func upload_course_async(_host: Node, _document: Dictionary, _metadata: Dictionary = {}) -> ServiceResult:
+	var res: ServiceResult = ServiceResult.new()
+	res.ok = false
+	res.offline = true
+	res.message = Locale.tr_key(&"course_world.backend_pending")
+	return res
 
 
 func fetch_course_document_async(_host: Node, course: CourseSummary) -> ServiceResult:

@@ -28,10 +28,6 @@ func is_online() -> bool:
 	return _online
 
 
-func is_fallback_mode() -> bool:
-	return _fallback_active
-
-
 func server_url() -> String:
 	return _resolve_base_url()
 
@@ -237,6 +233,60 @@ func download_course_async(host: Node, course: CourseSummary) -> ServiceResult:
 	return download_course(course)
 
 
+func upload_course_async(host: Node, document: Dictionary, metadata: Dictionary = {}) -> ServiceResult:
+	var res: ServiceResult = ServiceResult.new()
+	var checked: LevelCodecV1.Result = LevelCodecV1.validate(document)
+	if not checked.succeeded():
+		res.ok = false
+		res.offline = false
+		res.message = Locale.tr_key(&"course_world.upload_failed") % checked.error
+		return res
+	var upload_doc: Dictionary = checked.document.duplicate()
+	upload_doc["schema_version"] = LevelMigrations.CURRENT_VERSION
+	var payload: Dictionary = {"document": upload_doc}
+	for field: String in ["title", "author", "description", "difficulty", "tags"]:
+		if metadata.has(field):
+			payload[field] = metadata[field]
+	var url: String = _resolve_base_url() + "/api/v1/courses"
+	var body_text: String = JSON.stringify(payload)
+	var response: Dictionary = await _http_request_json(
+		host, HTTPClient.METHOD_POST, url, request_timeout_sec, body_text
+	)
+	return _map_upload_response(response)
+
+
+func _map_upload_response(response: Dictionary) -> ServiceResult:
+	var res: ServiceResult = ServiceResult.new()
+	if not bool(response["transport_ok"]):
+		_online = false
+		_fallback_active = true
+		res.offline = true
+		res.message = Locale.tr_key(&"course_world.upload_offline")
+		return res
+	_online = true
+	_fallback_active = false
+	var status_code: int = int(response["status_code"])
+	var data: Variant = response["data"]
+	if status_code in [200, 201] and data is Dictionary:
+		var dict: Dictionary = data as Dictionary
+		if bool(dict.get("ok", false)) and dict.get("course") is Dictionary:
+			res.ok = true
+			res.single_course = _parse_summary(dict["course"] as Dictionary)
+			res.message = Locale.tr_key(&"course_world.upload_success") % res.single_course.course_id
+			return res
+	if status_code == 403:
+		res.message = Locale.tr_key(&"course_world.upload_read_only")
+		return res
+	if status_code == 413:
+		res.message = Locale.tr_key(&"course_world.upload_too_large")
+		return res
+	var err_text: String = "HTTP %d" % status_code
+	if data is Dictionary and (data as Dictionary).has("error"):
+		err_text = str((data as Dictionary)["error"])
+	res.message = Locale.tr_key(&"course_world.upload_failed") % err_text
+	return res
+
+
 func fetch_course_document_async(host: Node, course: CourseSummary) -> ServiceResult:
 	var res: ServiceResult = ServiceResult.new()
 	if course == null:
@@ -411,6 +461,12 @@ func _apply_summary_fields(summary: CourseSummary, raw: Dictionary) -> void:
 
 
 func _http_get_json(host: Node, url: String, timeout_sec: float) -> Dictionary:
+	return await _http_request_json(host, HTTPClient.METHOD_GET, url, timeout_sec)
+
+
+func _http_request_json(
+	host: Node, method: int, url: String, timeout_sec: float, body_text: String = ""
+) -> Dictionary:
 	var failure: Dictionary = {
 		"transport_ok": false,
 		"status_code": 0,
@@ -437,9 +493,10 @@ func _http_get_json(host: Node, url: String, timeout_sec: float) -> Dictionary:
 	req.request_completed.connect(on_completed, CONNECT_ONE_SHOT)
 	req.tree_exiting.connect(on_exiting, CONNECT_ONE_SHOT)
 
-	var err: Error = req.request(
-		url, PackedStringArray(["Accept: application/json"]), HTTPClient.METHOD_GET
-	)
+	var headers: PackedStringArray = PackedStringArray(["Accept: application/json"])
+	if not body_text.is_empty():
+		headers.append("Content-Type: application/json; charset=utf-8")
+	var err: Error = req.request(url, headers, method, body_text)
 	if err != OK:
 		_cleanup_request(req, on_completed, on_exiting)
 		failure["error"] = error_string(err)
