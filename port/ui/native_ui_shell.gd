@@ -9,6 +9,7 @@ const COURSE_WORLD = preload("res://ui/hd/course_world/hd_course_world.tscn")
 const INSPECTOR = preload("res://ui/native_entity_inspector.tscn")
 const TOUCH = preload("res://ui/touch_play_controls.tscn")
 const MP_CONTROLLER = preload("res://ui/hd/multiplayer/mp_ui_controller.gd")
+const LOAD_GUARDABOT = preload("res://objects/ui/obj_load_guardabot.gd")
 const INSPECTOR_CLICK_DISTANCE: float = 6.0
 
 var enabled_for_tests: bool = false
@@ -25,6 +26,9 @@ var _settings: NativeSettingsPanel
 var _opened_in_room: int = -1
 var _pressed_entity: GMObject
 var _inspection_press_position: Vector2
+var _pending_course_world_section: String = ""
+var _return_to_course_world_section: String = ""
+var _entered_course_world_play: bool = false
 
 @onready var hd_ui: HdUiRoot = $HdUiRoot
 
@@ -127,13 +131,64 @@ func show_library() -> bool:
 	return true
 
 
+func open_course_world_from_intro(section: String = "hub") -> void:
+	var target: String = section if not section.is_empty() else "hub"
+	if GM.room == A.rm_title:
+		close_panels()
+		show_course_world(target)
+		return
+	_pending_course_world_section = target
+	GM.run_at_next_tick(func() -> void: GM.room_goto(A.rm_title))
+
+
+func play_course_world_level(
+	filename: String = "",
+	directory: String = "",
+	document: Dictionary = {},
+	return_section: String = "courses",
+) -> bool:
+	if document.is_empty() and filename.is_empty():
+		return false
+	if not document.is_empty():
+		var checked: LevelCodecV1.Result = LevelCodecV1.validate(document)
+		if not checked.succeeded():
+			push_warning(checked.error)
+			return false
+		LOAD_GUARDABOT.active_play_document = checked.document.duplicate(true)
+		LOAD_GUARDABOT.active_play_directory = ""
+		var meta: Dictionary = checked.document.get("meta", {})
+		G.editor.guardabot_filename = filename if not filename.is_empty() else str(meta.get("title", "course"))
+	else:
+		LOAD_GUARDABOT.active_play_document = {}
+		LOAD_GUARDABOT.active_play_directory = directory
+		G.editor.guardabot_filename = filename
+	_return_to_course_world_section = return_section
+	_entered_course_world_play = false
+	close_panels()
+	G.editor.opened_from_editor = 0.0
+	G.session.guardabot_level = 1.0
+	G.editor.guardabot_play_mode = 0.0
+	GM.room_goto(A.rm_guardabot_play)
+	return true
+
+
 func show_course_world(initial_section: String = "hub") -> bool:
 	if not uses_native_ui() or _panel != null or _settings != null:
 		return false
 	var panel: HdCourseWorld = COURSE_WORLD.instantiate() as HdCourseWorld
 	panel.open_initial_section(initial_section)
 	panel.dismissed.connect(close_panels)
-	panel.play_local_course.connect(func(filename: String) -> void: _load_level(filename, false))
+	panel.play_local_course.connect(
+		func(filename: String) -> void: play_course_world_level(filename, "", {}, "courses")
+	)
+	panel.play_downloaded_course.connect(
+		func(filename: String) -> void:
+			play_course_world_level(filename, CourseWorldStore.downloaded_dir(), {}, "courses")
+	)
+	panel.play_course_document.connect(
+		func(doc: Dictionary, title_hint: String) -> void:
+			play_course_world_level(title_hint, "", doc, "courses")
+	)
 	panel.settings_requested.connect(show_settings)
 	_panel = panel
 	_mount(panel)
@@ -259,7 +314,12 @@ func _close_library() -> void:
 	GM.room_goto(A.rm_editor if from_editor else A.rm_title)
 
 
-func _load_level(filename: String, editing: bool) -> void:
+func _load_level(filename: String, editing: bool, directory: String = "") -> void:
+	LOAD_GUARDABOT.clear_active_play()
+	_return_to_course_world_section = ""
+	_entered_course_world_play = false
+	if editing and not directory.is_empty():
+		return
 	close_panels()
 	G.editor.opened_from_editor = 0.0
 	G.editor.guardabot_filename = filename
@@ -269,6 +329,7 @@ func _load_level(filename: String, editing: bool) -> void:
 		G.editor.last_level = filename
 		GM.room_goto(A.rm_editor)
 	else:
+		LOAD_GUARDABOT.active_play_directory = directory
 		GM.room_goto(A.rm_guardabot_play)
 
 
@@ -280,6 +341,20 @@ func _physics_process(_delta: float) -> void:
 		)
 		if not keep_mp:
 			close_panels()
+	if not _return_to_course_world_section.is_empty():
+		if GM.room == A.rm_guardabot_play:
+			_entered_course_world_play = true
+		elif _entered_course_world_play and GM.room == A.rm_title:
+			_pending_course_world_section = _return_to_course_world_section
+			_return_to_course_world_section = ""
+			_entered_course_world_play = false
+		elif _entered_course_world_play and GM.room != A.rm_guardabot_play:
+			_return_to_course_world_section = ""
+			_entered_course_world_play = false
+	if not _pending_course_world_section.is_empty() and GM.room == A.rm_title and _panel == null and _settings == null:
+		var target_section: String = _pending_course_world_section
+		_pending_course_world_section = ""
+		show_course_world(target_section)
 	_update_touch()
 
 

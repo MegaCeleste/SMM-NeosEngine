@@ -4,6 +4,9 @@ extends Control
 
 signal back_requested
 signal play_local_course(filename: String)
+signal play_downloaded_course(filename: String)
+signal play_course_document(document: Dictionary, title_hint: String)
+signal connection_state_changed
 signal status_notice(message: String)
 signal avatar_requested
 
@@ -111,6 +114,7 @@ var _course_detail_style_lbl: Label
 var _course_detail_title_lbl: Label
 var _course_detail_id_lbl: Label
 var _course_detail_author_lbl: Label
+var _course_detail_desc_lbl: Label
 var _course_detail_likes_lbl: Label
 var _course_detail_plays_lbl: Label
 var _course_detail_clear_lbl: Label
@@ -119,6 +123,8 @@ var _course_detail_play_btn: Button
 var _course_detail_mp_btn: Button
 var _course_detail_dl_btn: Button
 var _detail_course: CourseWorldService.CourseSummary
+var _courses_req_seq: int = 0
+var _course_action_busy: bool = false
 
 # Leaderboards view
 var _leaderboards_view: Control
@@ -205,6 +211,11 @@ func active_section() -> String:
 	return _active_section
 
 
+func reload_active_courses() -> void:
+	if _active_section == "courses":
+		_reload_courses()
+
+
 func handle_cancel() -> bool:
 	if _course_detail_modal != null and _course_detail_modal.visible:
 		_course_detail_modal.hide()
@@ -289,6 +300,7 @@ func refresh_localization() -> void:
 	_course_detail_title_lbl.add_theme_font_override("font", font)
 	_course_detail_id_lbl.add_theme_font_override("font", font)
 	_course_detail_author_lbl.add_theme_font_override("font", font)
+	_course_detail_desc_lbl.add_theme_font_override("font", font)
 	_course_detail_likes_lbl.add_theme_font_override("font", font)
 	_course_detail_plays_lbl.add_theme_font_override("font", font)
 	_course_detail_clear_lbl.add_theme_font_override("font", font)
@@ -297,8 +309,8 @@ func refresh_localization() -> void:
 	_course_detail_play_btn.add_theme_font_override("font", font)
 	_course_detail_mp_btn.text = Locale.tr_key(&"course_world.multiplayer")
 	_course_detail_mp_btn.add_theme_font_override("font", font)
-	_course_detail_dl_btn.text = Locale.tr_key(&"course_world.download")
 	_course_detail_dl_btn.add_theme_font_override("font", font)
+	_refresh_detail_buttons()
 
 	_lb_tab_btns["maker_points"].text = Locale.tr_key(&"course_world.lb_maker_points")
 	_lb_tab_btns["clears"].text = Locale.tr_key(&"course_world.lb_clears")
@@ -585,6 +597,12 @@ func _build_course_detail_modal() -> void:
 	_course_detail_author_lbl.add_theme_color_override("font_color", MAROON_TEXT)
 	_course_detail_card.add_child(_course_detail_author_lbl)
 
+	_course_detail_desc_lbl = Label.new()
+	_course_detail_desc_lbl.name = "DetailDescriptionLabel"
+	_course_detail_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_course_detail_desc_lbl.add_theme_color_override("font_color", Color("#7d4f43"))
+	_course_detail_card.add_child(_course_detail_desc_lbl)
+
 	var stat_strip: Panel = Panel.new()
 	stat_strip.name = "DetailStatStrip"
 	var strip_st: StyleBoxFlat = StyleBoxFlat.new()
@@ -607,13 +625,7 @@ func _build_course_detail_modal() -> void:
 	_course_detail_play_btn = _make_yellow_button("DetailPlayButton")
 	_course_detail_play_btn.icon = ICON_PLAY_TEX
 	_course_detail_play_btn.expand_icon = true
-	_course_detail_play_btn.pressed.connect(func() -> void:
-		if _detail_course != null and not _detail_course.local_filename.is_empty():
-			_course_detail_modal.hide()
-			play_local_course.emit(_detail_course.local_filename)
-		else:
-			status_notice.emit(Locale.tr_key(&"course_world.backend_pending"))
-	)
+	_course_detail_play_btn.pressed.connect(func() -> void: _play_course(_detail_course))
 	_course_detail_card.add_child(_course_detail_play_btn)
 
 	_course_detail_mp_btn = _make_yellow_button("DetailMultiplayerButton")
@@ -628,14 +640,7 @@ func _build_course_detail_modal() -> void:
 	_course_detail_dl_btn = _make_pill_white_button("DetailDownloadButton")
 	_course_detail_dl_btn.icon = ICON_DOWNLOAD_TEX
 	_course_detail_dl_btn.expand_icon = true
-	_course_detail_dl_btn.pressed.connect(func() -> void:
-		var dl: CourseWorldService.ServiceResult = CourseWorldService.active().download_course(_detail_course)
-		if dl.ok and dl.single_course != null and not dl.single_course.local_filename.is_empty():
-			_course_detail_modal.hide()
-			play_local_course.emit(dl.single_course.local_filename)
-		elif not dl.message.is_empty():
-			status_notice.emit(dl.message)
-	)
+	_course_detail_dl_btn.pressed.connect(func() -> void: _download_course(_detail_course))
 	_course_detail_card.add_child(_course_detail_dl_btn)
 
 
@@ -1030,7 +1035,10 @@ func _update_endless_labels() -> void:
 
 
 func _reload_courses() -> void:
+	_courses_req_seq += 1
+	var req_seq: int = _courses_req_seq
 	for child: Node in _course_list_box.get_children():
+		_course_list_box.remove_child(child)
 		child.queue_free()
 
 	for tab_id: String in _courses_tab_btns:
@@ -1038,14 +1046,41 @@ func _reload_courses() -> void:
 			_courses_tab_btns[tab_id], tab_id == _courses_active_tab, BG_COURSES, TAB_COURSES_IDLE, TAB_COURSES_TEXT
 		)
 
+	var raw_query: String = _course_search_input.text.strip_edges()
 	var style_idx: int = _course_style_filter.selected
 	var style_val: String = "" if style_idx <= 0 else _course_style_filter.get_item_text(style_idx)
 	var diff_keys: Array[String] = ["", "easy", "normal", "expert", "super_expert"]
 	var diff_val: String = diff_keys[clampi(_course_diff_filter.selected, 0, diff_keys.size() - 1)]
 
-	var res: CourseWorldService.ServiceResult = CourseWorldService.active().fetch_courses(
-		_courses_active_tab, _course_search_input.text, style_val, diff_val
-	)
+	_course_empty_label.text = Locale.tr_key(&"course_world.loading")
+	_course_empty_label.show()
+
+	var service: CourseWorldService = CourseWorldService.active()
+	var res: CourseWorldService.ServiceResult
+	if _courses_active_tab != "downloaded" and _is_course_id_query(raw_query):
+		var lookup_res: CourseWorldService.ServiceResult = await service.lookup_id_async(self, raw_query)
+		if not is_inside_tree() or req_seq != _courses_req_seq:
+			return
+		if lookup_res.ok and lookup_res.single_course != null:
+			res = CourseWorldService.ServiceResult.new()
+			res.ok = true
+			res.offline = lookup_res.offline
+			res.message = lookup_res.message
+			res.courses.append(lookup_res.single_course)
+		elif not raw_query.contains("-"):
+			res = await service.fetch_courses_async(
+				self, _courses_active_tab, raw_query, style_val, diff_val
+			)
+		else:
+			res = lookup_res
+	else:
+		res = await service.fetch_courses_async(
+			self, _courses_active_tab, raw_query, style_val, diff_val
+		)
+	if not is_inside_tree() or req_seq != _courses_req_seq:
+		return
+	connection_state_changed.emit()
+
 	if res.courses.is_empty():
 		_course_empty_label.text = res.message if not res.message.is_empty() else (
 			Locale.tr_key(&"course_world.empty_downloaded") if _courses_active_tab == "downloaded"
@@ -1059,7 +1094,7 @@ func _reload_courses() -> void:
 	var s: float = maxf(0.5, _last_scale)
 	for course: CourseWorldService.CourseSummary in res.courses:
 		var card: PanelContainer = PanelContainer.new()
-		card.custom_minimum_size = Vector2(0.0, 126.0 * s)
+		card.custom_minimum_size = Vector2(0.0, 128.0 * s)
 		var card_st: StyleBoxFlat = StyleBoxFlat.new()
 		card_st.bg_color = CARD_CREAM
 		card_st.border_color = Color("#d8d2bc")
@@ -1163,43 +1198,42 @@ func _reload_courses() -> void:
 		_append_inline_stat(stats_row, ICON_CLEAR_FLAG_TEX, "%.1f%%" % course.clear_rate, font, s)
 		_append_inline_stat(stats_row, ICON_TAG_TEX, course.difficulty.capitalize(), font, s)
 
-		# Right column: Primary action + Info button
+		# Right column: Play + Download + Course ID/Details
 		var action_col: VBoxContainer = VBoxContainer.new()
 		action_col.alignment = BoxContainer.ALIGNMENT_CENTER
-		action_col.add_theme_constant_override("separation", int(round(6.0 * s)))
+		action_col.add_theme_constant_override("separation", int(round(5.0 * s)))
 		hbox.add_child(action_col)
 
-		var action_btn: Button
-		if not course.local_filename.is_empty():
-			action_btn = _make_yellow_button("CourseActionButton")
-			action_btn.text = Locale.tr_key(&"course_world.play_now")
-			action_btn.icon = ICON_PLAY_TEX
-			action_btn.expand_icon = true
-			var fname: String = course.local_filename
-			action_btn.pressed.connect(func() -> void: play_local_course.emit(fname))
-		else:
-			action_btn = _make_pill_white_button("CourseActionButton")
-			action_btn.text = Locale.tr_key(&"course_world.download")
-			action_btn.icon = ICON_DOWNLOAD_TEX
-			action_btn.expand_icon = true
-			action_btn.pressed.connect(func() -> void:
-				var dl: CourseWorldService.ServiceResult = CourseWorldService.active().download_course(course)
-				if dl.ok and dl.single_course != null and not dl.single_course.local_filename.is_empty():
-					play_local_course.emit(dl.single_course.local_filename)
-				elif not dl.message.is_empty():
-					status_notice.emit(dl.message)
-			)
-		action_btn.custom_minimum_size = Vector2(132.0 * s, 44.0 * s)
-		action_btn.add_theme_font_override("font", font)
-		action_btn.add_theme_font_size_override("font_size", maxi(13, int(round(15.0 * s))))
-		action_col.add_child(action_btn)
+		var picked: CourseWorldService.CourseSummary = course
+		var play_btn: Button = _make_yellow_button("CourseActionButton")
+		play_btn.text = Locale.tr_key(&"course_world.play_now")
+		play_btn.icon = ICON_PLAY_TEX
+		play_btn.expand_icon = true
+		play_btn.pressed.connect(func() -> void: _play_course(picked))
+		play_btn.custom_minimum_size = Vector2(138.0 * s, 38.0 * s)
+		play_btn.add_theme_font_override("font", font)
+		play_btn.add_theme_font_size_override("font_size", maxi(12, int(round(14.0 * s))))
+		action_col.add_child(play_btn)
+
+		if course.local_filename.is_empty():
+			var dl_btn: Button = _make_pill_white_button("CourseDownloadButton")
+			var is_saved: bool = not course.downloaded_filename.is_empty() or course.downloaded
+			dl_btn.text = Locale.tr_key(&"course_world.downloaded_badge") if is_saved \
+				else Locale.tr_key(&"course_world.download")
+			dl_btn.icon = ICON_DOWNLOAD_TEX
+			dl_btn.expand_icon = true
+			dl_btn.disabled = is_saved
+			dl_btn.pressed.connect(func() -> void: _download_course(picked))
+			dl_btn.custom_minimum_size = Vector2(138.0 * s, 30.0 * s)
+			dl_btn.add_theme_font_override("font", font)
+			dl_btn.add_theme_font_size_override("font_size", maxi(11, int(round(12.0 * s))))
+			action_col.add_child(dl_btn)
 
 		var detail_btn: Button = _make_pill_white_button("CourseDetailButton")
 		detail_btn.text = course.course_id if not course.course_id.is_empty() else "ID"
-		detail_btn.custom_minimum_size = Vector2(132.0 * s, 32.0 * s)
+		detail_btn.custom_minimum_size = Vector2(138.0 * s, 28.0 * s)
 		detail_btn.add_theme_font_override("font", font)
 		detail_btn.add_theme_font_size_override("font_size", maxi(11, int(round(12.0 * s))))
-		var picked: CourseWorldService.CourseSummary = course
 		detail_btn.pressed.connect(func() -> void: _open_course_detail(picked))
 		action_col.add_child(detail_btn)
 
@@ -1234,13 +1268,108 @@ func _open_course_detail(course: CourseWorldService.CourseSummary) -> void:
 	_course_detail_title_lbl.text = course.title
 	_course_detail_id_lbl.text = course.course_id
 	_course_detail_author_lbl.text = course.author
+	_course_detail_desc_lbl.text = course.description
+	_course_detail_desc_lbl.visible = not course.description.is_empty()
 	_course_detail_likes_lbl.text = str(course.likes)
 	_course_detail_plays_lbl.text = str(course.plays)
 	_course_detail_clear_lbl.text = "%.1f%%" % course.clear_rate
-	_course_detail_record_lbl.text = "--:--"
-	_course_detail_play_btn.visible = not course.local_filename.is_empty()
-	_course_detail_dl_btn.visible = course.local_filename.is_empty()
+	_course_detail_record_lbl.text = _format_record_ms(course.world_record_ms)
+	_refresh_detail_buttons()
 	_course_detail_modal.show()
+
+
+func _refresh_detail_buttons() -> void:
+	if _course_detail_play_btn == null or _course_detail_dl_btn == null:
+		return
+	_course_detail_play_btn.visible = true
+	if _detail_course == null or not _detail_course.local_filename.is_empty():
+		_course_detail_dl_btn.visible = false
+		return
+	_course_detail_dl_btn.visible = true
+	var is_saved: bool = not _detail_course.downloaded_filename.is_empty() or _detail_course.downloaded
+	_course_detail_dl_btn.disabled = is_saved
+	_course_detail_dl_btn.text = Locale.tr_key(&"course_world.downloaded_badge") if is_saved \
+		else Locale.tr_key(&"course_world.download")
+
+
+func _play_course(course: CourseWorldService.CourseSummary) -> void:
+	if course == null or _course_action_busy:
+		return
+	if not course.downloaded_filename.is_empty():
+		_course_detail_modal.hide()
+		play_downloaded_course.emit(course.downloaded_filename)
+		return
+	if not course.local_filename.is_empty():
+		_course_detail_modal.hide()
+		play_local_course.emit(course.local_filename)
+		return
+
+	_course_action_busy = true
+	status_notice.emit(Locale.tr_key(&"course_world.loading"))
+	var res: CourseWorldService.ServiceResult = await CourseWorldService.active().fetch_course_document_async(
+		self, course
+	)
+	_course_action_busy = false
+	if not is_inside_tree():
+		return
+	connection_state_changed.emit()
+	if res.ok and res.single_course != null and not res.single_course.document.is_empty():
+		_course_detail_modal.hide()
+		play_course_document.emit(res.single_course.document, course.title)
+	elif not res.message.is_empty():
+		status_notice.emit(res.message)
+
+
+func _download_course(course: CourseWorldService.CourseSummary) -> void:
+	if course == null or _course_action_busy:
+		return
+	_course_action_busy = true
+	status_notice.emit(Locale.tr_key(&"course_world.downloading"))
+	var dl: CourseWorldService.ServiceResult = await CourseWorldService.active().download_course_async(
+		self, course
+	)
+	_course_action_busy = false
+	if not is_inside_tree():
+		return
+	connection_state_changed.emit()
+	if dl.ok and dl.single_course != null:
+		course.downloaded = true
+		course.downloaded_filename = dl.single_course.downloaded_filename
+		if not dl.message.is_empty():
+			status_notice.emit(dl.message)
+		if _detail_course == course:
+			_refresh_detail_buttons()
+		_reload_courses()
+	elif not dl.message.is_empty():
+		status_notice.emit(dl.message)
+
+
+func _is_course_id_query(raw_text: String) -> bool:
+	var trimmed: String = raw_text.strip_edges()
+	if trimmed.is_empty():
+		return false
+	var has_digit_or_hyphen: bool = false
+	for i: int in trimmed.length():
+		var ch: String = trimmed[i].to_upper()
+		var is_alnum: bool = (ch >= "0" and ch <= "9") or (ch >= "A" and ch <= "Z")
+		if ch >= "0" and ch <= "9":
+			has_digit_or_hyphen = true
+		elif ch == "-":
+			has_digit_or_hyphen = true
+		elif ch != " " and not is_alnum:
+			return false
+	var norm: String = CourseWorldService.normalize_id(trimmed)
+	return has_digit_or_hyphen and norm.length() >= 6 and norm.length() <= 11
+
+
+func _format_record_ms(record_ms: int) -> String:
+	if record_ms <= 0:
+		return "--:--"
+	var total_sec: int = int(record_ms / 1000)
+	var mins: int = int(total_sec / 60)
+	var secs: int = total_sec % 60
+	var ms: int = record_ms % 1000
+	return "%02d:%02d.%03d" % [mins, secs, ms]
 
 
 func _make_pill_white_button(node_name: String) -> Button:
@@ -1579,7 +1708,7 @@ func _layout_filter_modal(canvas: Rect2, s: float) -> void:
 
 
 func _layout_detail_modal(canvas: Rect2, s: float) -> void:
-	var card_size: Vector2 = Vector2(minf(640.0 * s, canvas.size.x - 48.0 * s), 360.0 * s)
+	var card_size: Vector2 = Vector2(minf(680.0 * s, canvas.size.x - 48.0 * s), 392.0 * s)
 	_course_detail_card.size = card_size
 	_course_detail_card.position = canvas.position + (canvas.size - card_size) * 0.5
 
@@ -1595,38 +1724,43 @@ func _layout_detail_modal(canvas: Rect2, s: float) -> void:
 	_course_detail_close_btn.size = Vector2(40.0, 40.0) * s
 
 	var av_node: Control = _course_detail_card.get_node("DetailAvatarFrame") as Control
-	av_node.position = Vector2(26.0 * s, 76.0 * s)
+	av_node.position = Vector2(26.0 * s, 74.0 * s)
 	av_node.size = Vector2(56.0, 56.0) * s
 
-	_course_detail_author_lbl.position = Vector2(94.0 * s, 76.0 * s)
+	_course_detail_author_lbl.position = Vector2(94.0 * s, 74.0 * s)
 	_course_detail_author_lbl.size = Vector2(card_size.x - 280.0 * s, 56.0 * s)
 	_course_detail_author_lbl.add_theme_font_size_override("font_size", maxi(14, int(round(18.0 * s))))
 
-	_course_detail_id_lbl.position = Vector2(card_size.x - 180.0 * s, 86.0 * s)
+	_course_detail_id_lbl.position = Vector2(card_size.x - 180.0 * s, 84.0 * s)
 	_course_detail_id_lbl.size = Vector2(154.0 * s, 34.0 * s)
 	_course_detail_id_lbl.add_theme_font_size_override("font_size", maxi(12, int(round(14.0 * s))))
 
+	_course_detail_desc_lbl.position = Vector2(26.0 * s, 138.0 * s)
+	_course_detail_desc_lbl.size = Vector2(card_size.x - 52.0 * s, 42.0 * s)
+	_course_detail_desc_lbl.add_theme_font_size_override("font_size", maxi(11, int(round(13.0 * s))))
+
 	var strip: Control = _course_detail_card.get_node("DetailStatStrip") as Control
-	strip.position = Vector2(24.0 * s, 152.0 * s)
-	strip.size = Vector2(card_size.x - 48.0 * s, 68.0 * s)
+	strip.position = Vector2(24.0 * s, 190.0 * s)
+	strip.size = Vector2(card_size.x - 48.0 * s, 64.0 * s)
 	for lbl: Label in [
 		_course_detail_likes_lbl, _course_detail_plays_lbl, _course_detail_clear_lbl, _course_detail_record_lbl
 	]:
 		lbl.add_theme_font_size_override("font_size", maxi(13, int(round(16.0 * s))))
 
-	var btn_y: float = card_size.y - 82.0 * s
-	var btn_w: float = (card_size.x - 68.0 * s) * 0.5
+	var btn_y: float = card_size.y - 80.0 * s
+	var gap: float = 12.0 * s
+	var btn_w: float = (card_size.x - 48.0 * s - gap * 2.0) / 3.0
 	_course_detail_play_btn.position = Vector2(24.0 * s, btn_y)
-	_course_detail_play_btn.size = Vector2(btn_w, 54.0 * s)
-	_course_detail_play_btn.add_theme_font_size_override("font_size", maxi(14, int(round(18.0 * s))))
+	_course_detail_play_btn.size = Vector2(btn_w, 52.0 * s)
+	_course_detail_play_btn.add_theme_font_size_override("font_size", maxi(13, int(round(17.0 * s))))
 
-	_course_detail_dl_btn.position = Vector2(24.0 * s, btn_y)
-	_course_detail_dl_btn.size = Vector2(btn_w, 54.0 * s)
-	_course_detail_dl_btn.add_theme_font_size_override("font_size", maxi(14, int(round(18.0 * s))))
+	_course_detail_dl_btn.position = Vector2(24.0 * s + btn_w + gap, btn_y)
+	_course_detail_dl_btn.size = Vector2(btn_w, 52.0 * s)
+	_course_detail_dl_btn.add_theme_font_size_override("font_size", maxi(13, int(round(17.0 * s))))
 
-	_course_detail_mp_btn.position = Vector2(44.0 * s + btn_w, btn_y)
-	_course_detail_mp_btn.size = Vector2(btn_w, 54.0 * s)
-	_course_detail_mp_btn.add_theme_font_size_override("font_size", maxi(14, int(round(18.0 * s))))
+	_course_detail_mp_btn.position = Vector2(24.0 * s + (btn_w + gap) * 2.0, btn_y)
+	_course_detail_mp_btn.size = Vector2(btn_w, 52.0 * s)
+	_course_detail_mp_btn.add_theme_font_size_override("font_size", maxi(13, int(round(17.0 * s))))
 
 
 class _EndlessRouteCanvas extends Control:

@@ -2,7 +2,7 @@ class_name NativeLevelBrowser
 extends NativePanel
 ## SMM2-style Coursebot local level browser with animated head, stamp cards and detail view.
 
-signal open_level(filename: String, editing: bool)
+signal open_level(filename: String, editing: bool, directory: String)
 signal settings_requested
 
 const BG_TEX: Texture2D = preload("res://ui/assets/coursebot/background.svg")
@@ -20,6 +20,10 @@ const MAIN_MENU_SCENE: PackedScene = preload("res://ui/hd/screens/hd_main_menu.t
 
 const GRID_COLUMNS: int = 3
 const MIN_DISPLAY_SLOTS: int = 9
+const TAB_ACTIVE_BG: Color = Color("#3a557c")
+const TAB_INACTIVE_BG: Color = Color("#c7cbdd")
+const TAB_ACTIVE_FG: Color = Color.WHITE
+const TAB_INACTIVE_FG: Color = Color("#3a4663")
 
 var _files: ItemList
 var _details: Label
@@ -28,6 +32,7 @@ var _edit: HdCoursebotActionButton
 var _delete: HdCoursebotActionButton
 var _confirmation: ConfirmationDialog
 
+var _active_tab: String = "local"
 var _names: Array[String] = []
 var _metadata_cache: Dictionary[String, Dictionary] = {}
 var _selected_index: int = -1
@@ -70,11 +75,9 @@ var _clear_icon: TextureRect
 var _clear_label: Label
 var _desc_panel: PanelContainer
 var _desc_style: StyleBoxFlat
-var _notice_label: Label
 var _main_menu: HdMainMenu
 
 var _last_canvas: Rect2
-var _notice_tween: Tween
 
 
 func _ready() -> void:
@@ -95,9 +98,6 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	super._exit_tree()
-	if _notice_tween != null:
-		_notice_tween.kill()
-		_notice_tween = null
 
 
 func _process(_delta: float) -> void:
@@ -108,6 +108,10 @@ func _process(_delta: float) -> void:
 
 func is_full_viewport() -> bool:
 	return true
+
+
+func active_tab() -> String:
+	return _active_tab
 
 
 func _build_hidden_test_bridge() -> void:
@@ -186,27 +190,17 @@ func _build_coursebot_ui() -> void:
 	_stage.add_child(_menu_button)
 
 	_tab_local_style = StyleBoxFlat.new()
-	_tab_local_style.bg_color = Color("#3a557c")
 	_tab_downloaded_style = StyleBoxFlat.new()
-	_tab_downloaded_style.bg_color = Color("#c7cbdd")
 
-	_tab_local_btn = _make_tab_button("LocalTab", _tab_local_style, Color.WHITE, _on_local_tab_pressed)
+	_tab_local_btn = _make_tab_button("LocalTab", _tab_local_style, TAB_ACTIVE_FG, _on_local_tab_pressed)
 	_stage.add_child(_tab_local_btn)
 	_tab_downloaded_btn = _make_tab_button("DownloadedTab", _tab_downloaded_style,
-		Color("#3a4663"), _on_downloaded_tab_pressed)
+		TAB_INACTIVE_FG, _on_downloaded_tab_pressed)
 	_stage.add_child(_tab_downloaded_btn)
+	_apply_tab_styles()
 
 	_build_grid_view()
 	_build_detail_view()
-
-	_notice_label = Label.new()
-	_notice_label.name = "OfflineNotice"
-	_notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_notice_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_notice_label.add_theme_stylebox_override("normal", HdUiFonts.capsule_style(Color("#5d1c1c"), 10))
-	_notice_label.add_theme_color_override("font_color", HdUiFonts.WHITE)
-	_notice_label.hide()
-	_stage.add_child(_notice_label)
 
 
 func _make_tab_button(tab_name: String, style: StyleBoxFlat, col: Color, callback: Callable) -> Button:
@@ -399,7 +393,7 @@ func _make_meta_row(icon_tex: Texture2D) -> HBoxContainer:
 func refresh() -> void:
 	_files.clear()
 	_metadata_cache.clear()
-	_names = LevelFiles.list(_directory())
+	_names = CourseWorldStore.list_downloaded() if _is_downloaded_tab() else LevelFiles.list(_directory())
 	for filename: String in _names:
 		_files.add_item(_file_label(filename))
 		_metadata_cache[filename] = _read_card_summary(filename)
@@ -416,7 +410,10 @@ func refresh() -> void:
 		var idx: int = clampi(_selected_index if _selected_index >= 0 else 0, 0, _names.size() - 1)
 		_files.select(idx)
 		_select(idx)
+	_empty_label.text = _empty_text()
 	_empty_label.visible = _names.is_empty()
+	_empty_label.reset_size()
+	_empty_label.position = (_grid_view.size - _empty_label.size) * 0.5
 
 
 func _read_card_summary(filename: String) -> Dictionary:
@@ -516,7 +513,7 @@ func _update_details() -> void:
 		_details.text = Locale.tr_key(&"browser.delete_error") % _delete_error
 		return
 	if _selection == null:
-		_details.text = Locale.tr_key(&"browser.empty")
+		_details.text = _empty_text()
 		_detail_title.text = ""
 		_author_label.text = ""
 		_tag_label.text = "---"
@@ -577,8 +574,7 @@ func _refresh_locale() -> void:
 	_head.set_prompt(str(Locale.by_legacy_id(157)))
 	_tab_local_btn.text = Locale.tr_key(&"browser.tab_local")
 	_tab_downloaded_btn.text = Locale.tr_key(&"browser.tab_downloaded")
-	_empty_label.text = Locale.tr_key(&"browser.empty")
-	_notice_label.text = Locale.tr_key(&"title.offline_notice")
+	_empty_label.text = _empty_text()
 	_play.text = Locale.tr_key(&"browser.play")
 	_delete.text = Locale.tr_key(&"browser.delete")
 
@@ -591,7 +587,6 @@ func _refresh_locale() -> void:
 	_tab_local_btn.add_theme_font_override("font", font)
 	_tab_downloaded_btn.add_theme_font_override("font", font)
 	_empty_label.add_theme_font_override("font", font)
-	_notice_label.add_theme_font_override("font", font)
 	_detail_title.add_theme_font_override("font", font)
 	_author_label.add_theme_font_override("font", font)
 	_tag_label.add_theme_font_override("font", font)
@@ -607,15 +602,20 @@ func _refresh_locale() -> void:
 
 
 func _update_actions(playable: bool) -> void:
+	var in_downloaded: bool = _is_downloaded_tab()
 	_play.disabled = not playable
-	_edit.disabled = not playable
-	_edit.text = Locale.tr_key(&"browser.import" if _is_legacy(_selected_file) else &"browser.edit")
-	_delete.disabled = _selected_file.is_empty() or _is_legacy(_selected_file)
+	_edit.disabled = not playable or in_downloaded
+	var is_local_legacy: bool = not in_downloaded and _is_legacy(_selected_file)
+	_edit.text = Locale.tr_key(&"browser.import" if is_local_legacy else &"browser.edit")
+	_delete.disabled = _selected_file.is_empty() or is_local_legacy
 
 
 func _open(editing: bool) -> void:
+	if editing and _is_downloaded_tab():
+		return
 	if not _play.disabled:
-		open_level.emit(_selected_file, editing)
+		var target_dir: String = CourseWorldStore.downloaded_dir() if _is_downloaded_tab() else ""
+		open_level.emit(_selected_file, editing, target_dir)
 
 
 func _play_selected(index: int) -> void:
@@ -630,35 +630,70 @@ func _confirm_delete() -> void:
 
 
 func _update_delete_prompt() -> void:
-	_confirmation.dialog_text = Locale.tr_key(&"browser.delete_prompt") % LevelFiles.title_of(_pending_delete)
+	var info: Dictionary = _metadata_cache.get(_pending_delete, {})
+	var title: String = str(info.get("title", "")).strip_edges()
+	if title.is_empty():
+		title = LevelFiles.title_of(_pending_delete)
+	_confirmation.dialog_text = Locale.tr_key(&"browser.delete_prompt") % title
 
 
 func _delete_level() -> void:
 	var filename: String = _pending_delete
 	_pending_delete = ""
-	if filename.is_empty() or _is_legacy(filename):
+	if filename.is_empty() or (not _is_downloaded_tab() and _is_legacy(filename)):
 		return
-	var failure: Error = LevelFiles.remove(_directory(), filename)
+	var failure: Error = (
+		CourseWorldStore.remove_downloaded(filename)
+		if _is_downloaded_tab()
+		else LevelFiles.remove(_directory(), filename)
+	)
 	refresh()
 	if failure != OK:
 		_delete_error = error_string(failure)
 		_update_details()
 
 
-func _on_local_tab_pressed() -> void:
+func _is_downloaded_tab() -> bool:
+	return _active_tab == "downloaded"
+
+
+func _empty_text() -> String:
+	return Locale.tr_key(&"course_world.empty_downloaded" if _is_downloaded_tab() else &"browser.empty")
+
+
+func _set_tab_button_colors(btn: Button, color: Color) -> void:
+	for ckey: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		btn.add_theme_color_override(ckey, color)
+
+
+func _apply_tab_styles() -> void:
+	var in_downloaded: bool = _is_downloaded_tab()
+	_tab_local_style.bg_color = TAB_INACTIVE_BG if in_downloaded else TAB_ACTIVE_BG
+	_tab_downloaded_style.bg_color = TAB_ACTIVE_BG if in_downloaded else TAB_INACTIVE_BG
+	_set_tab_button_colors(_tab_local_btn, TAB_INACTIVE_FG if in_downloaded else TAB_ACTIVE_FG)
+	_set_tab_button_colors(_tab_downloaded_btn, TAB_ACTIVE_FG if in_downloaded else TAB_INACTIVE_FG)
+
+
+func _switch_tab(tab_name: String) -> void:
 	GM.audio_play_sound(A.snd_select_tile, 0.0, false)
+	if _active_tab == tab_name:
+		if _detail_view.visible:
+			_close_detail()
+		return
+	_active_tab = tab_name
+	_selected_index = -1
+	_close_detail()
+	_apply_tab_styles()
+	refresh()
+	_layout_ui()
+
+
+func _on_local_tab_pressed() -> void:
+	_switch_tab("local")
 
 
 func _on_downloaded_tab_pressed() -> void:
-	GM.audio_play_sound(A.snd_select_tile, 0.0, false)
-	_notice_label.show()
-	_notice_label.modulate.a = 1.0
-	if _notice_tween != null:
-		_notice_tween.kill()
-	_notice_tween = create_tween()
-	_notice_tween.tween_interval(1.8)
-	_notice_tween.tween_property(_notice_label, "modulate:a", 0.0, 0.3)
-	_notice_tween.tween_callback(_notice_label.hide)
+	_switch_tab("downloaded")
 
 
 func _open_main_menu() -> void:
@@ -755,11 +790,6 @@ func _layout_ui() -> void:
 	_detail_view.size = content_size
 	_layout_detail(s, content_size)
 
-	_notice_label.add_theme_font_size_override("font_size", maxi(12, int(round(16.0 * s))))
-	_notice_label.size = Vector2(minf(520.0 * s, canvas.size.x - 48.0 * s), 36.0 * s)
-	_notice_label.position = Vector2((canvas.size.x - _notice_label.size.x) * 0.5,
-		win_pos.y + tab_h + 24.0 * s)
-
 
 func _layout_detail(s: float, content_size: Vector2) -> void:
 	_detail_header_style.content_margin_left = 18.0 * s
@@ -827,6 +857,8 @@ func _apply_card_sizes() -> void:
 
 
 func _directory() -> String:
+	if _is_downloaded_tab():
+		return CourseWorldStore.downloaded_dir()
 	return GM._fix_path(G.editor.levels_directory)
 
 

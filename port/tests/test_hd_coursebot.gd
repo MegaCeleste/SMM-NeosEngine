@@ -4,6 +4,8 @@ const LEVEL: String = "hd-coursebot-test.smmne.json"
 const LEGACY: String = "hd-coursebot-legacy.swe"
 const SHEET_EN: Texture2D = preload("res://ui/assets/coursebot/tag_stamps/sheet.png")
 const SHEET_ZH: Texture2D = preload("res://ui/assets/coursebot/tag_stamps/sheet_zh.png")
+const LOAD_GUARDABOT = preload("res://objects/ui/obj_load_guardabot.gd")
+const TEST_DOWNLOAD_IDS: Array[String] = ["SMM-001-001", "SMM-001-002"]
 
 var _failures: int = 0
 
@@ -19,6 +21,8 @@ func _ready() -> void:
 		persistent.alarm[4] = -1.0
 	await _sync_frames()
 
+	_cleanup_downloaded_levels()
+	LOAD_GUARDABOT.clear_active_play()
 	if _prepare_levels():
 		await _verify_coursebot()
 		_cleanup_levels()
@@ -55,6 +59,13 @@ func _cleanup_levels() -> void:
 		var full: String = directory.path_join(filename)
 		if FileAccess.file_exists(full):
 			DirAccess.remove_absolute(full)
+	_cleanup_downloaded_levels()
+	LOAD_GUARDABOT.clear_active_play()
+
+
+func _cleanup_downloaded_levels() -> void:
+	for course_id: String in TEST_DOWNLOAD_IDS:
+		CourseWorldStore.remove_downloaded(course_id)
 
 
 func _verify_coursebot() -> void:
@@ -139,6 +150,151 @@ func _verify_coursebot() -> void:
 	if main_menu != null:
 		main_menu.closed.emit()
 		await _sync_frames()
+
+	await _verify_downloaded_tab(browser)
+
+
+func _verify_downloaded_tab(browser: NativeLevelBrowser) -> void:
+	var local_tab: Button = browser.find_child("LocalTab", true, false) as Button
+	var downloaded_tab: Button = browser.find_child("DownloadedTab", true, false) as Button
+	var empty_label: Label = browser.find_child("EmptyLabel", true, false) as Label
+	var detail_view: Control = browser.find_child("DetailView", true, false) as Control
+	var play_btn: Button = browser.find_child("PlayButton", true, false) as Button
+	var edit_btn: Button = browser.find_child("EditButton", true, false) as Button
+	var delete_btn: Button = browser.find_child("DeleteButton", true, false) as Button
+	_check(browser.active_tab() == "local", "Coursebot defaults to Local tab")
+
+	# Switch to an empty Downloaded tab first.
+	downloaded_tab.pressed.emit()
+	await _sync_frames()
+	_check(browser.active_tab() == "downloaded", "DownloadedTab switches active tab to downloaded")
+	_check(browser.find_child("CourseCard_0", true, false) == null, "Empty downloaded tab shows no cards")
+	_check(
+		empty_label != null and empty_label.visible
+		and empty_label.text == Locale.tr_key(&"course_world.empty_downloaded"),
+		"Empty downloaded tab displays empty_downloaded message",
+	)
+	_check(
+		play_btn.disabled and edit_btn.disabled and delete_btn.disabled,
+		"Empty downloaded tab disables Play, Edit, and Delete",
+	)
+
+	# Save two featured courses locally and reload via tab switching.
+	for course_id: String in TEST_DOWNLOAD_IDS:
+		var doc: Dictionary = FeaturedCourseCatalog.get_document(course_id)
+		var err_msg: String = CourseWorldStore.save_downloaded(course_id, doc)
+		_check(err_msg.is_empty(), "Featured course %s saves cleanly to CourseWorldStore" % course_id)
+
+	local_tab.pressed.emit()
+	await _sync_frames()
+	_check(
+		browser.active_tab() == "local" and browser.find_child("CourseCard_0", true, false) != null,
+		"LocalTab restores local course cards",
+	)
+
+	downloaded_tab.pressed.emit()
+	await _sync_frames()
+	var local_style: StyleBoxFlat = local_tab.get_theme_stylebox("normal") as StyleBoxFlat
+	var dl_style: StyleBoxFlat = downloaded_tab.get_theme_stylebox("normal") as StyleBoxFlat
+	_check(
+		local_style != null and local_style.bg_color.is_equal_approx(NativeLevelBrowser.TAB_INACTIVE_BG),
+		"LocalTab shows inactive style when DownloadedTab is active",
+	)
+	_check(
+		dl_style != null and dl_style.bg_color.is_equal_approx(NativeLevelBrowser.TAB_ACTIVE_BG),
+		"DownloadedTab shows active style when selected",
+	)
+	var dl_card0: HdCoursebotCard = browser.find_child("CourseCard_0", true, false) as HdCoursebotCard
+	var dl_card1: HdCoursebotCard = browser.find_child("CourseCard_1", true, false) as HdCoursebotCard
+	_check(dl_card0 != null and dl_card1 != null, "DownloadedTab lists both downloaded courses")
+	if dl_card0 == null or dl_card1 == null:
+		return
+	_check(dl_card0.course_title == "Mushroom Plains", "Downloaded card displays saved course title")
+
+	# Detail view is read-only for Edit while allowing Play and Delete.
+	dl_card0.pressed.emit()
+	await _sync_frames()
+	_check(detail_view.visible, "Clicking downloaded card opens detail view")
+	_check(edit_btn.disabled, "EditButton is disabled for downloaded courses")
+	_check(not play_btn.disabled and not delete_btn.disabled, "PlayButton and DeleteButton are enabled")
+
+	# Switching tabs closes any open detail view.
+	local_tab.pressed.emit()
+	await _sync_frames()
+	_check(not detail_view.visible and browser.active_tab() == "local", "Switching tab closes open detail view")
+	_check(not edit_btn.disabled, "EditButton re-enables for local v1 courses")
+
+	# Delete second downloaded course via confirmation dialog.
+	downloaded_tab.pressed.emit()
+	await _sync_frames()
+	dl_card1 = browser.find_child("CourseCard_1", true, false) as HdCoursebotCard
+	_check(dl_card1 != null, "Second downloaded card is still present before delete")
+	if dl_card1 != null:
+		dl_card1.pressed.emit()
+		await _sync_frames()
+		delete_btn.pressed.emit()
+		var dialog: ConfirmationDialog = browser.find_children("*", "ConfirmationDialog", true, false)[0]
+		dialog.hide()
+		dialog.confirmed.emit()
+		await _sync_frames()
+	_check(
+		CourseWorldStore.find_downloaded_filename("SMM-001-002").is_empty(),
+		"Confirming delete removes downloaded course from store",
+	)
+	_check(
+		browser.find_child("CourseCard_0", true, false) != null
+		and browser.find_child("CourseCard_1", true, false) == null,
+		"Downloaded grid refreshes after deleting one course",
+	)
+
+	# Launch play from DownloadedTab and verify restart safety.
+	var persistent: GamePersistence = GM.instance_find(A.obj_persistent, 0) as GamePersistence
+	if persistent != null:
+		persistent.skip_next_room_fade = true
+	dl_card0 = browser.find_child("CourseCard_0", true, false) as HdCoursebotCard
+	if dl_card0 == null:
+		return
+	dl_card0.pressed.emit()
+	await _sync_frames()
+	play_btn.pressed.emit()
+	for _i: int in 40:
+		if GM.room == A.rm_guardabot_play:
+			break
+		GM.tick()
+	for _i: int in 40:
+		GM.tick()
+	await _sync_frames()
+	_check(GM.room == A.rm_guardabot_play, "Playing downloaded course enters rm_guardabot_play")
+	_check(
+		LOAD_GUARDABOT.active_play_directory == CourseWorldStore.downloaded_dir(),
+		"Playing downloaded course sets active_play_directory",
+	)
+	_check(G.apariencia == Scr.SMB and G.bg_level == "ground", "Downloaded course loads SMB ground level")
+	_check(GM.instance_exists(A.obj_mario) or GM.instance_exists(A.obj_marioU), "Player spawns in downloaded course")
+
+	if persistent != null:
+		persistent.skip_next_room_fade = true
+	Scr.scr_restart(null)
+	for _i: int in 40:
+		GM.tick()
+	await _sync_frames()
+	_check(GM.room == A.rm_guardabot_play, "Restart stays in rm_guardabot_play for downloaded course")
+	_check(
+		GM.instance_exists(A.obj_mario) or GM.instance_exists(A.obj_marioU),
+		"Player respawns after restart in downloaded course",
+	)
+	_check(
+		LOAD_GUARDABOT.active_play_directory == CourseWorldStore.downloaded_dir(),
+		"active_play_directory persists across restart",
+	)
+
+	if persistent != null:
+		persistent.skip_next_room_fade = true
+	GM.room_goto(A.rm_title)
+	for _i: int in 10:
+		GM.tick()
+	await _sync_frames()
+	_check(LOAD_GUARDABOT.active_play_directory.is_empty(), "Leaving play clears active_play_directory")
 
 
 func _visible_browser() -> NativeLevelBrowser:

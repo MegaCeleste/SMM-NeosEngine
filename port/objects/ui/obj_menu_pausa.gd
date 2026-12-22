@@ -1,5 +1,7 @@
 extends GMObject
 
+const LOAD_GUARDABOT = preload("res://objects/ui/obj_load_guardabot.gd")
+
 var rain: int = 0
 var music = null
 var back: int = -1
@@ -379,6 +381,7 @@ func leave_level() -> void:
 	if GM.room == A.rm_editor:
 		_resume_editor(false)
 		return
+	LOAD_GUARDABOT.clear_active_play()
 	_user_2()
 	GM.room_goto(A.rm_title)
 

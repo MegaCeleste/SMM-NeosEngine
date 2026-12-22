@@ -3,6 +3,9 @@ extends RefCounted
 ## Persistent preferences and profile settings.
 
 signal language_changed
+signal course_world_url_changed
+
+const DEFAULT_COURSE_WORLD_URL: String = "http://127.0.0.1:8765"
 
 var key_down: float = 0.0
 var key_up: float = 0.0
@@ -44,6 +47,17 @@ var profile_author: String = "":
 		profile_author = value
 		is_guest = false
 var is_guest: bool = true
+var course_world_url: String = DEFAULT_COURSE_WORLD_URL:
+	set(value):
+		var normalized: String = normalize_course_world_url(value)
+		if course_world_url != normalized:
+			course_world_url = normalized
+			course_world_url_changed.emit()
+
+
+static func normalize_course_world_url(raw_url: String) -> String:
+	var cleaned: String = raw_url.strip_edges().trim_suffix("/")
+	return DEFAULT_COURSE_WORLD_URL if cleaned.is_empty() else cleaned
 
 
 func legacy_profile_author() -> Variant:

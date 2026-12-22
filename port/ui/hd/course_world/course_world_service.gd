@@ -7,14 +7,19 @@ class CourseSummary extends RefCounted:
 	var course_id: String = ""
 	var title: String = ""
 	var author: String = ""
+	var description: String = ""
 	var style: String = "SMW"
 	var theme: String = "ground"
 	var difficulty: String = "normal"
+	var tags: Array[int] = []
 	var clear_rate: float = 0.0
 	var likes: int = 0
 	var plays: int = 0
+	var world_record_ms: int = 0
 	var local_filename: String = ""
+	var downloaded_filename: String = ""
 	var downloaded: bool = false
+	var document: Dictionary = {}
 
 
 class MakerEntry extends RefCounted:
@@ -45,6 +50,7 @@ class ServiceResult extends RefCounted:
 
 
 static var _provider: CourseWorldService
+static var _default_provider: CourseWorldService
 
 
 static func set_provider(provider: CourseWorldService) -> void:
@@ -53,12 +59,15 @@ static func set_provider(provider: CourseWorldService) -> void:
 
 static func reset_provider() -> void:
 	_provider = null
+	_default_provider = null
 
 
 static func active() -> CourseWorldService:
 	if _provider != null:
 		return _provider
-	return CourseWorldService.new()
+	if _default_provider == null:
+		_default_provider = HttpCourseWorldService.new()
+	return _default_provider
 
 
 static func normalize_id(raw_code: String) -> String:
@@ -74,11 +83,76 @@ func is_online() -> bool:
 	return false
 
 
+func server_url() -> String:
+	return G.config.course_world_url
+
+
+func is_fallback_mode() -> bool:
+	return not is_online()
+
+
+func check_health_async(_host: Node, _override_url: String = "") -> ServiceResult:
+	var res: ServiceResult = ServiceResult.new()
+	res.ok = is_online()
+	res.offline = not is_online()
+	res.message = Locale.tr_key(&"course_world.status_online") if res.ok \
+		else Locale.tr_key(&"course_world.backend_pending")
+	return res
+
+
+func fetch_courses_async(
+	_host: Node,
+	tab: String,
+	query: String = "",
+	style_filter: String = "",
+	difficulty_filter: String = "",
+) -> ServiceResult:
+	return fetch_courses(tab, query, style_filter, difficulty_filter)
+
+
+func lookup_id_async(_host: Node, raw_code: String) -> ServiceResult:
+	return lookup_id(raw_code)
+
+
+func download_course_async(_host: Node, course: CourseSummary) -> ServiceResult:
+	return download_course(course)
+
+
+func fetch_course_document_async(_host: Node, course: CourseSummary) -> ServiceResult:
+	var res: ServiceResult = ServiceResult.new()
+	if course == null:
+		res.message = Locale.tr_key(&"course_world.id_not_found")
+		return res
+	if not course.document.is_empty():
+		var checked: LevelCodecV1.Result = LevelCodecV1.validate(course.document)
+		if checked.succeeded():
+			course.document = checked.document
+			res.ok = true
+			res.single_course = course
+			return res
+	if not course.downloaded_filename.is_empty():
+		var dl_res: LevelCodecV1.Result = CourseWorldStore.read_downloaded(course.downloaded_filename)
+		if dl_res.succeeded():
+			course.document = dl_res.document
+			res.ok = true
+			res.single_course = course
+			return res
+	if not course.local_filename.is_empty():
+		var dir_path: String = GM._fix_path(G.directorio)
+		var local_res: LevelCodecV1.Result = LevelFiles.read(dir_path, course.local_filename, G.drez)
+		if local_res.succeeded():
+			course.document = local_res.document
+			res.ok = true
+			res.single_course = course
+			return res
+	return download_course(course)
+
+
 func fetch_courses(
-	tab: String, query: String = "", _style_filter: String = "", _difficulty_filter: String = ""
+	tab: String, query: String = "", style_filter: String = "", difficulty_filter: String = ""
 ) -> ServiceResult:
 	if tab == "downloaded":
-		return _fetch_local_courses(query)
+		return _fetch_local_courses(query, style_filter, difficulty_filter)
 	var res: ServiceResult = ServiceResult.new()
 	res.ok = false
 	res.offline = true
@@ -157,30 +231,96 @@ func start_endless(_difficulty: String) -> ServiceResult:
 	return res
 
 
-func _fetch_local_courses(query: String) -> ServiceResult:
+func _fetch_local_courses(
+	query: String, style_filter: String = "", difficulty_filter: String = ""
+) -> ServiceResult:
 	var res: ServiceResult = ServiceResult.new()
 	res.ok = true
-	var directory: String = GM._fix_path(G.directorio)
-	var names: Array[String] = LevelFiles.list(directory)
 	var needle: String = query.strip_edges().to_lower()
-	for filename: String in names:
+	var id_needle: String = normalize_id(query)
+	var style_needle: String = style_filter.strip_edges().to_upper()
+	var diff_needle: String = difficulty_filter.strip_edges().to_lower()
+
+	for filename: String in CourseWorldStore.list_downloaded():
+		var decoded: LevelCodecV1.Result = CourseWorldStore.read_downloaded(filename)
+		if not decoded.succeeded():
+			continue
+		var summary: CourseSummary = _build_summary_from_document(decoded.document, filename, true)
+		if _matches_local_filter(summary, needle, id_needle, style_needle, diff_needle):
+			res.courses.append(summary)
+
+	var directory: String = GM._fix_path(G.directorio)
+	for filename: String in LevelFiles.list(directory):
 		var decoded: LevelCodecV1.Result = LevelFiles.read(directory, filename, G.drez)
 		if not decoded.succeeded():
 			continue
-		var meta: Dictionary = decoded.document.get("meta", {})
-		var title: String = str(meta.get("title", filename.get_basename()))
-		var author: String = str(meta.get("author", Locale.tr_key(&"browser.unknown_author")))
-		if not needle.is_empty():
-			if not title.to_lower().contains(needle) and not author.to_lower().contains(needle):
-				continue
-		var summary: CourseSummary = CourseSummary.new()
-		summary.course_id = filename.get_basename()
-		summary.title = title
-		summary.author = author
-		summary.style = str(meta.get("style", "SMW"))
-		summary.theme = str(meta.get("theme", "ground"))
-		summary.difficulty = "normal"
-		summary.local_filename = filename
-		summary.downloaded = true
-		res.courses.append(summary)
+		var summary: CourseSummary = _build_summary_from_document(decoded.document, filename, false)
+		if _matches_local_filter(summary, needle, id_needle, style_needle, diff_needle):
+			res.courses.append(summary)
 	return res
+
+
+func _build_summary_from_document(
+	document: Dictionary, filename: String, is_downloaded_store: bool
+) -> CourseSummary:
+	var meta: Dictionary = document.get("meta", {})
+	var settings: Dictionary = document.get("settings", {})
+	var summary: CourseSummary = CourseSummary.new()
+	var raw_id: String = str(meta.get("course_world_id", "")).strip_edges()
+	if raw_id.is_empty():
+		summary.course_id = LevelFiles.title_of(filename)
+	else:
+		summary.course_id = CourseWorldStore.format_display_id(raw_id)
+	summary.title = str(meta.get("title", LevelFiles.title_of(filename)))
+	summary.author = str(meta.get("author", Locale.tr_key(&"browser.unknown_author")))
+	summary.description = str(meta.get("description", ""))
+	var raw_style: String = str(settings.get("game_style", meta.get("style", "SMW"))).strip_edges()
+	summary.style = raw_style.to_upper() if not raw_style.is_empty() else "SMW"
+	var raw_theme: String = str(settings.get("theme", meta.get("theme", "ground"))).strip_edges()
+	summary.theme = raw_theme.to_lower() if not raw_theme.is_empty() else "ground"
+	var raw_diff: String = str(meta.get("difficulty", "normal")).strip_edges()
+	summary.difficulty = raw_diff.to_lower() if not raw_diff.is_empty() else "normal"
+	summary.likes = maxi(0, int(meta.get("likes", 0)))
+	summary.plays = maxi(0, int(meta.get("plays", 0)))
+	var clears: int = maxi(0, int(meta.get("clears", 0)))
+	if summary.plays > 0:
+		summary.clear_rate = snappedf(clampf(float(clears) / float(summary.plays) * 100.0, 0.0, 100.0), 0.01)
+	summary.world_record_ms = maxi(0, int(meta.get("world_record_ms", 0)))
+	var raw_tags: Variant = meta.get("tags", [])
+	if raw_tags is Array:
+		for item: Variant in raw_tags:
+			summary.tags.append(int(item))
+	summary.downloaded = true
+	if is_downloaded_store:
+		summary.downloaded_filename = filename
+		summary.local_filename = ""
+	else:
+		summary.local_filename = filename
+		summary.downloaded_filename = ""
+	return summary
+
+
+func _matches_local_filter(
+	summary: CourseSummary,
+	needle: String,
+	id_needle: String,
+	style_needle: String,
+	diff_needle: String,
+) -> bool:
+	if not style_needle.is_empty() and style_needle != "ANY":
+		if summary.style.to_upper() != style_needle:
+			return false
+	if not diff_needle.is_empty() and diff_needle != "any":
+		if summary.difficulty.to_lower() != diff_needle:
+			return false
+	if not needle.is_empty():
+		var norm_id: String = normalize_id(summary.course_id)
+		var matched: bool = (
+			summary.title.to_lower().contains(needle)
+			or summary.author.to_lower().contains(needle)
+			or summary.course_id.to_lower().contains(needle)
+			or (not id_needle.is_empty() and norm_id.contains(id_needle))
+		)
+		if not matched:
+			return false
+	return true

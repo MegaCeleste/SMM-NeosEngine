@@ -2,6 +2,8 @@
 extends GMObject
 
 static var pending_document: Dictionary = {}
+static var active_play_directory: String = ""
+static var active_play_document: Dictionary = {}
 
 var no_pausar: float = 0.0
 var pos_y = null
@@ -12,6 +14,11 @@ var limit_door_2: float = 0.0
 var limit_door_3: float = 0.0
 var url: String = ""
 var entorno: Array = []
+
+
+static func clear_active_play() -> void:
+	active_play_directory = ""
+	active_play_document = {}
 
 
 # from objects/obj_load_guardabot/Create_0.gml
@@ -63,14 +70,19 @@ func _user_1() -> void:
 		pending_document = {}
 		apply_level_document(doc, false)
 		return
+	if GM.room == A.rm_guardabot_play and not active_play_document.is_empty():
+		apply_level_document(active_play_document.duplicate(true), false)
+		return
 	if G.levelguardabot != "":
-		if GM.file_exists(G.directorio + G.levelguardabot):
-			var result: LevelCodecV1.Result = LevelFiles.read(GM._fix_path(G.directorio), G.levelguardabot, G.drez)
+		var use_active_dir: bool = GM.room == A.rm_guardabot_play and not active_play_directory.is_empty()
+		var directory: String = GM._fix_path(active_play_directory if use_active_dir else G.directorio)
+		if FileAccess.file_exists(directory.path_join(G.levelguardabot)):
+			var result: LevelCodecV1.Result = LevelFiles.read(directory, G.levelguardabot, G.drez)
 			if not result.succeeded():
 				push_warning(result.error)
 				GM.room_goto(A.rm_guardabot)
 				return
-			apply_level_document(result.document, true)
+			apply_level_document(result.document, not use_active_dir)
 		elif GM.room == A.rm_title:
 			_user_5()
 	elif GM.room == A.rm_title:

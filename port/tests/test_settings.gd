@@ -22,6 +22,20 @@ func _ready() -> void:
 	check(p.fullscreen == 0.0 and p.filter == 1.0, "window defaults")
 	check(G.shadows == 1.0, "gameplay shadows default to enabled")
 	check(G.derecha == 68.0 and G.saltar == 38.0 and G.pause == 32.0, "key defaults")
+	check(G.config.course_world_url == GameConfig.DEFAULT_COURSE_WORLD_URL, "course_world_url default")
+	var url_changes: Array[int] = [0]
+	var on_url_changed: Callable = func() -> void: url_changes[0] += 1
+	G.config.course_world_url_changed.connect(on_url_changed)
+	G.config.course_world_url = GameConfig.DEFAULT_COURSE_WORLD_URL + "/"
+	check(url_changes[0] == 0, "equivalent course_world_url does not emit signal")
+	G.config.course_world_url = "  http://course.example.com:9000/  "
+	check(G.config.course_world_url == "http://course.example.com:9000", "course_world_url trimmed and stripped")
+	check(url_changes[0] == 1, "course_world_url change emits signal")
+	G.config.course_world_url = "   "
+	check(G.config.course_world_url == GameConfig.DEFAULT_COURSE_WORLD_URL, "blank course_world_url falls back to default")
+	check(url_changes[0] == 2, "blank fallback emits signal")
+	G.config.course_world_url = "http://course.example.com:9000/"
+	G.config.course_world_url_changed.disconnect(on_url_changed)
 	p.fullscreen = 1.0
 	p.filter = 0.0
 	var n: float = 10.0
@@ -41,8 +55,10 @@ func _ready() -> void:
 	G.name_user = ""
 	G.name_users = ""
 	G.my1 = 0.0
+	G.config.course_world_url = GameConfig.DEFAULT_COURSE_WORLD_URL
 	p._load_settings()
 	check(p.fullscreen == 1.0 and p.filter == 0.0, "window settings restored")
+	check(G.config.course_world_url == "http://course.example.com:9000", "course_world_url restored")
 	n = 10.0
 	for key: String in p.SETTINGS_NUMBERS:
 		check(G.get(key) == n, "restored " + key)

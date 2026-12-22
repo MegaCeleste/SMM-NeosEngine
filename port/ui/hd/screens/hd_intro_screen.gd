@@ -123,8 +123,8 @@ func _build_ui() -> void:
 	_globe_button.texture_hover = GLOBE_HOVER_TEX
 	_globe_button.hover_ring = null
 	_globe_button.custom_minimum_size = Vector2(60.0, 60.0)
-	_globe_button.modulate = Color(1.0, 1.0, 1.0, 0.72)
-	_globe_button.pressed.connect(_show_offline_notice)
+	_globe_button.modulate = Color.WHITE
+	_globe_button.pressed.connect(_on_globe_pressed)
 	_action_row.add_child(_globe_button)
 
 	_play_button = HdSvgButton.new()
@@ -323,6 +323,11 @@ func _activate_play() -> void:
 		GM.instance_create(vx + 112.0, vy + 12.0, A.obj_iname_control)
 	else:
 		GM.room_goto(A.rm_title)
+
+
+func _on_globe_pressed() -> void:
+	GM.audio_play_sound(A.snd_aceptar, 0.0, false)
+	NativeUI.open_course_world_from_intro("hub")
 
 
 func _show_offline_notice() -> void:

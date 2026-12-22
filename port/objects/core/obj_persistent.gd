@@ -50,6 +50,7 @@ var cronometro = null
 var cronometro_play = null
 var cronometro_restart = null
 
+const LOAD_GUARDABOT = preload("res://objects/ui/obj_load_guardabot.gd")
 const SETTINGS_PATH: String = "user://settings.cfg"
 const SETTINGS_NUMBERS: Array[String] = [
 	"vsync", "lanzar_agarrar", "saltar", "saltar_spin", "pause", "jugador",
@@ -490,6 +491,7 @@ func _game_start() -> void:
 	G.lanzar_agarrar = 37.0
 	G.pause = 32.0
 	G.w_scale = 1.0
+	G.config.course_world_url = GameConfig.DEFAULT_COURSE_WORLD_URL
 	_load_settings()
 	alarm[5] = 1.0
 	GM.audio_play_sound(A.snd_coin, 0.0, false)
@@ -542,6 +544,7 @@ func _room_start() -> void:
 		G.level_g = 0.0
 		G.nm_play = 0.0
 		G.level_id = ""
+		LOAD_GUARDABOT.clear_active_play()
 	if GM.room == A.rm_editor or GM.room == A.rm_title or GM.room == A.rm_guardabot or GM.room == A.rm_course_world or GM.room == A.rm_credito:
 		G.dsm = 0.0
 	#
@@ -736,6 +739,7 @@ func save_settings() -> void:
 	config.set_value("settings", "last_level", G.last_level)
 	config.set_value("settings", "name_user", G.name_user)
 	config.set_value("settings", "my1", GM.string(G.config.legacy_profile_author()))
+	config.set_value("settings", "course_world_url", G.config.course_world_url)
 	var error: Error = config.save(SETTINGS_PATH)
 	if error != OK:
 		push_warning("无法保存设置：%s（错误 %d）" % [SETTINGS_PATH, error])
@@ -768,6 +772,9 @@ func _load_settings() -> void:
 	value = config.get_value("settings", "my1", G.config.legacy_profile_author())
 	if value is String:
 		G.config.set_legacy_profile_author(value)
+	value = config.get_value("settings", "course_world_url", GameConfig.DEFAULT_COURSE_WORLD_URL)
+	if value is String:
+		G.config.course_world_url = value
 	GM.audio_master_gain(G.audiomaster)
 
 

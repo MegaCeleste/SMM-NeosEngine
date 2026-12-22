@@ -3,6 +3,8 @@ extends NativePanel
 ## SMM2-style Course World starry hub, ID lookup, Maker profile and mode sub-views.
 
 signal play_local_course(filename: String)
+signal play_downloaded_course(filename: String)
+signal play_course_document(document: Dictionary, title_hint: String)
 signal settings_requested
 
 const MENU_TEX: Texture2D = preload("res://ui/assets/common/btn_menu.svg")
@@ -33,6 +35,8 @@ var _back_btn: HdSvgButton
 
 var _sub_views: HdCourseWorldViews
 var _menu_btn: HdSvgButton
+var _status_btn: Button
+var _server_modal: HdCourseWorldServerModal
 var _main_menu: HdMainMenu
 
 var _toast_label: Label
@@ -51,17 +55,23 @@ func _ready() -> void:
 		body.hide()
 	_build_ui()
 	G.config.language_changed.connect(_refresh_localization)
+	G.config.course_world_url_changed.connect(_update_server_status_pill)
 	resized.connect(_layout_all)
 	_refresh_localization()
 	_layout_all()
+	_update_server_status_pill()
 	if _initial_section != "hub":
 		open_section(_initial_section)
+	if CourseWorldService.active() is HttpCourseWorldService:
+		call_deferred("_probe_server_health")
 
 
 func _exit_tree() -> void:
 	super._exit_tree()
 	if G.config.language_changed.is_connected(_refresh_localization):
 		G.config.language_changed.disconnect(_refresh_localization)
+	if G.config.course_world_url_changed.is_connected(_update_server_status_pill):
+		G.config.course_world_url_changed.disconnect(_update_server_status_pill)
 	if _toast_tween != null:
 		_toast_tween.kill()
 
@@ -114,7 +124,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _handle_cancel() -> void:
-	if _main_menu != null:
+	if _server_modal != null and _server_modal.visible:
+		_server_modal.hide()
+	elif _main_menu != null:
 		_close_main_menu()
 	elif _sub_views.visible:
 		if _sub_views.handle_cancel():
@@ -195,14 +207,33 @@ func _build_ui() -> void:
 	_sub_views.name = "CourseWorldViews"
 	_sub_views.back_requested.connect(func() -> void: open_section("hub"))
 	_sub_views.play_local_course.connect(func(fname: String) -> void: play_local_course.emit(fname))
+	_sub_views.play_downloaded_course.connect(func(fname: String) -> void: play_downloaded_course.emit(fname))
+	_sub_views.play_course_document.connect(
+		func(doc: Dictionary, title_hint: String) -> void: play_course_document.emit(doc, title_hint)
+	)
+	_sub_views.connection_state_changed.connect(_update_server_status_pill)
 	_sub_views.status_notice.connect(_show_toast)
 	root_layer.add_child(_sub_views)
+
+	_status_btn = Button.new()
+	_status_btn.name = "ServerStatusButton"
+	_status_btn.focus_mode = Control.FOCUS_NONE
+	_status_btn.pressed.connect(func() -> void:
+		GM.audio_play_sound(A.snd_panel_open, 0.0, false)
+		_server_modal.open_modal()
+	)
+	root_layer.add_child(_status_btn)
 
 	_menu_btn = HdSvgButton.new()
 	_menu_btn.name = "MenuButton"
 	_menu_btn.texture_normal = MENU_TEX
 	_menu_btn.pressed.connect(_open_main_menu)
 	root_layer.add_child(_menu_btn)
+
+	_server_modal = HdCourseWorldServerModal.new()
+	_server_modal.server_saved.connect(_on_server_saved)
+	_server_modal.connection_tested.connect(func(_ok: bool) -> void: _update_server_status_pill())
+	root_layer.add_child(_server_modal)
 
 	_toast_label = Label.new()
 	_toast_label.name = "StatusToast"
@@ -222,10 +253,14 @@ func _refresh_localization() -> void:
 	_endless_card.set_caption(Locale.tr_key(&"course_world.endless"), font)
 	_world_title.text = Locale.tr_key(&"course_world.title")
 	_world_title.add_theme_font_override("font", font)
+	_status_btn.add_theme_font_override("font", font)
 	_toast_label.add_theme_font_override("font", font)
+	_update_server_status_pill()
 
 	if _sub_views != null:
 		_sub_views.refresh_localization()
+	if _server_modal != null:
+		_server_modal.refresh_localization()
 
 
 func _layout_all() -> void:
@@ -235,6 +270,16 @@ func _layout_all() -> void:
 
 	_menu_btn.position = Vector2(canvas.end.x - 74.0 * s, canvas.position.y + 14.0 * s)
 	_menu_btn.size = Vector2(56.0, 62.0) * s
+
+	_status_btn.add_theme_font_size_override("font_size", maxi(11, int(round(13.0 * s))))
+	_status_btn.reset_size()
+	var status_h: float = 34.0 * s
+	var status_w: float = maxf(132.0 * s, _status_btn.get_combined_minimum_size().x)
+	_status_btn.size = Vector2(status_w, status_h)
+	_status_btn.position = Vector2(
+		_menu_btn.position.x - status_w - 14.0 * s,
+		canvas.position.y + (76.0 * s - status_h) * 0.5,
+	)
 
 	var back_size: Vector2 = Vector2(68.0, 68.0) * s
 	_back_btn.position = Vector2(canvas.position.x + 24.0 * s, canvas.end.y - back_size.y - 22.0 * s)
@@ -265,6 +310,8 @@ func _layout_all() -> void:
 	_endless_card.size = Vector2(card_w, card_h)
 
 	_sub_views.relayout(canvas, s)
+	if _server_modal != null:
+		_server_modal.relayout(canvas, s)
 
 	_toast_label.add_theme_font_size_override("font_size", maxi(12, int(round(16.0 * s))))
 	_toast_label.reset_size()
@@ -272,6 +319,52 @@ func _layout_all() -> void:
 		canvas.position.x + (canvas.size.x - _toast_label.size.x) * 0.5,
 		canvas.end.y - 58.0 * s
 	)
+
+
+func _update_server_status_pill() -> void:
+	if _status_btn == null:
+		return
+	var svc: CourseWorldService = CourseWorldService.active()
+	var online: bool = svc.is_online()
+	_status_btn.text = Locale.tr_key(&"course_world.status_online") if online \
+		else Locale.tr_key(&"course_world.status_offline_featured")
+	var bg: Color = Color("#138a72") if online else Color("#8f5a12")
+	var pill_st: StyleBoxFlat = HdUiFonts.capsule_style(bg, 14, 14.0, 5.0)
+	var hov_st: StyleBoxFlat = pill_st.duplicate() as StyleBoxFlat
+	hov_st.bg_color = bg.lightened(0.12)
+	_status_btn.add_theme_stylebox_override("normal", pill_st)
+	_status_btn.add_theme_stylebox_override("hover", hov_st)
+	_status_btn.add_theme_stylebox_override("pressed", pill_st)
+	_status_btn.add_theme_color_override("font_color", Color.WHITE)
+	_status_btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	_status_btn.add_theme_color_override("font_pressed_color", Color.WHITE)
+	if _last_canvas.has_area():
+		var s: float = HdUiFonts.ui_scale(_last_canvas)
+		var status_h: float = 34.0 * s
+		var status_w: float = maxf(132.0 * s, _status_btn.get_combined_minimum_size().x)
+		_status_btn.size = Vector2(status_w, status_h)
+		_status_btn.position = Vector2(
+			_menu_btn.position.x - status_w - 14.0 * s,
+			_last_canvas.position.y + (76.0 * s - status_h) * 0.5,
+		)
+
+
+func _probe_server_health() -> void:
+	if not is_inside_tree():
+		return
+	await CourseWorldService.active().check_health_async(self)
+	if not is_inside_tree():
+		return
+	_update_server_status_pill()
+
+
+func _on_server_saved(_new_url: String) -> void:
+	_show_toast(Locale.tr_key(&"course_world.server_saved"))
+	await _probe_server_health()
+	if not is_inside_tree():
+		return
+	if _sub_views != null and _sub_views.active_section() == "courses":
+		_sub_views.reload_active_courses()
 
 
 func _open_main_menu() -> void:
