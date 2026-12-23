@@ -42,14 +42,18 @@ fi
 DB_DIR="$(dirname "${DB_PATH}")"
 mkdir -p "${INSTALL_DIR}" "${DB_DIR}"
 
-if [ -d "${INSTALL_DIR}/.git" ]; then
+SPARSE_PATHS=("server/course_world" "port/data/featured_courses")
+
+if [ -d "${INSTALL_DIR}/.git" ] && git -C "${INSTALL_DIR}" rev-parse --verify HEAD >/dev/null 2>&1; then
     echo "[deploy] Updating existing repository in ${INSTALL_DIR}..."
-    git -C "${INSTALL_DIR}" fetch --quiet origin master
-    git -C "${INSTALL_DIR}" pull --ff-only origin master
+    git -C "${INSTALL_DIR}" sparse-checkout set --cone "${SPARSE_PATHS[@]}"
+    git -C "${INSTALL_DIR}" fetch --depth 1 --quiet origin master
+    git -C "${INSTALL_DIR}" checkout -B master FETCH_HEAD >/dev/null
 else
-    echo "[deploy] Cloning ${REPO_URL} into ${INSTALL_DIR}..."
+    echo "[deploy] Sparse-cloning ${REPO_URL} into ${INSTALL_DIR}..."
     rm -rf "${INSTALL_DIR}"
-    git clone --depth 1 --branch master "${REPO_URL}" "${INSTALL_DIR}"
+    git clone --depth 1 --filter=blob:none --sparse --branch master "${REPO_URL}" "${INSTALL_DIR}"
+    git -C "${INSTALL_DIR}" sparse-checkout set --cone "${SPARSE_PATHS[@]}"
 fi
 
 READ_ONLY_FLAG=""
