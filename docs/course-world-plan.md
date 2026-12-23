@@ -1,6 +1,6 @@
-# SMMNE Course World Implementation Plan (`CW-0`–`CW-4`)
+# SMMNE Course World Implementation Plan (`CW-0`–`CW-5`)
 
-> **Status**: Active (`CW-0`–`CW-4` Completed; `CW-5`–`CW-6` Future)
+> **Status**: Active (`CW-0`–`CW-5` Completed; `CW-6` Future)
 > **Engine**: Godot 4.7.2 (`gl_compatibility` renderer, 60 Hz deterministic `RuntimeLoop`)
 > **Platforms**: Windows Desktop + Android Mobile (First-Class Cross-Play)
 > **Related**: [architecture.md](architecture.md) | [hd-ui-plan.md](hd-ui-plan.md) | [level-format.md](level-format.md) | [testing-and-ci.md](testing-and-ci.md) | [multiplayer/overview-and-roadmap.md](multiplayer/overview-and-roadmap.md)
@@ -67,12 +67,17 @@ flowchart LR
 
 | Endpoint | Method | Purpose | Response Payload |
 |---|---|---|---|
-| `/api/v1/health` | `GET` | Server liveness & catalog count | `{ "ok": true, "service": "smmne-course-world", "version": 1, "course_count": int }` |
+| `/api/v1/health` | `GET` | Server liveness, catalog & active room counts | `{ "ok": true, "service": "smmne-course-world", "version": 1, "course_count": int, "active_rooms": int }` |
 | `/api/v1/courses` | `GET` | List/filter courses (`tab=popular\|new\|search`, `q`, `style`, `difficulty`, `limit=30`, `offset=0`) | `{ "ok": true, "courses": [CourseSummary...], "total": int }` |
 | `/api/v1/courses/{course_id}` | `GET` | Exact lookup by normalized ID (case- & hyphen-insensitive) | `{ "ok": true, "course": CourseSummary }` or `404` |
 | `/api/v1/courses/{course_id}/download` | `GET` | Fetch full Schema v1 document & increment `plays` | `{ "ok": true, "course": CourseSummary, "document": {...} }` |
 | `/api/v1/courses/{course_id}/play` | `POST` | Record play attempt | `{ "ok": true, "plays": int }` |
-| `/api/v1/courses` | `POST` | Reserved upload endpoint (validated, max-bytes capped, disableable via `--read-only`) | `{ "ok": true, "course": CourseSummary }` |
+| `/api/v1/courses` | `POST` | Upload validated Schema v1 course (max-bytes capped, disableable via `--read-only`) | `{ "ok": true, "course": CourseSummary }` |
+| `/api/v1/rooms` | `GET` | List active multiplayer rooms (`mode`, `state`, `open_only`, `limit`) | `{ "ok": true, "rooms": [RoomSummary...], "total": int }` |
+| `/api/v1/rooms` | `POST` | Register a multiplayer room (`host_secret` returned to host; TTL-expiring) | `{ "ok": true, "room": RoomSummary, "host_secret": "..." }` |
+| `/api/v1/rooms/{room_code}` | `GET` | Lookup active room by normalized 6-char room code | `{ "ok": true, "room": RoomSummary }` or `404` |
+| `/api/v1/rooms/{room_code}/heartbeat` | `POST` | Refresh TTL and update player count / state / active course (requires `host_secret`) | `{ "ok": true, "room": RoomSummary }` |
+| `/api/v1/rooms/{room_code}/close` / `DELETE` | `POST` / `DELETE` | Unregister room immediately (requires `host_secret`) | `{ "ok": true }` |
 
 #### `CourseSummary` JSON DTO
 ```json
@@ -111,7 +116,7 @@ flowchart LR
 | **CW-2** | Async Godot Client, Direct Entry & Play/Download Flow | **Completed** | `HttpCourseWorldService`, Intro globe direct entry, server settings modal, async browse/ID/download/play, 5-locale keys | `CW-0` + `CW-1` | `test_localization`, `test_hd_title_menu`, `test_hd_course_world`, `test_course_world_http` |
 | **CW-3** | Coursebot Downloaded Tab & Tier-1 CI Gate | **Completed** | Working Coursebot `DownloadedTab` + `test_course_world_http` registered in Tier 1 + Android pack export | `CW-1` + `CW-2` | `test_hd_coursebot`, `test_native_ui`, Tier 1, Android `.pck` |
 | **CW-4** | Coursebot Upload & Clear Check | **Completed** | Clear-check hash verification, Coursebot `UploadButton` + `HdCoursebotUploadModal`, `POST /api/v1/courses` client upload | `CW-3` | `test_localization`, `test_hd_coursebot`, `test_course_world_http`, `test_course_world_upload` |
-| **CW-5** *(Future)* | Course World Network Play Integration | Planned | Connect Course World Multiplayer tab & course detail MP button to `port/net/` rooms | `CW-3` | Multi-peer lobby test |
+| **CW-5** | Course World Network Play Integration | **Completed** | Room Directory API v1, `CourseWorldRoomDirectory`, Course Detail MP host, room-code join/quick-match, downloaded courses in `HdMpRoom` | `CW-3` | `test_server.py`, `test_hd_course_world`, `test_course_world_http`, `test_mp_m5_ui`, `test_course_world_multiplayer` |
 | **CW-6** *(Future)* | Endless Challenge, Leaderboards & Ratings | Planned | Endless run loop, Maker leaderboards, Like/Boo ratings, clear-rate reporting | `CW-3` | Endless + leaderboard tests |
 
 ---
@@ -284,9 +289,13 @@ flowchart LR
 
 ---
 
-## 5. Future Expansion Roadmap (Post-`CW-4`)
+## 5. Future Expansion Roadmap (Post-`CW-5`)
 
-- **`CW-5` — Course World Network Play Integration**: Wire Course World's Multiplayer view (`CreateRoomButton`, `JoinRoomButton`, `VersusModeButton`, `CoopModeButton`) and Course Detail `DetailMultiplayerButton` to `port/net/` Listen/Dedicated rooms and a backend room directory.
+- **`CW-5` *(Completed)*** — **Course World Network Play Integration**:
+  - Backend Room Directory API v1 (`GET/POST /api/v1/rooms`, `GET /api/v1/rooms/{code}`, `POST .../heartbeat`, `POST .../close`, `DELETE /api/v1/rooms/{code}`) in `server/course_world/storage.py` & `app.py` with `host_secret` authorization and automatic TTL expiration.
+  - Client `CourseWorldRoomDirectory` (`port/ui/hd/course_world/course_world_room_directory.gd`) keeping `CourseWorldService` within the `gdlint` 20 public-method ceiling.
+  - `HdCourseWorldViews` / `HdCourseWorld` / `NativeUIShell` / `MpUiController` / `HdMpRoom` wiring: `DetailMultiplayerButton` hosts a Listen Server pre-loaded with that course, `CreateRoomButton` registers a public room code displayed in `HdMpRoom`, `JoinRoomButton` looks up a normalized code and connects via ENet, `VersusModeButton` / `CoopModeButton` perform quick-match with automatic public room fallback, and `HdMpRoom` lists both local and downloaded Course World courses.
+  - Verified with `server/course_world/test_server.py`, `test_localization`, `test_hd_course_world`, `test_course_world_http`, `test_mp_m5_ui`, and `test_course_world_multiplayer` (registered in `tools/run_tests.py` Tier 1).
 - **`CW-6` — Endless Challenge, Leaderboards & Ratings**: Add Endless Challenge run state & course queue endpoint, Maker Points / Clears / Versus leaderboards, Like/Boo ratings, and clear-rate / world-record reporting.
 
 ---

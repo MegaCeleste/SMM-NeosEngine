@@ -33,9 +33,19 @@ class MakerEntry extends RefCounted:
 
 class RoomSummary extends RefCounted:
 	var room_code: String = ""
+	var room_name: String = ""
+	var host_name: String = ""
+	var host_address: String = ""
+	var port: int = 0
 	var mode: String = "versus"
+	var rules_profile: String = "smb1_versus"
 	var max_players: int = 4
 	var player_count: int = 1
+	var state: String = "lobby"
+	var course_id: String = ""
+	var course_title: String = ""
+	var is_dedicated: bool = false
+	var host_secret: String = ""
 	var status_text: String = ""
 
 

@@ -109,12 +109,18 @@ All responses are UTF-8 JSON with `Cache-Control: no-store` and CORS headers ena
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/v1/health` | Liveness probe and current course count (`{ ok, service, version, course_count }`). |
+| `GET` | `/api/v1/health` | Liveness probe, course count, and active room count (`{ ok, service, version, course_count, active_rooms }`). |
 | `GET` | `/api/v1/courses` | List/filter courses. Query params: `tab` (`popular` \| `new` \| `search`), `q`, `style` (`SMB` \| `SMB3` \| `SMW` \| `NSMBU`), `difficulty` (`easy` \| `normal` \| `expert` \| `super_expert`), `limit` (1–100, default `30`), `offset` (default `0`). |
 | `GET` | `/api/v1/courses/{course_id}` | Look up a single course by normalized ID (case- and hyphen-insensitive). Returns `404` if missing. |
 | `GET` | `/api/v1/courses/{course_id}/download` | Fetch full Schema v1 `document` and atomically increment `plays`. |
 | `POST` | `/api/v1/courses/{course_id}/play` | Atomically increment `plays` and return `{ ok, plays }`. |
 | `POST` | `/api/v1/courses` | Upload and validate a Schema v1 course (accepts either `{ "document": {...}, ... }` or a raw Schema v1 document). Returns `201`, `400` on invalid input, `403` when `--read-only`, `409` on duplicate ID, `413` if payload exceeds `--max-level-bytes`. |
+| `GET` | `/api/v1/rooms` | List active multiplayer rooms in the directory. Query params: `mode` (`versus` \| `coop`), `state` (`lobby` \| `in_match`), `open_only` (`1` to filter open slots), `limit` (1–100, default `30`). |
+| `POST` | `/api/v1/rooms` | Register a multiplayer room (`{ room_name, host_name, host_address?, port, mode, rules_profile?, max_players, player_count, state?, course_id?, course_title?, is_dedicated? }`). If `host_address` is omitted, the client IP is used. Returns `201 { ok, room, host_secret }`. Disabled (`403`) in `--read-only` mode. |
+| `GET` | `/api/v1/rooms/{room_code}` | Look up an active room by normalized 6-char room code (case- and hyphen-insensitive). Returns `404` if missing or expired. |
+| `POST` | `/api/v1/rooms/{room_code}/heartbeat` | Refresh room TTL and update `player_count`, `state`, `rules_profile`, `course_id`, or `course_title`. Requires matching `host_secret` (`403` otherwise). |
+| `POST` | `/api/v1/rooms/{room_code}/close` | Close and remove a room immediately. Requires matching `host_secret` (`403` otherwise). |
+| `DELETE` | `/api/v1/rooms/{room_code}` | Alias for closing a room (`host_secret` via query string or JSON body). |
 
 ### `CourseSummary` DTO
 
@@ -141,7 +147,7 @@ All responses are UTF-8 JSON with `Cache-Control: no-store` and CORS headers ena
 
 ### Reserved Database Tables
 
-In addition to the active `courses` table, `storage.py` initializes `makers` and `course_ratings` for future Course World milestones (`CW-6`).
+In addition to the active `courses` and `rooms` tables, `storage.py` initializes `makers` and `course_ratings` for future Course World milestones (`CW-6`).
 
 ---
 

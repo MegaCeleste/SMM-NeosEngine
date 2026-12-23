@@ -12,7 +12,8 @@ var _snapshot: Dictionary = {}
 var _local_slot: int = -1
 var _is_authority: bool = false
 var _local_ready: bool = false
-var _level_files: Array[String] = []
+var _room_code: String = ""
+var _level_entries: Array[Dictionary] = []
 
 var _outer_margin: MarginContainer
 var _root_vbox: VBoxContainer
@@ -26,6 +27,7 @@ var _right_panel: PanelContainer
 var _right_vbox: VBoxContainer
 
 var _title_lbl: Label
+var _room_code_lbl: Label
 var _state_lbl: Label
 var _leave_btn: Button
 var _slot_cards: Array[Dictionary] = []
@@ -109,11 +111,34 @@ func reload_local_levels() -> void:
 	if _level_list == null:
 		return
 	_level_list.clear()
-	_level_files = LevelFiles.list(G.editor.levels_directory)
-	for fname: String in _level_files:
+	_level_entries.clear()
+	var local_dir: String = G.editor.levels_directory
+	for fname: String in LevelFiles.list(local_dir):
+		_level_entries.append({"dir": local_dir, "file": fname})
 		_level_list.add_item("%s (%s)" % [LevelFiles.title_of(fname), fname])
-	if _level_files.is_empty():
+	var dl_dir: String = CourseWorldStore.downloaded_dir()
+	var dl_tag: String = Locale.tr_key(&"mp.room.source_downloaded")
+	for fname: String in CourseWorldStore.list_downloaded():
+		var decoded: LevelCodecV1.Result = CourseWorldStore.read_downloaded(fname)
+		var display_title: String = LevelFiles.title_of(fname)
+		if decoded.succeeded():
+			var meta: Dictionary = decoded.document.get("meta", {})
+			var meta_title: String = str(meta.get("title", "")).strip_edges()
+			if not meta_title.is_empty():
+				display_title = meta_title
+		_level_entries.append({"dir": dl_dir, "file": fname})
+		_level_list.add_item("[%s] %s" % [dl_tag, display_title])
+	if _level_entries.is_empty():
 		_status_lbl.text = Locale.tr_key(&"mp.room.level_empty")
+
+
+func set_room_code(code: String) -> void:
+	_room_code = CourseWorldRoomDirectory.format_room_code(code)
+	if _room_code_lbl == null:
+		return
+	_room_code_lbl.visible = not _room_code.is_empty()
+	if not _room_code.is_empty():
+		_room_code_lbl.text = Locale.tr_key(&"mp.room.room_code") % _room_code
 
 
 func show_room_status(message: String) -> void:
@@ -153,6 +178,16 @@ func _build_room_ui() -> void:
 	_title_lbl.name = "RoomTitleLabel"
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_top_header_bar.add_child(_title_lbl)
+
+	_room_code_lbl = Label.new()
+	_room_code_lbl.name = "RoomCodeLabel"
+	_room_code_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_room_code_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_room_code_lbl.add_theme_stylebox_override(
+		"normal", HdUiFonts.capsule_style(Color("#ffca28"), 10, 14.0, 5.0)
+	)
+	_room_code_lbl.visible = not _room_code.is_empty()
+	_top_header_bar.add_child(_room_code_lbl)
 
 	_state_lbl = Label.new()
 	_state_lbl.name = "RoomStateLabel"
@@ -394,6 +429,8 @@ func _refresh_room_locale() -> void:
 	_rules_option.set_item_text(0, Locale.tr_key(&"mp.mode.smb1_versus"))
 	_rules_option.set_item_text(1, Locale.tr_key(&"mp.mode.online_coop"))
 	_start_btn.text = Locale.tr_key(&"mp.room.start_match")
+	if _room_code_lbl != null and not _room_code.is_empty():
+		_room_code_lbl.text = Locale.tr_key(&"mp.room.room_code") % _room_code
 	_apply_responsive_layout()
 
 
@@ -418,6 +455,8 @@ func _apply_responsive_layout() -> void:
 	_top_header_bar.add_theme_constant_override("separation", HdMpStyle.px(14.0, s))
 	_header_icon.custom_minimum_size = Vector2.ONE * (44.0 * s)
 	HdMpStyle.apply_font(_title_lbl, font, HdMpStyle.px(30.0, s), Color.WHITE)
+	if _room_code_lbl != null:
+		HdMpStyle.apply_font(_room_code_lbl, font, HdMpStyle.px(17.0, s), Color("#4e2a00"))
 	HdMpStyle.apply_font(_state_lbl, font, HdMpStyle.px(18.0, s), Color("#ffd54f"))
 	_leave_btn.custom_minimum_size.x = 128.0 * s
 	HdMpStyle.style_button(_leave_btn, false, font, HdMpStyle.px(18.0, s), 46.0 * s)
@@ -483,5 +522,6 @@ func _on_ready_toggled() -> void:
 
 
 func _on_level_item_selected(idx: int) -> void:
-	if idx >= 0 and idx < _level_files.size():
-		level_selected.emit(G.editor.levels_directory, _level_files[idx])
+	if idx >= 0 and idx < _level_entries.size():
+		var entry: Dictionary = _level_entries[idx]
+		level_selected.emit(str(entry.get("dir", "")), str(entry.get("file", "")))

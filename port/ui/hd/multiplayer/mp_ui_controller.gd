@@ -9,6 +9,8 @@ const HUD_SCENE_PATH: String = "res://ui/hd/multiplayer/hd_mp_hud.tscn"
 const PAUSE_SCENE_PATH: String = "res://ui/hd/multiplayer/hd_mp_pause.tscn"
 const RESULTS_SCENE_PATH: String = "res://ui/hd/multiplayer/hd_mp_results.tscn"
 
+const DIRECTORY_HEARTBEAT_SEC: float = 25.0
+
 var session: NetSessionManager
 var lan_browser: LanDiscovery
 var match_runtime: MultiplayerMatchRuntime
@@ -23,6 +25,14 @@ var _pause_panel: NativePanel
 var _results_panel: NativePanel
 var _countdown_overlay: Control
 var _hud_overlay: Control
+var _room_directory: CourseWorldRoomDirectory = CourseWorldRoomDirectory.new()
+var _directory_room_code: String = ""
+var _directory_host_secret: String = ""
+var _directory_course_id: String = ""
+var _directory_heartbeat_elapsed: float = 0.0
+var _directory_heartbeat_busy: bool = false
+var _return_to_course_world_section: String = ""
+var _pending_cw_join_error: bool = false
 
 
 func setup(shell: CanvasLayer) -> void:
@@ -39,6 +49,7 @@ func _physics_process(delta: float) -> void:
 	if _hud_overlay != null and is_instance_valid(_hud_overlay) and session != null:
 		if session.state == NetSessionManager.State.IN_MATCH:
 			_refresh_hud()
+	_poll_directory_heartbeat(delta)
 
 
 func attach_session(target: NetSessionManager, owned: bool = false) -> void:
@@ -106,7 +117,94 @@ func open_room() -> NativePanel:
 	_room_panel = panel
 	if session != null:
 		panel.call("apply_lobby_snapshot", session.get_lobby_snapshot(), session.local_slot_index, session.is_local_room_host())
+	if not _directory_room_code.is_empty():
+		panel.call("set_room_code", _directory_room_code)
 	return panel
+
+
+func active_directory_room_code() -> String:
+	return _directory_room_code
+
+
+func host_room_from_course_world(options: Dictionary = {}) -> bool:
+	_ensure_session_owned()
+	_stop_lan_browser()
+	var mode: String = str(options.get("mode", "versus")).strip_edges().to_lower()
+	var rules_profile: String = "online_coop" if mode == "coop" else "smb1_versus"
+	var max_players: int = clampi(int(options.get("max_players", 4)), 2, 4)
+	var base_port: int = clampi(int(options.get("port", NetSessionManager.DEFAULT_PORT)), 1, 65520)
+	var host_name: String = HdNavigation.profile_name()
+	var room_name: String = str(options.get("room_name", "%s's Room" % host_name)).left(48)
+	var enable_lan: bool = bool(options.get("enable_lan_beacon", true))
+	var bound_err: Error = FAILED
+	for offset: int in 9:
+		var try_port: int = base_port + offset
+		bound_err = session.start_listen_server({
+			"port": try_port,
+			"max_players": max_players,
+			"room_name": room_name,
+			"host_name": host_name,
+			"game_mode": rules_profile,
+			"rules_profile": rules_profile,
+			"enable_lan_beacon": enable_lan,
+			"discovery_port": NetSessionManager.DEFAULT_PORT + 1,
+		})
+		if bound_err == OK:
+			break
+	if bound_err != OK:
+		return false
+
+	var course_doc: Dictionary = options.get("course_document", {})
+	var course_title: String = str(options.get("course_title", "")).strip_edges()
+	var course_id: String = str(options.get("course_id", "")).strip_edges()
+	if not course_doc.is_empty():
+		session.select_level_document(course_doc, course_title)
+
+	_clear_directory_state()
+	_return_to_course_world_section = str(options.get("return_section", "multiplayer"))
+	_directory_course_id = course_id
+	_shell.close_panels()
+	_shell.show_multiplayer_room()
+
+	var payload: Dictionary = {
+		"room_name": room_name,
+		"host_name": host_name,
+		"port": session.listen_port,
+		"mode": "coop" if mode == "coop" else "versus",
+		"rules_profile": rules_profile,
+		"max_players": max_players,
+		"player_count": maxi(1, session.get_connected_player_count()),
+		"state": "lobby",
+		"course_id": course_id,
+		"course_title": course_title if not course_title.is_empty() else session.active_level_title,
+		"is_dedicated": false,
+	}
+	var host_address: String = str(options.get("host_address", "")).strip_edges()
+	if not host_address.is_empty():
+		payload["host_address"] = host_address
+	_register_directory_room_async(payload)
+	return true
+
+
+func join_room_from_course_world(
+	address: String, port: int, room_code: String = "", return_section: String = "multiplayer"
+) -> bool:
+	var clean_addr: String = address.strip_edges()
+	if clean_addr.is_empty() or port < 1 or port > 65535:
+		return false
+	_ensure_session_owned()
+	_stop_lan_browser()
+	_clear_directory_state()
+	_return_to_course_world_section = return_section
+	_directory_room_code = CourseWorldRoomDirectory.format_room_code(room_code)
+	_pending_cw_join_error = true
+	var err: Error = session.connect_to_server(clean_addr, port, HdNavigation.profile_name(), 0)
+	if err != OK:
+		_clear_directory_state()
+		_pending_cw_join_error = false
+		return false
+	_shell.close_panels()
+	return true
 
 
 func open_pause() -> NativePanel:
@@ -153,6 +251,9 @@ func reset_for_tests() -> void:
 	_room_panel = null
 	_pause_panel = null
 	_results_panel = null
+	_clear_directory_state()
+	_return_to_course_world_section = ""
+	_pending_cw_join_error = false
 	if lan_browser != null:
 		lan_browser.dispose()
 		lan_browser = null
@@ -260,11 +361,12 @@ func _on_room_start_requested() -> void:
 
 
 func _on_room_leave_requested() -> void:
+	_close_directory_room_async()
 	if session != null:
 		session.stop("left_room")
 	_room_panel = null
 	_shell.close_panels()
-	_shell.show_multiplayer_lobby()
+	_return_after_leave(true)
 
 
 func _on_pause_resume() -> void:
@@ -287,10 +389,12 @@ func _on_pause_vote_toggled(cast: bool) -> void:
 
 func _on_pause_leave_match() -> void:
 	_pause_panel = null
+	_close_directory_room_async()
 	if session != null:
 		session.stop("left_match")
 	clear_overlays()
 	_shell.close_panels()
+	_return_after_leave(false)
 
 
 func _on_results_return_room() -> void:
@@ -304,10 +408,12 @@ func _on_results_rematch() -> void:
 
 
 func _on_results_leave() -> void:
+	_close_directory_room_async()
 	if session != null:
 		session.stop("left_results")
 	clear_overlays()
 	_shell.close_panels()
+	_return_after_leave(false)
 
 
 func _on_session_state_changed(_old_state: NetSessionManager.State, new_state: NetSessionManager.State) -> void:
@@ -319,6 +425,7 @@ func _sync_for_state(new_state: NetSessionManager.State) -> void:
 		return
 	match new_state:
 		NetSessionManager.State.LOBBY, NetSessionManager.State.TRANSFERRING_LEVEL:
+			_pending_cw_join_error = false
 			clear_overlays()
 			if _room_panel == null or not is_instance_valid(_room_panel):
 				_shell.close_panels()
@@ -425,6 +532,9 @@ func _on_match_results_received(results: Dictionary) -> void:
 func _on_connection_rejected(reason: String) -> void:
 	if _lobby_panel != null and is_instance_valid(_lobby_panel):
 		_lobby_panel.show_direct_connect_error(reason)
+	elif _pending_cw_join_error:
+		_pending_cw_join_error = false
+		_return_after_leave(false)
 
 
 func _on_session_error(message: String) -> void:
@@ -432,3 +542,85 @@ func _on_session_error(message: String) -> void:
 		_lobby_panel.show_direct_connect_error(message)
 	elif _room_panel != null and is_instance_valid(_room_panel):
 		_room_panel.show_room_status(message)
+	elif _pending_cw_join_error:
+		_pending_cw_join_error = false
+		_return_after_leave(false)
+
+
+func _register_directory_room_async(payload: Dictionary) -> void:
+	var expected_session: NetSessionManager = session
+	var res: CourseWorldRoomDirectory.DirectoryResult = await _room_directory.register_room_async(
+		self, payload
+	)
+	if not is_inside_tree() or session != expected_session or session == null:
+		return
+	if session.role != NetSessionManager.Role.LISTEN_SERVER:
+		return
+	if res.ok and res.room != null:
+		_directory_room_code = res.room.room_code
+		_directory_host_secret = res.room.host_secret
+		_directory_heartbeat_elapsed = 0.0
+		if _room_panel != null and is_instance_valid(_room_panel):
+			_room_panel.call("set_room_code", _directory_room_code)
+	elif _room_panel != null and is_instance_valid(_room_panel) and not res.message.is_empty():
+		_room_panel.call("show_room_status", res.message)
+
+
+func _poll_directory_heartbeat(delta: float) -> void:
+	if _directory_room_code.is_empty() or _directory_host_secret.is_empty():
+		return
+	if _directory_heartbeat_busy or session == null:
+		return
+	if session.role != NetSessionManager.Role.LISTEN_SERVER:
+		return
+	if session.state in [NetSessionManager.State.IDLE, NetSessionManager.State.CONNECTING]:
+		return
+	_directory_heartbeat_elapsed += delta
+	if _directory_heartbeat_elapsed < DIRECTORY_HEARTBEAT_SEC:
+		return
+	_directory_heartbeat_elapsed = 0.0
+	_send_directory_heartbeat_async()
+
+
+func _send_directory_heartbeat_async() -> void:
+	var code: String = _directory_room_code
+	var secret: String = _directory_host_secret
+	if code.is_empty() or secret.is_empty() or session == null:
+		return
+	_directory_heartbeat_busy = true
+	var updates: Dictionary = {
+		"player_count": maxi(1, session.get_connected_player_count()),
+		"state": "in_match" if session.state in [
+			NetSessionManager.State.COUNTDOWN, NetSessionManager.State.IN_MATCH
+		] else "lobby",
+		"rules_profile": session.rules_profile,
+		"course_id": _directory_course_id,
+		"course_title": session.active_level_title,
+	}
+	await _room_directory.heartbeat_room_async(self, code, secret, updates)
+	_directory_heartbeat_busy = false
+
+
+func _close_directory_room_async() -> void:
+	var code: String = _directory_room_code
+	var secret: String = _directory_host_secret
+	_clear_directory_state()
+	if not code.is_empty() and not secret.is_empty() and is_inside_tree():
+		await _room_directory.close_room_async(self, code, secret)
+
+
+func _clear_directory_state() -> void:
+	_directory_room_code = ""
+	_directory_host_secret = ""
+	_directory_course_id = ""
+	_directory_heartbeat_elapsed = 0.0
+	_directory_heartbeat_busy = false
+
+
+func _return_after_leave(open_lan_fallback: bool) -> void:
+	var cw_section: String = _return_to_course_world_section
+	_return_to_course_world_section = ""
+	if not cw_section.is_empty():
+		_shell.call("show_course_world", cw_section)
+	elif open_lan_fallback:
+		_shell.show_multiplayer_lobby()

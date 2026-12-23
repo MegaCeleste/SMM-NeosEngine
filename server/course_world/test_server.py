@@ -121,6 +121,7 @@ class CourseWorldServerTests(unittest.TestCase):
         self.assertEqual(data["service"], "smmne-course-world")
         self.assertEqual(data["version"], 1)
         self.assertEqual(data["course_count"], 4)
+        self.assertEqual(data["active_rooms"], 0)
 
     def test_list_courses_tabs_filters_and_pagination(self) -> None:
         status, pop = self._request_json("GET", "/api/v1/courses?tab=popular")
@@ -265,6 +266,159 @@ class CourseWorldServerTests(unittest.TestCase):
             body = json.dumps(_make_sample_document()).encode("utf-8")
             req = Request(
                 f"http://{host}:{port}/api/v1/courses",
+                data=body,
+                method="POST",
+                headers={"Content-Type": "application/json"},
+            )
+            with self.assertRaises(HTTPError) as ctx:
+                urlopen(req, timeout=5.0)
+            self.assertEqual(ctx.exception.code, 403)
+            with ctx.exception as err:
+                payload = json.loads(err.read().decode("utf-8"))
+            self.assertFalse(payload["ok"])
+        finally:
+            ro_server.shutdown()
+            ro_server.server_close()
+            ro_thread.join(timeout=5.0)
+
+    def test_room_directory_lifecycle_filters_and_auth(self) -> None:
+        # Register without host_address -> falls back to client IP.
+        status, reg = self._request_json(
+            "POST",
+            "/api/v1/rooms",
+            {
+                "room_name": "Versus Lobby",
+                "host_name": "MarioHost",
+                "port": 17777,
+                "mode": "versus",
+                "max_players": 4,
+                "player_count": 1,
+                "course_id": "SMM-001-001",
+                "course_title": "Mushroom Plains",
+            },
+        )
+        self.assertEqual(status, 201)
+        self.assertTrue(reg["ok"])
+        secret = reg["host_secret"]
+        room = reg["room"]
+        code = room["room_code"]
+        self.assertEqual(len(code), 6)
+        self.assertEqual(room["display_code"], f"{code[:3]}-{code[3:]}")
+        self.assertEqual(room["host_address"], "127.0.0.1")
+        self.assertEqual(room["course_id"], "SMM-001-001")
+        self.assertNotIn("host_secret", room)
+
+        # Register a second full coop room.
+        status, reg2 = self._request_json(
+            "POST",
+            "/api/v1/rooms",
+            {
+                "room_name": "Full Coop",
+                "host_name": "LuigiHost",
+                "host_address": "192.168.1.20",
+                "port": 17778,
+                "mode": "coop",
+                "max_players": 2,
+                "player_count": 2,
+            },
+        )
+        self.assertEqual(status, 201)
+        code2 = reg2["room"]["room_code"]
+        secret2 = reg2["host_secret"]
+
+        # /health reflects active rooms.
+        status, health = self._request_json("GET", "/api/v1/health")
+        self.assertEqual(status, 200)
+        self.assertEqual(health["active_rooms"], 2)
+
+        # Lookup normalizes hyphens and case.
+        status, found = self._request_json("GET", f"/api/v1/rooms/{code[:3].lower()}-{code[3:].lower()}")
+        self.assertEqual(status, 200)
+        self.assertEqual(found["room"]["room_code"], code)
+
+        # Filtering by mode and open_only.
+        status, open_vs = self._request_json("GET", "/api/v1/rooms?mode=versus&open_only=1")
+        self.assertEqual(status, 200)
+        self.assertEqual(open_vs["total"], 1)
+        self.assertEqual(open_vs["rooms"][0]["room_code"], code)
+
+        status, open_coop = self._request_json("GET", "/api/v1/rooms?mode=coop&open_only=1")
+        self.assertEqual(status, 200)
+        self.assertEqual(open_coop["total"], 0)
+
+        # Wrong secret rejected (403).
+        status, bad_hb = self._request_json(
+            "POST",
+            f"/api/v1/rooms/{code}/heartbeat",
+            {"host_secret": "wrong", "player_count": 2},
+        )
+        self.assertEqual(status, 403)
+        self.assertFalse(bad_hb["ok"])
+
+        # Valid heartbeat updates player count and state.
+        status, ok_hb = self._request_json(
+            "POST",
+            f"/api/v1/rooms/{code}/heartbeat",
+            {
+                "host_secret": secret,
+                "player_count": 3,
+                "state": "in_match",
+                "course_title": "Molten Fortress",
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(ok_hb["room"]["player_count"], 3)
+        self.assertEqual(ok_hb["room"]["state"], "in_match")
+        self.assertEqual(ok_hb["room"]["course_title"], "Molten Fortress")
+
+        # Close rooms with proper auth (POST /close and DELETE).
+        status, bad_close = self._request_json(
+            "POST", f"/api/v1/rooms/{code}/close", {"host_secret": "bad"}
+        )
+        self.assertEqual(status, 403)
+        self.assertFalse(bad_close["ok"])
+
+        status, closed = self._request_json(
+            "POST", f"/api/v1/rooms/{code}/close", {"host_secret": secret}
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(closed["ok"])
+
+        status, closed2 = self._request_json(
+            "DELETE", f"/api/v1/rooms/{code2}?host_secret={secret2}"
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(closed2["ok"])
+
+        status, missing = self._request_json("GET", f"/api/v1/rooms/{code}")
+        self.assertEqual(status, 404)
+        self.assertFalse(missing["ok"])
+
+        # TTL expiration purges stale rooms.
+        self._server.storage.register_room(
+            {"port": 19999, "mode": "versus", "host_address": "127.0.0.1"},
+            ttl_sec=10.0,
+            now_epoch=1000.0,
+        )
+        self.assertEqual(self._server.storage.count_active_rooms(now_epoch=1005.0), 1)
+        self.assertEqual(self._server.storage.count_active_rooms(now_epoch=1015.0), 0)
+
+    def test_read_only_rejects_room_registration(self) -> None:
+        ro_db = Path(self._tmpdir.name) / "ro_rooms.db"
+        ro_server = create_server(
+            host="127.0.0.1",
+            port=0,
+            db_path=ro_db,
+            seed_dir=DEFAULT_SEED_DIR,
+            read_only=True,
+        )
+        host, port = ro_server.server_address[:2]
+        ro_thread = threading.Thread(target=ro_server.serve_forever, daemon=True)
+        ro_thread.start()
+        try:
+            body = json.dumps({"port": 17777, "mode": "versus"}).encode("utf-8")
+            req = Request(
+                f"http://{host}:{port}/api/v1/rooms",
                 data=body,
                 method="POST",
                 headers={"Content-Type": "application/json"},

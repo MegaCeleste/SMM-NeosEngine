@@ -6,6 +6,9 @@ signal back_requested
 signal play_local_course(filename: String)
 signal play_downloaded_course(filename: String)
 signal play_course_document(document: Dictionary, title_hint: String)
+signal host_course_multiplayer(document: Dictionary, title: String, course_id: String, mode: String)
+signal create_multiplayer_room(mode: String, max_players: int)
+signal join_multiplayer_room(address: String, port: int, room_code: String)
 signal connection_state_changed
 signal status_notice(message: String)
 signal avatar_requested
@@ -125,6 +128,8 @@ var _course_detail_dl_btn: Button
 var _detail_course: CourseWorldService.CourseSummary
 var _courses_req_seq: int = 0
 var _course_action_busy: bool = false
+var _room_directory: CourseWorldRoomDirectory = CourseWorldRoomDirectory.new()
+var _mp_action_busy: bool = false
 
 # Leaderboards view
 var _leaderboards_view: Control
@@ -631,10 +636,7 @@ func _build_course_detail_modal() -> void:
 	_course_detail_mp_btn = _make_yellow_button("DetailMultiplayerButton")
 	_course_detail_mp_btn.icon = ICON_MP_GROUP_TEX
 	_course_detail_mp_btn.expand_icon = true
-	_course_detail_mp_btn.pressed.connect(func() -> void:
-		var res: CourseWorldService.ServiceResult = CourseWorldService.active().request_matchmaking("versus")
-		status_notice.emit(res.message)
-	)
+	_course_detail_mp_btn.pressed.connect(func() -> void: _host_detail_course_multiplayer())
 	_course_detail_card.add_child(_course_detail_mp_btn)
 
 	_course_detail_dl_btn = _make_pill_white_button("DetailDownloadButton")
@@ -1481,21 +1483,102 @@ func _reload_leaderboards() -> void:
 		hbox.add_child(score_lbl)
 
 
+func _host_detail_course_multiplayer() -> void:
+	if not (CourseWorldService.active() is HttpCourseWorldService):
+		var mock_res: CourseWorldService.ServiceResult = CourseWorldService.active().request_matchmaking("versus")
+		status_notice.emit(mock_res.message)
+		return
+	if _detail_course == null or _course_action_busy:
+		return
+	_course_action_busy = true
+	status_notice.emit(Locale.tr_key(&"course_world.mp_hosting_room"))
+	var res: CourseWorldService.ServiceResult = await CourseWorldService.active().fetch_course_document_async(
+		self, _detail_course
+	)
+	_course_action_busy = false
+	if not is_inside_tree():
+		return
+	connection_state_changed.emit()
+	if res.ok and res.single_course != null and not res.single_course.document.is_empty():
+		var target_title: String = _detail_course.title
+		var target_id: String = _detail_course.course_id
+		var target_doc: Dictionary = res.single_course.document
+		_course_detail_modal.hide()
+		host_course_multiplayer.emit(target_doc, target_title, target_id, "versus")
+	elif not res.message.is_empty():
+		status_notice.emit(res.message)
+
+
 func _on_queue_match(mode: String) -> void:
-	var res: CourseWorldService.ServiceResult = CourseWorldService.active().request_matchmaking(mode)
-	_show_mp_status(res)
+	if not (CourseWorldService.active() is HttpCourseWorldService):
+		var mock_res: CourseWorldService.ServiceResult = CourseWorldService.active().request_matchmaking(mode)
+		_show_mp_status(mock_res)
+		return
+	if _mp_action_busy:
+		return
+	_mp_action_busy = true
+	_mp_status_label.text = Locale.tr_key(&"course_world.mp_searching")
+	_mp_status_label.show()
+	var dir_res: CourseWorldRoomDirectory.DirectoryResult = await _room_directory.find_quick_match_async(
+		self, mode
+	)
+	_mp_action_busy = false
+	if not is_inside_tree():
+		return
+	if dir_res.ok and dir_res.room != null:
+		_mp_status_label.text = Locale.tr_key(&"course_world.mp_joining_room") % dir_res.room.room_code
+		join_multiplayer_room.emit(dir_res.room.host_address, dir_res.room.port, dir_res.room.room_code)
+	elif dir_res.ok:
+		_mp_status_label.text = Locale.tr_key(&"course_world.mp_quick_hosting")
+		status_notice.emit(_mp_status_label.text)
+		create_multiplayer_room.emit(mode, 4)
+	else:
+		_mp_status_label.text = dir_res.message
+		if not dir_res.message.is_empty():
+			status_notice.emit(dir_res.message)
 
 
 func _on_create_room() -> void:
 	var mode: String = "versus" if _room_mode_option.selected == 0 else "coop"
 	var max_p: int = _room_players_option.selected + 2
-	var res: CourseWorldService.ServiceResult = CourseWorldService.active().create_friend_room(mode, max_p)
-	_show_mp_status(res)
+	if not (CourseWorldService.active() is HttpCourseWorldService):
+		var mock_res: CourseWorldService.ServiceResult = CourseWorldService.active().create_friend_room(mode, max_p)
+		_show_mp_status(mock_res)
+		return
+	_mp_status_label.text = Locale.tr_key(&"course_world.mp_hosting_room")
+	_mp_status_label.show()
+	create_multiplayer_room.emit(mode, max_p)
 
 
 func _on_join_room() -> void:
-	var res: CourseWorldService.ServiceResult = CourseWorldService.active().join_friend_room(_room_code_input.text)
-	_show_mp_status(res)
+	var raw_code: String = _room_code_input.text
+	if not (CourseWorldService.active() is HttpCourseWorldService):
+		var mock_res: CourseWorldService.ServiceResult = CourseWorldService.active().join_friend_room(raw_code)
+		_show_mp_status(mock_res)
+		return
+	if _mp_action_busy:
+		return
+	if CourseWorldService.normalize_id(raw_code).length() < 4:
+		_mp_status_label.text = Locale.tr_key(&"course_world.id_invalid")
+		_mp_status_label.show()
+		status_notice.emit(_mp_status_label.text)
+		return
+	_mp_action_busy = true
+	_mp_status_label.text = Locale.tr_key(&"course_world.mp_searching")
+	_mp_status_label.show()
+	var dir_res: CourseWorldRoomDirectory.DirectoryResult = await _room_directory.lookup_room_async(
+		self, raw_code
+	)
+	_mp_action_busy = false
+	if not is_inside_tree():
+		return
+	if dir_res.ok and dir_res.room != null:
+		_mp_status_label.text = Locale.tr_key(&"course_world.mp_joining_room") % dir_res.room.room_code
+		join_multiplayer_room.emit(dir_res.room.host_address, dir_res.room.port, dir_res.room.room_code)
+	else:
+		_mp_status_label.text = dir_res.message
+		if not dir_res.message.is_empty():
+			status_notice.emit(dir_res.message)
 
 
 func _show_mp_status(res: CourseWorldService.ServiceResult) -> void:

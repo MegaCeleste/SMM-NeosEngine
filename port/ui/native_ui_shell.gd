@@ -231,6 +231,31 @@ func show_course_world(initial_section: String = "hub") -> bool:
 		func(doc: Dictionary, title_hint: String) -> void:
 			play_course_world_level(title_hint, "", doc, "courses")
 	)
+	panel.host_course_multiplayer.connect(
+		func(doc: Dictionary, title: String, cid: String, mode: String) -> void:
+			if mp_controller != null:
+				mp_controller.host_room_from_course_world({
+					"course_document": doc,
+					"course_title": title,
+					"course_id": cid,
+					"mode": mode,
+					"return_section": "courses",
+				})
+	)
+	panel.create_multiplayer_room.connect(
+		func(mode: String, max_players: int) -> void:
+			if mp_controller != null:
+				mp_controller.host_room_from_course_world({
+					"mode": mode,
+					"max_players": max_players,
+					"return_section": "multiplayer",
+				})
+	)
+	panel.join_multiplayer_room.connect(
+		func(addr: String, port: int, code: String) -> void:
+			if mp_controller != null:
+				mp_controller.join_room_from_course_world(addr, port, code, "multiplayer")
+	)
 	panel.settings_requested.connect(show_settings)
 	_panel = panel
 	_mount(panel)

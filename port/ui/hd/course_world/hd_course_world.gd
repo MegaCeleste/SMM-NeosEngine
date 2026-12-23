@@ -5,6 +5,9 @@ extends NativePanel
 signal play_local_course(filename: String)
 signal play_downloaded_course(filename: String)
 signal play_course_document(document: Dictionary, title_hint: String)
+signal host_course_multiplayer(document: Dictionary, title: String, course_id: String, mode: String)
+signal create_multiplayer_room(mode: String, max_players: int)
+signal join_multiplayer_room(address: String, port: int, room_code: String)
 signal settings_requested
 
 const MENU_TEX: Texture2D = preload("res://ui/assets/common/btn_menu.svg")
@@ -210,6 +213,16 @@ func _build_ui() -> void:
 	_sub_views.play_downloaded_course.connect(func(fname: String) -> void: play_downloaded_course.emit(fname))
 	_sub_views.play_course_document.connect(
 		func(doc: Dictionary, title_hint: String) -> void: play_course_document.emit(doc, title_hint)
+	)
+	_sub_views.host_course_multiplayer.connect(
+		func(doc: Dictionary, title: String, cid: String, mode: String) -> void:
+			host_course_multiplayer.emit(doc, title, cid, mode)
+	)
+	_sub_views.create_multiplayer_room.connect(
+		func(mode: String, max_p: int) -> void: create_multiplayer_room.emit(mode, max_p)
+	)
+	_sub_views.join_multiplayer_room.connect(
+		func(addr: String, port: int, code: String) -> void: join_multiplayer_room.emit(addr, port, code)
 	)
 	_sub_views.connection_state_changed.connect(_update_server_status_pill)
 	_sub_views.status_notice.connect(_show_toast)

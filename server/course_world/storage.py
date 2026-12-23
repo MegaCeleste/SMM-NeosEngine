@@ -11,9 +11,13 @@ import re
 import secrets
 import sqlite3
 import threading
+import time
 from typing import Any
 
 ID_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
+VALID_ROOM_MODES = ("versus", "coop")
+VALID_ROOM_STATES = ("lobby", "in_match")
+DEFAULT_ROOM_TTL_SEC = 90.0
 VALID_STYLES = ("SMB", "SMB3", "SMW", "NSMBU")
 VALID_DIFFICULTIES = ("easy", "normal", "expert", "super_expert")
 VALID_THEMES = (
@@ -81,6 +85,47 @@ def format_display_id(normalized_id: str) -> str:
 def generate_course_id() -> str:
     """Generate a readable 9-character course ID excluding O, I, 0, and 1."""
     return "".join(secrets.choice(ID_ALPHABET) for _ in range(9))
+
+
+def generate_room_code() -> str:
+    """Generate a readable 6-character room code excluding O, I, 0, and 1."""
+    return "".join(secrets.choice(ID_ALPHABET) for _ in range(6))
+
+
+def format_room_code(raw_code: str) -> str:
+    """Format a normalized room code into XXX-XXX for 6-character codes."""
+    clean = normalize_id(raw_code)
+    if len(clean) == 6:
+        return f"{clean[0:3]}-{clean[3:6]}"
+    return format_display_id(clean)
+
+
+def _clean_client_ip(raw_ip: str) -> str:
+    text = str(raw_ip or "").strip()
+    if text.startswith("::ffff:"):
+        text = text[len("::ffff:") :]
+    return text
+
+
+def _row_to_room_summary(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "room_code": str(row["room_code"]),
+        "display_code": str(row["display_code"]),
+        "room_name": str(row["room_name"]),
+        "host_name": str(row["host_name"]),
+        "host_address": str(row["host_address"]),
+        "port": int(row["port"]),
+        "mode": str(row["mode"]),
+        "rules_profile": str(row["rules_profile"]),
+        "max_players": int(row["max_players"]),
+        "player_count": int(row["player_count"]),
+        "state": str(row["state"]),
+        "course_id": str(row["course_id"]),
+        "course_title": str(row["course_title"]),
+        "is_dedicated": bool(row["is_dedicated"]),
+        "updated_epoch": float(row["updated_epoch"]),
+        "expires_epoch": float(row["expires_epoch"]),
+    }
 
 
 def _utc_now_iso() -> str:
@@ -273,6 +318,31 @@ class CourseWorldStorage:
                     PRIMARY KEY (course_id, maker_id),
                     FOREIGN KEY (course_id) REFERENCES courses (course_id) ON DELETE CASCADE
                 );
+
+                CREATE TABLE IF NOT EXISTS rooms (
+                    room_code TEXT PRIMARY KEY,
+                    display_code TEXT NOT NULL,
+                    room_name TEXT NOT NULL,
+                    host_name TEXT NOT NULL,
+                    host_address TEXT NOT NULL,
+                    port INTEGER NOT NULL,
+                    mode TEXT NOT NULL,
+                    rules_profile TEXT NOT NULL,
+                    max_players INTEGER NOT NULL,
+                    player_count INTEGER NOT NULL,
+                    state TEXT NOT NULL,
+                    course_id TEXT NOT NULL DEFAULT '',
+                    course_title TEXT NOT NULL DEFAULT '',
+                    is_dedicated INTEGER NOT NULL DEFAULT 0,
+                    host_secret TEXT NOT NULL,
+                    updated_epoch REAL NOT NULL,
+                    expires_epoch REAL NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_rooms_expires
+                    ON rooms (expires_epoch);
+                CREATE INDEX IF NOT EXISTS idx_rooms_mode_state
+                    ON rooms (mode, state, expires_epoch);
                 """
             )
 
@@ -563,3 +633,303 @@ class CourseWorldStorage:
                     "SELECT plays FROM courses WHERE course_id = ?;", (norm_id,)
                 ).fetchone()
             return int(row["plays"]) if row is not None else None
+
+    def _generate_unique_room_code(self) -> str:
+        for _ in range(32):
+            candidate = generate_room_code()
+            exists = self._conn.execute(
+                "SELECT 1 FROM rooms WHERE room_code = ?;", (candidate,)
+            ).fetchone()
+            if exists is None:
+                return candidate
+        raise RuntimeError("Failed to generate a unique room code.")
+
+    def purge_expired_rooms(self, now_epoch: float | None = None) -> int:
+        """Delete expired room directory entries and return the deleted count."""
+        now = time.time() if now_epoch is None else float(now_epoch)
+        with self._lock:
+            with self._conn:
+                cursor = self._conn.execute(
+                    "DELETE FROM rooms WHERE expires_epoch <= ?;", (now,)
+                )
+                return int(cursor.rowcount)
+
+    def count_active_rooms(self, now_epoch: float | None = None) -> int:
+        """Purge expired entries and return the count of currently active rooms."""
+        now = time.time() if now_epoch is None else float(now_epoch)
+        with self._lock:
+            self.purge_expired_rooms(now)
+            row = self._conn.execute("SELECT COUNT(*) FROM rooms;").fetchone()
+            return int(row[0]) if row is not None else 0
+
+    def register_room(
+        self,
+        payload: dict[str, Any],
+        *,
+        client_ip: str = "",
+        ttl_sec: float = DEFAULT_ROOM_TTL_SEC,
+        now_epoch: float | None = None,
+    ) -> tuple[dict[str, Any], str]:
+        """Validate and register a multiplayer room in the directory."""
+        if not isinstance(payload, dict):
+            raise CourseValidationError("Room payload must be a JSON object.")
+
+        mode = str(payload.get("mode", "versus")).strip().lower()
+        if mode not in VALID_ROOM_MODES:
+            raise CourseValidationError(f"Unsupported room mode: {mode!r}.")
+
+        raw_port = payload.get("port")
+        if isinstance(raw_port, bool) or not isinstance(raw_port, (int, float)):
+            raise CourseValidationError("port must be an integer between 1 and 65535.")
+        port = int(raw_port)
+        if port < 1 or port > 65535:
+            raise CourseValidationError("port must be between 1 and 65535.")
+
+        raw_max = payload.get("max_players", 4)
+        if isinstance(raw_max, bool) or not isinstance(raw_max, (int, float)):
+            raise CourseValidationError("max_players must be an integer between 2 and 4.")
+        max_players = int(raw_max)
+        if max_players < 2 or max_players > 4:
+            raise CourseValidationError("max_players must be between 2 and 4.")
+
+        raw_count = payload.get("player_count", 1)
+        if isinstance(raw_count, bool) or not isinstance(raw_count, (int, float)):
+            raise CourseValidationError("player_count must be an integer.")
+        player_count = int(raw_count)
+        if player_count < 1 or player_count > max_players:
+            raise CourseValidationError(
+                f"player_count must be between 1 and {max_players}."
+            )
+
+        host_address = str(payload.get("host_address", "")).strip()
+        if not host_address:
+            host_address = _clean_client_ip(client_ip)
+        if not host_address:
+            raise CourseValidationError("host_address is required.")
+        host_address = host_address[:128]
+
+        state = str(payload.get("state", "lobby")).strip().lower()
+        if state not in VALID_ROOM_STATES:
+            state = "lobby"
+
+        room_name = str(payload.get("room_name", "SMMNE Room")).strip()[:48] or "SMMNE Room"
+        host_name = str(payload.get("host_name", "Host")).strip()[:32] or "Host"
+        default_profile = "online_coop" if mode == "coop" else "smb1_versus"
+        rules_profile = str(payload.get("rules_profile", default_profile)).strip()[:32] or default_profile
+        course_id = format_display_id(str(payload.get("course_id", ""))) if payload.get("course_id") else ""
+        course_title = str(payload.get("course_title", "")).strip()[:64]
+        is_dedicated = 1 if bool(payload.get("is_dedicated", False)) else 0
+
+        now = time.time() if now_epoch is None else float(now_epoch)
+        expires = now + max(1.0, float(ttl_sec))
+        host_secret = secrets.token_hex(16)
+
+        with self._lock:
+            self.purge_expired_rooms(now)
+            room_code = self._generate_unique_room_code()
+            display_code = format_room_code(room_code)
+            with self._conn:
+                self._conn.execute(
+                    """
+                    INSERT INTO rooms (
+                        room_code, display_code, room_name, host_name,
+                        host_address, port, mode, rules_profile,
+                        max_players, player_count, state,
+                        course_id, course_title, is_dedicated,
+                        host_secret, updated_epoch, expires_epoch
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                    """,
+                    (
+                        room_code,
+                        display_code,
+                        room_name,
+                        host_name,
+                        host_address,
+                        port,
+                        mode,
+                        rules_profile,
+                        max_players,
+                        player_count,
+                        state,
+                        course_id,
+                        course_title,
+                        is_dedicated,
+                        host_secret,
+                        now,
+                        expires,
+                    ),
+                )
+            row = self._conn.execute(
+                "SELECT * FROM rooms WHERE room_code = ?;", (room_code,)
+            ).fetchone()
+            assert row is not None
+            return _row_to_room_summary(row), host_secret
+
+    def list_rooms(
+        self,
+        *,
+        mode: str = "",
+        state: str = "",
+        has_open_slot: bool = False,
+        limit: int = 30,
+        now_epoch: float | None = None,
+    ) -> tuple[list[dict[str, Any]], int]:
+        """List active rooms filtered by mode, state, and slot availability."""
+        now = time.time() if now_epoch is None else float(now_epoch)
+        where_clauses: list[str] = ["expires_epoch > ?"]
+        params: list[Any] = [now]
+
+        mode_filter = mode.strip().lower() if isinstance(mode, str) else ""
+        if mode_filter and mode_filter != "any":
+            where_clauses.append("mode = ?")
+            params.append(mode_filter)
+
+        state_filter = state.strip().lower() if isinstance(state, str) else ""
+        if state_filter and state_filter != "any":
+            where_clauses.append("state = ?")
+            params.append(state_filter)
+
+        if has_open_slot:
+            where_clauses.append("player_count < max_players")
+
+        where_sql = f"WHERE {' AND '.join(where_clauses)}"
+        safe_limit = min(max(int(limit), 1), 100)
+
+        with self._lock:
+            self.purge_expired_rooms(now)
+            total_row = self._conn.execute(
+                f"SELECT COUNT(*) FROM rooms {where_sql};", params
+            ).fetchone()
+            total = int(total_row[0]) if total_row is not None else 0
+            rows = self._conn.execute(
+                f"SELECT * FROM rooms {where_sql} "
+                "ORDER BY player_count DESC, updated_epoch DESC LIMIT ?;",
+                [*params, safe_limit],
+            ).fetchall()
+            return [_row_to_room_summary(row) for row in rows], total
+
+    def get_room(
+        self, raw_code: str, *, now_epoch: float | None = None
+    ) -> dict[str, Any] | None:
+        """Look up an active room by normalized room code."""
+        norm_code = normalize_id(raw_code)
+        if not norm_code:
+            return None
+        now = time.time() if now_epoch is None else float(now_epoch)
+        with self._lock:
+            self.purge_expired_rooms(now)
+            row = self._conn.execute(
+                "SELECT * FROM rooms WHERE room_code = ?;", (norm_code,)
+            ).fetchone()
+            return _row_to_room_summary(row) if row is not None else None
+
+    def heartbeat_room(
+        self,
+        raw_code: str,
+        host_secret: str,
+        updates: dict[str, Any] | None = None,
+        *,
+        ttl_sec: float = DEFAULT_ROOM_TTL_SEC,
+        now_epoch: float | None = None,
+    ) -> dict[str, Any]:
+        """Refresh a room TTL and optionally update count, state, or course metadata."""
+        norm_code = normalize_id(raw_code)
+        if not norm_code:
+            raise KeyError("Room not found.")
+        now = time.time() if now_epoch is None else float(now_epoch)
+        payload = updates if isinstance(updates, dict) else {}
+
+        with self._lock:
+            self.purge_expired_rooms(now)
+            row = self._conn.execute(
+                "SELECT * FROM rooms WHERE room_code = ?;", (norm_code,)
+            ).fetchone()
+            if row is None:
+                raise KeyError("Room not found.")
+            if not host_secret or not secrets.compare_digest(
+                str(row["host_secret"]), str(host_secret)
+            ):
+                raise PermissionError("Invalid host_secret.")
+
+            max_players = int(row["max_players"])
+            player_count = int(row["player_count"])
+            if "player_count" in payload:
+                raw_count = payload["player_count"]
+                if isinstance(raw_count, bool) or not isinstance(raw_count, (int, float)):
+                    raise CourseValidationError("player_count must be an integer.")
+                player_count = max(1, min(max_players, int(raw_count)))
+
+            state = str(row["state"])
+            if "state" in payload:
+                cand_state = str(payload["state"]).strip().lower()
+                if cand_state in VALID_ROOM_STATES:
+                    state = cand_state
+
+            rules_profile = str(row["rules_profile"])
+            if "rules_profile" in payload and str(payload["rules_profile"]).strip():
+                rules_profile = str(payload["rules_profile"]).strip()[:32]
+
+            course_id = str(row["course_id"])
+            if "course_id" in payload:
+                raw_cid = str(payload["course_id"]).strip()
+                course_id = format_display_id(raw_cid) if raw_cid else ""
+
+            course_title = str(row["course_title"])
+            if "course_title" in payload:
+                course_title = str(payload["course_title"]).strip()[:64]
+
+            expires = now + max(1.0, float(ttl_sec))
+            with self._conn:
+                self._conn.execute(
+                    """
+                    UPDATE rooms
+                    SET player_count = ?, state = ?, rules_profile = ?,
+                        course_id = ?, course_title = ?,
+                        updated_epoch = ?, expires_epoch = ?
+                    WHERE room_code = ?;
+                    """,
+                    (
+                        player_count,
+                        state,
+                        rules_profile,
+                        course_id,
+                        course_title,
+                        now,
+                        expires,
+                        norm_code,
+                    ),
+                )
+            updated = self._conn.execute(
+                "SELECT * FROM rooms WHERE room_code = ?;", (norm_code,)
+            ).fetchone()
+            assert updated is not None
+            return _row_to_room_summary(updated)
+
+    def close_room(
+        self,
+        raw_code: str,
+        host_secret: str,
+        *,
+        now_epoch: float | None = None,
+    ) -> bool:
+        """Remove a room from the directory when authorized with host_secret."""
+        norm_code = normalize_id(raw_code)
+        if not norm_code:
+            return False
+        now = time.time() if now_epoch is None else float(now_epoch)
+        with self._lock:
+            self.purge_expired_rooms(now)
+            row = self._conn.execute(
+                "SELECT host_secret FROM rooms WHERE room_code = ?;", (norm_code,)
+            ).fetchone()
+            if row is None:
+                return False
+            if not host_secret or not secrets.compare_digest(
+                str(row["host_secret"]), str(host_secret)
+            ):
+                raise PermissionError("Invalid host_secret.")
+            with self._conn:
+                self._conn.execute(
+                    "DELETE FROM rooms WHERE room_code = ?;", (norm_code,)
+                )
+            return True
